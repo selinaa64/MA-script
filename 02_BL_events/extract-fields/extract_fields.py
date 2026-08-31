@@ -80,6 +80,102 @@ ZIGBEE_FIELDS = [
     ("zbee_sec_key_id", "zbee.sec.key_id"),
 ]
 
+# Magic Number -> (Byte-Reihenfolge für struct, Zehnerexponent der Zeitauflösung)
+# Die 4 Bytes am Dateianfang verraten beim klassischen PCAP beides auf einmal:
+# ob Längenfelder little- oder big-endian stehen, und ob die Zeitstempel
+# Mikro- oder Nanosekunden sind. Ein anderes Feld dafür gibt es nicht.
+MAGICS = {
+    b"\xd4\xc3\xb2\xa1": ("<", 6),   # little endian, Mikrosekunden
+    b"\x4d\x3c\xb2\xa1": ("<", 9),   # little endian, Nanosekunden
+    b"\xa1\xb2\xc3\xd4": (">", 6),   # big endian,    Mikrosekunden
+    b"\xa1\xb2\x3c\x4d": (">", 9),   # big endian,    Nanosekunden
+}
+
+def read_meta(pcap: Path) -> dict:
+    """Container, Linktype, Zeitauflösung, Snaplen und Paketzahl einer Aufnahme.
+
+    Liest nur den Dateikopf und die Blockstruktur, keine Paketinhalte.
+    Bewusst ohne tshark, damit die Paketzahl später als Gegenprobe taugt.
+    """
+    with pcap.open("rb") as f:
+        magic = f.read(4)   # reinschauen ...
+        f.seek(0)           # ... und zurückspulen, beide Leser starten bei 0
+
+        if magic == b"\x0a\x0d\x0d\x0a":
+            return _read_pcapng(f)
+        if magic in MAGICS:
+            return _read_pcap(f, magic)
+        raise ValueError(f"unbekanntes Dateiformat: {pcap.name}")
+
+def _read_pcapng(f) -> dict:
+    """PCAPNG ist eine Kette von Blöcken, jeder aufgebaut als:
+    4 Byte Typ | 4 Byte Gesamtlänge | Inhalt | 4 Byte Gesamtlänge (Wiederholung)
+    Die 12 Byte Rahmen sind in der Gesamtlänge enthalten.
+    """
+    meta = {"container": "pcapng", "linktype": None,
+            "tsresol_exp": None, "snaplen": None, "packet_count": 0}
+
+    while True:
+        head = f.read(8)
+        if len(head) < 8:          # kein vollständiger Blockkopf mehr -> Dateiende
+            break
+        block_type, block_len = struct.unpack("<II", head)
+        body = f.read(block_len - 12)
+        f.read(4)                  # abschließende Längenwiederholung überspringen
+
+        if block_type == 1 and meta["linktype"] is None:   # Interface Description
+            meta["linktype"] = struct.unpack("<H", body[0:2])[0]
+            meta["snaplen"] = struct.unpack("<I", body[4:8])[0]
+            meta["tsresol_exp"] = _find_tsresol(body[8:])
+        elif block_type == 6:                              # Enhanced Packet = ein Paket
+            meta["packet_count"] += 1
+
+    return meta
+
+
+def _find_tsresol(options: bytes) -> int:
+    """Sucht in der Optionsliste des Interface-Blocks nach if_tsresol (Code 9).
+
+    Jede Option: 2 Byte Code | 2 Byte Länge | Wert, auf ein Vielfaches
+    von 4 Byte aufgefüllt. Code 0 beendet die Liste.
+    Fehlt die Option, gilt laut Spezifikation 6 (Mikrosekunden).
+    """
+    off = 0
+    while off + 4 <= len(options):
+        code, length = struct.unpack("<HH", options[off:off + 4])
+        if code == 0:
+            break
+        if code == 9:
+            return options[off + 4]
+        off += 4 + ((length + 3) // 4) * 4
+    return 6
+
+
+def _read_pcap(f, magic: bytes) -> dict:
+    """Klassisches PCAP: 24 Byte Dateikopf, danach flach Paket für Paket.
+    Jeder Paket-Record: 16 Byte Kopf (Zeit, gespeicherte Länge, Originallänge)
+    gefolgt von den Paketdaten.
+    """
+    endian, tsresol_exp = MAGICS[magic]
+    header = f.read(24)
+
+    meta = {
+        "container": "pcap",
+        "snaplen": struct.unpack(endian + "I", header[16:20])[0],
+        "linktype": struct.unpack(endian + "I", header[20:24])[0],
+        "tsresol_exp": tsresol_exp,
+        "packet_count": 0,
+    }
+
+    while True:
+        record = f.read(16)
+        if len(record) < 16:       # kein vollständiger Record-Kopf mehr -> Dateiende
+            break
+        caplen = struct.unpack(endian + "I", record[8:12])[0]
+        f.seek(caplen, 1)          # Paketdaten überspringen (1 = relativ zur Position)
+        meta["packet_count"] += 1
+
+    return meta
 def discover(dataset: Path):
     """Findet alle Aufnahmen und leitet die Herkunft aus dem Pfad ab."""
     for pcap in sorted(dataset.glob("*/*/*/*.pcap")):
@@ -94,16 +190,38 @@ def discover(dataset: Path):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--dataset", required=True, type=Path)
-    args = ap.parse_args()
+    BASE = Path(__file__).resolve().parent
+    DATASET = BASE.parent / "dataset"
 
-    count = 0
-    for rec in discover(args.dataset):
-        print(f"{rec['group']:<10} {rec['condition']:<10} {rec['run']:<6} "
-              f"{rec['channel']:<7} {rec['path'].name}")
-        count += 1
-    print(f"\n{count} Dateien gefunden")
+    pcaps = sorted(DATASET.glob("*/*/*/*.pcap"))
+    if not pcaps:
+        raise SystemExit(f"Keine PCAPs unter {DATASET}")
+
+    # Paketzahlen je Kanal aufsummieren, um sie gegen die Sollwerte zu halten.
+    total = {"eth0": 0, "zigbee": 0}
+
+    # Jede gesehene Formatkombination sammeln. Ein Set verwirft Duplikate -
+    # am Ende sollte je Kanal genau EIN Eintrag drinstehen.
+    formats = {"eth0": set(), "zigbee": set()}
+
+    for pcap in pcaps:
+        channel = "eth0" if pcap.name.endswith("_ETH0.pcap") else "zigbee"
+        meta = read_meta(pcap)                     # einmal lesen, dann wiederverwenden
+
+        total[channel] += meta["packet_count"]
+        formats[channel].add((meta["container"], meta["linktype"],
+                              meta["tsresol_exp"], meta["snaplen"]))
+
+        # relative_to schneidet den Datensatzpfad weg -> lesbare Ausgabe
+        print(f"{pcap.relative_to(DATASET)}  {meta['packet_count']} Pakete")
+
+    print()
+    print("Dateien :", len(pcaps))
+    print("ETH0    :", total["eth0"], "Pakete")
+    print("ZIGBEE  :", total["zigbee"], "Frames")
+    print()
+    for channel, seen in formats.items():
+        print(f"{channel:<7}: {len(seen)} Formatvariante(n) -> {seen}")
 
 
 if __name__ == "__main__":

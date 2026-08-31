@@ -1,0 +1,57 @@
+Creating Bosch Long Poll subscription...
+Subscription ID: g5ika84md-24
+Log: /home/raspi/scripts/repo_analysis/02_baseline_event_aufnahmen/dataset/events/E-M-D/run02/longpoll_events.jsonl
+Long Polling started. Stop with Ctrl+C.
+
+{"received_epoch":1788095788.5213668,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788095819.823111,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788095847.3281903,"response":[{"result":[{"path":"/devices/hdm:ZigBee:000d6f001366cbe4/services/LatestMotion","@type":"DeviceServiceData","id":"LatestMotion","state":{"latestMotionDetected":"2026-08-30T13:17:27.166938Z","@type":"latestMotionState"},"deviceId":"hdm:ZigBee:000d6f001366cbe4"}],"jsonrpc":"2.0"}]}
+{"received_epoch":1788095878.6411304,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788095909.9449284,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788095941.265341,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788095972.5669496,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096003.8774514,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096035.182494,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096066.4893134,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096072.3295202,"response":[{"result":[{"path":"/devices/hdm:ZigBee:000d6f001366cbe4/services/LatestMotion","@type":"DeviceServiceData","id":"LatestMotion","state":{"latestMotionDetected":"2026-08-30T13:21:12.153723Z","@type":"latestMotionState"},"deviceId":"hdm:ZigBee:000d6f001366cbe4"}],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096103.644075,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096134.9478748,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096166.268041,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096173.3996658,"response":[{"result":[{"path":"/devices/hdm:ZigBee:000d6f001366cbe4/services/BatteryLevel","@type":"DeviceServiceData","id":"BatteryLevel","deviceId":"hdm:ZigBee:000d6f001366cbe4"}],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096204.7024658,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096236.0064063,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096267.3169591,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096298.6206334,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096325.7902925,"response":[{"result":[{"path":"/devices/hdm:ZigBee:000d6f001366cbe4/services/LatestMotion","@type":"DeviceServiceData","id":"LatestMotion","state":{"latestMotionDetected":"2026-08-30T13:25:25.645863Z","@type":"latestMotionState"},"deviceId":"hdm:ZigBee:000d6f001366cbe4"}],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096357.1022434,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096388.4125407,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096419.7146103,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096451.0249982,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096482.3420024,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096513.6432428,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096544.9381163,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096576.2373173,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096607.559881,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096611.1850061,"response":[{"result":[{"path":"/devices/hdm:ZigBee:000d6f001366cbe4/services/LatestMotion","@type":"DeviceServiceData","id":"LatestMotion","state":{"latestMotionDetected":"2026-08-30T13:30:11.065266Z","@type":"latestMotionState"},"deviceId":"hdm:ZigBee:000d6f001366cbe4"}],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096642.48206,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096673.7815304,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096705.103029,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096736.4190514,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096767.7134886,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096799.0317779,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096830.3440661,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096846.7339869,"response":[{"result":[{"path":"/devices/hdm:ZigBee:000d6f001366cbe4/services/LatestMotion","@type":"DeviceServiceData","id":"LatestMotion","state":{"latestMotionDetected":"2026-08-30T13:34:06.573680Z","@type":"latestMotionState"},"deviceId":"hdm:ZigBee:000d6f001366cbe4"}],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096878.0385823,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096909.2963665,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096940.6086576,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788096971.9104314,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097003.2185907,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097034.5173502,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097065.8425744,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097097.1411817,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097128.5012176,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097159.820823,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097191.1342628,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097222.433566,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097253.7426589,"response":[{"result":[],"jsonrpc":"2.0"}]}
+{"received_epoch":1788097285.0603626,"response":[{"result":[],"jsonrpc":"2.0"}]}

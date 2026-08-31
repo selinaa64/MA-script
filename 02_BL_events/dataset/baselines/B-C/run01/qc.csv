@@ -1,0 +1,2 @@
+id,run,eth_pkts,zigbee_frames,api8444_pkts,eth_duration_s,zigbee_duration_s,sync_diff_s,status
+B-C,1,1532,616,0,891.550631009,896.342365000,4.8,OK

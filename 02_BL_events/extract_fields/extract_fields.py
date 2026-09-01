@@ -33,8 +33,8 @@ KEEP = {
     "Number of packets": "packet_count",
     "File size (bytes)": "file_size",
     "Capture duration (seconds)": "duration_s",
-    "Start time": "start_time",
-    "End time": "end_time",
+    "Start time": "start_time_local",
+    "End time": "end_time_local",
     "SHA256": "sha256",
     "Strict time order": "strict_time_order",
     "Capture oper-sys": "capture_os",
@@ -60,29 +60,29 @@ def read_meta(pcap: Path) -> dict:
     """Liest Metadaten einer Capture-Datei mit capinfos."""
 
     result = subprocess.run(
-        [
-            "capinfos",
-            "-T",
-            "-m",
-            "-Q",
-            "-K",
-            "-P",
-            str(pcap),
-        ],
+        ["capinfos", "-T", "-m", "-Q", "-K", "-P", str(pcap)],
         capture_output=True,
         text=True,
         check=True,
     )
 
-    row = next(
-        csv.DictReader(result.stdout.splitlines())
-    )
+    raw = next(csv.DictReader(result.stdout.splitlines()))
 
-    return {
-        target: row.get(source, "")
-        for source, target in KEEP.items()
-    }
+    # Schritt 1: umbenennen. Ab hier heißen die Schlüssel wie in capture_meta.csv.
+    meta = {target: raw.get(source, "") for source, target in KEEP.items()}
 
+    # Schritt 2: normalisieren. capinfos formatiert Zahlen in der Locale des
+    # Systems - auf deutschem Windows also mit Dezimalkomma ("896,079418721").
+    # Die CSV soll unabhängig vom Rechner denselben Inhalt haben.
+    for key in ("duration_s", "start_time_local", "end_time_local"):
+        meta[key] = meta[key].replace(",", ".")
+
+    # Schritt 3: typisieren, damit Fehler hier auffallen und nicht erst später.
+    meta["packet_count"] = int(meta["packet_count"])
+    meta["file_size"] = int(meta["file_size"])
+    meta["duration_s"] = float(meta["duration_s"])
+
+    return meta
 
 # ---------------------------------------------------------------------------
 # Capture identifizieren
@@ -200,10 +200,10 @@ def main() -> None:
                 .as_posix()
             )
 
-            # Bereits vorhanden
-            if source_file in existing:
-                print(f"[SKIP] {source_file}")
-                continue
+            # # Bereits vorhanden
+            # if source_file in existing:
+            #     print(f"[SKIP] {source_file}")
+            #     continue
 
             # Neue Aufnahme
             row = identify_capture(pcap)

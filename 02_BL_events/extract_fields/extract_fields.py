@@ -49,7 +49,29 @@ COLUMNS = [
     "channel",
     "source_file",
     *KEEP.values(),
+    "capinfos_version",
+    "extracted_at",
 ]
+
+import subprocess
+from datetime import datetime, timezone
+
+def tool_version(tool: str) -> str:
+    """Erste Zeile von '<tool> -v'. Auf manchen Systemen schreibt der Aufruf
+    zusätzlich Warnungen, deshalb gezielt die Zeile mit dem Werkzeugnamen."""
+    try:
+        out = subprocess.run([tool, "-v"], capture_output=True, text=True, timeout=5).stdout
+        for line in out.splitlines():
+            if line.lower().startswith(tool.lower()):
+                return line.strip()
+    except Exception as e:
+        print(f"Warning: Could not get version of {tool}: {e}", file=sys.stderr)
+    return ""
+
+
+# Einmal beim Start ermitteln und an jede Zeile hängen.
+CAPINFOS_VERSION = tool_version("capinfos")
+EXTRACTED_AT = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
 # ---------------------------------------------------------------------------
@@ -208,7 +230,8 @@ def main() -> None:
             # Neue Aufnahme
             row = identify_capture(pcap)
             row.update(read_meta(pcap))
-
+            row.update(capinfos_version=CAPINFOS_VERSION)
+            row.update(extracted_at=EXTRACTED_AT)
             writer.writerow(row)
 
             existing.add(source_file)

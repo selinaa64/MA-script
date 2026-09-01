@@ -20,6 +20,9 @@ from utils.configs import (
     ensure_dirs,
     validate_paths,
 )
+from utils.utils import identify_capture, tool_version
+
+from datetime import datetime, timezone
 
 # ---------------------------------------------------------------------------
 # capinfos-Spaltenname -> Name in capture_meta.csv
@@ -52,21 +55,6 @@ COLUMNS = [
     "capinfos_version",
     "extracted_at",
 ]
-
-import subprocess
-from datetime import datetime, timezone
-
-def tool_version(tool: str) -> str:
-    """Erste Zeile von '<tool> -v'. Auf manchen Systemen schreibt der Aufruf
-    zusätzlich Warnungen, deshalb gezielt die Zeile mit dem Werkzeugnamen."""
-    try:
-        out = subprocess.run([tool, "-v"], capture_output=True, text=True, timeout=5).stdout
-        for line in out.splitlines():
-            if line.lower().startswith(tool.lower()):
-                return line.strip()
-    except Exception as e:
-        print(f"Warning: Could not get version of {tool}: {e}", file=sys.stderr)
-    return ""
 
 
 # Einmal beim Start ermitteln und an jede Zeile hängen.
@@ -106,53 +94,9 @@ def read_meta(pcap: Path) -> dict:
 
     return meta
 
-# ---------------------------------------------------------------------------
-# Capture identifizieren
-# ---------------------------------------------------------------------------
-
-def identify_capture(pcap: Path) -> dict:
-    """
-    Bestimmt group, condition, run und channel.
-
-    Beispiel:
-        dataset/events/E-W-D/run02/E-W-D_run02_ETH0.pcap
-    """
-
-    rel = pcap.relative_to(DATASET_ROOT)
-
-    if len(rel.parts) < 4:
-        raise ValueError(
-            f"Unerwartete Verzeichnisstruktur: {rel}"
-        )
-
-    group = rel.parts[0]
-    condition = rel.parts[1]
-    run = rel.parts[2]
-
-    stem = pcap.stem.upper()
-
-    if stem.endswith("_ETH0"):
-        channel = "ETH0"
-
-    elif stem.endswith("_ZIGBEE"):
-        channel = "ZIGBEE"
-
-    else:
-        raise ValueError(
-            f"Unbekannter Kanal: {pcap.name}"
-        )
-
-    return {
-        "group": group,
-        "condition": condition,
-        "run": run,
-        "channel": channel,
-        "source_file": rel.as_posix(),
-    }
-
 
 # ---------------------------------------------------------------------------
-# Bereits erfasste Captures
+# Main
 # ---------------------------------------------------------------------------
 
 def load_existing() -> set[str]:

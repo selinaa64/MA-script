@@ -67,7 +67,7 @@ CAPTURE_META_CSV = METADATA_DIR / "capture_meta.csv"
 EXTRACTED_ETH_DIR = EXTRACTED_DIR / "eth"
 EXTRACTED_ZIGBEE_DIR = EXTRACTED_DIR / "zigbee"
 
-
+EXTRACTION_MANIFEST_CSV = METADATA_DIR / "extraction_manifest.csv"
 
 # -------------------------------------------------------------------------
 # Stufe 2: Aufbereitete Paketdaten

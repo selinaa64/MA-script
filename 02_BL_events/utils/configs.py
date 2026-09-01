@@ -51,10 +51,10 @@ OUTPUT_ROOT = PROJECT_ROOT / "pipeline_output"
 # - Zeitbereich
 #
 # Keine ML-Features und keine Prüfergebnisse.
-METADATA_DIR = OUTPUT_ROOT / "metadata"
+EXTRACTED_DIR = OUTPUT_ROOT / "extracted"
+METADATA_DIR = EXTRACTED_DIR / "metadata"
 
 CAPTURE_META_CSV = METADATA_DIR / "capture_meta.csv"
-
 
 # -------------------------------------------------------------------------
 # Stufe 1: Paketextraktion
@@ -62,10 +62,11 @@ CAPTURE_META_CSV = METADATA_DIR / "capture_meta.csv"
 #
 # Nicht "raw", da die eigentlichen Rohdaten die PCAP-Dateien in dataset/
 # sind. Hier liegen bereits durch tshark extrahierte Paketdaten.
-EXTRACTED_DIR = OUTPUT_ROOT / "extracted"
+
 
 EXTRACTED_ETH_DIR = EXTRACTED_DIR / "eth"
 EXTRACTED_ZIGBEE_DIR = EXTRACTED_DIR / "zigbee"
+
 
 
 # -------------------------------------------------------------------------

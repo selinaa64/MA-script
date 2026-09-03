@@ -5,6 +5,10 @@ Erzeugt mit `prepare/build_run_index.py`, ausgewertet mit
 Grundlage: die 64 Paket-CSVs aus `pipeline_output/extracted/`.
 Ergebnis: `pipeline_output/prepared/run_index.csv`, eine Zeile je Run.
 
+> Diese Datei ist die **einzige** Stelle, an der das Gültigkeitsfenster und
+> die Verlustzahlen ausführlich stehen. Die Notizen zu Stufe 1
+> (`extract_metadata/`, `extract_fields/`) verweisen nur hierher.
+
 ## 1. Was das Gültigkeitsfenster ist
 
 ETH0 und Zigbee wurden von zwei unabhängigen Prozessen mitgeschnitten und
@@ -16,6 +20,13 @@ Auswertungen verwendbar:
 
 Alle Zeitwerte werden als ganzzahlige Nanosekunden geführt; die
 UTC-Spalten dienen nur der Lesbarkeit.
+
+**Versatz ist nicht Verlust.** Beide Größen werden getrennt geführt:
+`start_offset_s` / `end_offset_s` sind vorzeichenbehaftet und beschreiben,
+welcher Sniffer früher lief; `loss_start_s` / `loss_end_s` sind
+`max(0, …)` davon und beschreiben die tatsächlich verlorene gemeinsame
+Dauer. Beginnt der Zigbee-Mitschnitt früher als der ETH0-Mitschnitt, ist
+der Versatz negativ, der Verlust aber null.
 
 ## 2. Ergebnis
 
@@ -50,9 +61,6 @@ gerundeten CSV-Spalten).
 des Skripts aufgedeckt. Dort war statt des Verlusts der **Betrag** des
 Versatzes gespeichert — bei B-A/run01 also 2,75 s am Anfang, obwohl dort
 nichts verloren geht, weil der Zigbee-Mitschnitt 2,75 s früher begann.
-Versatz und Verlust werden jetzt getrennt geführt: `start_offset_s` /
-`end_offset_s` vorzeichenbehaftet, `loss_start_s` / `loss_end_s` als
-tatsächlicher Verlust.
 
 ## 4. Konsequenzen für die weiteren Schritte
 
@@ -75,6 +83,10 @@ Fenster im Gültigkeitsbereich liegt, nicht nur der Anker; andernfalls wird
 der Kandidat als nicht auswertbar markiert statt als Fehlklassifikation
 gezählt.
 
+Geprüft in Teil A2: der kleinste Abstand eines Ereignisses zum Fensterende
+beträgt 160,8 s (siehe `notes_ground_truth.md`). Die Prüfung greift also
+derzeit nicht, bleibt aber im Fensterbau.
+
 ### K14 — Relativen Verlust bei kurzen Runs im Blick behalten
 
 Bei den kurzen S-Runs (480–608 s) liegt der Verlust bei bis zu 1,33 %. Das
@@ -87,9 +99,8 @@ Netzwerkkanal vollständig überdeckt.
 
 - Es muss kein Run verworfen oder wiederholt werden.
 - Alle 141 gelabelten Ereignisse liegen innerhalb des Gültigkeitsfensters
-  und mehr als 15 s von jedem Rand entfernt (geprüft in der Metadaten-QC).
-  Die Beschneidung korrigiert derzeit nichts, sie belegt, dass nichts zu
-  korrigieren ist.
+  und mehr als 15 s von jedem Rand entfernt. Die Beschneidung korrigiert
+  derzeit nichts, sie belegt, dass nichts zu korrigieren ist.
 
 ## 5. Offen
 

@@ -42,17 +42,33 @@ Sequence nicht Teil der Aufnahme ist (mit FCS wären es 5 Byte).
 
 ## 4. Aufnahmeverlust auf dem Funkkanal
 
+Zuordnung der Kurzadressen zu den Geräten über die EUI-64 im
+Sicherheitsheader:
 
-wpan_src16	zbee_sec_src64 (Ende)
-0x0000	…25:21:17 (Koordinator)
-0x7995	…66:cb:e4 (Bewegungsmelder)
-0x748c	…0e:1c:50 (Fensterkontakt)
+| `wpan_src16` | `zbee_sec_src64` (Ende) | Gerät |
+|---|---|---|
+| `0x0000` | …25:21:17 | Koordinator (Zentrale) |
+| `0x7995` | …66:cb:e4 | Bewegungsmelder |
+| `0x748c` | …0e:1c:50 | Fensterkontakt **und** Erschütterungssensor |
+
+Der Verlust wird aus Lücken im NWK-Frame-Counter des Sicherheitsheaders
+bestimmt. Der Zähler ist auch ohne Netzwerkschlüssel im Klartext lesbar.
 
 | Gerät | Frames | Retransmissions | Lücken | Verlust |
 |---|---:|---:|---:|---:|
-| Koordinator | 16 813 | 46 | 22 | 0,13 % |
+| Koordinator `0x0000` | 16 813 | 46 | 22 | 0,13 % |
 | `0x7995` (Bewegungsmelder) | 1 366 | 2 | 9 | 0,65 % |
 | `0x748c` (Fensterkontakt) | 411 | 7 | 3 | 0,72 % |
+
+Zwei Vorbehalte zu diesen Zahlen:
+
+1. Die Quote bezieht sich nur auf die **18 590 NWK-Datenframes** mit
+   Sicherheitsheader, nicht auf alle 82 747 Zigbee-Frames. Für ACKs und
+   Beacons gibt es keinen Zähler, ihr Verlust ist so nicht messbar.
+2. Es ist eine **untere Schranke**. Gehen 256 aufeinanderfolgende Frames
+   verloren oder fällt der Sniffer zwischen zwei Zählerwerten aus, bleibt
+   die Lücke unentdeckt. Als Gegenprobe dient die größte Sendepause
+   (Abschnitt 2).
 
 ## 5. Strukturell leere Spalten
 
@@ -104,9 +120,9 @@ Bytes als Record-Header gelesen werden.
 
 ## 9. Gültigkeitsfenster
 
-Der gemeinsame Zeitbereich beider Kanäle ist je Run 0,0 bis 7,5 s kürzer
-als die ETH0-Aufnahme; in 20 von 32 Runs endet der Zigbee-Mitschnitt
-früher. Keines der 141 gelabelten Ereignisse liegt außerhalb.
+Der gemeinsame Zeitbereich beider Kanäle ist je Run kürzer als die
+ETH0-Aufnahme. Er wird in Stufe 2, Teil A berechnet und ist dort
+dokumentiert: `analysis/prepare/notes_run_index.md`.
 
 ## Konsequenzen aus der Stufe-1-QC
 
@@ -141,3 +157,9 @@ prüfen, bevor er ausgewertet wird.
 Die Verlustquoten sind derzeit über alle 32 Runs summiert. Ein einzelner
 schlechter Run verschwindet darin. Die Kennzahl gehört je Run in die
 QC-Tabelle; die Gesamtzahl bleibt als Zusammenfassung.
+
+### K11b — Zeitabstände nur über lückenlose Zähler bilden
+Ein verlorener Frame sieht in einer Zeitdifferenz wie eine echte, viel
+längere Verzögerung aus. Jede Differenz zwischen zwei Frames desselben
+Knotens wird deshalb nur gebildet, wenn der Frame-Counter lückenlos ist
+(siehe K24 in `analysis/prepare/notes_api_ground_truth.md`).

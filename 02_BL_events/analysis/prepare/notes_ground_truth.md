@@ -134,6 +134,85 @@ Klassenbildung filtert auf `kind == "sensor_event"`. Umgekehrt werden die
 Marker gebraucht, wenn der App-Confound in B-SESSION ausgewertet wird —
 weglassen wäre also ebenso falsch wie mitklassifizieren.
 
+### K26 — Die Bewertungsreferenz ist der Join beider Quellen, nicht eine von beiden
+
+**Der Befund.** In den Fenster- und COMBI-Runs löst der Erschütterungssensor
+aus, ohne dass eine Erschütterung gelabelt wurde. Das ist richtig so:
+`labels.csv` hält Handlungen fest, und die Versuchsperson hat dort das Fenster
+bedient, nicht am Sensor gerüttelt. Fensterkontakt und Erschütterungssensor
+sind aber derselbe Knoten `0x748c`, deshalb erzeugt jede Fensterbewegung
+potentiell beides.
+
+| | gelabelt | ungelabelt |
+|---|---:|---:|
+| Erschütterungsepisoden (`VIBRATION_DETECTED`) | 20 in 4 Runs | **46 in 7 Runs** |
+
+Beleg an E-W-B/run01, gemeinsame Zeitachse aus beiden Quellen:
+
+| t | Quelle | |
+|---:|---|---|
+| 0,0 s | LABEL | window_open (trial 1) |
+| 1,6 s | API | ShutterContact = OPEN |
+| 2,8 s | API | VibrationSensor = **VIBRATION_DETECTED** |
+| 7,1 s | LABEL | window_close (trial 1) |
+| 7,2 s | API | ShutterContact = CLOSED |
+| 39,7 s | API | VibrationSensor = NO_VIBRATION |
+
+Trial 4 desselben Runs zeigt den Gegenfall: dort liegen 41 s zwischen Öffnen
+und Schließen, der 30-s-Timer war abgelaufen, und es entstehen **zwei**
+Episoden. Trial 5 zeigt den dritten Fall: Öffnen ohne jede Auslösung.
+Sechs Episoden auf zehn Kontaktwechsel.
+
+**Warum das eine Konsequenz erzwingt.** Wird gegen `events.csv` bewertet,
+zählt in diesen 7 Runs jede korrekte Erkennung einer Erschütterung als
+Fehlalarm. Die berichtete Fehlalarmrate wäre dann nicht konservativ, sondern
+falsch. Werden aus diesen Runs zusätzlich Nullfenster gezogen, lernt das
+Modell, dass eine Erschütterungssignatur *keine* Erschütterung bedeutet.
+
+**Durch Nachaufnehmen nicht behebbar.** Jede Aufnahme mit Fensterereignissen
+erzeugt ungelabelte Erschütterungen — das folgt aus der Bauart des Knotens.
+Zusätzliche E-S-Runs vergrößern nur die Menge, nicht die Vielfalt: gelabelte
+Erschütterung kommt dann weiterhin ausschliesslich im E-S-Kontext vor, und
+das Modell kann Runeigenschaften statt Sensorverhalten lernen.
+
+**Zusätzlich gemessen:** alle 199 Kontakt- und Erschütterungsmeldungen sind
+**52-Byte-Frames desselben Knotens**. Über die Framegröße sind die beiden
+Dienste nicht trennbar. Was trennt, ist die Kurzadresse `wpan_src16` (im
+Klartext, trennt Bewegungsmelder von Fensterknoten) und innerhalb des
+Fensterknotens der zeitliche Abstand zum vorangehenden Frame.
+
+**Konsequenz.** Weder `events.csv` noch `api_events.csv` ist die
+Bewertungsreferenz. Die Referenz ist ihr Join in einer dritten Datei
+(`prepare/build_eval_reference.py` → `eval_events.csv`), die je beobachtbarem
+Ereignis beide Ebenen als Spalten trägt:
+
+- die Meldungsebene (Dienst und Zustand) aus `api_events.csv`
+- die Handlungsebene (Label) aus `events.csv`, sofern zuordenbar
+- eine **Herkunftsspalte** je Erschütterung: `shock_standalone`,
+  `shock_from_open`, `shock_from_close`, `restore`
+- Sperrintervalle je Run für die Ziehung der Nullverteilung
+
+Damit entfällt die Wahl zwischen beiden Ebenen: Erschütterung bleibt eine
+vollwertige Klasse mit allen 66 Episoden, und es ist jederzeit ablesbar,
+welche davon gewollt waren.
+
+**Zwei Grenzen, die dabei einzuhalten sind.**
+
+1. Die Herkunftsspalte wird aus der API bestimmt — das ist zulässig, weil in
+   der Referenz bewertet und nicht entschieden wird. Der Detektor darf sie
+   nicht verwenden; er muss den Kontakt-Erschütterungs-Abstand aus dem
+   Zigbee-Kanal ableiten. Zwei getrennte Codepfade.
+2. Die Schwelle von rund 2,15 s (siehe `notes_api_ground_truth.md`,
+   Abschnitt 4) stammt aus n = 11 über alle Daten. Als beschreibender Befund
+   ist das zulässig, als fester Parameter nicht — sie wird je Trainingsfaltung
+   neu bestimmt.
+
+**Runs, die für die Nullverteilung ausfallen:** E-M-A/run01, E-S-A/run01 und
+E-S-C/run01 haben Ereignisse, aber keine Long-Poll-Referenz. Wo dort
+Erschütterungen lagen, ist unbekannt; aus ihnen dürfen keine Negativfenster
+gezogen werden. Die reinen Baselines ohne Long-Poll (B-A, B-C) sind
+unproblematisch, weil sie nachweislich ereignisfrei sind.
+
 ### Keine Konsequenz
 
 - Kein Ereignis muss verworfen oder umgelabelt werden.

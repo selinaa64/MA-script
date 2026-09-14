@@ -1,10 +1,11 @@
 # Zigbee Join / QR-Key Experiment
 
 ## Ziel
-Prüfen, ob die zur Entschlüsselung des Zigbee-Verkehrs benötigten
-Schlüsselinformationen allein durch passives Mitschneiden des Join-Prozesses
-gewonnen werden können, oder ob physischer Zugriff auf den QR-/Install-Code
-des Geräts notwendig ist.
+Unter welchen Voraussetzungen kann ein Angreifer den zur Entschlüsselung des Zigbee-Nutzverkehrs erforderlichen Netzwerkschlüssel erlangen?
+
+Genügt hierfür das passive Mitschneiden des Kopplungsvorgangs, oder ist zusätzliches, nicht über Funk übertragenes Schlüsselmaterial erforderlich?
+Verwendet das untersuchte Gerät ein gerätespezifisches Install-Code-Verfahren oder einen öffentlich bekannten Default-Link-Key?
+Welchen zeitlichen und inhaltlichen Umfang hat der Zugriff, wenn das Schlüsselmaterial vorliegt?
 
 ## Versuchsaufbau
 - Bosch Smart Home Controller (Zentrale, 0x0000)

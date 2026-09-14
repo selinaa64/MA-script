@@ -41,6 +41,11 @@ ZIGBEE_FIELDS = [
     ("frame_len", "frame.len"),
     ("wpan_frame_length", "wpan.frame_length"),
     ("wpan_frame_type", "wpan.frame_type"),
+    # von claude ergaenzt: MAC-Kommando-ID. Ohne sie sind alle MAC-Kommandos
+    # (Data Request, Association Request, Beacon Request) als wpan_frame_type
+    # 0x0003 ununterscheidbar. Noetig, um in Kapitel 6 zu belegen, dass es sich
+    # um Data Requests (Polling) handelt.
+    ("wpan_cmd", "wpan.cmd"),
     ("wpan_security", "wpan.security"),
     ("wpan_ack_request", "wpan.ack_request"),
     ("wpan_pending", "wpan.pending"),
@@ -55,6 +60,11 @@ ZIGBEE_FIELDS = [
     ("wpan_src64", "wpan.src64"),
     ("wpan_dst64", "wpan.dst64"),
     ("zbee_nwk_frame_type", "zbee_nwk.frame_type"),
+    # von claude ergaenzt: gleiche Begruendung eine Ebene hoeher. Die
+    # NWK-Kommandoframes (Link Status, Route Request, ...) sind sonst nur als
+    # Typ 0x0001 sichtbar. Wenn du das nicht willst, diese Zeile entfernen --
+    # aber dann vor der Neuextraktion, nicht danach.
+    ("zbee_nwk_cmd_id", "zbee_nwk.cmd.id"),
     ("zbee_nwk_radius", "zbee_nwk.radius"),
     ("zbee_nwk_seqno", "zbee_nwk.seqno"),
     ("zbee_nwk_src", "zbee_nwk.src"),

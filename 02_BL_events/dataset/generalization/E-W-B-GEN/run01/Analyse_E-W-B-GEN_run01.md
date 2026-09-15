@@ -101,7 +101,28 @@ Ausgezählt um jedes Label in [−2, +8] s:
 
 **Das ist der direkte Gegensatz zu `E-W-A/run01`**, wo dieselbe Auszählung in jedem Trial exakt der Grundrate entsprach. Unter Config B trägt der IP-Kanal das Ereignis, unter Config A nicht. Als Ablationsbefund zu RQ3 ist das Paar aus beiden Runs damit belastbar.
 
-Die Zahlen 36 / 74 / 106 sind keine zufällige Streuung, sondern zählen die im Fenster zugestellten Zustandsänderungen: ein Block, zwei Blöcke, drei Blöcke.
+Die Zahlen 36 / 74 / 106 sind keine zufällige Streuung, sondern zählen die im Fenster liegenden Long-Poll-Blöcke: ein Block, zwei Blöcke, drei Blöcke.
+
+### Nachtrag (aus der Analyse von `E-S-B/run03`): der Block allein trägt keine Information
+
+Der Verkehr auf 8444 zerfällt in 39 klar getrennte Blöcke von je 36–38 Paketen. **Ein Leerlauf-Zyklus ohne jedes Ereignis kostet genauso viele Pakete wie eine Ereigniszustellung** — von 55 Long-Poll-Antworten in diesem Run sind 33 leer.
+
+Unterscheidend ist der Abstand zwischen den Blöcken:
+
+```text
+Abstand vor Leerlauf-Block:  31,25 – 31,35 s (20 von 22 Werten), zweimal 32,56
+Abstand vor Ereignis-Block:  5,76 / 6,48 / 9,60 / 12,30 / 12,32 / 15,81 /
+                             19,58 / 23,21 / 29,37 s — und 7 Werte nahe 31,3
+```
+
+Der Leerlauf-Zyklus des Long-Polls liegt bei **31,31 s**. Eine Zustellung antwortet sofort und bricht dieses Raster. Für den passiven Angreifer heißt das:
+
+- die Anwesenheit eines Blocks trägt keine Information
+- ein Block außerhalb des 31,3-s-Rasters zeigt ein Ereignis an
+- ein Ereignis erzeugt zwei Ausreißer: die Meldung und die Rückstellung 30,0 s später
+- fällt ein Ereignis zufällig ans Zyklusende, ist es nicht unterscheidbar — das betrifft hier **7 von 16 Ereignisblöcken**
+
+Der letzte Punkt ist eine Obergrenze für die Erkennbarkeit über diesen Kanal und gehört in die Diskussion. Die oben stehende Aussage „34–38 Pakete je Zustandsänderung" bleibt als Messwert richtig, taugt aber nicht als Merkmal.
 
 ## Zigbee
 
@@ -199,7 +220,7 @@ Ergänzend: **Trial 1 liegt mit 12,58 s Haltezeit direkt an der Untergrenze des 
 ## Schlussfolgerung
 
 1. **Der Run ist gültig** und kann als Generalisierungslauf verwendet werden. Er darf nicht ins Training einfließen.
-2. **Das Ablationspaar steht.** `E-W-A/run01` (kein IP-Signal) gegen `E-W-B-GEN/run01` (34–38 Pakete je Zustandsänderung) beantwortet RQ3 für den Fensterkontakt an einem Beispiel mit sauberer QC auf beiden Seiten.
+2. **Das Ablationspaar steht.** `E-W-A/run01` (kein IP-Signal) gegen `E-W-B-GEN/run01` (Long-Poll-Blöcke außerhalb des 31,3-s-Rasters) beantwortet RQ3 für den Fensterkontakt an einem Beispiel mit sauberer QC auf beiden Seiten. Merkmal ist der Blockabstand, nicht die Blockgröße — siehe Nachtrag oben.
 3. **Die 1:1-Übereinstimmung von 22 Zigbee-Ankern und 22 Long-Poll-Zustellungen** belegt, dass die Ground Truth für diesen Run vollständig ist. Die Verzögerung von median 0,115 s bestätigt den bisherigen Wert.
 4. **Die variable Ankerzahl je Ereignis gehört in die Merkmalsdiskussion.** Die 30-s-Haltezeit des Erschütterungssensors koppelt die Zahl der Frames an die Haltezeit des Fensters — ein reines Zählmerkmal ist deshalb ungeeignet.
 5. **Beim Auswerten den Extrapolationsanteil der Pausen benennen**, sonst wird ein erwartbarer Effekt als Generalisierungsversagen gelesen.

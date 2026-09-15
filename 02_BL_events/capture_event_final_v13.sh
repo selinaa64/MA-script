@@ -384,6 +384,11 @@ set_motion_gap_plan() {
         # untereinander, und ein Unterschied zum Partner laesst sich dem
         # Client zuordnen statt dem einzelnen Run.
         # A spiegelt B (App zu), C spiegelt D (App offen).
+        #
+        # Hinweis 15.09.2026: ein zwischenzeitlicher Tausch von E-M-C:1 und
+        # E-M-C:2 wurde wieder rueckgaengig gemacht. E-M-C/run01 ist mit den
+        # festen 220 s aufgenommen worden; der Plan dokumentiert damit wieder
+        # den tatsaechlich realisierten Run.
         E-M-A:2) MOTION_GAPS=(270 225 245 290) ;;   # = E-M-B run04
         E-M-C:2) MOTION_GAPS=(220 250 280 230) ;;   # = E-M-D run02
 

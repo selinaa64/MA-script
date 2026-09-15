@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Stichprobenpruefung der Stufe 0: capture_meta.csv.
+
+Prueft nur, schreibt nichts. Ergaenzt analysis/extract_metadata/helper_analysis.py,
+das sich um strict_time_order und die Kanalabdeckung kuemmert.
+
+Aufruf aus 02_BL_events/:
+    python check_capture_meta.py
+"""
+
+from __future__ import annotations
+
+import collections
+import csv
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from utils.configs import CAPTURE_META_CSV
+
+# Erwartungswerte aus den Einzelanalysen der sechs neuen Runs.
+# Unabhaengig von der Pipeline mit capinfos/tshark ermittelt.
+NEU = {
+    ("E-W-A", "run01", "ETH0"): (649, 1085.137),
+    ("E-W-A", "run01", "ZIGBEE"): (1147, 1080.984),
+    ("E-W-C", "run01", "ETH0"): (1696, 1081.186),
+    ("E-W-C", "run01", "ZIGBEE"): (1173, 1084.912),
+    ("E-M-C", "run01", "ETH0"): (2180, 1501.106),
+    ("E-M-C", "run01", "ZIGBEE"): (1261, 1506.123),
+    ("E-S-B", "run03", "ETH0"): (1305, 600.043),
+    ("E-S-B", "run03", "ZIGBEE"): (605, 601.446),
+    ("E-S-B", "run04", "ETH0"): (1309, 605.521),
+    ("E-S-B", "run04", "ZIGBEE"): (627, 604.124),
+    ("E-W-B-GEN", "run01", "ETH0"): (2498, 1081.029),
+    ("E-W-B-GEN", "run01", "ZIGBEE"): (1141, 1084.843),
+}
+
+fehler = 0
+
+
+def pruefe(bedingung: bool, text: str, detail: str = "") -> None:
+    global fehler
+    if bedingung:
+        print(f"  OK    {text}")
+    else:
+        fehler += 1
+        print(f"  FEHLT {text}" + (f"  -> {detail}" if detail else ""))
+
+
+def main() -> int:
+    with CAPTURE_META_CSV.open(encoding="utf-8") as fh:
+        zeilen = list(csv.DictReader(fh))
+
+    print(f"capture_meta.csv: {len(zeilen)} Datenzeilen\n")
+
+    print("Struktur")
+    pruefe(len(zeilen) == 76, "76 Zeilen (38 Runs x 2 Kanaele)", f"sind {len(zeilen)}")
+
+    quellen = [z["source_file"] for z in zeilen]
+    dubletten = [q for q, n in collections.Counter(quellen).items() if n > 1]
+    pruefe(not dubletten, "keine doppelte source_file", f"{len(dubletten)} Dubletten: {dubletten[:3]}")
+
+    hashes = [z["sha256"] for z in zeilen]
+    gleich = [h for h, n in collections.Counter(hashes).items() if n > 1]
+    pruefe(not gleich, "alle 76 sha256 verschieden", f"{len(gleich)} identische Dateien")
+
+    gruppen = collections.Counter(z["group"] for z in zeilen)
+    pruefe(gruppen == {"baselines": 24, "events": 50, "generalization": 2},
+           "group: baselines 24, events 50, generalization 2", str(dict(gruppen)))
+
+    print("\nEinheitlichkeit des Laufs")
+    for spalte in ("capinfos_version", "extracted_at"):
+        werte = {z[spalte] for z in zeilen}
+        pruefe(len(werte) == 1, f"{spalte} ueberall gleich",
+               f"{len(werte)} verschiedene: {sorted(werte)[:3]}")
+
+    apps = collections.Counter(z["capture_application"] for z in zeilen)
+    print(f"  INFO  capture_application: {dict(apps)}")
+    oss = collections.Counter(z["capture_os"] for z in zeilen)
+    print(f"  INFO  capture_os: {dict(oss)}")
+
+    print("\nKanal-Invarianten")
+    erwartet = {
+        "ETH0": {"encapsulation": "ether", "snaplen": "262144"},
+        "ZIGBEE": {"encapsulation": "wpan-nofcs", "snaplen": "255"},
+    }
+    for kanal, regeln in erwartet.items():
+        rows = [z for z in zeilen if z["channel"] == kanal]
+        pruefe(len(rows) == 38, f"{kanal}: 38 Zeilen", f"sind {len(rows)}")
+        for spalte, soll in regeln.items():
+            ist = collections.Counter(z[spalte] for z in rows)
+            pruefe(set(ist) == {soll}, f"{kanal}: {spalte} ueberall {soll}", str(dict(ist)))
+        for spalte in ("file_type", "time_precision"):
+            ist = collections.Counter(z[spalte] for z in rows)
+            status = "OK   " if len(ist) == 1 else "PRUEF"
+            print(f"  {status} {kanal}: {spalte} = {dict(ist)}")
+
+    print("\nOrdnung der Zeitstempel")
+    unsortiert = [z for z in zeilen if str(z["strict_time_order"]).strip().lower() == "false"]
+    pruefe(len(unsortiert) == 5, "5 Dateien mit strict_time_order = False (K1)",
+           f"sind {len(unsortiert)}")
+    for z in unsortiert:
+        print(f"        {z['condition']}/{z['run']}/{z['channel']}")
+
+    print("\nDie sechs neuen Runs gegen die Einzelanalysen")
+    for (cond, run, kanal), (pakete, dauer) in NEU.items():
+        treffer = [z for z in zeilen
+                   if z["condition"] == cond and z["run"] == run and z["channel"] == kanal]
+        if len(treffer) != 1:
+            fehler += 1
+            print(f"  FEHLT {cond}/{run}/{kanal}: {len(treffer)} Zeilen gefunden")
+            continue
+        z = treffer[0]
+        ist_p = int(z["packet_count"])
+        ist_d = float(z["duration_s"])
+        ok = ist_p == pakete and abs(ist_d - dauer) < 0.01
+        marke = "OK   " if ok else "FEHLT"
+        if not ok:
+            fehler += 1
+        print(f"  {marke} {cond}/{run}/{kanal}: {ist_p} Pakete / {ist_d:.3f} s"
+              f"   erwartet {pakete} / {dauer:.3f}")
+
+    print()
+    if fehler:
+        print(f"{fehler} Abweichungen -- nicht weitermachen, bevor sie geklaert sind.")
+        return 1
+    print("Alle Pruefungen bestanden.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

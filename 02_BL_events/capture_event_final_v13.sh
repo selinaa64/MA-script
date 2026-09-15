@@ -43,6 +43,24 @@ set -euo pipefail
 # - zweite Ablationsruns E-W-A:2, E-W-C:2, E-M-A:2, E-M-C:2 aufgenommen.
 #   Jeder spiegelt einen anderen Referenzrun als der jeweils erste, damit die
 #   beiden A- bzw. C-Runs untereinander verschiedene Zeiten haben.
+# - E-S-A:2 und E-S-C:2 ergaenzt. Beide teilen den Plan von E-S-B run02 und
+#   E-S-D run02, damit fuer die Erschuetterung alle vier Configs bei
+#   identischen Zeiten vorliegen.
+#
+# Zu E-W-C:2 wurde kurzzeitig erwogen, den Plan von E-W-A:2 zu uebernehmen,
+# damit A und C bei Fensterereignissen gleiche Zeiten haben. Wieder verworfen:
+# ALLE Fenster-Runs verwenden dieselbe Menge an Haltezeiten {5,15,28,40,120},
+# nur in anderer Reihenfolge, und die Pausen von 90-150 s liegen ausserhalb
+# jedes 35-s-Merkmalsfensters. A und C sind auf Fensterebene also bereits
+# vergleichbar. Der Tausch haette nur die zweite Wiederholung des
+# C-gegen-D-Vergleichs gekostet.
+#
+# Stand der Ablationspaare:
+#   Fenster:        A-B ueber run01 und run02, C-D ueber run01 und run02
+#   Erschuetterung: A-B, C-D, A-C und B-D ueber run02,
+#                   A-C zusaetzlich ueber run01 (beide feste 60 s)
+#   Bewegung:       A-B ueber run02, C-D ueber run02,
+#                   A-C ueber run01 (beide feste 220 s)
 # ============================================================
 
 ETH_IFACE="eth0"
@@ -145,6 +163,7 @@ usage() {
     echo "Event-IDs (Sperre/Abstand wird automatisch gesetzt):"
     echo "  E-W-{A,B,C,D}   Fenster Magnet   Abstand >=90 s,  keine HW-Sperre"
     echo "  E-S-{A,B,C,D}   Erschütterung    Abstand >=60 s,  ~30 s Cooldown"
+    echo "                  (E-S-A und E-S-C jetzt mit Run 1 und Run 2)"
     echo "  E-M-{A,B,C,D}   Bewegung         Abstand >=220 s, ~180 s HW-Sperre"
     echo "  E-COMBI         Fenster+Bewegung Abstand >=220 s, feste 4 Trials"
     echo
@@ -326,6 +345,22 @@ set_shock_gap_plan() {
         E-S-D:2) SHOCK_GAPS=(60 80 70 100) ;;   # = E-S-B run02
         E-S-A:1) SHOCK_GAPS=(60 60 60 60) ;;
         E-S-C:1) SHOCK_GAPS=(60 60 60 60) ;;
+
+        # von claude 15.09.2026 ergaenzt: zweite Ablationsruns fuer die
+        # Erschuetterung. Beide bekommen denselben Plan wie E-S-B run02 UND
+        # E-S-D run02 -- die beiden teilen sich diese Zeiten bereits.
+        # Damit liegen zum ersten Mal ALLE VIER Configs bei identischen
+        # Zeiten vor:
+        #     A = E-S-A run02   (App zu,    Client aus)
+        #     B = E-S-B run02   (App zu,    Client an)
+        #     C = E-S-C run02   (App offen, Client aus)
+        #     D = E-S-D run02   (App offen, Client an)
+        # Jeder der vier Vergleiche A-B, C-D, A-C und B-D ist damit ein
+        # sauberer Einfaktorvergleich bei gleichen Zeiten.
+        # run01 bleibt bei den festen 60 s, die beiden A- bzw. C-Runs
+        # unterscheiden sich also weiterhin untereinander.
+        E-S-A:2) SHOCK_GAPS=(60 80 70 100) ;;   # = E-S-B run02 = E-S-D run02
+        E-S-C:2) SHOCK_GAPS=(60 80 70 100) ;;   # = E-S-B run02 = E-S-D run02
 
         # Temporal-Generalization: bewusst oberhalb des Trainingsbereichs
         E-S-B-GEN:1) SHOCK_GAPS=(120 135 145 155) ;;

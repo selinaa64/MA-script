@@ -74,14 +74,26 @@ def main() -> int:
         pruefe(len(werte) == 1, f"{spalte} ueberall gleich",
                f"{len(werte)} verschiedene: {sorted(werte)[:3]}")
 
-    apps = collections.Counter(z["capture_application"] for z in zeilen)
-    print(f"  INFO  capture_application: {dict(apps)}")
-    oss = collections.Counter(z["capture_os"] for z in zeilen)
-    print(f"  INFO  capture_os: {dict(oss)}")
+    # capture_os und capture_application stehen nur im pcapng-Optionsblock.
+    # Die Zigbee-Dateien sind einfaches pcap und haben diesen Block nicht,
+    # deshalb sind dort beide Felder leer -- das ist kein Fehler.
+    eth = [z for z in zeilen if z["channel"] == "ETH0"]
+    apps = collections.Counter(z["capture_application"] for z in eth)
+    pruefe(len(apps) == 1, f"ETH0: capture_application einheitlich ({list(apps)[0] if apps else '-'})",
+           str(dict(apps)))
+    oss = collections.Counter(z["capture_os"] for z in eth)
+    pruefe(len(oss) == 1, f"ETH0: capture_os einheitlich ({list(oss)[0] if oss else '-'})",
+           str(dict(oss)))
+    leer = collections.Counter(z["channel"] for z in zeilen if not z["capture_application"])
+    pruefe(dict(leer) == {"ZIGBEE": 38},
+           "capture_application nur bei ZIGBEE leer (pcap ohne Optionsblock)", str(dict(leer)))
 
     print("\nKanal-Invarianten")
+    # ETH0 ist pcapng und hat KEINEN Snaplen im Dateikopf -- capinfos meldet
+    # dort "(not set)". Die 262144 stehen im Interface Description Block und
+    # tauchen in dieser Spalte nicht auf. Siehe sec:metadaten.
     erwartet = {
-        "ETH0": {"encapsulation": "ether", "snaplen": "262144"},
+        "ETH0": {"encapsulation": "ether", "snaplen": "(not set)"},
         "ZIGBEE": {"encapsulation": "wpan-nofcs", "snaplen": "255"},
     }
     for kanal, regeln in erwartet.items():
@@ -90,10 +102,10 @@ def main() -> int:
         for spalte, soll in regeln.items():
             ist = collections.Counter(z[spalte] for z in rows)
             pruefe(set(ist) == {soll}, f"{kanal}: {spalte} ueberall {soll}", str(dict(ist)))
-        for spalte in ("file_type", "time_precision"):
+        soll_typ = {"ETH0": ("pcapng", "nanoseconds"), "ZIGBEE": ("pcap", "microseconds")}[kanal]
+        for spalte, wert in zip(("file_type", "time_precision"), soll_typ):
             ist = collections.Counter(z[spalte] for z in rows)
-            status = "OK   " if len(ist) == 1 else "PRUEF"
-            print(f"  {status} {kanal}: {spalte} = {dict(ist)}")
+            pruefe(set(ist) == {wert}, f"{kanal}: {spalte} ueberall {wert}", str(dict(ist)))
 
     print("\nOrdnung der Zeitstempel")
     unsortiert = [z for z in zeilen if str(z["strict_time_order"]).strip().lower() == "false"]
@@ -119,6 +131,10 @@ def main() -> int:
             fehler += 1
         print(f"  {marke} {cond}/{run}/{kanal}: {ist_p} Pakete / {ist_d:.3f} s"
               f"   erwartet {pakete} / {dauer:.3f}")
+
+    summe = sum(int(z["packet_count"]) for z in zeilen)
+    print(f"\n  INFO  Summe packet_count: {summe}"
+          f"   (muss der Zahl 'Pakete eingelesen' aus build_prepared_packets.py entsprechen)")
 
     print()
     if fehler:

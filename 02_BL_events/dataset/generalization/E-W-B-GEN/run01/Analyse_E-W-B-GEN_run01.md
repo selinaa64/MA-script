@@ -140,6 +140,20 @@ Zwei unabhängige Mechanismen erklären die Unterschiede:
 1. **Der Erschütterungssensor hat eine Haltezeit von rund 30 s.** Ein erneutes Rütteln während einer laufenden `VIBRATION_DETECTED`-Phase erzeugt **keine** neue Meldung, sondern verschiebt nur die `NO_VIBRATION`-Rückstellung. In den Trials 1 und 5 ist die Haltezeit des Fensters kürzer als 30 s, deshalb fällt das Schließen noch in die laufende Phase und die Erschütterung beim Schließen wird nicht gemeldet. In Trial 2 (68,9 s Haltezeit) ist die Phase abgelaufen, die zweite Erschütterung wird gemeldet.
 2. **In den Trials 3 und 4 hat das Öffnen gar keine Erschütterung ausgelöst**, das Schließen dagegen schon. Das ist eine Frage der Ausführung, nicht der Technik.
 
+Mechanismus 1 ist ein Geräteverhalten und tritt in allen Runs auf. Mechanismus 2 ist eine Abweichung — und dieser Run ist davon stärker betroffen als alle bisherigen:
+
+| Run | Trials ohne induzierte Erschütterung beim Öffnen |
+|---|---|
+| E-W-A run01 | 0 von 5 |
+| E-W-B run02 | 1 von 5 |
+| E-W-B run03 | 0 von 5 |
+| E-W-D run01 | 1 von 5 |
+| **E-W-B-GEN run01** | **2 von 5** |
+
+Über alle fünf Fenster-Runs gerechnet: 21 von 25 Öffnungen lösen eine Erschütterung aus, 4 nicht. In diesem Run sind es 2 von 5.
+
+Das ist relevant, weil es sich um den Holdout-Lauf handelt: die Klasse `window_open` enthält hier zu 40 Prozent eine Variante (nur Kontaktmeldung, keine Erschütterung), die in den Trainingsruns nur zu 10 Prozent vorkommt. Bricht die Erkennung auf diesem Run ein, ist das nicht zwangsläufig ein Generalisierungsproblem der Zeitparameter, sondern kann an dieser Verschiebung liegen. Beim Auswerten getrennt betrachten.
+
 Für die Merkmalsbildung folgt daraus: **die Zahl der Frames pro Ereignis ist keine Konstante.** Sie hängt von der Haltezeit und von der Ausführung ab. Ein Merkmal „Anzahl Datenframes im Fenster" trennt `open` und `close` deshalb nicht zuverlässig; die zeitliche Struktur (Abstand rund 2 s zwischen Kontakt und Erschütterung, rund 30 s bis zur Rückstellung) ist die stabilere Größe.
 
 ## Hold- und Gap-Zeiten
@@ -189,3 +203,4 @@ Ergänzend: **Trial 1 liegt mit 12,58 s Haltezeit direkt an der Untergrenze des 
 3. **Die 1:1-Übereinstimmung von 22 Zigbee-Ankern und 22 Long-Poll-Zustellungen** belegt, dass die Ground Truth für diesen Run vollständig ist. Die Verzögerung von median 0,115 s bestätigt den bisherigen Wert.
 4. **Die variable Ankerzahl je Ereignis gehört in die Merkmalsdiskussion.** Die 30-s-Haltezeit des Erschütterungssensors koppelt die Zahl der Frames an die Haltezeit des Fensters — ein reines Zählmerkmal ist deshalb ungeeignet.
 5. **Beim Auswerten den Extrapolationsanteil der Pausen benennen**, sonst wird ein erwartbarer Effekt als Generalisierungsversagen gelesen.
+6. **Einzige echte Abweichung: zwei von fünf Öffnungen ohne induzierte Erschütterung** (sonst 2 von 20). Technisch unkritisch, aber eine Verschiebung der Klassenzusammensetzung im Holdout-Lauf. Entweder beim Auswerten separat ausweisen oder — falls ein zweiter GEN-Lauf ohnehin geplant ist — dort auf gleichmäßige Ausführung achten.

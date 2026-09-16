@@ -45,6 +45,7 @@ usage() {
     echo "  B-C        App offen,       API-Client AUS, 15 min"
     echo "  B-D        App offen,       API-Client AN,  15 min"
     echo "  B-LONG     App geschlossen, API-Client AN,  24 h"
+    echo "  B-LONG-A   App geschlossen, API-Client AUS, 12 h"
     echo "  B-SESSION  App wechselt geschlossen/offen, API-Client AN, 15 min"
     exit 1
 }
@@ -163,6 +164,12 @@ print_setup() {
         B-LONG)
             echo "📱 App:        GESCHLOSSEN"
             echo "🔌 API-Client: AN und während der gesamten 24 h laufen lassen"
+            echo "📶 Handy:      WLAN"
+            echo "🟦 Bluetooth:  AUS"
+            ;;
+        B-LONG-A)
+            echo "📱 App:        GESCHLOSSEN"
+            echo "🔌 API-Client: AUS (Config A) - waehrend der 12 h NICHT starten"
             echo "📶 Handy:      WLAN"
             echo "🟦 Bluetooth:  AUS"
             ;;
@@ -388,6 +395,11 @@ case "${ID}" in
         DURATION=86400
         DURATION_TEXT="24 h"
         API_EXPECTED="ON"
+        ;;
+    B-LONG-A)
+        DURATION=43200
+        DURATION_TEXT="12 h"
+        API_EXPECTED="OFF"
         ;;
     B-SESSION)
         DURATION=900

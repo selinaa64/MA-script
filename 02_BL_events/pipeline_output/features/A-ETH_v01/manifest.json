@@ -1,0 +1,108 @@
+{
+  "feature_set": "A-ETH",
+  "version": "v01",
+  "erzeugt": "2026-09-16T14:56:02+00:00",
+  "beschreibung": "Angreifer, eth0, nur A/C, ohne Port 8444 und ohne RST",
+  "labelraum": "event_class",
+  "fenster": {
+    "anker": "manuelles Label",
+    "vor_s": 5.0,
+    "nach_s": 35.0,
+    "laenge_s": 40.0,
+    "identisch_ueber_alle_sets": true
+  },
+  "config_filter": [
+    "A",
+    "C"
+  ],
+  "holdout_ausgeschlossen": [
+    "E-W-B-GEN"
+  ],
+  "n_fenster": 146,
+  "n_ereignisfenster": 80,
+  "n_freie_fenster": 66,
+  "runs": [
+    "B-A/run01",
+    "B-A/run02",
+    "B-C/run01",
+    "E-M-A/run01",
+    "E-M-A/run02",
+    "E-M-C/run01",
+    "E-M-C/run02",
+    "E-S-A/run01",
+    "E-S-A/run02",
+    "E-S-C/run01",
+    "E-S-C/run02",
+    "E-W-A/run01",
+    "E-W-A/run02",
+    "E-W-C/run01",
+    "E-W-C/run02"
+  ],
+  "merkmalsspalten": [
+    "eth_n",
+    "eth_bytes",
+    "eth_rate",
+    "eth_byterate",
+    "eth_len_mean",
+    "eth_len_max",
+    "eth_iat_mean",
+    "eth_iat_med",
+    "eth_iat_max",
+    "eth_iat_std",
+    "eth_burst_n",
+    "eth_burst_size_mean",
+    "eth_burst_size_max",
+    "eth_burst_gap_min",
+    "eth_burst_gap_max",
+    "eth_p443",
+    "eth_syn",
+    "eth_psh",
+    "eth_peers",
+    "eth_top_peer_n",
+    "ethSW_sw0_n",
+    "ethSW_sw0_bytes",
+    "ethSW_sw1_n",
+    "ethSW_sw1_bytes",
+    "ethSW_sw2_n",
+    "ethSW_sw2_bytes",
+    "ethSW_sw3_n",
+    "ethSW_sw3_bytes",
+    "ethSW_sw4_n",
+    "ethSW_sw4_bytes",
+    "ethSW_sw5_n",
+    "ethSW_sw5_bytes",
+    "ethSW_sw6_n",
+    "ethSW_sw6_bytes",
+    "ethSW_sw7_n",
+    "ethSW_sw7_bytes"
+  ],
+  "n_merkmale": 36,
+  "negativauswahl": {
+    "aktiv": true,
+    "train_anteil_langlauf": 0.6666666666666666,
+    "schutzabstand_fenster": 2,
+    "deckelung_je_run": 400,
+    "je_run": {
+      "B-A/run01": {
+        "gesamt": 22,
+        "training": 22,
+        "fehlalarmmessung": 0
+      },
+      "B-A/run02": {
+        "gesamt": 22,
+        "training": 22,
+        "fehlalarmmessung": 0
+      },
+      "B-C/run01": {
+        "gesamt": 22,
+        "training": 22,
+        "fehlalarmmessung": 0
+      }
+    }
+  },
+  "hinweise": [
+    "Port-8444-METADATEN nur in B-ALL; Long-Poll-INHALT nie als Merkmal.",
+    "Keine festen Kurzadressen, keine feste IP, keine PAN-ID, kein entschluesselter Inhalt.",
+    "zbLEN_len52 ist keine reine Ereignissignatur: 2-h-Statusbericht, 12 Vorkommen pro Tag ohne Ereignis (K56)."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "erzeugt": "2026-09-16T15:06:17+00:00",
+  "version": "v01",
+  "kreuzvalidierung": "LeaveOneGroupOut, Gruppe = Run",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "modell_angreifer": "RandomForest(n_estimators=300, class_weight=balanced)",
+  "modell_betreiber": "IsolationForest(n_estimators=300)",
+  "fenster_pro_tag": 2160.0
+}

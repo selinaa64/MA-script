@@ -1,0 +1,5 @@
+wahr,motion,shock,window_close,window_open
+motion,53,0,0,1
+shock,0,46,2,2
+window_close,0,2,49,3
+window_open,1,2,1,50

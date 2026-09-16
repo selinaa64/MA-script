@@ -24,7 +24,7 @@ CONTROLLER_IP="192.168.4.25"
 API_PORT=8444
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-NRF_SCRIPT="${SCRIPT_DIR}/../sniffer_file/nrf802154_sniffer.py"
+NRF_SCRIPT="${SCRIPT_DIR}/sniffer_file/nrf802154_sniffer.py"
 OUT_ROOT="${SCRIPT_DIR}/dataset/baselines"
 
 API_CHECK_SECONDS=35

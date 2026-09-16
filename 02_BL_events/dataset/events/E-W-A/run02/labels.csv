@@ -1,0 +1,13 @@
+id,run,trial,action,epoch,config
+E-W-A,2,0,capture_start,1789561839.669530835,A
+E-W-A,2,1,window_open,1789561887.728413367,A
+E-W-A,2,1,window_close,1789561916.760839592,A
+E-W-A,2,2,window_open,1789562058.737809233,A
+E-W-A,2,2,window_close,1789562100.261660727,A
+E-W-A,2,3,window_open,1789562196.984291459,A
+E-W-A,2,3,window_close,1789562318.886006748,A
+E-W-A,2,4,window_open,1789562471.001825617,A
+E-W-A,2,4,window_close,1789562477.507267152,A
+E-W-A,2,5,window_open,1789562594.291484355,A
+E-W-A,2,5,window_close,1789562610.888454681,A
+E-W-A,2,0,capture_end,1789562932.400316466,A

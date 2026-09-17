@@ -17,12 +17,13 @@ from __future__ import annotations
 
 import collections
 import csv
+import json
 import statistics
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import PREPARED_DIR, OUTPUT_ROOT
+from utils.configs import PREPARED_DIR, OUTPUT_ROOT, EVALUATION_DIR
 from prepare.build_eval_reference import COUPLING_WINDOW_S, MATCH_TOLERANCE_S
 from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
 
@@ -197,6 +198,67 @@ if manifest:
     setze("NPaketeGesamt", sum(int(m["n_eingelesen"]) for m in manifest))
     setze("NPaketeAufbereitet", sum(int(m["n_geschrieben"]) for m in manifest))
     setze("NRetransmissions", sum(int(m["n_retransmissions"]) for m in manifest))
+
+# ---------------------------------------------------------------- Modellmetriken
+# Seit dem Audit-Refactoring (P0-3) schreiben alle Modell-/Validierungsskripte
+# ihre Kennzahlen als Artefakte nach pipeline_output/evaluation/. Hier werden
+# sie zu Makros, damit die Thesis KEINE dieser Zahlen von Hand traegt.
+metrics = read(EVALUATION_DIR / "metrics_v01.csv")
+if metrics:
+    # LaTeX-Makronamen duerfen keine Ziffern enthalten.
+    setnamen = {"A-ZB": "Azb", "A-ZB-strikt": "AzbStrikt", "A-ETH": "Aeth",
+                "A-BOTH": "Aboth", "B-ZB": "Bzb", "B-ALL": "Ball"}
+    aufgaben = {"detektion": "Detektion", "klassifikation": "Klassifikation"}
+    for r in metrics:
+        setname = setnamen.get(r["feature_set"])
+        aufgabe = aufgaben.get(r["aufgabe"])
+        if setname and aufgabe and r.get("macro_f1_mittel"):
+            setze(f"{setname}{aufgabe}F", float(r["macro_f1_mittel"]), 3)
+            setze(f"{setname}{aufgabe}Std", float(r["macro_f1_std"]), 3)
+    # IDS-Fehlalarmseite: die Zeile mit contamination 0,005 als Referenzpunkt.
+    for r in metrics:
+        if r["aufgabe"] == "einklassenmodell" and r.get("contamination") == "0.005":
+            setname = setnamen.get(r["feature_set"])
+            if setname:
+                setze(f"{setname}FehlalarmProzent", 100 * float(r["fp_rate"]), 3)
+                setze(f"{setname}AlarmeProTag", float(r["alarme_pro_tag"]), 1)
+
+inv = read(EVALUATION_DIR / "invarianz_experiment.csv")
+for r in inv:
+    name = {"klassifikation": "InvarianzKlassifikationF",
+            "detektion": "InvarianzDetektionF"}.get(r["aufgabe"])
+    if name:
+        setze(name, float(r["macro_f1_mittel"]), 3)
+
+anker = read(EVALUATION_DIR / "anker_validierung.csv")
+for r in anker:
+    name = {"label": "AnkerLabelF", "frame": "AnkerFrameF"}.get(r["anker"])
+    if name:
+        setze(name, float(r["macro_f1_mittel"]), 3)
+if len(anker) == 2:
+    setze("AnkerDelta", abs(float(anker[0]["macro_f1_mittel"])
+                            - float(anker[1]["macro_f1_mittel"])), 3)
+    setze("AnkerVersatzMedian", float(anker[1]["versatz_median_s"]), 2)
+
+fuenf = read(EVALUATION_DIR / "klassifikator_5klassen.csv")
+if fuenf:
+    r = fuenf[0]
+    setze("FuenfKlassenF", float(r["macro_f1_mittel"]), 3)
+    setze("FuenfKlassenVerpasst", int(r["verpasst_als_none"]))
+    setze("FuenfKlassenFehlalarm", int(r["fehlalarm_none_als_ereignis"]))
+    setze("FuenfKlassenNoneFenster", int(r["n_none"]))
+
+gen_json = EVALUATION_DIR / "online_E-W-B-GEN_run01.json"
+if gen_json.exists():
+    with gen_json.open(encoding="utf-8") as fh:
+        g = json.load(fh)
+    setze("GenOnlineAnker", g["n_klassifiziert"])
+    a = g.get("auswertung")
+    if a:
+        setze("GenOnlineTypKorrekt", a["n_typ_korrekt"])
+        setze("GenOnlineFehldetektion", a["n_fehldetektion"])
+        setze("GenWahreEreignisse", a["n_wahre_ereignisse"])
+        setze("GenOnlineErfasst", a["n_erfasst"])
 
 # ---------------------------------------------------------------- schreiben
 ziel = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT_ROOT / "thesis" / "zahlen.tex"

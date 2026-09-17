@@ -16,7 +16,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from utils.configs import CAPTURE_META_CSV
+from utils.configs import CAPTURE_META_CSV, DATASET_ROOT
 
 # Erwartungswerte aus den Einzelanalysen der sechs neuen Runs.
 # Unabhaengig von der Pipeline mit capinfos/tshark ermittelt.
@@ -48,13 +48,26 @@ def pruefe(bedingung: bool, text: str, detail: str = "") -> None:
 
 
 def main() -> int:
+    global fehler
     with CAPTURE_META_CSV.open(encoding="utf-8") as fh:
         zeilen = list(csv.DictReader(fh))
 
     print(f"capture_meta.csv: {len(zeilen)} Datenzeilen\n")
 
+    # Sollwerte aus dem Datensatz ableiten statt hart zu kodieren -
+    # frueher stand hier fest "76 Zeilen / 38 Runs" und das Skript meldete
+    # nach jeder neuen Aufnahme Fehler (Audit P2-5).
+    captures = sorted(p for p in DATASET_ROOT.rglob("*")
+                      if p.is_file() and p.suffix.lower() in {".pcap", ".pcapng"})
+    soll_gruppen = collections.Counter(
+        p.relative_to(DATASET_ROOT).parts[0] for p in captures)
+    n_soll = len(captures)
+    n_runs = len({p.parent for p in captures})
+
     print("Struktur")
-    pruefe(len(zeilen) == 76, "76 Zeilen (38 Runs x 2 Kanaele)", f"sind {len(zeilen)}")
+    pruefe(len(zeilen) == n_soll,
+           f"{n_soll} Zeilen ({n_runs} Runs, aus dataset/ abgeleitet)",
+           f"sind {len(zeilen)}")
 
     quellen = [z["source_file"] for z in zeilen]
     dubletten = [q for q, n in collections.Counter(quellen).items() if n > 1]
@@ -62,11 +75,12 @@ def main() -> int:
 
     hashes = [z["sha256"] for z in zeilen]
     gleich = [h for h, n in collections.Counter(hashes).items() if n > 1]
-    pruefe(not gleich, "alle 76 sha256 verschieden", f"{len(gleich)} identische Dateien")
+    pruefe(not gleich, f"alle {n_soll} sha256 verschieden", f"{len(gleich)} identische Dateien")
 
     gruppen = collections.Counter(z["group"] for z in zeilen)
-    pruefe(gruppen == {"baselines": 24, "events": 50, "generalization": 2},
-           "group: baselines 24, events 50, generalization 2", str(dict(gruppen)))
+    pruefe(gruppen == soll_gruppen,
+           f"group-Verteilung wie in dataset/: {dict(sorted(soll_gruppen.items()))}",
+           str(dict(gruppen)))
 
     print("\nEinheitlichkeit des Laufs")
     for spalte in ("capinfos_version", "extracted_at"):
@@ -85,7 +99,7 @@ def main() -> int:
     pruefe(len(oss) == 1, f"ETH0: capture_os einheitlich ({list(oss)[0] if oss else '-'})",
            str(dict(oss)))
     leer = collections.Counter(z["channel"] for z in zeilen if not z["capture_application"])
-    pruefe(dict(leer) == {"ZIGBEE": 38},
+    pruefe(dict(leer) == {"ZIGBEE": n_runs},
            "capture_application nur bei ZIGBEE leer (pcap ohne Optionsblock)", str(dict(leer)))
 
     print("\nKanal-Invarianten")
@@ -98,7 +112,7 @@ def main() -> int:
     }
     for kanal, regeln in erwartet.items():
         rows = [z for z in zeilen if z["channel"] == kanal]
-        pruefe(len(rows) == 38, f"{kanal}: 38 Zeilen", f"sind {len(rows)}")
+        pruefe(len(rows) == n_runs, f"{kanal}: {n_runs} Zeilen", f"sind {len(rows)}")
         for spalte, soll in regeln.items():
             ist = collections.Counter(z[spalte] for z in rows)
             pruefe(set(ist) == {soll}, f"{kanal}: {spalte} ueberall {soll}", str(dict(ist)))
@@ -108,9 +122,11 @@ def main() -> int:
             pruefe(set(ist) == {wert}, f"{kanal}: {spalte} ueberall {wert}", str(dict(ist)))
 
     print("\nOrdnung der Zeitstempel")
+    # Kein fester Sollwert: unsortierte Dateien sind kein Fehler (Stufe 2
+    # sortiert, K1), sie werden nur sichtbar gemacht.
     unsortiert = [z for z in zeilen if str(z["strict_time_order"]).strip().lower() == "false"]
-    pruefe(len(unsortiert) == 5, "5 Dateien mit strict_time_order = False (K1)",
-           f"sind {len(unsortiert)}")
+    print(f"  INFO  {len(unsortiert)} Dateien mit strict_time_order = False "
+          f"(werden in Stufe 2 sortiert, K1)")
     for z in unsortiert:
         print(f"        {z['condition']}/{z['run']}/{z['channel']}")
 

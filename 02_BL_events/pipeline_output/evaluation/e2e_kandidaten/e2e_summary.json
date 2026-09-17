@@ -1,0 +1,115 @@
+{
+  "segmentierung": "kandidaten",
+  "erzeugt": "2026-09-17T13:18:27+00:00",
+  "n_runs": 31,
+  "beobachtung_h": 8.85,
+  "modell": "RandomForest(400, balanced, seed 0), LORO je Run",
+  "zustandswechsel": {
+    "n_events": 212,
+    "n_anker": 214,
+    "match": 211,
+    "verschmolzen": 1,
+    "verpasst": 0,
+    "duplikate": 0,
+    "fehldetektionen": 3,
+    "event_precision": 0.986,
+    "event_recall": 0.995,
+    "event_f1": 0.991,
+    "fehldetektionen_pro_stunde": 0.339,
+    "typ_korrekt_auf_matches": "196/211",
+    "typ_accuracy_auf_matches": 0.929,
+    "typ_macro_f1": 0.928,
+    "entscheidungsverzug_s": {
+      "median": 35.05,
+      "min": 31.82,
+      "max": 43.47
+    },
+    "anker_offset_s": {
+      "median": 0.05,
+      "min": -3.18,
+      "max": 8.47
+    }
+  },
+  "je_klasse": {
+    "motion": {
+      "n_events": 54,
+      "match": 54,
+      "verschmolzen": 0,
+      "verpasst": 0,
+      "typ_precision": 0.981,
+      "typ_recall": 0.981,
+      "typ_f1": 0.981
+    },
+    "shock": {
+      "n_events": 50,
+      "match": 50,
+      "verschmolzen": 0,
+      "verpasst": 0,
+      "typ_precision": 0.917,
+      "typ_recall": 0.88,
+      "typ_f1": 0.898
+    },
+    "window_close": {
+      "n_events": 54,
+      "match": 53,
+      "verschmolzen": 1,
+      "verpasst": 0,
+      "typ_precision": 0.941,
+      "typ_recall": 0.906,
+      "typ_f1": 0.923
+    },
+    "window_open": {
+      "n_events": 54,
+      "match": 54,
+      "verschmolzen": 0,
+      "verpasst": 0,
+      "typ_precision": 0.879,
+      "typ_recall": 0.944,
+      "typ_f1": 0.911
+    }
+  },
+  "nach_abstand_zum_vorherigen_ereignis": {
+    "[0,10)": {
+      "n": 14,
+      "match_quote": 1.0,
+      "match": 14,
+      "verschmolzen": 0,
+      "verpasst": 0
+    },
+    "[10,40)": {
+      "n": 24,
+      "match_quote": 0.958,
+      "match": 23,
+      "verschmolzen": 1,
+      "verpasst": 0
+    },
+    "[40,90)": {
+      "n": 42,
+      "match_quote": 1.0,
+      "match": 42,
+      "verschmolzen": 0,
+      "verpasst": 0
+    },
+    "[90,inf)": {
+      "n": 101,
+      "match_quote": 1.0,
+      "match": 101,
+      "verschmolzen": 0,
+      "verpasst": 0
+    },
+    "erstes": {
+      "n": 31,
+      "match_quote": 1.0,
+      "match": 31,
+      "verschmolzen": 0,
+      "verpasst": 0
+    }
+  },
+  "episoden": {
+    "n": 154,
+    "erkannt": 154,
+    "recall": 1.0,
+    "aktivitaetstyp_korrekt": 147,
+    "aktivitaetstyp_quote": 0.955
+  }
+}

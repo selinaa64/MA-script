@@ -121,3 +121,72 @@ Der Vergleich der beiden Schichten ist selbst ein Ergebnis und trägt die Diskus
 - Und vor allem: **gibt es einen Angriff, den Schicht 2 findet und Schicht 1 nicht?** Wenn ja, ist der Aufwand für das Modell belegt. Wenn nein, ist auch das ein ehrliches und berichtenswertes Ergebnis — nämlich dass in einem so deterministischen System Regeln ausreichen.
 
 Diese letzte Frage ist meiner Meinung nach die stärkste, die dein IDS-Teil stellen kann.
+
+---
+
+# Nachtrag 16.09.2026 — braucht der Betreiber überhaupt Feature-Sets und ein trainiertes Modell?
+
+Die Frage lässt sich seit dem Prototyplauf **mit Zahlen** beantworten statt mit einer Einschätzung. Zwei getrennte Antworten.
+
+## Feature-Sets: ja, aber sie kosten dich nichts mehr
+
+Die Fenster und die Merkmalsmatrix existieren bereits — dieselben 499 Fenster, dieselben Spalten wie beim Angreifer. Der Betreiber braucht daran genau zwei Änderungen:
+
+1. anderes Label: `is_attack` statt `event_class`
+2. andere Normalklasse: Baselines **und** Ereignisruns (siehe unten)
+
+Das ist ein Aufruf von Stufe C, kein zweiter Aufbau. Die Frage „brauche ich Feature-Sets" ist damit praktisch beantwortet: sie sind schon da.
+
+## Trainiertes Modell: **nein, nicht zur Erkennung deiner drei Szenarien**
+
+Alle drei geplanten Angriffe verletzen eine aufzählbare Regel, und die Schwellen haben gemessenen Abstand zum Normalbetrieb:
+
+| Szenario | Regel, die zuerst auslöst | gemessener Normalwert | Schwelle | Abstand |
+|---|---|---|---|---|
+| Meldeausfall | Watchdog je Knoten | max. **7,77 s** über alle 499 Fenster | 30 s | Faktor 3,9 |
+| Gerät verstummt | Watchdog je Knoten | dito | 30 s | Faktor 3,9 |
+| unerwarteter Beitritt | Beacon Request / Association / Transport Key | **null Vorkommen** in 38 Runs | > 0 | absolut |
+
+Dagegen das Einklassenmodell, gemessen, Leave-one-run-out:
+
+| | Fehlalarme | Alarme/Tag |
+|---|---:|---:|
+| Watchdog 30 s | **0** | **0** |
+| Isolation Forest, bestes contamination (0,005) | 1,4 % | **31,0** |
+
+**Die Regel ist kostenlos, parameterfrei und perfekt. Das Modell kostet 31 Alarme am Tag und hat bisher nichts gefunden, was die Regel nicht auch findet.** Das ist kein Zwischenstand, der sich mit mehr Daten dreht — es ist die direkte Folge davon, dass das System ein deterministischer Automat mit Zeitkonstanten auf vier signifikante Stellen ist.
+
+Zur Fairness: die 1,4 % sind auf nur 487 Normalfenstern ohne `B-LONG` gemessen, also pessimistisch. Mit 24 h Baseline wären es rund 2600 Fenster. Aber selbst eine Halbierung landet bei 15 Alarmen am Tag, und brauchbar wird es erst unter 0,1 % ≈ 2 Alarme am Tag.
+
+## Trotzdem bauen — aus einem anderen Grund
+
+RQ4 fragt nicht „baue ein funktionierendes IDS", sondern ob der Betreiber Anomalien erkennen kann. Die stärkste Aussage, die dein IDS-Teil treffen kann, ist:
+
+> In einem derart deterministischen System genügen spezifikationsbasierte Regeln; ein gelerntes Modell findet nichts zusätzlich und erzeugt dabei 31 Fehlalarme am Tag.
+
+Dieser Satz ist **nur zulässig, wenn du das Modell gebaut und gemessen hast.** Ohne Schicht 2 hast du dieselbe Behauptung ohne Beleg — und das ist genau die Stelle, an der im Kolloquium nachgefragt wird. Ein negatives Ergebnis ist ein Ergebnis, aber nur ein gemessenes.
+
+Der Aufwand dafür ist gering, weil Fenster und Merkmale stehen: Schicht 2 ist ein `IsolationForest` auf `B-ALL` und eine Tabelle Fehlalarmrate gegen Alarme pro Tag.
+
+## Ein Szenario fehlt — und es ist das interessanteste
+
+Alle drei geplanten Angriffe sind **aufzählbar**, deshalb gewinnt Schicht 1 per Konstruktion. Das macht den Vergleich schwach: man hat Schicht 2 keine faire Chance gegeben.
+
+Vorschlag für ein viertes Szenario, das Schicht 1 **prinzipiell nicht sehen kann**:
+
+> **Sensor blind gemacht.** Magnet am Türkontakt fixieren bzw. Bewegungsmelder abkleben, dann das Fenster öffnen bzw. durch den Raum gehen.
+
+Der Knoten pollt weiter im 7,49-s-Takt, der Frame-Counter läuft monoton, niemand tritt bei, die Sicherheitsheader stimmen. **Keine einzige Regel wird verletzt** — es fehlt nur das 52-Byte-Frame, das hätte kommen müssen. Das ist der klassische Einbrecherangriff auf eine Alarmanlage und liegt damit genau im Threat Model deiner Arbeit.
+
+Ob Schicht 2 das findet, ist offen und ehrlicherweise fraglich: das Modell müsste die *Abwesenheit* eines erwarteten Ereignisses bemerken, und wie oft ein Fenster normalerweise geöffnet wird, ist keine Systemkonstante, sondern Nutzerverhalten. **Genau deshalb ist es das lehrreichste Szenario.** Findet Schicht 2 es, ist der Modellaufwand belegt. Findet sie es nicht, hast du eine saubere, belegte Grenze der metadatenbasierten Erkennung — und das ist für eine Masterarbeit das bessere Ergebnis als ein weiterer Treffer.
+
+Aufnahmeaufwand: ein Run wie ein normaler Ereignisrun, nur mit Magnet bzw. Klebeband. Etwa 10 Minuten.
+
+## Zusammengefasst
+
+| | brauchen? | warum |
+|---|---|---|
+| Fenster + Merkmalsmatrix | **ja** | existieren bereits, zwei Zeilen Konfiguration |
+| Schicht 1, Regeln | **ja, das ist der Kern** | null Fehlalarme, erklärbar, deckt alle drei geplanten Szenarien |
+| Schicht 2, Einklassenmodell | **ja, aber als Vergleichsmaßstab** | ohne sie ist „Regeln genügen" eine Behauptung statt eines Ergebnisses |
+| Viertes Szenario „Sensor blind" | **empfohlen** | erst damit hat Schicht 2 eine faire Chance, und die Grenze wird messbar |

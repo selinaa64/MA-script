@@ -169,34 +169,43 @@ def evaluate_operator(name: str, rows: list[dict], columns: list[str]) -> list[d
     X_fp = matrix(fp_rows, columns)
     results = []
     for contamination in CONTAMINATIONS:
-        model = IsolationForest(n_estimators=N_TREES, contamination=contamination,
-                                random_state=0).fit(X_train)
-        fp_rate = float((model.predict(X_fp) == -1).mean())
+        # Wie beim Angreifer ueber mehrere Seeds, damit die Streuung des
+        # Verfahrens sichtbar wird (Audit P2-9) - vorher nur random_state=0.
+        fp_rates, event_rates = [], []
+        for seed in SEEDS:
+            model = IsolationForest(n_estimators=N_TREES,
+                                    contamination=contamination,
+                                    random_state=seed).fit(X_train)
+            fp_rates.append(float((model.predict(X_fp) == -1).mean()))
 
-        # Alarmrate auf Ereignisfenstern leave-one-run-out: der jeweilige Run
-        # ist nicht im Training, sonst waere die Zahl beschoenigt.
-        alarms = []
-        for key in sorted({(r["condition"], r["run"]) for r in event_rows}):
-            inner_train = [r for r in train_rows
-                           if (r["condition"], r["run"]) != key]
-            inner_test = [r for r in event_rows
-                          if (r["condition"], r["run"]) == key]
-            m = IsolationForest(n_estimators=N_TREES, contamination=contamination,
-                                random_state=0).fit(matrix(inner_train, columns))
-            alarms.extend((m.predict(matrix(inner_test, columns)) == -1).tolist())
-        event_rate = float(np.mean(alarms)) if alarms else float("nan")
+            # Alarmrate auf Ereignisfenstern leave-one-run-out: der jeweilige
+            # Run ist nicht im Training, sonst waere die Zahl beschoenigt.
+            alarms = []
+            for key in sorted({(r["condition"], r["run"]) for r in event_rows}):
+                inner_train = [r for r in train_rows
+                               if (r["condition"], r["run"]) != key]
+                inner_test = [r for r in event_rows
+                              if (r["condition"], r["run"]) == key]
+                m = IsolationForest(n_estimators=N_TREES,
+                                    contamination=contamination,
+                                    random_state=seed).fit(matrix(inner_train, columns))
+                alarms.extend((m.predict(matrix(inner_test, columns)) == -1).tolist())
+            event_rates.append(float(np.mean(alarms)) if alarms else float("nan"))
 
+        fp_arr = np.array(fp_rates)
+        ev_arr = np.array(event_rates)
         results.append({
             "feature_set": name, "aufgabe": "einklassenmodell",
             "contamination": contamination,
-            "fp_rate": round(fp_rate, 5),
-            "alarme_pro_tag": round(fp_rate * WINDOWS_PER_DAY, 2),
-            "alarm_auf_ereignis": round(event_rate, 4),
+            "fp_rate": round(float(fp_arr.mean()), 5),
+            "fp_rate_std": round(float(fp_arr.std()), 5),
+            "alarme_pro_tag": round(float(fp_arr.mean()) * WINDOWS_PER_DAY, 2),
+            "alarm_auf_ereignis": round(float(ev_arr.mean()), 4),
             "fp_messfenster": len(fp_rows),
             "kleinste_messbare_fp_rate": round(resolution, 5),
         })
-        print(f"   {contamination:>8.3f}{fp_rate * 100:>9.2f}%"
-              f"{fp_rate * WINDOWS_PER_DAY:>13.1f}{event_rate * 100:>20.1f}%")
+        print(f"   {contamination:>8.3f}{fp_arr.mean() * 100:>9.2f}%"
+              f"{fp_arr.mean() * WINDOWS_PER_DAY:>13.1f}{ev_arr.mean() * 100:>20.1f}%")
     return results
 
 
@@ -222,6 +231,13 @@ def main() -> None:
 
     EVALUATION_DIR.mkdir(parents=True, exist_ok=True)
     out = EVALUATION_DIR / f"metrics_{VERSION}.csv"
+
+    # Jede Zeile traegt ihren Erzeugungszeitpunkt. Damit ist beim Mischen
+    # alter und neuer Sets (Teil-Lauf) sichtbar, welche Zeile von welchem
+    # Datenstand stammt (Audit P2-6).
+    erzeugt = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    for r in all_results:
+        r["erzeugt"] = erzeugt
 
     # Frueher gemessene Sets erhalten, wenn nur einzelne neu gerechnet wurden.
     if out.exists():

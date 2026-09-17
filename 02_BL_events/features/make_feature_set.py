@@ -65,7 +65,7 @@ HOLDOUT_CONDITIONS = {"E-W-B-GEN"}
 TRAIN_FRACTION = 2 / 3
 GUARD_WINDOWS = 2
 MAX_NEG_PER_RUN = 400
-LONG_RUN_CONDITIONS = {"B-LONG"}
+LONG_RUN_CONDITIONS = {"B-LONG", "B-LONG-A"}
 
 
 def columns_of(header: list[str], *prefixes: str) -> list[str]:

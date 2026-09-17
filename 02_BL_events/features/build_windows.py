@@ -75,13 +75,19 @@ def config_of(condition: str) -> str:
 
     B-LONG, B-SESSION und E-COMBI wurden in Config B aufgenommen
     (App zu, API-Client an); ihr Name traegt den Buchstaben nicht.
+
+    Unbekannte Namen sind ein Fehler (Audit P3-3): frueher fiel alles
+    Unbekannte still auf "B" - ein Tippfehler im Bedingungsnamen haette
+    Fenster der falschen Config zugeordnet, ohne aufzufallen.
     """
     if condition in ("B-LONG", "B-SESSION", "E-COMBI"):
         return "B"
     if condition.endswith("-GEN"):
         condition = condition[:-4]
     last = condition.split("-")[-1]
-    return last if last in ("A", "B", "C", "D") else "B"
+    if last not in ("A", "B", "C", "D"):
+        raise ValueError(f"Unbekannte Bedingung, Config nicht ableitbar: {condition!r}")
+    return last
 
 
 def positive_windows(run_index: dict, events: list[dict]) -> tuple[list[dict], list[str]]:

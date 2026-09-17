@@ -2,8 +2,12 @@
 
 """Erfasst Metadaten aller PCAP/PCAPNG-Dateien des Datensatzes.
 
-Neue Capture-Dateien werden an capture_meta.csv angehängt.
-Bereits erfasste Dateien werden übersprungen.
+capture_meta.csv wird bei jedem Lauf VOLLSTÄNDIG NEU geschrieben.
+
+Früher wurde angehängt (mit auskommentierter Überspring-Logik), wodurch ein
+zweiter Lauf alle Zeilen verdoppelte und die Datei vorher von Hand gelöscht
+werden musste (Audit P2-1). Neu schreiben ist bei 90 Dateien billig und
+macht den Schritt idempotent.
 """
 
 from __future__ import annotations
@@ -99,28 +103,6 @@ def read_meta(pcap: Path) -> dict:
 # Main
 # ---------------------------------------------------------------------------
 
-def load_existing() -> set[str]:
-    """Lädt alle bereits in capture_meta.csv vorhandenen Dateien."""
-
-    if not CAPTURE_META_CSV.exists():
-        return set()
-
-    with CAPTURE_META_CSV.open(
-        "r",
-        newline="",
-        encoding="utf-8",
-    ) as f:
-
-        return {
-            row["source_file"]
-            for row in csv.DictReader(f)
-        }
-
-
-# ---------------------------------------------------------------------------
-# Main
-# ---------------------------------------------------------------------------
-
 def main() -> None:
 
     # Konfiguration prüfen
@@ -128,8 +110,6 @@ def main() -> None:
 
     # Ausgabeordner erzeugen
     ensure_dirs()
-
-    existing = load_existing()
 
     # Alle .pcap und .pcapng finden.
     # Der tatsächliche interne Dateityp wird von capinfos erkannt.
@@ -142,10 +122,9 @@ def main() -> None:
         )
     )
 
-    csv_exists = CAPTURE_META_CSV.exists()
-
+    # Immer komplett neu schreiben: idempotent, keine Dubletten möglich.
     with CAPTURE_META_CSV.open(
-        "a",
+        "w",
         newline="",
         encoding="utf-8",
     ) as f:
@@ -154,9 +133,7 @@ def main() -> None:
             f,
             fieldnames=COLUMNS,
         )
-
-        if not csv_exists:
-            writer.writeheader()
+        writer.writeheader()
 
         for pcap in captures:
 
@@ -166,21 +143,15 @@ def main() -> None:
                 .as_posix()
             )
 
-            # # Bereits vorhanden
-            # if source_file in existing:
-            #     print(f"[SKIP] {source_file}")
-            #     continue
-
-            # Neue Aufnahme
             row = identify_capture(pcap)
             row.update(read_meta(pcap))
             row.update(capinfos_version=CAPINFOS_VERSION)
             row.update(extracted_at=EXTRACTED_AT)
             writer.writerow(row)
 
-            existing.add(source_file)
-
             print(f"[ADD]  {source_file}")
+
+    print(f"\n{len(captures)} Dateien -> {CAPTURE_META_CSV}")
 
 
 if __name__ == "__main__":

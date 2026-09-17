@@ -27,33 +27,19 @@ from __future__ import annotations
 
 import collections
 import csv
-import statistics
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.configs import (PREPARED_ZIGBEE_DIR, PREPARED_ETH_DIR,
                            FEATURES_DIR, ensure_dirs)
+# Die Zigbee-Merkmalsberechnung liegt seit dem Audit-Refactoring zentral in
+# features/zigbee_merkmale.py und wird von build_features, anker_validierung
+# und online_klassifikator gemeinsam benutzt (eine Implementierung, eine
+# Spaltenreihenfolge).
+from features.zigbee_merkmale import feat_common, feat_zigbee
 
 NS = 1_000_000_000
-
-# Abstand, ab dem zwei Pakete zu verschiedenen Bloecken gehoeren.
-# 2 s liegt deutlich unter dem kuerzesten Hintergrundtakt (7,49 s Polling)
-# und deutlich ueber der Dauer eines Bursts.
-BURST_GAP_S = 2.0
-
-# Rahmenlaenge der Sensormeldung auf dem Zigbee-Kanal.
-#
-# ACHTUNG, K56: dieser Wert ist KEINE reine Ereignissignatur. Der Knoten mit
-# Kontakt- und Erschuetterungsdienst sendet alle 7201,35 s +- 0,02 s einen
-# 52-B-Statusbericht, in 24 h also zwoelfmal ohne jedes Ereignis. Die kurzen
-# Baselines (je 14,8 min) konnten das nicht finden. Fuer die Merkmalsbildung
-# ist das unkritisch - die Spalten zaehlen, was da ist - aber eine
-# Detektionsregel auf dieser Laenge hat 12 Fehlalarme pro Tag.
-EVENT_FRAME_LEN = 52
-
-# Laengen, die als eigene Spalte gezaehlt werden.
-ZIGBEE_LENGTHS = (43, 45, 49, 52)
 
 # Teilfenster fuer das zeitaufgeloeste Profil (Peek-a-Boo, Smart Home is No
 # Castle). Auf eth0 gemessen +0,140 MacroF1 bei der Detektion, auf Zigbee
@@ -75,37 +61,15 @@ META_COLUMNS = [
 # HILFSFUNKTIONEN
 # =============================================================================
 
-def stats(values: list[float]) -> tuple[float, float, float, float]:
-    """Mittel, Median, Maximum, Standardabweichung. Leere Liste -> Nullen."""
-    if not values:
-        return (0.0, 0.0, 0.0, 0.0)
-    return (
-        sum(values) / len(values),
-        statistics.median(values),
-        max(values),
-        statistics.pstdev(values) if len(values) > 1 else 0.0,
-    )
-
-
-def bursts(timestamps: list[float]) -> tuple[list[int], list[float]]:
-    """Blockgroessen und Blockabstaende bei Luecke > BURST_GAP_S."""
-    if not timestamps:
-        return [], []
-    groups, current = [], [timestamps[0]]
-    for a, b in zip(timestamps, timestamps[1:]):
-        if b - a > BURST_GAP_S:
-            groups.append(current)
-            current = [b]
-        else:
-            current.append(b)
-    groups.append(current)
-    starts = [g[0] for g in groups]
-    gaps = [b - a for a, b in zip(starts, starts[1:])]
-    return [len(g) for g in groups], gaps
-
-
 def is_public_ip(ip: str) -> bool:
-    """Oeffentliche Adresse nach RFC1918 - kein festes Testbed-Subnetz."""
+    """Oeffentliche Adresse nach RFC1918 - kein festes Testbed-Subnetz.
+
+    Bewusst unveraendert gelassen (Audit P3-1): Multicast/Broadcast/
+    Link-Local (224.x, 255.x, 169.254.x) und CGNAT 100.64/10 zaehlen hier
+    als "oeffentlich". Eine Korrektur wuerde die eth-Merkmale und damit
+    window_features.csv veraendern; sie ist fuer einen kuenftigen
+    Neuberechnungslauf vorgemerkt, nicht fuer einen stillen Patch.
+    """
     if not ip:
         return False
     if ip.startswith("10.") or ip.startswith("192.168."):
@@ -121,36 +85,6 @@ def is_public_ip(ip: str) -> bool:
 # =============================================================================
 # MERKMALE
 # =============================================================================
-
-def feat_common(prefix: str, packets: list[dict], duration: float) -> dict:
-    """Volumen, Paketgroesse, Zwischenankunftszeit, Bloecke. Beide Kanaele."""
-    f: dict[str, float] = {}
-    ts = [float(r["frame_time_epoch"]) for r in packets]
-    lengths = [int(r["frame_len"]) for r in packets]
-    n = len(packets)
-
-    f[prefix + "n"] = n
-    f[prefix + "bytes"] = sum(lengths)
-    f[prefix + "rate"] = n / duration
-    f[prefix + "byterate"] = sum(lengths) / duration
-    f[prefix + "len_mean"] = (sum(lengths) / n) if n else 0.0
-    f[prefix + "len_max"] = max(lengths) if lengths else 0
-
-    iat = [b - a for a, b in zip(ts, ts[1:])]
-    mean, median, maximum, stdev = stats(iat)
-    f[prefix + "iat_mean"] = mean
-    f[prefix + "iat_med"] = median
-    f[prefix + "iat_max"] = maximum
-    f[prefix + "iat_std"] = stdev
-
-    sizes, gaps = bursts(ts)
-    f[prefix + "burst_n"] = len(sizes)
-    f[prefix + "burst_size_mean"] = (sum(sizes) / len(sizes)) if sizes else 0.0
-    f[prefix + "burst_size_max"] = max(sizes) if sizes else 0
-    f[prefix + "burst_gap_min"] = min(gaps) if gaps else 0.0
-    f[prefix + "burst_gap_max"] = max(gaps) if gaps else 0.0
-    return f
-
 
 def feat_subwindows(prefix: str, packets: list[dict],
                     start_s: float, end_s: float, k: int = N_SUBWINDOWS) -> dict:
@@ -171,67 +105,7 @@ def feat_subwindows(prefix: str, packets: list[dict],
     return f
 
 
-def feat_zigbee(packets: list[dict], duration: float) -> dict:
-    f = feat_common("zb_", packets, duration)
-
-    # --- Senderstruktur, adressunabhaengig -------------------------------
-    senders = collections.Counter(r["wpan_src16"] for r in packets if r["wpan_src16"])
-    f["zbREL_n_sender"] = len(senders)
-    f["zbREL_top_sender_n"] = senders.most_common(1)[0][1] if senders else 0
-
-    # "Der Knoten, der den Ereignisframe geschickt hat" statt einer festen
-    # Kurzadresse. zbREL_evsrc_iat_med misst dessen Pollrate (15,01 s beim
-    # Bewegungsmelder, 7,49 s beim Kontakt) - eine Firmwareeigenschaft und
-    # damit auf ein baugleiches System uebertragbar.
-    event_src = next(
-        (r["wpan_src16"] for r in packets if int(r["frame_len"]) == EVENT_FRAME_LEN),
-        None,
-    )
-    src_packets = [r for r in packets if r["wpan_src16"] == event_src] if event_src else []
-    f["zbREL_evsrc_n"] = len(src_packets)
-    f["zbREL_evsrc_share"] = len(src_packets) / max(len(packets), 1)
-    src_ts = sorted(float(r["frame_time_epoch"]) for r in src_packets)
-    src_iat = [b - a for a, b in zip(src_ts, src_ts[1:])]
-    f["zbREL_evsrc_iat_med"] = statistics.median(src_iat) if src_iat else -1.0
-    f["zbREL_evsrc_iat_max"] = max(src_iat) if src_iat else -1.0
-
-    # --- Rahmentypen ------------------------------------------------------
-    types = collections.Counter(r["wpan_frame_type"] for r in packets if r["wpan_frame_type"])
-    n = max(len(packets), 1)
-    f["zb_share_ack"] = types.get("0x0002", 0) / n
-    f["zb_share_cmd"] = types.get("0x0003", 0) / n
-    f["zb_share_data"] = types.get("0x0001", 0) / n
-    f["zb_sec_frames"] = sum(1 for r in packets if r["zbee_sec_counter"])
-
-    # --- Laengenhistogramm ------------------------------------------------
-    lengths = collections.Counter(int(r["frame_len"]) for r in packets)
-    for length in ZIGBEE_LENGTHS:
-        f[f"zbLEN_len{length}"] = lengths.get(length, 0)
-
-    # --- Ereignisrelative Zeitstruktur ------------------------------------
-    # Traegt die Klassifikation: ohne diese Familie 0,723 MacroF1, mit ihr
-    # 0,900. zbEV_d1 ist das wichtigste Einzelmerkmal ueberhaupt - sein
-    # Median je Klasse sind die Zeitkonstanten der Geraete:
-    #   window_open 1,74 s | window_close 4,69 s | motion 3,82 s | shock 30,01 s
-    event_ts = sorted(
-        float(r["frame_time_epoch"]) for r in packets
-        if int(r["frame_len"]) == EVENT_FRAME_LEN
-    )
-    t0 = min((float(r["frame_time_epoch"]) for r in packets), default=0.0)
-    rel = [t - t0 for t in event_ts]
-    f["zbEV_n"] = len(rel)
-    for i in range(3):
-        f[f"zbEV_t{i + 1}"] = rel[i] if len(rel) > i else -1.0
-    deltas = [b - a for a, b in zip(rel, rel[1:])]
-    for i in range(2):
-        f[f"zbEV_d{i + 1}"] = deltas[i] if len(deltas) > i else -1.0
-    f["zbEV_d_min"] = min(deltas) if deltas else -1.0
-    f["zbEV_d_max"] = max(deltas) if deltas else -1.0
-    # Bewegungsmelderpaar 3,78-3,89 s und induzierte Erschuetterung 1,25-3,25 s
-    f["zbEV_paar_1_5s"] = sum(1 for d in deltas if 1.0 <= d <= 5.0)
-    # Rueckstellung des Erschuetterungssensors, Haltezeit 30,0 s
-    f["zbEV_restore_30s"] = sum(1 for d in deltas if 28.0 <= d <= 36.0)
-    return f
+# feat_zigbee kommt aus features/zigbee_merkmale.py (kanonische Implementierung).
 
 
 def feat_eth(packets: list[dict], duration: float) -> dict:

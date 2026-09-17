@@ -1,0 +1,10 @@
+# Exakte Versionen des Auswertungsrechners (Stand 17.09.2026).
+# RandomForest-/IsolationForest-Ergebnisse sind bei festem Seed nur mit
+# derselben scikit-learn-Version bitgenau reproduzierbar.
+# Python 3.12.9
+numpy==2.4.0
+pandas==3.0.2
+scikit-learn==1.9.0
+joblib==1.5.3
+# Aufnahme-/Extraktionswerkzeuge (nicht ueber pip):
+#   tshark / capinfos aus Wireshark 4.4.15

@@ -222,33 +222,6 @@ def build() -> list[dict]:
     for e in labels:
         labels_per_run[(e["condition"], e["run"])].append(e)
 
-
-    
-    ## SELINA: 
-    print("\n=== 0. Test: Ausgabe der Meldungen für E-COMBI run01 ===\n")
-    print("API ")
-
-    tests=['E-COMBI', 'E-M-B', 'E-S-B', 'E-W-B']
-    for t in tests: 
-        print(f"\n--- {t} ---")
-        blub = api_per_run[(t, 'run01')]
-        for b in blub: 
-            test =b['state_value']
-            if test:  
-                print(b['service'], b['state_value'])
-    print("\nLabels ")
-    
-    tests=['E-COMBI', 'E-M-B', 'E-S-B', 'E-W-B']
-    for t in tests: 
-        print(f"\n--- {t} ---")
-        blub = labels_per_run[(t, 'run01')]
-        for b in blub: 
-            test =b['action']
-            if test:  
-                print( b['action'])
-
-
-
     zeilen = []
     for key in sorted(api_per_run):
         reports = sorted(api_per_run[key], key=lambda a: int(a["received_epoch_ns"]))

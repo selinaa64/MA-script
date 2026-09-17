@@ -68,12 +68,6 @@ def build_cmd(pcap: Path, fields: list, channel: str) -> list[str]:
     return cmd
 
 
-pcap = DATASET_ROOT / "baselines/B-A/run01/B-A_run01_ETH0.pcap"
-out = subprocess.run(build_cmd(pcap, ETH0_FIELDS, "ETH0"),
-                     capture_output=True, text=True, check=True)
-print(out.stdout.splitlines()[0])
-print("Zeilen:", len(out.stdout.splitlines()))
-
 PROVENANCE = ["group", "condition", "run", "channel", "source_file"]
 
 
@@ -147,7 +141,11 @@ def main() -> int:
     manifest = []      # eine Zeile je tatsächlich extrahierter Datei
     failures = []      # Dateien mit abweichender Zeilenzahl
 
-    for pcap in sorted(DATASET_ROOT.glob("*/*/*/*.pcap")):
+    # Beide Endungen, damit Stufe 0 und Stufe 1 dieselbe Dateimenge sehen
+    # (extract_metadata.py akzeptiert .pcap UND .pcapng; Audit P2-3).
+    captures = sorted(list(DATASET_ROOT.glob("*/*/*/*.pcap"))
+                      + list(DATASET_ROOT.glob("*/*/*/*.pcapng")))
+    for pcap in captures:
         provenance = identify_capture(pcap)
         fields = ETH0_FIELDS if provenance["channel"] == "ETH0" else ZIGBEE_FIELDS
         out_csv = output_path(pcap, provenance)

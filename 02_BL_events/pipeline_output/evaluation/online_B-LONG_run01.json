@@ -1,0 +1,15 @@
+{
+  "quelle": "pipeline_output/prepared/zigbee/B-LONG/run01/B-LONG_run01_ZIGBEE.csv",
+  "modell": "event_classifier_A-ZB.joblib",
+  "n_frames": 56116,
+  "n_anker": 12,
+  "n_status_gefiltert": 11,
+  "n_klassifiziert": 1,
+  "vorhersagen": [
+    {
+      "epoch": 1787114047.954711,
+      "klasse": "shock"
+    }
+  ],
+  "erzeugt": "2026-09-17T10:43:46+00:00"
+}

@@ -1,0 +1,43 @@
+{
+  "quelle": "pipeline_output/prepared/zigbee/E-W-B-GEN/run01/E-W-B-GEN_run01_ZIGBEE.csv",
+  "modell": "event_classifier_A-ZB.joblib",
+  "n_frames": 1138,
+  "n_anker": 6,
+  "n_status_gefiltert": 0,
+  "n_klassifiziert": 6,
+  "vorhersagen": [
+    {
+      "epoch": 1789469939.548773,
+      "klasse": "window_open"
+    },
+    {
+      "epoch": 1789470025.342774,
+      "klasse": "window_open"
+    },
+    {
+      "epoch": 1789470264.086196,
+      "klasse": "window_open"
+    },
+    {
+      "epoch": 1789470381.438092,
+      "klasse": "shock"
+    },
+    {
+      "epoch": 1789470476.020596,
+      "klasse": "window_close"
+    },
+    {
+      "epoch": 1789470663.125992,
+      "klasse": "window_open"
+    }
+  ],
+  "erzeugt": "2026-09-17T10:43:34+00:00",
+  "auswertung": {
+    "n_anker": 6,
+    "n_auf_ereignis": 6,
+    "n_fehldetektion": 0,
+    "n_wahre_ereignisse": 10,
+    "n_erfasst": 8,
+    "n_typ_korrekt": 5
+  }
+}

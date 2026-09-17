@@ -9,6 +9,7 @@ B-C,run01,True,False,0,0,0,0,0,0,0,0,0,
 B-D,run01,True,True,0,0,0,0,0,0,0,0,0,
 B-D,run02,True,True,0,0,0,0,0,0,0,0,0,
 B-LONG,run01,True,True,0,0,0,0,0,0,0,0,0,
+B-LONG-A,run01,True,False,0,0,0,0,0,0,0,0,0,
 B-SESSION,run01,True,True,0,2,0,0,0,0,1,1,0,59.248
 B-SESSION,run02,True,True,0,2,0,0,0,0,1,1,0,63.848
 E-COMBI,run01,True,True,12,0,4,4,4,0,0,0,0,53.301

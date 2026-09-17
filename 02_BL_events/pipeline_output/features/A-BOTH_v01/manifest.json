@@ -1,7 +1,7 @@
 {
   "feature_set": "A-BOTH",
   "version": "v01",
-  "erzeugt": "2026-09-16T14:56:02+00:00",
+  "erzeugt": "2026-09-17T06:54:57+00:00",
   "beschreibung": "Angreifer, beide Kanaele, nur A/C",
   "labelraum": "event_class",
   "fenster": {
@@ -18,13 +18,14 @@
   "holdout_ausgeschlossen": [
     "E-W-B-GEN"
   ],
-  "n_fenster": 146,
+  "n_fenster": 904,
   "n_ereignisfenster": 80,
-  "n_freie_fenster": 66,
+  "n_freie_fenster": 824,
   "runs": [
     "B-A/run01",
     "B-A/run02",
     "B-C/run01",
+    "B-LONG-A/run01",
     "E-M-A/run01",
     "E-M-A/run02",
     "E-M-C/run01",
@@ -135,6 +136,11 @@
         "gesamt": 22,
         "training": 22,
         "fehlalarmmessung": 0
+      },
+      "B-LONG-A/run01": {
+        "gesamt": 1079,
+        "training": 400,
+        "fehlalarmmessung": 358
       }
     }
   },

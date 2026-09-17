@@ -1,7 +1,7 @@
 {
   "feature_set": "A-ZB",
   "version": "v01",
-  "erzeugt": "2026-09-16T14:56:02+00:00",
+  "erzeugt": "2026-09-17T06:54:57+00:00",
   "beschreibung": "Angreifer, Zigbee, alle Configs (Invarianzannahme)",
   "labelraum": "event_class",
   "fenster": {
@@ -15,9 +15,9 @@
   "holdout_ausgeschlossen": [
     "E-W-B-GEN"
   ],
-  "n_fenster": 1645,
+  "n_fenster": 2403,
   "n_ereignisfenster": 212,
-  "n_freie_fenster": 1433,
+  "n_freie_fenster": 2191,
   "runs": [
     "B-A/run01",
     "B-A/run02",
@@ -28,6 +28,7 @@
     "B-C/run01",
     "B-D/run01",
     "B-D/run02",
+    "B-LONG-A/run01",
     "B-LONG/run01",
     "B-SESSION/run01",
     "B-SESSION/run02",
@@ -159,6 +160,11 @@
         "gesamt": 2159,
         "training": 400,
         "fehlalarmmessung": 718
+      },
+      "B-LONG-A/run01": {
+        "gesamt": 1079,
+        "training": 400,
+        "fehlalarmmessung": 358
       },
       "B-SESSION/run01": {
         "gesamt": 22,

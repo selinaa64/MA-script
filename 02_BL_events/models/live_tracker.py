@@ -37,7 +37,7 @@ EINGABEN:
 LIVE-QUELLE AUF DEM RASPBERRY (ein Leser am Sniffer, Strom verzweigt):
 
     dumpcap -i nrf802154 -w - \
-      | tee /home/pi/capture/LIVE_ZIGBEE.pcap \
+      | tee /home/raspi/capture/LIVE_ZIGBEE.pcap \
       | tshark -i - -l -T fields -E separator=, \
           -e frame.time_epoch -e frame.len -e wpan.src16 \
           -e wpan.frame_type -e zbee.sec.counter
@@ -69,7 +69,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.configs import MODELS_DIR
 from features.zigbee_merkmale import EVENT_FRAME_LEN, A_ZB_SPALTEN, merkmalsvektor
 from models.online_klassifikator import (MERGE_KURZ_S, RESTORE_LO_S,
-                                         RESTORE_HI_S, ist_status, PRE, POST)
+                                         RESTORE_HI_S, RETRANS_S,
+                                         ist_status, PRE, POST)
 
 FELDER = ["frame_time_epoch", "frame_len", "wpan_src16",
           "wpan_frame_type", "zbee_sec_counter"]
@@ -86,9 +87,18 @@ class KandidatenStrom:
     def __init__(self) -> None:
         self.kandidat: dict[str, dict] = {}
         self.onsets: dict[str, list[float]] = {}
+        self.zuletzt: dict[tuple[str, str], float] = {}
 
-    def frame(self, t: float, node: str) -> bool:
+    def frame(self, t: float, node: str, counter: str = "") -> bool:
         """True, wenn dieser 52-B-Frame ein neuer Ereigniskandidat ist."""
+        # K29-Dedup (freeze v2): identischer (Knoten, Sicherheitszaehler)
+        # kurz hintereinander = MAC-Retransmission, kein Ereignis.
+        if counter:
+            schluessel = (node, str(counter))
+            if (schluessel in self.zuletzt
+                    and t - self.zuletzt[schluessel] <= RETRANS_S):
+                return False
+            self.zuletzt[schluessel] = t
         self.onsets[node] = [o for o in self.onsets.get(node, [])
                              if t - o <= RESTORE_HI_S]
         c = self.kandidat.get(node)
@@ -164,7 +174,8 @@ class LiveTracker:
 
         if int(r["frame_len"]) != EVENT_FRAME_LEN:
             return
-        if not self.segment.frame(t, r.get("wpan_src16") or ""):
+        if not self.segment.frame(t, r.get("wpan_src16") or "",
+                                  r.get("zbee_sec_counter") or ""):
             return
         status = ist_status(t, self.anker_hist)
         self.anker_hist.append(t)

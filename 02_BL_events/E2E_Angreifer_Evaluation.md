@@ -146,6 +146,34 @@ Entscheidungsverzug (fensterbedingt). Die verbleibende prinzipielle Grenze
 der Metadatensicht ist auf einen einzigen, physikalisch begründbaren
 Ambiguitätsfall eingegrenzt (Zustandswechsel im Rückstellband).
 
+## Live-Befund 18.09.: Retransmission-Geist und K29-Dedup (freeze v2)
+
+Ein erster Live-Lauf am Testbed (ohne Ground-Truth-Protokoll, zählt als
+Entwicklungs-Beobachtung) fand nach zwei Minuten eine Fehlerklasse, die in
+allen 45 Aufnahmen nie aufgetreten war: Eine **MAC-Retransmission der
+Rückstellung** (identischer Sicherheitszähler 50303, 13 ms Abstand) traf das
+bereits konsumierte Rückstellband und wurde zum Geister-Kandidaten
+(fälschlich „window_open"). Per pcap-Analyse eindeutig belegt.
+
+**Fix:** Die in der Pipeline dokumentierte K29-Regel (identischer
+(Knoten, Sicherheitszähler) im ms-/Sekundenabstand = Wiederholung desselben
+Frames) wird jetzt auch im Erkennungspfad angewendet — Dedup vor der
+Segmentierung in `finde_anker_kandidaten` und im Live-Tracker (`RETRANS_S =
+5 s`). Der Zähler steht unverschlüsselt im MAC-/Aux-Header, reine Metadaten.
+
+**Wirkung:** Replay der Live-Session → Geist verschwunden, exakt 4 Kandidaten
+für 4 reale Ereignisse. Die komplette E2E-Evaluation wurde identisch
+wiederholt: **alle Kennzahlen unverändert** (P 0,986 / R 0,995 / F1 0,991,
+gleiche 3 Fehldetektionen) — erwartungsgemäß, da der Fall in den Aufnahmen
+nicht vorkommt. Abgesichert durch neuen Testfall (Retransmission der
+Rückstellung) und den Strom↔Batch-Äquivalenztest.
+
+Aus derselben Live-Session dokumentiert: Bei sehr dichten realen Folgen
+(Fensteraktion, 34 s später Bewegung) kann die Typaussage des früheren
+Ereignisses kippen, wenn die Frames des späteren in sein Fenster fallen
+(Fensteraktion als „motion" gelesen) — Detektion und Zeitpunkt blieben
+korrekt. Das ist die bekannte Dichte-Grenze, jetzt mit Live-Beleg.
+
 ## Holdout-Hygiene
 
 Der GEN-Run wurde weder für die Baseline-Auswertung noch für den Entwurf der

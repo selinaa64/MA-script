@@ -218,14 +218,22 @@ def test_kandidaten_segmentierung_zeitmuster():
     onl = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(onl)
 
-    def fr(t, node="0x748c", laenge=52):
+    def fr(t, node="0x748c", laenge=52, ctr=""):
         return {"frame_time_epoch": str(t), "frame_len": str(laenge),
-                "wpan_src16": node}
+                "wpan_src16": node, "zbee_sec_counter": ctr}
 
     # Fenster Hold 5 s: open(0) + induziert(2) + close(5) + restore(32)
     frames = [fr(0), fr(2), fr(5), fr(32)]
     assert onl.finde_anker_kandidaten(frames) == [0.0, 5.0], \
         "Hold 5 s: erwartet Anker fuer open UND close"
+
+    # K29-Dedup (Live-Befund 18.09.): Rueckstellung doppelt gesendet
+    # (identischer Zaehler, 13 ms) - die Wiederholung darf KEIN neuer
+    # Kandidat werden, obwohl das Rueckstellband schon konsumiert ist.
+    frames = [fr(0, ctr="1"), fr(2.5, ctr="2"),
+              fr(32.5, ctr="3"), fr(32.513, ctr="3")]
+    assert onl.finde_anker_kandidaten(frames) == [0.0], \
+        "Retransmission der Rueckstellung erzeugt Geister-Kandidaten"
 
     # Fenster Hold 40 s: open(0)+ind(2)+restore(32)+close(40)+ind(42)+restore(72)
     frames = [fr(0), fr(2), fr(32), fr(40), fr(42), fr(72)]
@@ -264,16 +272,20 @@ def test_live_tracker_strom_gleich_batch():
         s = lt.KandidatenStrom()
         return [float(r["frame_time_epoch"]) for r in frames
                 if int(r["frame_len"]) == 52
-                and s.frame(float(r["frame_time_epoch"]), r.get("wpan_src16") or "")]
+                and s.frame(float(r["frame_time_epoch"]),
+                            r.get("wpan_src16") or "",
+                            r.get("zbee_sec_counter") or "")]
 
     # synthetisch: die Muster aus test_kandidaten_segmentierung_zeitmuster
-    def fr(t, node="0x748c", laenge=52):
+    def fr(t, node="0x748c", laenge=52, ctr=""):
         return {"frame_time_epoch": str(t), "frame_len": str(laenge),
-                "wpan_src16": node}
+                "wpan_src16": node, "zbee_sec_counter": ctr}
     for frames in ([fr(0), fr(2), fr(5), fr(32)],
                    [fr(0), fr(2), fr(32), fr(40), fr(42), fr(72)],
                    [fr(0), fr(30), fr(60), fr(90), fr(120), fr(150)],
-                   [fr(0, "0x7995"), fr(3.8, "0x7995"), fr(10), fr(220, "0x7995")]):
+                   [fr(0, "0x7995"), fr(3.8, "0x7995"), fr(10), fr(220, "0x7995")],
+                   [fr(0, ctr="1"), fr(2.5, ctr="2"),
+                    fr(32.5, ctr="3"), fr(32.513, ctr="3")]):
         assert strom_anker(frames) == onl.finde_anker_kandidaten(frames)
 
     # echte Aufnahmen (Entwicklungs-Runs)

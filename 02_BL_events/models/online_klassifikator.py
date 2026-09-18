@@ -132,20 +132,40 @@ def finde_anker(frames: list[dict]) -> list[float]:
 # Prinzipbedingtes Restrisiko ohne Entschluesselung: ein echtes Ereignis
 # desselben Knotens exakt 28-38,5 s nach einem Onset kann als Rueckstellung
 # verschluckt werden.
+#
+# RETRANSMISSIONS (Live-Befund 18.09., freeze-angreifer-v2): Eine MAC-
+# Retransmission traegt denselben Sicherheitszaehler wie das Original und
+# folgt im ms-Abstand (K29, wie in build_prepared_packets dokumentiert).
+# Trifft die Wiederholung ein bereits konsumiertes Rueckstellband, wurde sie
+# frueher zum Geister-Kandidaten (beobachtet im Live-Betrieb: Rueckstellung
+# doppelt gesendet -> falsches "window_open"). Deshalb wird vor der
+# Segmentierung dedupliziert: identischer (Knoten, Zaehler) innerhalb von
+# RETRANS_S ist eine Wiederholung, kein Ereignis. Der Zaehler steht
+# unverschluesselt im Header - reine Metadaten.
 
 MERGE_KURZ_S = 4.5
 RESTORE_LO_S, RESTORE_HI_S = 28.0, 38.5
+RETRANS_S = 5.0
 
 
 def finde_anker_kandidaten(frames: list[dict]) -> list[float]:
     anchors: list[float] = []
     kandidat: dict[str, dict] = {}      # Knoten -> {"start": t}
     onsets: dict[str, list[float]] = {}  # Knoten -> offene Rueckstell-Onsets
+    zuletzt: dict[tuple[str, str], float] = {}  # (Knoten, Zaehler) -> Zeit
     for r in frames:
         if int(r["frame_len"]) != EVENT_FRAME_LEN:
             continue
         t = float(r["frame_time_epoch"])
         n = r.get("wpan_src16", "") or ""
+        # K29: identischer Sicherheitszaehler kurz hintereinander = MAC-
+        # Retransmission desselben Frames -> fuer die Segmentierung ignorieren.
+        ctr = str(r.get("zbee_sec_counter", "") or "")
+        if ctr:
+            schluessel = (n, ctr)
+            if schluessel in zuletzt and t - zuletzt[schluessel] <= RETRANS_S:
+                continue
+            zuletzt[schluessel] = t
         # abgelaufene Onsets vergessen
         onsets[n] = [o for o in onsets.get(n, []) if t - o <= RESTORE_HI_S]
 

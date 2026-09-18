@@ -1,6 +1,6 @@
 {
   "segmentierung": "kandidaten",
-  "erzeugt": "2026-09-17T13:18:27+00:00",
+  "erzeugt": "2026-09-18T11:29:41+00:00",
   "n_runs": 31,
   "beobachtung_h": 8.85,
   "modell": "RandomForest(400, balanced, seed 0), LORO je Run",

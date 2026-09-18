@@ -50,12 +50,15 @@ ssh pi@192.168.4.1 "dumpcap -i nrf802154 -w - | tee /home/pi/capture/LIVE_ZIGBEE
 Die Strom-Segmentierung ist per Test gegen die Batch-Funktion abgesichert
 (`test_live_tracker_strom_gleich_batch`).
 
-## Eingefrorener Stand (18.09.2026, Git-Tag `freeze-angreifer-v1`)
+## Eingefrorener Stand (18.09.2026, Git-Tag `freeze-angreifer-v2`)
 
-Live-Tool-Standard ist die kandidatenbasierte Segmentierung
-(`online_klassifikator.py`; `--segmentierung baseline40` nur für Vergleiche).
-Modell, Merkmale und Schwellen sind ab diesem Tag fixiert; der finale
-End-to-End-Test erfolgt auf einer neuen, nie gesehenen Aufnahme.
+Live-Tool-Standard ist die kandidatenbasierte Segmentierung inkl.
+K29-Retransmission-Dedup (`online_klassifikator.py`; `--segmentierung
+baseline40` nur für Vergleiche). v2 ersetzt v1 nach einem Live-Befund
+(Geister-Kandidat durch doppelt gesendete Rückstellung, siehe
+`E2E_Angreifer_Evaluation.md`); E2E-Kennzahlen unverändert. Modell, Merkmale
+und Schwellen sind fixiert; der finale End-to-End-Test erfolgt auf einer
+neuen, nie gesehenen Aufnahme.
 
 ## Grundsätze
 

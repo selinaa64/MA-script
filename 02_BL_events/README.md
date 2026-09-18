@@ -35,6 +35,13 @@ python check_capture_meta.py                  # QC Stufe 0
 python tests/test_invarianten.py              # Invariantentests (auch: pytest tests/)
 ```
 
+## Eingefrorener Stand (18.09.2026, Git-Tag `freeze-angreifer-v1`)
+
+Live-Tool-Standard ist die kandidatenbasierte Segmentierung
+(`online_klassifikator.py`; `--segmentierung baseline40` nur für Vergleiche).
+Modell, Merkmale und Schwellen sind ab diesem Tag fixiert; der finale
+End-to-End-Test erfolgt auf einer neuen, nie gesehenen Aufnahme.
+
 ## Grundsätze
 
 - **Merkmalsberechnung nur in `features/zigbee_merkmale.py`** — Training,

@@ -27,16 +27,23 @@ gleiche Frame-Strom direkt aus dem nRF-Sniffer; nur die Quelle in
 WICHTIG (Rahmen der Arbeit): nur am EIGENEN Testbed bzw. an einer
 zurueckgehaltenen eigenen Aufnahme demonstrieren, nicht gegen fremde Systeme.
 
+SEGMENTIERUNG (eingefroren 18.09.2026): Standard ist die kandidatenbasierte
+Regel `finde_anker_kandidaten` - sie ist der End-to-End-validierte Stand
+(Event-Precision 0,986 / Recall 0,995, siehe E2E_Angreifer_Evaluation.md).
+Die alte 40-s-Regel bleibt als `--segmentierung baseline40` fuer Vergleiche
+aufrufbar.
+
 Aufruf:
   python models/online_klassifikator.py \
-      pipeline_output/prepared/zigbee/E-W-B-GEN/run01/E-W-B-GEN_run01_ZIGBEE.csv \
-      [dataset/generalization/E-W-B-GEN/run01/labels.csv]
+      pipeline_output/prepared/zigbee/<COND>/<run>/<COND>_<run>_ZIGBEE.csv \
+      [dataset/.../labels.csv] [--segmentierung kandidaten|baseline40]
 
 Mit labels.csv als zweitem Argument (nur am eigenen Testbed) werden die
 Vorhersagen automatisch gegen die wahren Ereignisse ausgewertet.
 """
 from __future__ import annotations
 
+import argparse
 import csv
 import json
 import sys
@@ -227,18 +234,26 @@ def auswerten(emitted, events):
 
 
 def main() -> None:
-    if len(sys.argv) < 2:
-        print("Aufruf: python models/online_klassifikator.py <zigbee_csv> [labels_csv]")
-        sys.exit(1)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("zigbee_csv")
+    ap.add_argument("labels_csv", nargs="?", default=None)
+    ap.add_argument("--segmentierung", default="kandidaten",
+                    choices=["kandidaten", "baseline40"],
+                    help="eingefrorener Standard: kandidaten")
+    args = ap.parse_args()
+
     ensure_dirs()
     art = joblib.load(MODEL_FILE)
     model, cols = art["model"], art["columns"]
 
-    quelle = sys.argv[1]
+    quelle = args.zigbee_csv
     frames = frames_lesen(quelle)
-    anchors = finde_anker(frames)
+    segmentierer = (finde_anker_kandidaten if args.segmentierung == "kandidaten"
+                    else finde_anker)
+    anchors = segmentierer(frames)
 
-    print(f"Online-Klassifikator  Modell={MODEL_FILE.name}  Merkmale={len(cols)}")
+    print(f"Online-Klassifikator  Modell={MODEL_FILE.name}  Merkmale={len(cols)}  "
+          f"Segmentierung={args.segmentierung}")
     print(f"Quelle: {quelle}")
     print(f"Frames: {len(frames)}   erkannte Ereignisanker (52 B): {len(anchors)}\n")
     print(f"  {'Zeit (UTC)':20s} {'erkanntes Ereignis':16s}")
@@ -261,6 +276,7 @@ def main() -> None:
     ergebnis = {
         "quelle": str(quelle),
         "modell": MODEL_FILE.name,
+        "segmentierung": args.segmentierung,
         "n_frames": len(frames),
         "n_anker": len(anchors),
         "n_status_gefiltert": gefiltert,
@@ -269,8 +285,8 @@ def main() -> None:
         "erzeugt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
     }
 
-    if len(sys.argv) > 2:
-        events = labels_lesen(sys.argv[2])
+    if args.labels_csv:
+        events = labels_lesen(args.labels_csv)
         ergebnis["auswertung"] = auswerten(emitted, events)
 
     name = Path(quelle).stem.replace("_ZIGBEE", "")

@@ -35,6 +35,21 @@ python check_capture_meta.py                  # QC Stufe 0
 python tests/test_invarianten.py              # Invariantentests (auch: pytest tests/)
 ```
 
+## Live-Tracking (`models/live_tracker.py`)
+
+Der eingefrorene Erkennungspfad als Strom-Zustandsmaschine: Frames rein,
+Ereigniszeilen raus („Aktivität erkannt" sofort, Klassifikation ~35 s
+später). Replay: `python models/live_tracker.py <prepared_zigbee.csv>`
+(optional `--echtzeit`, `--log <jsonl>`). Live vom Raspberry (ein Leser am
+Sniffer, Strom verzweigt in pcap-Sicherung + Feldzeilen):
+
+```bash
+ssh pi@192.168.4.1 "dumpcap -i nrf802154 -w - | tee /home/pi/capture/LIVE_ZIGBEE.pcap | tshark -i - -l -T fields -E separator=, -e frame.time_epoch -e frame.len -e wpan.src16 -e wpan.frame_type -e zbee.sec.counter" | python models/live_tracker.py - --log pipeline_output/evaluation/live_log.jsonl
+```
+
+Die Strom-Segmentierung ist per Test gegen die Batch-Funktion abgesichert
+(`test_live_tracker_strom_gleich_batch`).
+
 ## Eingefrorener Stand (18.09.2026, Git-Tag `freeze-angreifer-v1`)
 
 Live-Tool-Standard ist die kandidatenbasierte Segmentierung

@@ -247,6 +247,43 @@ def test_kandidaten_segmentierung_zeitmuster():
     assert onl.finde_anker(frames) == [0.0], "Baseline-Verhalten veraendert?"
 
 
+def test_live_tracker_strom_gleich_batch():
+    """Die inkrementelle Segmentierung des Live-Trackers muss dieselben
+    Anker liefern wie die Batch-Funktion - auf synthetischen Mustern UND
+    auf echten Aufnahmen."""
+    import importlib.util
+    basis = Path(__file__).resolve().parents[1]
+    spec_o = importlib.util.spec_from_file_location(
+        "onl", basis / "models" / "online_klassifikator.py")
+    onl = importlib.util.module_from_spec(spec_o); spec_o.loader.exec_module(onl)
+    spec_l = importlib.util.spec_from_file_location(
+        "lt", basis / "models" / "live_tracker.py")
+    lt = importlib.util.module_from_spec(spec_l); spec_l.loader.exec_module(lt)
+
+    def strom_anker(frames):
+        s = lt.KandidatenStrom()
+        return [float(r["frame_time_epoch"]) for r in frames
+                if int(r["frame_len"]) == 52
+                and s.frame(float(r["frame_time_epoch"]), r.get("wpan_src16") or "")]
+
+    # synthetisch: die Muster aus test_kandidaten_segmentierung_zeitmuster
+    def fr(t, node="0x748c", laenge=52):
+        return {"frame_time_epoch": str(t), "frame_len": str(laenge),
+                "wpan_src16": node}
+    for frames in ([fr(0), fr(2), fr(5), fr(32)],
+                   [fr(0), fr(2), fr(32), fr(40), fr(42), fr(72)],
+                   [fr(0), fr(30), fr(60), fr(90), fr(120), fr(150)],
+                   [fr(0, "0x7995"), fr(3.8, "0x7995"), fr(10), fr(220, "0x7995")]):
+        assert strom_anker(frames) == onl.finde_anker_kandidaten(frames)
+
+    # echte Aufnahmen (Entwicklungs-Runs)
+    for cond, run in (("E-W-B", "run01"), ("E-S-B", "run01"), ("E-COMBI", "run01")):
+        p = PREPARED_DIR / "zigbee" / cond / run / f"{cond}_{run}_ZIGBEE.csv"
+        frames = sorted(rd(p), key=lambda r: float(r["frame_time_epoch"]))
+        assert strom_anker(frames) == onl.finde_anker_kandidaten(frames), \
+            f"Strom- und Batch-Segmentierung weichen ab: {cond}/{run}"
+
+
 # ---------------------------------------------------------------------------
 # Direktaufruf ohne pytest
 # ---------------------------------------------------------------------------

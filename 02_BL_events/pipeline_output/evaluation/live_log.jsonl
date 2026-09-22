@@ -1,0 +1,48 @@
+{"art": "aktivitaet", "epoch": 1789724260.759911}
+{"art": "aktivitaet", "epoch": 1789724293.348302}
+{"art": "ereignis", "epoch": 1789724260.759911, "klasse": "window_close", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789724303.805301}
+{"art": "ereignis", "epoch": 1789724293.348302, "klasse": "window_open", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789724337.957049}
+{"art": "ereignis", "epoch": 1789724303.805301, "klasse": "motion", "unvollstaendig": false}
+{"art": "ereignis", "epoch": 1789724337.957049, "klasse": "motion", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789724375.22826}
+{"art": "ereignis", "epoch": 1789724375.22826, "klasse": "window_close", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789724879.490507}
+{"art": "ereignis", "epoch": 1789724879.490507, "klasse": "motion", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789731578.989569}
+{"art": "aktivitaet", "epoch": 1789731607.666027}
+{"art": "ereignis", "epoch": 1789731578.989569, "klasse": "motion", "unvollstaendig": false}
+{"art": "ereignis", "epoch": 1789731607.666027, "klasse": "shock", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789731926.232594}
+{"art": "ereignis", "epoch": 1789731926.232594, "klasse": "shock", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789732004.373753}
+{"art": "ereignis", "epoch": 1789732004.373753, "klasse": "motion", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789732126.545018}
+{"art": "ereignis", "epoch": 1789732126.545018, "klasse": "motion", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789732176.031761}
+{"art": "ereignis", "epoch": 1789732176.031761, "klasse": "window_open", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789732271.356006}
+{"art": "ereignis", "epoch": 1789732271.356006, "klasse": "window_close", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789978050.530234}
+{"art": "ereignis", "epoch": 1789978050.530234, "klasse": "window_open", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789978106.644391}
+{"art": "aktivitaet", "epoch": 1789978111.915039}
+{"art": "ereignis", "epoch": 1789978106.644391, "klasse": "window_open", "unvollstaendig": false}
+{"art": "ereignis", "epoch": 1789978111.915039, "klasse": "window_close", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789978158.788886}
+{"art": "ereignis", "epoch": 1789978158.788886, "klasse": "shock", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789978245.983925}
+{"art": "aktivitaet", "epoch": 1789978247.827639}
+{"art": "ereignis", "epoch": 1789978245.983925, "klasse": "motion", "unvollstaendig": false}
+{"art": "ereignis", "epoch": 1789978247.827639, "klasse": "window_open", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789979819.631555}
+{"art": "aktivitaet", "epoch": 1789979825.145588}
+{"art": "ereignis", "epoch": 1789979819.631555, "klasse": "motion", "unvollstaendig": false}
+{"art": "ereignis", "epoch": 1789979825.145588, "klasse": "window_open", "unvollstaendig": false}
+{"art": "aktivitaet", "epoch": 1789980331.820666}
+{"art": "aktivitaet", "epoch": 1789980338.826352}
+{"art": "aktivitaet", "epoch": 1789980346.356351}
+{"art": "ereignis", "epoch": 1789980331.820666, "klasse": "window_open", "unvollstaendig": false}
+{"art": "ereignis", "epoch": 1789980338.826352, "klasse": "shock", "unvollstaendig": false}
+{"art": "ereignis", "epoch": 1789980346.356351, "klasse": "window_close", "unvollstaendig": false}

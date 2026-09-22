@@ -13,6 +13,7 @@ macht den Schritt idempotent.
 from __future__ import annotations
 
 import csv
+import struct
 import subprocess
 from pathlib import Path
 import sys
@@ -31,7 +32,8 @@ from datetime import datetime, timezone
 # ---------------------------------------------------------------------------
 # capinfos-Spaltenname -> Name in capture_meta.csv
 # ---------------------------------------------------------------------------
-
+# capture_application beschreibt die Aufnahme (im pcapng gespeichert, vom Capture-Host geschrieben)
+# capinfos_version beschreibt die Auswertung (zur Laufzeit von Stufe 0 ermittelt).
 KEEP = {
     "File type": "file_type",
     "File encapsulation": "encapsulation",
@@ -56,9 +58,44 @@ COLUMNS = [
     "channel",
     "source_file",
     *KEEP.values(),
+    # Snaplen aus dem pcapng-Interface-Description-Block. capinfos meldet in
+    # der Spalte `snaplen` nur das Dateikopf-Feld, das es im pcapng-Format
+    # nicht gibt ("(not set)"); der tatsaechlich wirksame Wert steht je
+    # Schnittstelle im IDB (Wireshark zeigt ihn unter den Eigenschaften der
+    # Aufzeichnungsdatei). Fuer klassische pcap-Dateien bleibt die Spalte
+    # leer, dort gilt das Dateikopf-Feld in `snaplen`.
+    "snaplen_interface",
     "capinfos_version",
     "extracted_at",
 ]
+
+
+def idb_snaplen(pcap: Path) -> str:
+    """SnapLen des ersten Interface-Description-Blocks einer pcapng-Datei.
+
+    Laeuft die Blockstruktur vom Section Header Block aus ab (Byteorder aus
+    der Byte-Order-Magic). Fuer klassische pcap-Dateien (Magic 0xA1B2C3D4
+    bzw. Nanosekunden-Variante) wird "" zurueckgegeben - dort steht der
+    Snaplen im Dateikopf und bereits in der Spalte `snaplen`.
+    """
+    with pcap.open("rb") as fh:
+        kopf = fh.read(12)
+        if len(kopf) < 12 or kopf[:4] != b"\x0a\x0d\x0d\x0a":
+            return ""                                   # kein pcapng
+        endian = "<" if kopf[8:12] == b"\x4d\x3c\x2b\x1a" else ">"
+        shb_len = struct.unpack(endian + "I", kopf[4:8])[0]
+        fh.seek(shb_len)
+        while True:
+            blockkopf = fh.read(8)
+            if len(blockkopf) < 8:
+                return ""
+            blocktyp, blocklen = struct.unpack(endian + "II", blockkopf)
+            if blocktyp == 0x00000001:                  # Interface Description
+                body = fh.read(8)                       # LinkType, Reserved, SnapLen
+                if len(body) < 8:
+                    return ""
+                return str(struct.unpack(endian + "I", body[4:8])[0])
+            fh.seek(blocklen - 8, 1)
 
 
 # Einmal beim Start ermitteln und an jede Zeile hängen.
@@ -145,6 +182,7 @@ def main() -> None:
 
             row = identify_capture(pcap)
             row.update(read_meta(pcap))
+            row.update(snaplen_interface=idb_snaplen(pcap))
             row.update(capinfos_version=CAPINFOS_VERSION)
             row.update(extracted_at=EXTRACTED_AT)
             writer.writerow(row)

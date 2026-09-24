@@ -151,6 +151,7 @@ def main() -> int:
         out_csv = output_path(pcap, provenance)
 
         key = (provenance["condition"], provenance["run"], provenance["channel"])
+        ## expected packet count aus capture_meta.csv 
         expected = expected_by_key.get(key)
         label = f"{key[0]}/{key[1]}/{key[2]}"
 

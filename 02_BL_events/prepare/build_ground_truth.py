@@ -135,7 +135,7 @@ def build(windows: dict) -> tuple[list[dict], list[dict], set]:
 
             epoch_ns = to_ns(row["epoch"])
             counts[action] += 1
-
+            ## kind: sensor event oder context_marker wenn app püen / close
             record = {
                 "group": group, "condition": condition, "run": run,
                 "trial": row["trial"], "action": action,

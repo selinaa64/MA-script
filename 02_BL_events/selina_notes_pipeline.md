@@ -114,5 +114,71 @@ Event-Runs B/D	ja, Restzeit	Ereignisse + Ränder (−60/+150) sind gesperrt, die
 Event-Runs A/C	nein, komplett gesperrt	no_api_reference: dort ist bekannt, wann gelabelt wurde, aber nicht, ob der Sensor zusätzlich ungelabelt ausgelöst hat — „keine Ereignisse bekannt" ≠ „keine vorhanden"
 
 
+## Analysis
+### allgemein 4 scripte
+Die vier Analyse-Skripte (02_BL_events/analysis/)
+
+Teil 1 — analyze_traffic.py → traffic_volume.csv
+Misst: Mengenbilanz je Run und Kanal über alle Pipeline-Zustände (pcap → extract → cut → window), Paket-/Byte-Raten, größte Sendepausen, funkseitigen Verlust über Zählerlücken, plus die Null-Prüfungen (check_) und Fensterrand-/Paarungs-/K10-Kontrollen.
+Warum wir es brauchen: Es ist der Beleg, dass alle nachfolgenden Merkmale auf vollständigen Daten rechnen (Pipeline verliert nachweislich nichts, Funkverlust beziffert als untere Schranke). Liefert die Kapitel-4-Datengrundlage und die Baseline-Raten, gegen die sich Ereignisse abheben müssen.
+
+Teil 2 — analyze_event_structure.py → event_structure.json
+Misst (Zigbee): Baseline-Zusammensetzung (Protokollanteil gesamt + je Run), Poll-Takte je Knoten, Fast-Poll nach Meldungen (jetzt: nur auslösender Knoten, alle IATs, <2 s als Kategorie), 2-h-Heartbeat, Kopplung Kontakt→Shock, Restore (standalone vs. Retrigger), Label→Frame-Versatz je Klasse, Motion-Doppelburst.
+Warum: Die Zeitkonstanten sind die Herleitungsbasis von Kapitel 5 — Fensterbreite (Restore), Anker-Entscheidung (Versätze), Segmentierungskonstanten (Restore-Band 28–38,5 s, Heartbeat-Filter, Merge-Fenster). Ohne dieses Skript hingen all diese Konstanten an Notizen — von denen mehrere nachweislich falsch waren.
+
+Teil 3 — analyze_eth_structure.py → eth_structure.json
+Misst (ETH): Zuordnung des ~10-s-Grundtakts zum Cloud-Kanal, Long-Poll-Leerlaufzyklus (31,31 s / 38 Pakete), 443-Burst-Abstände (300-s-Behauptung widerlegt), Zustellblock- vs. Leerlaufblock-Größen, Label→Blockstart-Versatz (4,39 s → Fenster-Vorlauf), Port-Raten je Konfiguration (App verdoppelt Cloud, Client addiert ~1,3/s).
+Warum: Begründet die ETH-Merkmalsregeln (keine reinen Zählmerkmale — Blockgrößen überlappen; Struktur statt Menge) und den 5-s-Fenster-Vorlauf; die Konfigurations-Mechanik ist zugleich das Leakage-Argument der Merkmalssätze.
+
+Teil 4 — analyze_signatures.py → signatures.json
+Misst: 52-B-Anker-Abdeckung (276/276 = 100 %), das 52-B-Inventar (außer 33 Motion-Zweitbursts und 20 Heartbeats kein Frame ohne Meldung), Framefolgen je Ereignisklasse (Motion-[52,51,…]-Signatur; Close mit sichtbarem induziertem Shock), Retransmission-Abstände (2,7–18,8 ms).
+Warum: Das ist die empirische Rechtfertigung der Kandidaten-Segmentierung (warum 52 B der Anker ist, was der Heartbeat-Filter wegfiltern muss, warum das 5-s-Dedup-Band drei Größenordnungen Sicherheitsabstand hat) und der Stoff der Sensorereignis-Subsections.
+
+Dazu als Verteiler: make_thesis_numbers.py macht aus allen vier Artefakten (plus Eval-Artefakten) die 147 zahlen.tex-Makros — kein Wert steht doppelt, keiner von Hand.
+
+Was noch fehlt — die IDS-Analysen (Fahrplan 2A–2D, bewusst separater Zweig)
+
+Diese vier bauen auf Teil 1–4 auf, gehören aber zum Defender-Zweig und kommen erst nach dessen Scope-Freeze:
+
+2A — Δt_IDS-Kalibrierung: Zigbee-Anker → verschlüsselter 8444-Burst (nicht api_events!) je Ereignistyp, getrennt B/D, isoliert vs. gekoppelt. Braucht einen 8444-Burst-Detektor als Beobachtungsgröße (Teil 3 liefert die Blocklogik als Vorlage). → entscheidet die Delay-/Missing-Schwellen und empirisch die Frage, ob der Event-Classifier fürs IDS nötig ist.
+2B — Poll-Normalprofil fürs IDS: Teil 2 liefert die Takte; fürs IDS fehlt die Lücken-Seite — längste legitime Poll-Pausen je Knoten, Idle getrennt von Ereignisumgebung, als Kalibrierung des Poll-Ausfall-Detektors (kontinuierlicher Pfad).
+2C — Replay-Abgrenzungsregel: Teil 4 hat die Retransmission-Charakteristik (≤18,8 ms) gemessen — fehlt noch die daraus abgeleitete Counter-Monotonie-/Frequenzregel samt Negativkontrolle über die 73 echten Retransmissions.
+2D — Calibration/Test-Inventur: die Zuordnung aller Runs zu Kalibrierung / benignem Test / Angriffstest (B-LONG-Zeitsplit), bevor irgendeine Schwelle gewählt wird.
+
+Dazu später die Auswertung der Pilot-Aufnahmen (dataset_pilots/ — eigener Einleser, da bewusst außerhalb der Pipeline) und optional Lücke D aus Kapitel 4 (B-SESSION/On-Demand-Sync — reine Beschreib-Section, kein IDS-Blocker).
+
+Kurz: Angreifer-Seite analytisch komplett; IDS-Seite hat ihren festgezogenen Analyseplan und wartet planmäßig auf den Startschuss — 2A wäre der erste Schritt, sobald du den IDS-Zweig öffnest.
+### analysis traffic
+- read_valid_windows() — aus run_index.csv
+
+  - Holt je Run eine einzige Zahl: die Fensterdauer valid_to_ns − valid_from_ns daraus: 
+    - window_duration_s und daraus window_rate_per_s (window_rate_per_s  = Pakete im Fenster  ÷  Bezugsdauer zb 988 Pakete ÷ 903,15 s  =  1,094 Pakete pro Sekunde)/ window_bytes_per_s (window_bytes_per_s = Bytes im Fenster   ÷  Bezugsdauer)
+    - window_edge_gap_s = Fensterdauer − Paketspanne (Zeit (Sekunden) innerhalb des Fensters, in der an den Rändern keine Pakete liegen)
+      - Das Fenster beginnt bei t = 0 (relativ), dauert 903,15 s. Nach dem Beschnitt ist das erste überlebende ETH-Paket bei t_rel = 2,234 s
+      - Paketspanne  = 900,70 − 2,23 = 898,46 s
+      - edge_gap     = 903,15 − 898,46 ≈ 4,7 s
+      - Diese ~4,7 s sind leere Zeit im gültigen Fenster: 2,2 s am Anfang (zwischen Fensterstart und Frame 9) plus ~2,5 s am Ende. Die Pakete, die vor dem Fensterstart lagen (Frame 1–8), sind dagegen cut_before_window — die zählen hier nicht mit, die Zeit davor gehört gar nicht zum Fenster.
+      - (leere Zeit vom Fensterstart bis zum ersten Paket) + (leere Zeit vom letzten Paket bis zum Fensterende).
+      - Die Spalte trennt die beiden Seiten nicht — es ist eine Summe.
+    - --> für bezugsdauer nimmt script nicht tatsächliche run time sondern run time von gültigskeitsfenster
+- read_capture_meta() — aus capture_meta.csv
+  - Holt je Datei den pcap-Zustand: packet_count, duration_s, time_precision. Gebraucht für:
+  - Die pcap_*-Spalten — der Vergleichsanker „unveränderte Aufnahme", dieselben Zahlen, die Wireshark in der Statistik zeigt. Jeder kann die Zeile also gegen das Original-PCAP gegenprüfen.
+  - Die eine Hälfte von check_extract_delta = pcap_packets − extract_packets — der Beweis, dass tshark beim Extrahieren nichts verworfen hat. Ohne capture_meta gäbe es keinen von der Pipeline unabhängig ermittelten Sollwert (mit der bekannten Einschränkung: Konsistenz-, keine unabhängige Prüfung).
+  - pcap_time_precision — dokumentiert je Zeile die Auflösungsgrenze (ns vs. µs), relevant sobald jemand mit diesen Zahlen Kanäle vergleicht.
+  
+- read_prepare_manifest() — aus prepare_manifest.csv --> nur Sachen aus csv holen für spätere schritte, nichts ableien 
+  - Holt je Datei den extract- und cut-Zustand, also was Stufe 2B protokolliert hat:
+    - extract_packets (= n_eingelesen) — die zweite Hälfte von check_extract_delta und die Basis von cut_total = extract_packets − window_packets. Wichtig: cut_total wird gemessen (Differenz zur tatsächlich vorliegenden Datei), nicht einfach übernommen.
+    - cut_before_window / cut_after_window — die Manifest-Angabe, wogegen die Messung geprüft wird: check_cut_delta = cut_total − (before + after). Ist das nicht 0, hat der Beschnitt etwas anderes entfernt, als er protokolliert hat.
+    - window_max_iat_s — die längste Pause im Fenster; laut Kommentar später fürs „Budget an ereignisfreien Strecken" gebraucht (und praktisch der Ausfalldetektor: ~10 s = Hintergrundtakt).
+    - extract_unsorted_packets — dokumentiert die Eingabe-Eigenschaft „wie viele Pakete standen unsortiert da" (die fünf bekannten ETH-Dateien). Der Kommentar erklärt die Präfix-Entscheidung: Es beschreibt die Eingabe von Stufe 2, nicht ein Prüfergebnis — deshalb extract_ und nicht check_
+
+- counter_gaps() beantwortet die Frage: Wie viele Zigbee-Frames wurden gesendet, die der Sniffer nie empfangen hat?
+  - Jeder Zigbee-Knoten nummeriert seine gesicherten Frames fortlaufend durch (der zbee_sec_counter im Security-Header, im Klartext lesbar): 4711, 4712, 4713, … Wenn der Sniffer die Stände 4711, 4712, 4715 gesehen hat, dann müssen 4713 und 4714 gesendet worden sein — sonst gäbe es die 4715 nicht. Der Sender vergibt keine Nummern für Frames, die er nicht funkt. Zwei fehlende Nummern = zwei Frames, die unterwegs verloren gingen
+  - loss_nodes	wie viele Knoten überhaupt Zähler hatten
+loss_gaps	Anzahl der Lücken
+loss_frames	Summe der fehlenden Frames (im Beispiel: 2)
+loss_max_gap	größte Einzellücke
 # TODOS
 def to_ns auslagern in utils, in 3 Dateien drin 

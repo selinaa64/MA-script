@@ -78,6 +78,13 @@ if run_index:
 if events:
     setze("NSensorereignisse", len(events))
     setze("NKontextmarker", len(marker))
+    # Kleinster Abstand eines Labels zum Rand des Gueltigkeitsfensters
+    # (aus run_gt.csv; traegt die "rund 38 s"-Aussage der Ground Truth).
+    run_gt_zeilen = read(GT / "run_gt.csv")
+    margins = [float(r["min_margin_s"]) for r in run_gt_zeilen
+               if r.get("min_margin_s") not in ("", None)]
+    if margins:
+        setze("LabelRandabstandMin", min(margins), 1)
     je_aktion = collections.Counter(e["action"] for e in events)
     for aktion, name in (("window_open", "NFensterAuf"), ("window_close", "NFensterZu"),
                          ("motion", "NBewegung"), ("shock", "NErschuetterung")):
@@ -198,6 +205,154 @@ if manifest:
     setze("NPaketeGesamt", sum(int(m["n_eingelesen"]) for m in manifest))
     setze("NPaketeAufbereitet", sum(int(m["n_geschrieben"]) for m in manifest))
     setze("NRetransmissions", sum(int(m["n_retransmissions"]) for m in manifest))
+
+# ---------------------------------------------------------------- Verkehrsanalyse (Teil 1)
+# Kennzahlen aus analyze_traffic.py fuer das Kapitel "Analyse des
+# Netzwerkverkehrs" (Umfang und Qualitaet). Ergaenzt 25.09.
+traffic = read(OUTPUT_ROOT / "analysis" / "traffic_volume.csv")
+if traffic:
+    setze("NPaketeBeschnitten", sum(int(r["cut_total"]) for r in traffic))
+
+    zigbee = [r for r in traffic if r["channel"] == "ZIGBEE"]
+    eth = [r for r in traffic if r["channel"] == "ETH0"]
+    setze("NPaketeZigbeeFenster", sum(int(r["window_packets"]) for r in zigbee))
+    setze("NPaketeEthFenster", sum(int(r["window_packets"]) for r in eth))
+
+    # Funkseitiger Verlust (Zaehlerluecken; untere Schranke, nur gesicherte
+    # Frames -- siehe counter_gaps() in analyze_traffic.py).
+    setze("NFunkverlustFrames", sum(int(r["loss_frames"]) for r in zigbee))
+    setze("NFunkverlustRuns", sum(1 for r in zigbee if int(r["loss_frames"]) > 0))
+    setze("NFunkverlustRunsOhne", sum(1 for r in zigbee if int(r["loss_frames"]) == 0))
+    setze("FunkverlustMaxLuecke", max(int(r["loss_max_gap"]) for r in zigbee))
+
+    # Paketraten je Kanal (gegen die Gueltigkeitsfensterdauer gerechnet).
+    # Zigbee GETRENNT nach Baselines und Ereignis-Runs (Korrektur 25.09.):
+    # die frueheren RateZigbee*-Makros mischten beide Gruppen, wurden im
+    # Text aber als "Baseline-Raten" zitiert - die hohen Werte stammten
+    # aus Ereignisaufnahmen.
+    zb_base = sorted(float(r["window_rate_per_s"]) for r in zigbee
+                     if r["condition"].startswith("B-"))
+    zb_event = sorted(float(r["window_rate_per_s"]) for r in zigbee
+                      if not r["condition"].startswith("B-"))
+    eth_raten = sorted(float(r["window_rate_per_s"]) for r in eth)
+    setze("RateZigbeeMin", zb_base[0], 2)
+    setze("RateZigbeeMedian", statistics.median(zb_base), 2)
+    setze("RateZigbeeMax", zb_base[-1], 2)
+    setze("RateZigbeeEreignisMin", zb_event[0], 2)
+    setze("RateZigbeeEreignisMedian", statistics.median(zb_event), 2)
+    setze("RateZigbeeEreignisMax", zb_event[-1], 2)
+    setze("RateEthMin", eth_raten[0], 2)
+    setze("RateEthMedian", statistics.median(eth_raten), 2)
+    setze("RateEthMax", eth_raten[-1], 2)
+
+    # ETH-Rate je Konfiguration: der Client verdreifacht die Rate grob
+    # (A -> B), die offene App legt jeweils zusaetzlich auf (A -> C, B -> D).
+    def konfiguration(condition: str) -> str:
+        if condition == "B-LONG-A":
+            return "A"
+        if condition in ("B-LONG", "B-SESSION", "E-COMBI") or condition.endswith("-GEN"):
+            return "B"
+        return condition.rsplit("-", 1)[-1]
+
+    je_cfg: dict[str, list[float]] = collections.defaultdict(list)
+    for r in eth:
+        je_cfg[konfiguration(r["condition"])].append(float(r["window_rate_per_s"]))
+    for cfg in ("A", "B", "C", "D"):
+        if je_cfg.get(cfg):
+            setze(f"RateEthMedian{cfg}", statistics.median(je_cfg[cfg]), 2)
+
+    # Unsortierte Eingabedateien (K1): Anzahl Dateien und Pakete.
+    unsort = [int(r["extract_unsorted_packets"]) for r in traffic
+              if r["extract_unsorted_packets"] not in ("", None)
+              and int(r["extract_unsorted_packets"]) > 0]
+    setze("NDateienUnsortiert", len(unsort))
+    setze("NPaketeUnsortiert", sum(unsort))
+
+    # Ausfalldetektor K10: groesste eth0-Pause im gesamten Datensatz.
+    # Min/Max der groessten Pause JE RUN zusammen belegen den ~10-s-Takt:
+    # die Obergrenze wird nie ueberschritten und in jedem Run fast erreicht.
+    setze("EthPauseMax", max(float(r["window_max_iat_s"]) for r in eth), 2)
+    setze("EthPauseMinJeRun", min(float(r["window_max_iat_s"]) for r in eth), 2)
+
+# ---------------------------------------------------------------- Verkehrsanalyse (Teil 2)
+# Zusammensetzung und Zeitkonstanten aus analyze_event_structure.py.
+# Ergaenzt 25.09.
+struktur_json = OUTPUT_ROOT / "analysis" / "event_structure.json"
+if struktur_json.exists():
+    with struktur_json.open(encoding="utf-8") as fh:
+        es = json.load(fh)
+
+    setze("AnteilZigbeeProtokoll",
+          es["zusammensetzung"]["anteil_protokoll_prozent"], 1)
+    jr = es["zusammensetzung"].get("anteil_protokoll_je_run")
+    if jr:
+        setze("AnteilZigbeeProtokollJeRunMin", jr["min"], 1)
+        setze("AnteilZigbeeProtokollJeRunMedian", jr["median"], 1)
+        setze("AnteilZigbeeProtokollJeRunMax", jr["max"], 1)
+    setze("PollTaktKontakt", es["poll_takt"]["kontakt"]["median"], 2)
+    setze("PollTaktMotion", es["poll_takt"]["motion"]["median"], 2)
+    setze("FastPollMedian", es["fast_poll"]["fast"]["median"], 2)
+    setze("AnteilFastPoll", es["fast_poll"]["anteil_fast_prozent"], 1)
+    setze("NachlaufIatMedian", es["fast_poll"]["alle"]["median"], 2)
+    setze("HeartbeatPeriode", es["heartbeat"]["median"], 2)
+    setze("NHeartbeatIntervalle", es["heartbeat"]["n"])
+
+    setze("RestoreStandaloneMin", es["restore_standalone"]["min"], 1)
+    setze("RestoreStandaloneMax", es["restore_standalone"]["max"], 1)
+    setze("RestoreRetriggerMax", es["restore_mit_retrigger"]["max"], 1)
+
+    for name, klasse in (("Kontakt", "kontakt"), ("Shock", "shock"),
+                         ("Motion", "motion")):
+        v = es["label_frame_versatz"][klasse]
+        setze(f"LabelFrame{name}Median", v["median"], 2)
+        setze(f"LabelFrame{name}Min", v["min"], 2)
+        setze(f"LabelFrame{name}Max", v["max"], 2)
+
+    setze("MotionBurstMin", es["motion_doppelburst"]["min"], 2)
+    setze("MotionBurstMedian", es["motion_doppelburst"]["median"], 2)
+    setze("MotionBurstMax", es["motion_doppelburst"]["max"], 2)
+
+# ---------------------------------------------------------------- Verkehrsanalyse (Teil 3)
+# ETH-Struktur aus analyze_eth_structure.py. Ergaenzt 25.09.
+# Der 443-Burst-Abstand bekommt BEWUSST kein Makro: er haengt stark an der
+# Blockbildungs-Konvention; die Aussage der Arbeit ("kein sauberer
+# 300-s-Takt") ist qualitativ.
+eth_json = OUTPUT_ROOT / "analysis" / "eth_structure.json"
+if eth_json.exists():
+    with eth_json.open(encoding="utf-8") as fh:
+        et = json.load(fh)
+    setze("CloudTaktPortAnteil",
+          et["grundtakt_ohne_client"]["anteil_port443_prozent"], 1)
+    setze("LongPollZyklus", et["longpoll_zyklus"]["median"], 2)
+    setze("LongPollZyklusPakete", et["longpoll_idle_pakete"]["median"])
+    setze("LeerlaufblockPaketeMin", et["longpoll_idle_pakete"]["min"])
+    setze("LeerlaufblockPaketeMax", et["longpoll_idle_pakete"]["max"])
+    setze("ZustellblockPakete", et["zustellung_pakete"]["median"])
+    setze("ZustellblockPaketeMin", et["zustellung_pakete"]["min"])
+    setze("ZustellblockPaketeMax", et["zustellung_pakete"]["max"])
+    setze("EthBlockVorlaufMax", et["block_vorlauf_max_s"], 2)
+    setze("LabelBlockVersatzMedian",
+          et["label_blockstart_versatz"]["median"], 2)
+    raten = et.get("raten_je_konfiguration")
+    if raten:
+        for cfg in ("A", "B", "C", "D"):
+            if cfg in raten:
+                setze(f"RateCloudMedian{cfg}", raten[cfg]["p443"], 2)
+                if raten[cfg].get("p8444"):
+                    setze(f"RateApiMedian{cfg}", raten[cfg]["p8444"], 2)
+
+# ---------------------------------------------------------------- Verkehrsanalyse (Teil 4)
+# Signaturen/Anker-Abdeckung aus analyze_signatures.py. Ergaenzt 25.09.
+sig_json = OUTPUT_ROOT / "analysis" / "signatures.json"
+if sig_json.exists():
+    with sig_json.open(encoding="utf-8") as fh:
+        sg = json.load(fh)
+    setze("AnkerAbdeckung", sg["anker_abdeckung"]["quote_prozent"], 1)
+    setze("NMeldungenMitFrame", sg["anker_abdeckung"]["n_mit_frame"])
+    rt = sg["retransmission_abstand"]
+    setze("RetransAbstandMinMs", rt["min"] * 1000, 1)
+    setze("RetransAbstandMedianMs", rt["median"] * 1000, 1)
+    setze("RetransAbstandMaxMs", rt["max"] * 1000, 1)
 
 # ---------------------------------------------------------------- Modellmetriken
 # Seit dem Audit-Refactoring (P0-3) schreiben alle Modell-/Validierungsskripte

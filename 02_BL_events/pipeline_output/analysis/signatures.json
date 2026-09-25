@@ -1,0 +1,234 @@
+{
+  "anker_abdeckung": {
+    "n_meldungen": 254,
+    "n_mit_frame": 254,
+    "quote_prozent": 100.0,
+    "fehlend": []
+  },
+  "frames_ohne_meldung": {
+    "baselines": {
+      "gesamt": 18,
+      "heartbeat_status": 18
+    },
+    "events": {
+      "gesamt": 287,
+      "motion_zweitburst": 33,
+      "heartbeat_status": 2
+    },
+    "generalization": {
+      "gesamt": 22
+    },
+    "nicht_bewertbar_ohne_referenz": 176
+  },
+  "sequenzen": {
+    "motion": {
+      "n": 34,
+      "top": [
+        {
+          "folge": [
+            52,
+            51,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 34,
+          "anteil_prozent": 100.0
+        }
+      ]
+    },
+    "shock_from_close/onset": {
+      "n": 15,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 15,
+          "anteil_prozent": 100.0
+        }
+      ]
+    },
+    "shock_from_close/restore": {
+      "n": 15,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 14,
+          "anteil_prozent": 93.3
+        },
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 1,
+          "anteil_prozent": 6.7
+        }
+      ]
+    },
+    "shock_from_open/onset": {
+      "n": 31,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 31,
+          "anteil_prozent": 100.0
+        }
+      ]
+    },
+    "shock_from_open/restore": {
+      "n": 31,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 31,
+          "anteil_prozent": 100.0
+        }
+      ]
+    },
+    "shock_standalone/onset": {
+      "n": 30,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 30,
+          "anteil_prozent": 100.0
+        }
+      ]
+    },
+    "shock_standalone/restore": {
+      "n": 30,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 28,
+          "anteil_prozent": 93.3
+        },
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10
+          ],
+          "n": 1,
+          "anteil_prozent": 3.3
+        }
+      ]
+    },
+    "window_close": {
+      "n": 34,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 22,
+          "anteil_prozent": 64.7
+        },
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            52
+          ],
+          "n": 11,
+          "anteil_prozent": 32.4
+        }
+      ]
+    },
+    "window_open": {
+      "n": 34,
+      "top": [
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            10
+          ],
+          "n": 33,
+          "anteil_prozent": 97.1
+        },
+        {
+          "folge": [
+            52,
+            10,
+            10,
+            10,
+            10,
+            52
+          ],
+          "n": 1,
+          "anteil_prozent": 2.9
+        }
+      ]
+    }
+  },
+  "retransmission_abstand": {
+    "n": 73,
+    "min": 0.0027,
+    "median": 0.0043,
+    "max": 0.0188,
+    "je_knoten": {
+      "0x0000": 57,
+      "0x7995": 9,
+      "0x748c": 7
+    }
+  }
+}

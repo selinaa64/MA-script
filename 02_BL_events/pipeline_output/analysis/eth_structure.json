@@ -1,0 +1,84 @@
+{
+  "grundtakt_ohne_client": {
+    "n": 3788,
+    "min": 5.0,
+    "median": 7.33,
+    "max": 9.98,
+    "nur_port443": {
+      "n": 4223,
+      "min": 5.0,
+      "median": 7.58,
+      "max": 9.98
+    },
+    "anteil_port443_prozent": 92.6
+  },
+  "longpoll_zyklus": {
+    "n": 2923,
+    "min": 19.24,
+    "median": 31.31,
+    "max": 32.68
+  },
+  "longpoll_idle_pakete": {
+    "n": 2930,
+    "min": 11,
+    "median": 38.0,
+    "max": 2543
+  },
+  "longpoll_idle_bytes": {
+    "n": 2930,
+    "min": 2964,
+    "median": 11321.0,
+    "max": 832051
+  },
+  "cloud_burst_abstand": {
+    "n": 4977,
+    "min": 5.5,
+    "median": 20.4,
+    "max": 304.0
+  },
+  "zustellung_pakete": {
+    "n": 254,
+    "min": 34,
+    "median": 70.0,
+    "max": 144
+  },
+  "zustellung_bytes": {
+    "n": 254,
+    "min": 11366,
+    "median": 22528.0,
+    "max": 45532
+  },
+  "label_blockstart_versatz": {
+    "n": 132,
+    "min": -4.39,
+    "median": 0.01,
+    "max": 8.48
+  },
+  "block_vorlauf_max_s": 4.39,
+  "raten_je_konfiguration": {
+    "A": {
+      "n_runs": 9,
+      "p443": 0.74,
+      "p8444": 0.0,
+      "rest": 0.07
+    },
+    "B": {
+      "n_runs": 21,
+      "p443": 0.75,
+      "p8444": 1.28,
+      "rest": 0.03
+    },
+    "C": {
+      "n_runs": 7,
+      "p443": 1.5,
+      "p8444": 0.0,
+      "rest": 0.07
+    },
+    "D": {
+      "n_runs": 8,
+      "p443": 1.54,
+      "p8444": 1.34,
+      "rest": 0.02
+    }
+  }
+}

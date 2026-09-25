@@ -1,0 +1,116 @@
+{
+  "zusammensetzung": {
+    "ack": 36219,
+    "mac_kommando": 33229,
+    "beacon": 0,
+    "nwk_kommando": 17856,
+    "nwk_daten": 3112,
+    "sonstig": 0,
+    "gesamt": 90416,
+    "anteil_protokoll_prozent": 96.6,
+    "anteil_protokoll_je_run": {
+      "n": 13,
+      "min": 95.0,
+      "median": 96.3,
+      "max": 97.5
+    },
+    "n_baseline_runs": 13
+  },
+  "poll_takt": {
+    "kontakt": {
+      "n": 19968,
+      "min": 0.25,
+      "median": 7.5,
+      "max": 15.02
+    },
+    "motion": {
+      "n": 12572,
+      "min": 0.48,
+      "median": 15.02,
+      "max": 30.05
+    }
+  },
+  "fast_poll": {
+    "alle": {
+      "n": 2471,
+      "min": 0.0,
+      "median": 0.5,
+      "max": 2.76
+    },
+    "fast": {
+      "n": 2470,
+      "min": 0.0,
+      "median": 0.5,
+      "max": 1.37
+    },
+    "anteil_fast_prozent": 100.0
+  },
+  "heartbeat": {
+    "n": 16,
+    "min": 7201.27,
+    "median": 7201.35,
+    "max": 7201.39
+  },
+  "kopplung": {
+    "n": 46,
+    "min": 1.25,
+    "median": 1.91,
+    "max": 3.25
+  },
+  "restore": {
+    "n": 76,
+    "min": 28.9,
+    "median": 30.1,
+    "max": 60.1
+  },
+  "label_frame_versatz": {
+    "window_open": {
+      "n": 54,
+      "min": -0.72,
+      "median": 0.04,
+      "max": 3.08
+    },
+    "window_close": {
+      "n": 54,
+      "min": -1.04,
+      "median": -0.16,
+      "max": 4.89
+    },
+    "shock": {
+      "n": 50,
+      "min": -0.36,
+      "median": 2.45,
+      "max": 8.47
+    },
+    "motion": {
+      "n": 54,
+      "min": -1.78,
+      "median": -0.22,
+      "max": 7.38
+    },
+    "kontakt": {
+      "n": 108,
+      "min": -1.04,
+      "median": -0.01,
+      "max": 4.89
+    }
+  },
+  "motion_doppelburst": {
+    "n": 47,
+    "min": 3.77,
+    "median": 3.83,
+    "max": 3.89
+  },
+  "restore_standalone": {
+    "n": 30,
+    "min": 28.9,
+    "median": 30.0,
+    "max": 33.5
+  },
+  "restore_mit_retrigger": {
+    "n": 46,
+    "min": 29.2,
+    "median": 30.1,
+    "max": 60.1
+  }
+}

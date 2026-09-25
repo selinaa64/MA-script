@@ -82,30 +82,42 @@ NS = 1_000_000_000
 # Groessenordnung passt eher zu einem Zaehlerneustart nach einem Rejoin.
 SUSPICIOUS_GAP = 100
 
+# Ausfalldetektor K10, automatisiert (ergaenzt 25.09.): die groesste
+# beobachtete eth0-Pause im gesamten Datensatz liegt bei ~9,98 s und
+# entspricht dem bekannten 10-Sekunden-Takt des Hintergrundverkehrs.
+# Eine deutlich groessere Pause deutet auf einen Capture-Aussetzer hin.
+# Konvention wie SUSPICIOUS_GAP, keine Messgrenze.
+ETH_MAX_IAT_WARN_S = 12.0
+
 
 # ---------------------------------------------------------------------------
 # Schritt 1: Bezugsgroessen aus den vorherigen Stufen
 # ---------------------------------------------------------------------------
 
-def read_valid_windows() -> dict[tuple[str, str], int]:
-    """Dauer des Gueltigkeitsfensters je (condition, run), in Nanosekunden.
+def read_valid_windows() -> dict[tuple[str, str], tuple[int, int]]:
+    """Grenzen des Gueltigkeitsfensters je (condition, run), in Nanosekunden.
 
-    Gerechnet wird aus valid_from_ns und valid_to_ns, nicht aus der Spalte
-    valid_duration_s: die ist auf sechs Stellen gerundet, und aus der
-    Differenz zweier unterschiedlich gerundeter Werte entstehen sonst
-    negative Restlaengen im Mikrosekundenbereich.
+    Liefert (valid_from_ns, valid_to_ns). Die Dauer wird beim Verwenden aus
+    der Differenz gerechnet und nicht aus der Spalte valid_duration_s: die
+    ist auf sechs Stellen gerundet, und aus der Differenz zweier
+    unterschiedlich gerundeter Werte entstehen sonst negative Restlaengen im
+    Mikrosekundenbereich. Die Grenzen selbst werden zusaetzlich fuer die
+    beidseitige Fensterpruefung gebraucht (ergaenzt 25.09.): der edge_gap
+    allein erkennt nur den Fall Spanne > Dauer, nicht ein VERSCHOBENES
+    Fenster, bei dem ein Paket ausserhalb liegt, die Spanne aber trotzdem
+    kleiner als die Dauer ist.
 
     Nicht auswertbare Runs werden uebersprungen; sie tauchen in der Ausgabe
     dann gar nicht auf, was gewollt ist - build_run_index.py hat sie bereits
     mit Begruendung gemeldet.
     """
-    out: dict[tuple[str, str], int] = {}
+    out: dict[tuple[str, str], tuple[int, int]] = {}
     with RUN_INDEX_CSV.open(encoding="utf-8", newline="") as fh:
         for row in csv.DictReader(fh):
             if row["usable"] != "True":
                 continue
             key = (row["condition"], row["run"])
-            out[key] = int(row["valid_to_ns"]) - int(row["valid_from_ns"])
+            out[key] = (int(row["valid_from_ns"]), int(row["valid_to_ns"]))
     return out
 
 
@@ -275,7 +287,7 @@ def summarize_file(path: Path) -> dict:
 # ---------------------------------------------------------------------------
 
 def build_rows(
-    windows: dict[tuple[str, str], int],
+    windows: dict[tuple[str, str], tuple[int, int]],
     meta: dict[tuple[str, str, str], dict],
     manifest: dict[tuple[str, str, str], dict],
 ) -> list[dict]:
@@ -326,8 +338,8 @@ def build_rows(
                 info["extract_unsorted_packets"] = p["extract_unsorted_packets"]
 
             # --- Stufe window: Rechengrundlage ------------------------------
-            valid_ns = windows.get(run_key)
-            if valid_ns is None:
+            grenzen = windows.get(run_key)
+            if grenzen is None:
                 # Paketdaten ohne Eintrag im Run-Index. Darf nicht vorkommen;
                 # lieber sichtbar machen als stillschweigend eine Rate aus
                 # der Paketspanne rechnen.
@@ -337,6 +349,8 @@ def build_rows(
                 info["window_edge_gap_s"] = ""
                 notes.append("kein Eintrag in run_index.csv")
             else:
+                valid_from, valid_to = grenzen
+                valid_ns = valid_to - valid_from
                 info["window_duration_s"] = round(valid_ns / NS, 3)
                 info["window_rate_per_s"] = round(
                     info["window_packets"] * NS / valid_ns, 4)
@@ -350,6 +364,21 @@ def build_rows(
                     (valid_ns - info["_span_ns"]) / NS, 3)
                 if info["window_edge_gap_s"] < 0:
                     notes.append("Paketspanne groesser als Fenster")
+                # Beidseitige Fensterpruefung (ergaenzt 25.09.): nicht der
+                # Vorstufe glauben, sondern messen. Der Beschnitt in Stufe 2B
+                # sollte beides garantieren; ein VERSCHOBENES Fenster (Paket
+                # ausserhalb, Spanne trotzdem kleiner als die Dauer) wuerde
+                # der edge_gap-Check allein nicht erkennen.
+                if info["window_first_ns"] < valid_from:
+                    notes.append(
+                        f"erstes Paket "
+                        f"{(valid_from - info['window_first_ns']) / NS:.3f} s "
+                        f"vor valid_from")
+                if info["window_last_ns"] > valid_to:
+                    notes.append(
+                        f"letztes Paket "
+                        f"{(info['window_last_ns'] - valid_to) / NS:.3f} s "
+                        f"nach valid_to")
 
             # --- Pruefungen -------------------------------------------------
             if m and p:
@@ -381,6 +410,28 @@ def build_rows(
                 notes.append(
                     f"Zaehlersprung von {info['loss_max_gap']} - "
                     f"Neustart statt Verlust pruefen")
+
+            # Ausfalldetektor K10 (ergaenzt 25.09.): die dokumentierte Regel
+            # "groesste eth0-Pause deutlich ueber ~10 s -> Mitschnitt pruefen"
+            # stand bisher nur in den Notizen. Jetzt markiert sie die Zeile.
+            if (info["channel"] == "ETH0" and p
+                    and p["window_max_iat_s"] > ETH_MAX_IAT_WARN_S):
+                notes.append(
+                    f"eth0-Pause {p['window_max_iat_s']} s ueber "
+                    f"{ETH_MAX_IAT_WARN_S} s - Capture-Aussetzer pruefen (K10)")
+
+            # Zwei Plausibilitaeten (ergaenzt 25.09.):
+            # - alle 45 Zigbee-Dateien sind bisher strikt zeitgeordnet; ein
+            #   neuer unsortierter Fall waere eine Neuigkeit, kein Fehler.
+            # - auf ETH0 existieren die Zaehlerspalten nicht; loss_nodes > 0
+            #   hiesse, dass die Spaltenlogik gebrochen ist.
+            if (info["channel"] == "ZIGBEE" and p
+                    and p["extract_unsorted_packets"] > 0):
+                notes.append(
+                    f"{p['extract_unsorted_packets']} unsortierte Zigbee-"
+                    f"Pakete - bisher waren alle Zigbee-Dateien geordnet")
+            if info["channel"] == "ETH0" and info["loss_nodes"] != 0:
+                notes.append("loss_nodes auf ETH0 - Zaehlerspalten pruefen")
 
             info["note"] = "; ".join(notes)
             rows.append(info)
@@ -441,6 +492,21 @@ def main() -> int:
         writer.writerows(rows)
 
     print(f"{len(rows)} Zeilen geschrieben: {TRAFFIC_VOLUME_CSV}")
+
+    # Vollstaendigkeit der Paarung (ergaenzt 25.09.): build_rows iteriert
+    # ueber die EXISTIERENDEN prepared-Dateien. Fehlt eine Datei, fehlte
+    # bisher einfach die Zeile - der einzige still verschwindende Fall.
+    # Jeder auswertbare Run aus dem Run-Index muss genau eine ETH0- und
+    # eine ZIGBEE-Zeile haben.
+    vorhanden = {(r["condition"], r["run"], r["channel"]) for r in rows}
+    fehlend = [(cond, run, kanal)
+               for (cond, run) in sorted(windows)
+               for kanal in ("ETH0", "ZIGBEE")
+               if (cond, run, kanal) not in vorhanden]
+    if fehlend:
+        print("\nWARNUNG: prepared-Datei fehlt fuer auswertbare Runs:")
+        for cond, run, kanal in fehlend:
+            print(f"  {cond}/{run}/{kanal}")
 
     # Kurzuebersicht je Kanal, damit ein Fehllauf sofort auffaellt.
     for channel in ("ZIGBEE", "ETH0"):

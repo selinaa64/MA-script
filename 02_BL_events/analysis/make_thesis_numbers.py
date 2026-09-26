@@ -69,6 +69,8 @@ manifest = read(PREPARED_DIR / "prepare_manifest.csv")
 # ---------------------------------------------------------------- Aufnahmen
 if run_index:
     setze("NRuns", len(run_index))
+    setze("NRunsEntwicklung",
+          sum(1 for r in run_index if not r["condition"].endswith("-GEN")))
     verlust = [float(r["loss_start_s"]) + float(r["loss_end_s"]) for r in run_index]
     setze("VerlustMax", max(verlust), 2)
     setze("VerlustMedian", statistics.median(verlust), 2)
@@ -204,6 +206,8 @@ if busy and run_index:
 if manifest:
     setze("NPaketeGesamt", sum(int(m["n_eingelesen"]) for m in manifest))
     setze("NPaketeAufbereitet", sum(int(m["n_geschrieben"]) for m in manifest))
+    setze("NPaketeEntwicklung", sum(int(m["n_geschrieben"]) for m in manifest
+                                    if not m["condition"].endswith("-GEN")))
     setze("NRetransmissions", sum(int(m["n_retransmissions"]) for m in manifest))
 
 # ---------------------------------------------------------------- Verkehrsanalyse (Teil 1)

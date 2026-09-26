@@ -15,7 +15,7 @@ import csv
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent))
 from utils.configs import CAPTURE_META_CSV, DATASET_ROOT
 
 # Erwartungswerte aus den Einzelanalysen der sechs neuen Runs.

@@ -1,4 +1,4 @@
-% Automatisch erzeugt von analysis/make_thesis_numbers.py
+% Automatisch erzeugt von analysis_pipeline/make_thesis_numbers.py
 % NICHT von Hand aendern - Aenderungen gehen beim naechsten Lauf verloren.
 % Benoetigt \usepackage{xspace}.
 
@@ -20,34 +20,63 @@
 \newcommand{\NSystemmeldungen}{4\xspace}
 \newcommand{\NRunsMitLongpoll}{29\xspace}
 \newcommand{\NRunsOhneLongpoll}{16\xspace}
-\newcommand{\NEvalZeilen}{276\xspace}
-\newcommand{\NMitLabel}{142\xspace}
-\newcommand{\NOhneLabel}{134\xspace}
-\newcommand{\NEpisoden}{82\xspace}
-\newcommand{\NVibrMitLabel}{30\xspace}
-\newcommand{\NVibrOhneLabel}{52\xspace}
-\newcommand{\NShockEigenstaendig}{30\xspace}
-\newcommand{\NShockVomOeffnen}{34\xspace}
-\newcommand{\NShockVomSchliessen}{18\xspace}
-\newcommand{\NRunsVibrOhneLabel}{8\xspace}
+\newcommand{\NEvalZeilen}{432\xspace}
+\newcommand{\NMitLabel}{222\xspace}
+\newcommand{\NOhneLabel}{210\xspace}
+\newcommand{\NEvalZeilenApi}{276\xspace}
+\newcommand{\NRunsQuelleApi}{20\xspace}
+\newcommand{\NEvalZeilenZigbee}{156\xspace}
+\newcommand{\NRunsQuelleZigbee}{12\xspace}
+\newcommand{\NVibrOhneLabelZigbee}{28\xspace}
+\newcommand{\NEpisoden}{130\xspace}
+\newcommand{\NVibrMitLabel}{50\xspace}
+\newcommand{\NVibrOhneLabel}{80\xspace}
+\newcommand{\NShockEigenstaendig}{50\xspace}
+\newcommand{\NShockVomOeffnen}{53\xspace}
+\newcommand{\NShockVomSchliessen}{27\xspace}
+\newcommand{\NRunsVibrOhneLabel}{12\xspace}
 \newcommand{\ToleranzZuordnung}{15\xspace}
 \newcommand{\FensterKopplung}{5\xspace}
 \newcommand{\KopplungAbstandMin}{1,25\xspace}
 \newcommand{\KopplungAbstandMax}{3,25\xspace}
-\newcommand{\NKontaktwechsel}{78\xspace}
-\newcommand{\NKopplungAusgeloest}{52\xspace}
-\newcommand{\NKopplungMaskiert}{21\xspace}
-\newcommand{\NKopplungOhne}{5\xspace}
-\newcommand{\AnteilKopplungAusgeloest}{67\xspace}
+\newcommand{\NKontaktwechsel}{118\xspace}
+\newcommand{\NKopplungAusgeloest}{80\xspace}
+\newcommand{\NKopplungMaskiert}{32\xspace}
+\newcommand{\NKopplungOhne}{6\xspace}
+\newcommand{\AnteilKopplungAusgeloest}{68\xspace}
 \newcommand{\AnteilKopplungMaskiert}{27\xspace}
-\newcommand{\AnteilKopplungOhne}{6\xspace}
-\newcommand{\NSperrintervalle}{288\xspace}
+\newcommand{\AnteilKopplungOhne}{5\xspace}
+\newcommand{\NSperrintervalle}{444\xspace}
 \newcommand{\VorlaufSperre}{60\xspace}
 \newcommand{\NachlaufSperre}{150\xspace}
-\newcommand{\NSperrenOhneReferenz}{12\xspace}
-\newcommand{\FreieZeitStunden}{39,8\xspace}
+\newcommand{\NSperrenOhneReferenz}{0\xspace}
+\newcommand{\NSperrenSnifferLoss}{12\xspace}
+\newcommand{\SnifferLossMaxAnteil}{77\xspace}
+\newcommand{\FreieZeitStunden}{40,0\xspace}
 \newcommand{\AnteilFreieZeit}{83\xspace}
-\newcommand{\AnteilFreieZeitBaselines}{97\xspace}
+\newcommand{\AnteilFreieZeitBaselines}{96\xspace}
+\newcommand{\NZigbeeRuns}{45\xspace}
+\newcommand{\NZigbeeMeldungen}{430\xspace}
+\newcommand{\NZigbeeMeldungenBaselines}{0\xspace}
+\newcommand{\NBaselineRuns}{13\xspace}
+\newcommand{\NZigbeeLuecken}{12\xspace}
+\newcommand{\NZigbeeLueckenRuns}{10\xspace}
+\newcommand{\NZigbeeLueckenFrames}{12\xspace}
+\newcommand{\NZigbeeZeitUnsicher}{5\xspace}
+\newcommand{\NAbnahmeRuns}{28\xspace}
+\newcommand{\NAbnahmeApi}{254\xspace}
+\newcommand{\NAbnahmeAbgeleitet}{252\xspace}
+\newcommand{\NAbnahmeZugeordnet}{251\xspace}
+\newcommand{\NAbnahmeApiOhneFrame}{3\xspace}
+\newcommand{\AbnahmeVerzugMin}{$-$0,02\xspace}
+\newcommand{\AbnahmeVerzugMedian}{0,107\xspace}
+\newcommand{\AbnahmeVerzugMax}{1,31\xspace}
+\newcommand{\UhrDriftPpm}{161\xspace}
+\newcommand{\UhrDriftRuns}{13\xspace}
+\newcommand{\UhrDriftRunsGleicheRichtung}{11\xspace}
+\newcommand{\UhrDriftSekundenProTag}{13,9\xspace}
+\newcommand{\UhrDriftMsJeFenster}{6,4\xspace}
+\newcommand{\LongZigbeeMehrdauer}{10,0\xspace}
 \newcommand{\NPaketeGesamt}{445\,446\xspace}
 \newcommand{\NPaketeAufbereitet}{444\,914\xspace}
 \newcommand{\NPaketeEntwicklung}{441\,282\xspace}
@@ -76,6 +105,13 @@
 \newcommand{\NPaketeUnsortiert}{20\xspace}
 \newcommand{\EthPauseMax}{9,99\xspace}
 \newcommand{\EthPauseMinJeRun}{9,63\xspace}
+
+% ---------------------------------------------------------------
+% NICHT NEU BERECHNET: aus dem vorherigen Stand uebernommen, weil
+% die Quelle in diesem Lauf fehlt (Analyse-JSONs und Modell-
+% metriken der archivierten Pipeline). Vor der Abgabe durch
+% neue Ergebnisse ersetzen.
+% ---------------------------------------------------------------
 \newcommand{\AnteilZigbeeProtokoll}{96,6\xspace}
 \newcommand{\AnteilZigbeeProtokollJeRunMin}{95,0\xspace}
 \newcommand{\AnteilZigbeeProtokollJeRunMedian}{96,3\xspace}

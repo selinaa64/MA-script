@@ -8,6 +8,14 @@ aendert ein Lauf dieses Skripts alle Stellen in der Arbeit gleichzeitig.
 Aufruf:
     python analysis_pipeline/make_thesis_numbers.py                 -> pipeline_output/thesis/zahlen.tex
     python analysis_pipeline/make_thesis_numbers.py <zielpfad.tex>  -> dorthin
+    ... --alte-behalten   Makros, deren Quelle in diesem Lauf fehlt, aus der
+                          vorhandenen Zieldatei uebernehmen
+
+--alte-behalten gibt es wegen des Neustarts ab Stufe 3: die Analyse-JSONs und
+Modellmetriken liegen nur noch im Archiv. Ohne die Option fehlten deren
+Makros, und die Thesis wuerde nicht mehr uebersetzen. Uebernommene Makros
+stehen in einem eigenen, gekennzeichneten Block und werden beim Lauf
+aufgelistet - sie sind NICHT neu berechnet.
 
 Im Text dann z. B.  \\NVibrOhneLabel  statt einer harten Zahl.
 Benoetigt \\usepackage{xspace} in der Praeambel.
@@ -15,9 +23,11 @@ Benoetigt \\usepackage{xspace} in der Praeambel.
 
 from __future__ import annotations
 
+import argparse
 import collections
 import csv
 import json
+import re
 import statistics
 import sys
 from pathlib import Path
@@ -29,9 +39,20 @@ from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
 
 NS = 10 ** 9
 GT = PREPARED_DIR / "ground_truth"
+HOLDOUT = {"E-W-B-GEN"}
 
 # Zeitfenster, in dem eine Erschuetterung als Folge eines Kontaktwechsels gilt.
 KOPPLUNG_S = 10.0
+
+# Abnahme der Zigbee-Ground-Truth gegen die API: dieselbe Toleranz wie in
+# analysis_pipeline/prepare/helper_zigbee_ground_truth.py (API-Zustellung
+# relativ zum Funkframe).
+ABNAHME_DT_MIN_S, ABNAHME_DT_MAX_S = -0.1, 1.5
+
+# Uhrenabweichung Sniffer <-> Systemuhr: nur Runs mit genug zugeordneten
+# Meldungen fuer eine Trendgerade.
+DRIFT_MIN_PAARE = 8
+FENSTER_S = 40.0
 
 
 def read(path: Path) -> list[dict]:
@@ -43,7 +64,10 @@ def read(path: Path) -> list[dict]:
 
 def de(wert, nachkomma: int = 0) -> str:
     """Zahl in deutscher Schreibweise: Komma als Dezimaltrenner,
-    schmales Leerzeichen als Tausendertrenner."""
+    schmales Leerzeichen als Tausendertrenner. Negative Werte mit echtem
+    Minuszeichen statt Bindestrich."""
+    if wert < 0:
+        return "$-$" + de(-wert, nachkomma)
     if nachkomma:
         text = f"{wert:,.{nachkomma}f}".replace(",", "\x00").replace(".", ",")
         return text.replace("\x00", "\\,")
@@ -112,6 +136,14 @@ if ev:
     setze("NEvalZeilen", len(ev))
     setze("NMitLabel", sum(1 for r in ev if r["origin"] == "labeled"))
     setze("NOhneLabel", sum(1 for r in ev if r["origin"] == "unlabeled"))
+    # Meldungsquelle je Run (seit der Zigbee-Ground-Truth, 26.09.)
+    for quelle, name in (("api", "Api"), ("zigbee", "Zigbee")):
+        setze(f"NEvalZeilen{name}", sum(1 for r in ev if r["reference_source"] == quelle))
+        setze(f"NRunsQuelle{name}", len({(r["condition"], r["run"]) for r in ev
+                                         if r["reference_source"] == quelle}))
+    setze("NVibrOhneLabelZigbee",
+          sum(1 for r in ev if r["event_role"] == "onset" and r["origin"] == "unlabeled"
+              and r["reference_source"] == "zigbee"))
 
     onsets = [r for r in ev if r["event_role"] == "onset"]
     setze("NEpisoden", len(onsets))
@@ -182,8 +214,25 @@ if busy and run_index:
     setze("NSperrintervalle", len(busy))
     setze("VorlaufSperre", PRE_ROLL_S)
     setze("NachlaufSperre", POST_ROLL_S)
+    # no_reference heisst seit 26.09. so (vorher no_api_reference: damals
+    # wurden alle A/C-Ereignisruns ganz gesperrt).
     setze("NSperrenOhneReferenz",
-          sum(1 for b in busy if b["reason"] == "no_api_reference"))
+          sum(1 for b in busy if b["reason"] in ("no_reference", "no_api_reference")))
+    setze("NSperrenSnifferLoss", sum(1 for b in busy if b["reason"] == "sniffer_loss"))
+    anteile = []
+    for key, (a, z) in fenster.items():
+        sl = sorted((int(b["from_ns"]), int(b["to_ns"])) for b in busy
+                    if (b["condition"], b["run"]) == key and b["reason"] == "sniffer_loss")
+        vereint_sl: list[list[int]] = []
+        for von, bis in sl:
+            if vereint_sl and von <= vereint_sl[-1][1]:
+                vereint_sl[-1][1] = max(vereint_sl[-1][1], bis)
+            else:
+                vereint_sl.append([von, bis])
+        if vereint_sl:
+            anteile.append(sum(b - a2 for a2, b in vereint_sl) / (z - a))
+    if anteile:
+        setze("SnifferLossMaxAnteil", 100 * max(anteile))
     setze("FreieZeitStunden", frei / 3600, 1)
     setze("AnteilFreieZeit", 100 * frei / dauer)
     run_gt2 = {(r["condition"], r["run"]): int(r["n_sensor_events"])
@@ -201,6 +250,90 @@ if busy and run_index:
         frei_baseline += (z - a - sum(b - a2 for a2, b in vereint2)) / NS
     if frei:
         setze("AnteilFreieZeitBaselines", 100 * frei_baseline / frei)
+
+# ---------------------------------------------------------------- Zigbee-Ground-Truth
+# Aus prepare/build_zigbee_ground_truth.py (26.09.). Die Abnahme rechnet
+# dieselbe 1:1-Zuordnung wie helper_zigbee_ground_truth.py; der Helper ist
+# die Pruefung, hier werden nur die Zahlen fuer die Arbeit gebildet.
+zb = read(GT / "zigbee_events.csv")
+zb_runs = read(GT / "zigbee_run_gt.csv")
+zb_gaps = read(GT / "zigbee_counter_gaps.csv")
+paare_je_run: dict[tuple[str, str], list[tuple[float, float]]] = collections.defaultdict(list)
+if zb_runs:
+    setze("NZigbeeRuns", len(zb_runs))
+    setze("NZigbeeMeldungen", len(zb))
+    setze("NZigbeeMeldungenBaselines", sum(1 for z in zb if z["condition"].startswith("B-")))
+    setze("NBaselineRuns", sum(1 for r in zb_runs if r["condition"].startswith("B-")))
+    luecken = [g for g in zb_gaps if g["art"] == "luecke"]
+    setze("NZigbeeLuecken", len(luecken))
+    setze("NZigbeeLueckenRuns", len({(g["condition"], g["run"]) for g in luecken}))
+    setze("NZigbeeLueckenFrames", sum(int(g["n_fehlend"]) for g in luecken))
+    setze("NZigbeeZeitUnsicher", sum(1 for z in zb if z["zeit_unsicher"] == "True"))
+
+    ref_runs = {(r["condition"], r["run"]) for r in read(GT / "run_gt.csv")
+                if str(r["has_longpoll_gt"]).strip().lower() == "true"
+                and r["condition"] not in HOLDOUT}
+    api_s = [a for a in api if a["kind"] == "sensor_report"
+             and (a["condition"], a["run"]) in ref_runs]
+    zb_s = [z for z in zb if (z["condition"], z["run"]) in ref_runs]
+    gruppen = collections.defaultdict(lambda: ([], []))
+    for a in api_s:
+        gruppen[(a["condition"], a["run"], a["service"], a["state_value"])][0].append(a)
+    for z in zb_s:
+        gruppen[(z["condition"], z["run"], z["service"], z["state_value"])][1].append(z)
+    deltas = []
+    for key, (aa, zz) in gruppen.items():
+        kandidaten = sorted(
+            (abs(dt), i, j, dt)
+            for i, a in enumerate(aa) for j, z in enumerate(zz)
+            for dt in [(int(a["received_epoch_ns"]) - int(z["frame_epoch_ns"])) / NS]
+            if ABNAHME_DT_MIN_S <= dt <= ABNAHME_DT_MAX_S)
+        ua, uz = set(), set()
+        for _, i, j, dt in kandidaten:
+            if i in ua or j in uz:
+                continue
+            ua.add(i); uz.add(j); deltas.append(dt)
+            paare_je_run[key[:2]].append((int(aa[i]["received_epoch_ns"]) / NS, dt))
+    setze("NAbnahmeRuns", len(ref_runs))
+    setze("NAbnahmeApi", len(api_s))
+    setze("NAbnahmeAbgeleitet", len(zb_s))
+    setze("NAbnahmeZugeordnet", len(deltas))
+    setze("NAbnahmeApiOhneFrame", len(api_s) - len(deltas))
+    if deltas:
+        setze("AbnahmeVerzugMin", min(deltas), 2)
+        setze("AbnahmeVerzugMedian", statistics.median(deltas), 3)
+        setze("AbnahmeVerzugMax", max(deltas), 2)
+
+# ---------------------------------------------------------------- Uhren
+# Der Zigbee-Sniffer uebernimmt die Systemzeit nur beim ersten Frame und
+# zaehlt dann mit seinem eigenen Zeitgeber weiter (sniffer_file/
+# nrf802154_sniffer.py, correct_time); eth0 laeuft auf der Systemuhr.
+# Messung: Trend des Abstands API-Zustellung (Systemuhr) minus Funkframe
+# (Sniffer-Uhr) innerhalb eines Runs. Negativ = die Sniffer-Uhr laeuft
+# schneller. Makros als Betrag; die Richtung steht im Text.
+trends = []
+for key, paare in paare_je_run.items():
+    if len(paare) < DRIFT_MIN_PAARE:
+        continue
+    t0 = paare[0][0]
+    xs = [t - t0 for t, _ in paare]
+    ys = [d for _, d in paare]
+    mx, my = statistics.mean(xs), statistics.mean(ys)
+    sxx = sum((x - mx) ** 2 for x in xs)
+    if sxx:
+        trends.append(sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx * 1e6)
+if trends:
+    median_ppm = statistics.median(trends)
+    setze("UhrDriftPpm", abs(median_ppm))
+    setze("UhrDriftRuns", len(trends))
+    setze("UhrDriftRunsGleicheRichtung",
+          sum(1 for s in trends if (s < 0) == (median_ppm < 0)))
+    setze("UhrDriftSekundenProTag", abs(median_ppm) * 1e-6 * 86400, 1)
+    setze("UhrDriftMsJeFenster", abs(median_ppm) * 1e-6 * FENSTER_S * 1000, 1)
+for r in run_index:
+    if r["condition"] == "B-LONG":
+        setze("LongZigbeeMehrdauer",
+              float(r["zigbee_duration_s"]) - float(r["eth_duration_s"]), 1)
 
 # ---------------------------------------------------------------- Paketdaten
 if manifest:
@@ -420,7 +553,21 @@ if gen_json.exists():
         setze("GenOnlineErfasst", a["n_erfasst"])
 
 # ---------------------------------------------------------------- schreiben
-ziel = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT_ROOT / "thesis" / "zahlen.tex"
+ap = argparse.ArgumentParser()
+ap.add_argument("ziel", nargs="?", default=str(OUTPUT_ROOT / "thesis" / "zahlen.tex"))
+ap.add_argument("--alte-behalten", action="store_true",
+                help="nicht berechnete Makros aus der vorhandenen Zieldatei uebernehmen")
+args = ap.parse_args()
+ziel = Path(args.ziel)
+
+uebernommen: dict[str, str] = {}
+if args.alte_behalten and ziel.exists():
+    muster = re.compile(r"\\newcommand\{\\(\w+)\}\{(.*)\\xspace\}")
+    for zeile in ziel.read_text(encoding="utf-8").splitlines():
+        m = muster.match(zeile.strip())
+        if m and m.group(1) not in zahlen:
+            uebernommen[m.group(1)] = m.group(2)
+
 ziel.parent.mkdir(parents=True, exist_ok=True)
 with ziel.open("w", encoding="utf-8") as fh:
     fh.write("% Automatisch erzeugt von analysis_pipeline/make_thesis_numbers.py\n"
@@ -428,7 +575,19 @@ with ziel.open("w", encoding="utf-8") as fh:
              "% Benoetigt \\usepackage{xspace}.\n\n")
     for name, wert in zahlen.items():
         fh.write(f"\\newcommand{{\\{name}}}{{{wert}\\xspace}}\n")
+    if uebernommen:
+        fh.write("\n% ---------------------------------------------------------------\n"
+                 "% NICHT NEU BERECHNET: aus dem vorherigen Stand uebernommen, weil\n"
+                 "% die Quelle in diesem Lauf fehlt (Analyse-JSONs und Modell-\n"
+                 "% metriken der archivierten Pipeline). Vor der Abgabe durch\n"
+                 "% neue Ergebnisse ersetzen.\n"
+                 "% ---------------------------------------------------------------\n")
+        for name, wert in uebernommen.items():
+            fh.write(f"\\newcommand{{\\{name}}}{{{wert}\\xspace}}\n")
 
-print(f"{ziel}: {len(zahlen)} Makros")
+print(f"{ziel}: {len(zahlen)} Makros berechnet, {len(uebernommen)} uebernommen")
 for name, wert in zahlen.items():
     print(f"   \\{name:<28}{wert}")
+if uebernommen:
+    print("\nUEBERNOMMEN (nicht neu berechnet):")
+    print("   " + ", ".join(uebernommen))

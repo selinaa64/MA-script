@@ -22,7 +22,7 @@ Nur lesen, nichts an der Pipeline aendern. Ausgabe:
     Konsolenreport
 
 Aufruf aus 02_BL_events/:
-    python analysis/analyze_event_structure.py
+    python analysis_pipeline/analyze_event_structure.py
 """
 from __future__ import annotations
 

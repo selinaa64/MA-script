@@ -14,17 +14,27 @@ Weder labels.csv noch der Long-Poll allein taugt als Referenz:
 
 Diese Datei fuehrt beide zusammen: eine Zeile je beobachtbarer Meldung, mit
 der Handlung als zusaetzlicher Spalte, wo eine zugeordnet werden kann.
-Siehe K26 in analysis/prepare/notes_ground_truth.md.
+Siehe K26 in analysis_pipeline/prepare/notes_ground_truth.md.
+
+MELDUNGSQUELLE je Run (Spalte reference_source):
+    api      Long-Poll-Zustellung, ueberall wo der lokale API-Client lief
+             (B/D). Unveraendert die Referenz dieser Runs.
+    zigbee   aus dem entschluesselten Funkverkehr abgeleitet
+             (build_zigbee_ground_truth.py), NUR in Runs ohne Long-Poll
+             (A/C). Abgenommen gegen die API in allen 28 Referenzruns:
+             251 von 254 1:1, Rest durch Counter-Luecken erklaert
+             (analysis_pipeline/prepare/notes_zigbee_ground_truth.md).
+    Ein Run hat immer genau eine Quelle. Die Zeitbasis unterscheidet sich:
+    api = Zustellzeitpunkt, zigbee = Funkframe, im Mittel 0,107 s frueher
+    (time_source).
 
 Ausgabe unter pipeline_output/prepared/ground_truth/:
     eval_events.csv   eine Zeile je Sensormeldung, beide Ebenen als Spalten
 
-Schritt 2 von 3. Erledigt:
+Erledigt:
     Schritt 1   Join der beiden Quellen, eine Zeile je Sensormeldung
     Schritt 2   Episoden (onset/restore) und Herkunft je Erschuetterung
-Es folgt:
-    Schritt 3   busy_intervals.csv und eval_run_gt.csv fuer die Nullverteilung,
-                dazu das Flag zigbee_frame_missing je Ereignis
+Die Sperrintervalle fuer die Nullverteilung baut build_busy_intervals.py.
 
 WICHTIG: Diese Datei ist ausschliesslich Bewertungsreferenz. Der Detektor
 darf keine ihrer Spalten lesen.
@@ -46,6 +56,8 @@ NS = 1_000_000_000
 GT_DIR = PREPARED_DIR / "ground_truth"
 EVENTS_CSV = GT_DIR / "events.csv"
 API_EVENTS_CSV = GT_DIR / "api_events.csv"
+ZIGBEE_EVENTS_CSV = GT_DIR / "zigbee_events.csv"
+RUN_GT_CSV = GT_DIR / "run_gt.csv"
 EVAL_EVENTS_CSV = GT_DIR / "eval_events.csv"
 
 # Meldungsebene: welcher Dienst gehoert zu welcher Klasse (Stufe 1).
@@ -208,23 +220,52 @@ def classify_episodes(reports: list[dict]) -> list[dict]:
     return ergebnis
 
 
-def build() -> list[dict]:
+def load_reports() -> dict[tuple[str, str], list[dict]]:
+    """Sensormeldungen je Run aus genau einer Quelle (siehe Kopf).
+
+    Die Zigbee-Zeilen werden auf die Spalten der API-Zeilen abgebildet, damit
+    Zuordnung, Episoden und Herkunft fuer beide Quellen derselbe Code sind.
+    """
     # Nur Sensormeldungen sind beobachtbare Ereignisse. System- und
     # unbekannte Meldungen bleiben draussen; sie sind in api_events.csv
     # dokumentiert und dienen der Erklaerung von Detektor-Treffern (K21).
-    api = [a for a in read_csv(API_EVENTS_CSV) if a["kind"] == "sensor_report"]
-    labels = [e for e in read_csv(EVENTS_CSV) if e["kind"] == "sensor_event"]
+    per_run: dict[tuple[str, str], list[dict]] = collections.defaultdict(list)
+    for a in read_csv(API_EVENTS_CSV):
+        if a["kind"] == "sensor_report":
+            per_run[(a["condition"], a["run"])].append(
+                {**a, "reference_source": "api", "time_source": "longpoll_delivery"})
 
-    api_per_run = collections.defaultdict(list)
-    for a in api:
-        api_per_run[(a["condition"], a["run"])].append(a)
+    mit_api = {(r["condition"], r["run"]) for r in read_csv(RUN_GT_CSV)
+               if str(r["has_longpoll_gt"]).strip().lower() == "true"}
+    for z in read_csv(ZIGBEE_EVENTS_CSV):
+        key = (z["condition"], z["run"])
+        if z["kind"] != "sensor_report" or key in mit_api:
+            continue
+        per_run[key].append({
+            "group": z["group"], "condition": z["condition"], "run": z["run"],
+            "service": z["service"], "state_value": z["state_value"],
+            "received_epoch_ns": z["frame_epoch_ns"], "device_event_utc": "",
+            "in_valid_window": z["in_valid_window"],
+            "reference_source": "zigbee", "time_source": "zigbee_frame",
+        })
+
+    for key, reports in per_run.items():
+        quellen = {r["reference_source"] for r in reports}
+        if len(quellen) > 1:
+            raise SystemExit(f"{key[0]}/{key[1]}: Meldungen aus mehreren Quellen {quellen}")
+    return per_run
+
+
+def build() -> list[dict]:
+    labels = [e for e in read_csv(EVENTS_CSV) if e["kind"] == "sensor_event"]
+    reports_per_run = load_reports()
     labels_per_run = collections.defaultdict(list)
     for e in labels:
         labels_per_run[(e["condition"], e["run"])].append(e)
 
     zeilen = []
-    for key in sorted(api_per_run):
-        reports = sorted(api_per_run[key], key=lambda a: int(a["received_epoch_ns"]))
+    for key in sorted(reports_per_run):
+        reports = sorted(reports_per_run[key], key=lambda a: int(a["received_epoch_ns"]))
         zuordnung = match_labels(reports, labels_per_run.get(key, []))
         episoden = classify_episodes(reports)
 
@@ -252,15 +293,17 @@ def build() -> list[dict]:
                 "prev_contact_state": episoden[i]["prev_contact_state"],
                 "prev_contact_delta_s": episoden[i]["prev_contact_delta_s"],
 
-                # Einheitlich der Zustellzeitpunkt des Long-Polls. Er liegt
-                # 0,116-0,626 s nach dem Geraeteereignis (gemessen an den 34
-                # LatestMotion, dem einzigen Dienst mit Geraetezeitstempel).
-                # device_epoch_ns steht daneben, wo vorhanden - aber die
-                # Referenzzeit bleibt fuer alle Klassen dieselbe Groesse,
-                # damit kein Dienst systematisch frueher datiert ist.
+                # Quelle api: einheitlich der Zustellzeitpunkt des Long-Polls.
+                # Er liegt 0,116-0,626 s nach dem Geraeteereignis (gemessen an
+                # den 34 LatestMotion, dem einzigen Dienst mit
+                # Geraetezeitstempel). Innerhalb eines Runs bleibt die
+                # Referenzzeit fuer alle Klassen dieselbe Groesse, damit kein
+                # Dienst systematisch frueher datiert ist. Quelle zigbee: der
+                # Funkframe selbst (time_source).
                 "event_epoch_ns": epoch_ns,
                 "event_utc": utc_text(epoch_ns),
-                "time_source": "longpoll_delivery",
+                "time_source": report["time_source"],
+                "reference_source": report["reference_source"],
                 "device_event_utc": report["device_event_utc"],
 
                 # --- Handlungsebene (Stufe 2) --------------------------------
@@ -294,6 +337,11 @@ def main() -> None:
     per_origin = collections.Counter(r["origin"] for r in rows)
     print("   Meldungsebene:", dict(sorted(per_level.items())))
     print("   Herkunft     :", dict(sorted(per_origin.items())))
+    per_source = collections.Counter(r["reference_source"] for r in rows)
+    runs_source = collections.Counter(
+        s for s, _ in {(r["reference_source"], (r["condition"], r["run"])) for r in rows})
+    print("   Quelle       :", {s: f"{n} Zeilen / {runs_source[s]} Runs"
+                                for s, n in sorted(per_source.items())})
     print("\n   Meldungsebene x Herkunft:")
     kreuz = collections.Counter((r["report_level"], r["state"], r["origin"]) for r in rows)
     for (lvl, state, origin), n in sorted(kreuz.items()):

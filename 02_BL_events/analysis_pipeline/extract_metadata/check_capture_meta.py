@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stichprobenpruefung der Stufe 0: capture_meta.csv.
 
-Prueft nur, schreibt nichts. Ergaenzt analysis/extract_metadata/helper_analysis.py,
+Prueft nur, schreibt nichts. Ergaenzt analysis_pipeline/extract_metadata/helper_analysis.py,
 das sich um strict_time_order und die Kanalabdeckung kuemmert.
 
 Aufruf aus 02_BL_events/:

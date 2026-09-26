@@ -1,7 +1,7 @@
 # QC der Paketextraktion (Stufe 1)
 
 Grundlage: 64 Paket-CSVs unter `pipeline_output/extracted/`,
-geprüft mit `analysis/extract_fields/helper.py`.
+geprüft mit `analysis_pipeline/extract_fields/helper.py`.
 
 ## 1. Formale Unversehrtheit
 
@@ -122,7 +122,7 @@ Bytes als Record-Header gelesen werden.
 
 Der gemeinsame Zeitbereich beider Kanäle ist je Run kürzer als die
 ETH0-Aufnahme. Er wird in Stufe 2, Teil A berechnet und ist dort
-dokumentiert: `analysis/prepare/notes_run_index.md`.
+dokumentiert: `analysis_pipeline/prepare/notes_run_index.md`.
 
 ## Konsequenzen aus der Stufe-1-QC
 
@@ -162,4 +162,4 @@ QC-Tabelle; die Gesamtzahl bleibt als Zusammenfassung.
 Ein verlorener Frame sieht in einer Zeitdifferenz wie eine echte, viel
 längere Verzögerung aus. Jede Differenz zwischen zwei Frames desselben
 Knotens wird deshalb nur gebildet, wenn der Frame-Counter lückenlos ist
-(siehe K24 in `analysis/prepare/notes_api_ground_truth.md`).
+(siehe K24 in `analysis_pipeline/prepare/notes_api_ground_truth.md`).

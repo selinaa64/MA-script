@@ -13,14 +13,14 @@
 
 Grundlage: `capture_meta.csv` (64 Dateien), erzeugt mit
 `extract_fields/extract_metadata.py`, ausgewertet mit
-`analysis/extract_metadata/helper_analysis.py`.
+`analysis_pipeline/extract_metadata/helper_analysis.py`.
 
 > **Arbeitsteilung der Notizdateien.** Diese Datei enthält nur, was aus
 > `capture_meta.csv` selbst folgt: Aufnahmeformate, Snaplen, Zeitordnung als
 > capinfos-Spalte, und die daraus abgeleiteten Konsequenzen K1–K5.
 > Die Zahlen im Einzelnen stehen dort, wo sie gemessen werden:
-> - Zeitordnung je Datei → `analysis/extract_fields/notes.md`, Abschnitt 7
-> - Gültigkeitsfenster und Verlust je Run → `analysis/prepare/notes_run_index.md`
+> - Zeitordnung je Datei → `analysis_pipeline/extract_fields/notes.md`, Abschnitt 7
+> - Gültigkeitsfenster und Verlust je Run → `analysis_pipeline/prepare/notes_run_index.md`
 
 ### 1. Aufnahmeformate
 
@@ -63,7 +63,7 @@ ETH0 und Zigbee wurden von getrennten Prozessen mitgeschnitten und decken
 deshalb nicht exakt denselben Zeitraum ab. Daraus folgt das
 Gültigkeitsfenster je Run.
 
-*Zahlen und Konsequenzen: `analysis/prepare/notes_run_index.md`.*
+*Zahlen und Konsequenzen: `analysis_pipeline/prepare/notes_run_index.md`.*
 
 ## Konsequenzen für die weiteren Pipeline-Schritte
 

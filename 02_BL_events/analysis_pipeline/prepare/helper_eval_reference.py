@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Invariantenpruefung der Bewertungsreferenz (Stufe 2, Teil A4).
 
-Prueft eval_events.csv gegen die beiden Quellen, aus denen sie gebaut wurde.
-Die Herkunftsklassifikation wird dabei NICHT aus der Datei uebernommen,
-sondern unabhaengig aus api_events.csv neu berechnet und Zeile fuer Zeile
-verglichen - sonst waere es eine Selbstbestaetigung.
+Prueft eval_events.csv gegen die Quellen, aus denen sie gebaut wurde: je Run
+genau eine Meldungsquelle - api_events.csv, wo Long-Poll vorliegt, sonst
+zigbee_events.csv (W18). Die Herkunftsklassifikation wird dabei NICHT aus
+der Datei uebernommen, sondern unabhaengig aus diesen Quellen neu berechnet
+und Zeile fuer Zeile verglichen - sonst waere es eine Selbstbestaetigung.
 
 Das Skript schreibt nichts und endet mit Code 1, wenn eine Invariante
 verletzt ist.
@@ -52,15 +53,37 @@ def read_csv(path: Path) -> list[dict]:
 
 
 rows = read_csv(GT_DIR / "eval_events.csv")
-api = [a for a in read_csv(GT_DIR / "api_events.csv") if a["kind"] == "sensor_report"]
 labels = [e for e in read_csv(GT_DIR / "events.csv") if e["kind"] == "sensor_event"]
+mit_api = {(r["condition"], r["run"]) for r in read_csv(GT_DIR / "run_gt.csv")
+           if r["has_longpoll_gt"].strip().lower() == "true"}
+
+# Soll-Quelle, hier unabhaengig vom Build-Skript zusammengestellt: API, wo
+# Long-Poll vorliegt, sonst die entschluesselte Zigbee-Ground-Truth. Die Zeit
+# steht bei beiden unter "t_ns".
+api = [{**a, "t_ns": int(a["received_epoch_ns"]), "quelle": "api"}
+       for a in read_csv(GT_DIR / "api_events.csv") if a["kind"] == "sensor_report"]
+zigbee = [{**z, "t_ns": int(z["frame_epoch_ns"]), "quelle": "zigbee"}
+          for z in read_csv(GT_DIR / "zigbee_events.csv")
+          if z["kind"] == "sensor_report" and (z["condition"], z["run"]) not in mit_api]
+quellen = api + zigbee
 
 print("=== Vollstaendigkeit gegen die Quellen ===\n")
 
-check("W1  eine Zeile je Sensormeldung", len(rows) == len(api),
-      f"{len(rows)} gegen {len(api)}")
+check("W1  eine Zeile je Sensormeldung", len(rows) == len(quellen),
+      f"{len(rows)} gegen {len(quellen)} ({len(api)} api, {len(zigbee)} zigbee)")
 
-soll = collections.Counter((a["service"], a["state_value"]) for a in api)
+soll_quelle = {(q["condition"], q["run"]): q["quelle"] for q in quellen}
+ist_quelle = collections.defaultdict(set)
+for r in rows:
+    ist_quelle[(r["condition"], r["run"])].add(r["reference_source"])
+falsch = [f"{c}/{r}" for (c, r), s in ist_quelle.items()
+          if s != {soll_quelle.get((c, r))}]
+check("W18 je Run genau eine Quelle: api mit Long-Poll, sonst zigbee",
+      not falsch, ", ".join(falsch[:5]) or
+      f"api {sum(1 for s in soll_quelle.values() if s == 'api')} Runs, "
+      f"zigbee {sum(1 for s in soll_quelle.values() if s == 'zigbee')} Runs")
+
+soll = collections.Counter((a["service"], a["state_value"]) for a in quellen)
 ist = collections.Counter((r["service"], r["state"]) for r in rows)
 check("W2  Dienst und Zustand unveraendert uebernommen", soll == ist,
       "" if soll == ist else f"{soll} gegen {ist}")
@@ -73,8 +96,10 @@ check("W3  jede Zeile hat eine Klasse",
 print("\n=== Episoden ===\n")
 
 rollen = collections.Counter(r["event_role"] for r in rows)
+# Frueher gegen die feste Zahl 66 geprueft (Stand 32 Runs, nur API); die
+# Invariante ist die Gleichheit, nicht die Anzahl.
 check("W4  gleich viele Ausloesungen wie Rueckstellungen",
-      rollen["onset"] == rollen["restore"] == 66,
+      rollen["onset"] == rollen["restore"] > 0,
       f"onset {rollen['onset']}, restore {rollen['restore']}, single {rollen['single']}")
 
 # Jede episode_id: genau eine onset- und hoechstens eine restore-Zeile.
@@ -128,18 +153,18 @@ print("\n=== Herkunft, unabhaengig nachgerechnet ===\n")
 # Zweite, andersherum gebaute Implementierung: je Erschuetterung rueckwaerts
 # nach der letzten Kontaktmeldung suchen, statt vorwaerts mitzuschreiben.
 api_je_run = collections.defaultdict(list)
-for a in api:
+for a in quellen:
     api_je_run[(a["condition"], a["run"])].append(a)
 
 nachgerechnet = {}
 for key, gruppe in api_je_run.items():
-    gruppe.sort(key=lambda a: int(a["received_epoch_ns"]))
+    gruppe.sort(key=lambda a: a["t_ns"])
     for i, a in enumerate(gruppe):
         if not (a["service"] == "VibrationSensor" and a["state_value"] == "VIBRATION_DETECTED"):
             continue
-        t = int(a["received_epoch_ns"])
+        t = a["t_ns"]
         davor = [b for b in gruppe[:i] if b["service"] == "ShutterContact"]
-        if davor and (t - int(davor[-1]["received_epoch_ns"])) / NS <= COUPLING_WINDOW_S:
+        if davor and (t - davor[-1]["t_ns"]) / NS <= COUPLING_WINDOW_S:
             klasse = ("shock_from_open" if davor[-1]["state_value"] == "OPEN"
                       else "shock_from_close")
         else:
@@ -264,8 +289,10 @@ for key in runs:
         # Eintrag in der Referenz - also ein scheinbarer Fehlalarm.
         befund.append(f"{-fehlend} Frame(s) ohne Meldung")
         ohne_meldung.append((key, -fehlend))
-    else:
-        # Nur bei lueckenloser Zuordnung ist die Verzoegerung sinnvoll messbar.
+    elif soll_quelle.get(key) == "api":
+        # Nur bei lueckenloser Zuordnung ist die Verzoegerung sinnvoll messbar,
+        # und nur bei API-Zeiten: bei der Quelle zigbee IST die Referenzzeit
+        # der Funkframe, die Verzoegerung waere trivial null.
         zeitpunkte = sorted(int(r["event_epoch_ns"]) for r in rows
                             if (r["condition"], r["run"]) == key
                             and r["report_level"] in ("contact", "vibration"))

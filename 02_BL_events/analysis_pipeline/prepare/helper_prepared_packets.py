@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Invariantenpruefung der aufbereiteten Paketdaten (Stufe 2, Teil B).
 
-Prueft die 64 Dateien unter pipeline_output/prepared/ gegen ihre Quellen.
+Prueft alle Dateien unter pipeline_output/prepared/ gegen ihre Quellen.
 Mehrere Pruefungen rechnen gegen capture_meta.csv und die Stufe-1-CSVs,
 nicht gegen das Manifest - sonst waere es eine Selbstbestaetigung.
 
@@ -63,7 +63,10 @@ windows = {(r["condition"], r["run"]): (int(r["valid_from_ns"]), int(r["valid_to
 
 print("=== Vollstaendigkeit ===\n")
 
-check("P1  eine Datei je Kanal und Run", len(manifest) == 64, f"{len(manifest)}")
+# Soll aus dem Run-Index statt einer festen Zahl: die fruehere 64 stammte aus
+# dem Stand mit 32 Runs und schlug nach neuen Aufnahmen faelschlich an.
+check("P1  eine Datei je Kanal und Run", len(manifest) == 2 * len(windows),
+      f"{len(manifest)} gegen {2 * len(windows)}")
 
 # Gegen capture_meta.csv, also gegen capinfos und nicht gegen Stufe 1.
 soll = {(r["condition"], r["run"], r["channel"].lower()): int(r["packet_count"])

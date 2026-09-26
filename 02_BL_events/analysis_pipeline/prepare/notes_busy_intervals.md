@@ -1,11 +1,23 @@
 # Sperrintervalle für die Nullverteilung (Stufe 2, Teil A5)
 
+> **Stand 26.09.2026 – die Zahlen unten sind veraltet.** Seit der
+> entschlüsselten Zigbee-Referenz (`notes_zigbee_ground_truth.md`) gilt:
+> - Ganze Runs werden nur noch ohne **jede** Referenz gesperrt
+>   (`no_reference`, früher `no_api_reference`). Das betrifft derzeit keinen
+>   Run mehr; die A/C-Ereignisruns sind nicht mehr vollständig gesperrt.
+> - Neuer Grund `sniffer_loss`: die volle Spanne jeder Counter-Lücke plus
+>   −60/+150 s, in allen Runs.
+>
+> Aktueller Stand: 432 `sensor_report` und 12 `sniffer_loss`. Die Freifläche
+> stammt zu 95,7 % aus ereignisfreien Runs. Neue Prüfung B9, B7 jetzt gegen
+> beide Quellen. Die Abschnitte unten werden mit Punkt 5 neu geschrieben.
+
 Erzeugt mit `prepare/build_busy_intervals.py`, geprüft mit
-`analysis/prepare/helper_busy_intervals.py`.
+`analysis_pipeline/prepare/helper_busy_intervals.py`.
 Ausgabe: `pipeline_output/prepared/ground_truth/busy_intervals.csv`.
 
 > **Alle Zahlen in dieser Datei stammen aus der Ausgabe des Helpers.**
-> `python analysis/prepare/helper_busy_intervals.py` schreibt nichts und muss
+> `python analysis_pipeline/prepare/helper_busy_intervals.py` schreibt nichts und muss
 > mit „Alle Invarianten erfüllt" enden.
 
 ## 1. Wozu

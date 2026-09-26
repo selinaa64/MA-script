@@ -1,4 +1,4 @@
-# `analysis/analyze_traffic.py` — Teil 1: Umfang des Verkehrs
+# `analysis_pipeline/analyze_traffic.py` — Teil 1: Umfang des Verkehrs
 
 Das Skript zählt für jede Aufnahme, wie viele Pakete und Bytes im gemeinsam
 gültigen Zeitfenster beider Kanäle liegen, stellt diesen Zahlen zum Abgleich die

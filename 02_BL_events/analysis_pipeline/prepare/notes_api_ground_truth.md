@@ -2,7 +2,7 @@
 
 Erzeugt mit `prepare/build_api_ground_truth.py` aus den
 `longpoll_events*.jsonl` des Datensatzes, nachgerechnet mit
-`analysis/prepare/helper_ground_truth.py`.
+`analysis_pipeline/prepare/helper_ground_truth.py`.
 
 Ausgabe unter `pipeline_output/prepared/ground_truth/`:
 `api_events.csv` (eine Zeile je API-Meldung) und `api_run_gt.csv`

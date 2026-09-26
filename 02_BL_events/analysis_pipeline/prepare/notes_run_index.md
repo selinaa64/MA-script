@@ -1,7 +1,7 @@
 # Run-Index und Gültigkeitsfenster (Stufe 2, Teil A)
 
 Erzeugt mit `prepare/build_run_index.py`, ausgewertet mit
-`analysis/prepare/helper_run_index.py`.
+`analysis_pipeline/prepare/helper_run_index.py`.
 Grundlage: die 64 Paket-CSVs aus `pipeline_output/extracted/`.
 Ergebnis: `pipeline_output/prepared/run_index.csv`, eine Zeile je Run.
 

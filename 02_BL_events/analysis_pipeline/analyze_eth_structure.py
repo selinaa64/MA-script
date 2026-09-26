@@ -29,7 +29,7 @@ Nur lesen. Ausgabe:
     Konsolenreport
 
 Aufruf aus 02_BL_events/:
-    python analysis/analyze_eth_structure.py
+    python analysis_pipeline/analyze_eth_structure.py
 """
 from __future__ import annotations
 

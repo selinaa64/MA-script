@@ -9,14 +9,24 @@ Diese Datei sagt, wo NICHT gezogen werden darf. Wer alle Zeilen als gesperrt
 behandelt, ist auf der sicheren Seite; die Spalte `reason` erlaubt eine
 weniger konservative Auswahl.
 
-Zwei Arten von Sperrintervall:
+Drei Arten von Sperrintervall:
 
-    sensor_report      um jede Meldung aus eval_events.csv
-    no_api_reference   der GANZE Run, wenn er gelabelte Ereignisse hat, aber
-                       keine Long-Poll-Referenz. Dort ist zwar bekannt, WANN
-                       gelabelt wurde, aber nicht, ob der Sensor zusaetzlich
-                       ungelabelt ausgeloest hat (vgl. K26). "Keine Ereignisse
-                       bekannt" ist nicht dasselbe wie "keine vorhanden".
+    sensor_report   um jede Meldung aus eval_events.csv (Quelle api oder
+                    zigbee, siehe build_eval_reference.py)
+    sniffer_loss    um jede Luecke im Security-Counter eines Sensorknotens
+                    (zigbee_counter_gaps.csv), ueber ihre volle Spanne plus
+                    derselbe Rand wie bei einer Meldung. In der Luecke kann
+                    eine Meldung verloren sein, die keine der beiden Quellen
+                    kennt: die Zigbee-Quelle nicht, weil der Frame fehlt, und
+                    in A/C gibt es keine andere. In B/D ebenso gesetzt, damit
+                    die Regel nicht von der Konfiguration abhaengt.
+    no_reference    der GANZE Run, wenn er gelabelte Ereignisse hat, aber
+                    weder Long-Poll- noch Zigbee-Referenz. "Keine Ereignisse
+                    bekannt" ist nicht dasselbe wie "keine vorhanden" (K26).
+                    Seit der Zigbee-Referenz betrifft das keinen Run mehr;
+                    die Regel bleibt als Schutz fuer kuenftige Aufnahmen.
+                    (Frueher no_api_reference: dort waren alle A/C-Runs mit
+                    Ereignissen komplett gesperrt.)
 
 Ausgabe: pipeline_output/prepared/ground_truth/busy_intervals.csv
 
@@ -41,6 +51,8 @@ RUN_INDEX_CSV = PREPARED_DIR / "run_index.csv"
 GT_DIR = PREPARED_DIR / "ground_truth"
 EVAL_EVENTS_CSV = GT_DIR / "eval_events.csv"
 RUN_GT_CSV = GT_DIR / "run_gt.csv"
+ZIGBEE_RUN_GT_CSV = GT_DIR / "zigbee_run_gt.csv"
+ZIGBEE_GAPS_CSV = GT_DIR / "zigbee_counter_gaps.csv"
 BUSY_INTERVALS_CSV = GT_DIR / "busy_intervals.csv"
 
 # Rand um jede Meldung.
@@ -82,10 +94,15 @@ def build() -> list[dict]:
     windows = load_windows()
     events = read_csv(EVAL_EVENTS_CSV)
     run_gt = {(r["condition"], r["run"]): r for r in read_csv(RUN_GT_CSV)}
+    mit_zigbee_gt = {(r["condition"], r["run"]) for r in read_csv(ZIGBEE_RUN_GT_CSV)
+                     if str(r["has_zigbee_gt"]).strip().lower() == "true"}
 
     je_run = collections.defaultdict(list)
     for e in events:
         je_run[(e["condition"], e["run"])].append(e)
+    luecken_je_run = collections.defaultdict(list)
+    for g in read_csv(ZIGBEE_GAPS_CSV):
+        luecken_je_run[(g["condition"], g["run"])].append(g)
 
     zeilen = []
     for key in sorted(windows):
@@ -120,11 +137,20 @@ def build() -> list[dict]:
                     e["event_id"],              # 4. welches Ereignis
                     e["event_class"])           # 5. welche Klasse
 
-        # 2. Ganzer Run, wenn Ereignisse gelabelt sind, aber die Referenz fehlt.
+        # 2. Um jede Counter-Luecke eines Sensorknotens.
+        for g in luecken_je_run.get(key, []):
+            anfuegen(int(g["t_vorher_ns"]) - int(PRE_ROLL_S * NS),
+                     int(g["t_nachher_ns"]) + int(POST_ROLL_S * NS),
+                     "sniffer_loss",
+                     f"{g['device_role']}:{g['counter_vorher']}-{g['counter_nachher']}",
+                     g["device_role"])
+
+        # 3. Ganzer Run, wenn Ereignisse gelabelt sind, aber jede Referenz fehlt.
         gt = run_gt.get(key)
-        if (gt and int(gt["n_sensor_events"]) > 0
-                and str(gt["has_longpoll_gt"]).strip().lower() != "true"):
-            anfuegen(valid_from, valid_to, "no_api_reference")
+        hat_referenz = (str(gt["has_longpoll_gt"]).strip().lower() == "true"
+                        if gt else False) or key in mit_zigbee_gt
+        if gt and int(gt["n_sensor_events"]) > 0 and not hat_referenz:
+            anfuegen(valid_from, valid_to, "no_reference")
 
     return zeilen
 

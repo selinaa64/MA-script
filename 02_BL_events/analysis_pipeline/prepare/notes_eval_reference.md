@@ -1,11 +1,22 @@
 # Bewertungsreferenz (Stufe 2, Teil A4)
 
+> **Stand 26.09.2026 – die Zahlen unten sind veraltet** (Stand 32 Runs, nur
+> API). Seit der entschlüsselten Zigbee-Referenz hat jeder Run genau eine
+> Quelle (Spalte `reference_source`):
+> - `api` in 20 Runs mit Long-Poll
+> - `zigbee` in 12 A/C-Ereignisruns
+>
+> Insgesamt 432 Zeilen; alle 222 Labels zugeordnet; 80 induzierte
+> Erschütterungen, davon 28 neu aus E-W-A/C. Die Kopplung liegt bei
+> 1,25–3,25 s, unverändert. Neue Prüfung W18. W4 prüft die Gleichheit statt
+> fester 66. Die Abschnitte unten werden mit Punkt 5 neu geschrieben.
+
 Erzeugt mit `prepare/build_eval_reference.py`, geprüft mit
-`analysis/prepare/helper_eval_reference.py`.
+`analysis_pipeline/prepare/helper_eval_reference.py`.
 Ausgabe: `pipeline_output/prepared/ground_truth/eval_events.csv`.
 
 > **Alle Zahlen in dieser Datei stammen aus der Ausgabe des Helpers.** Wer sie
-> nachvollziehen will, führt `python analysis/prepare/helper_eval_reference.py`
+> nachvollziehen will, führt `python analysis_pipeline/prepare/helper_eval_reference.py`
 > aus; der Lauf schreibt nichts und endet mit „Alle Invarianten erfüllt".
 
 ## 1. Warum es diese dritte Datei gibt

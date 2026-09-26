@@ -1,12 +1,12 @@
 # Aufbereitete Paketdaten (Stufe 2, Teil B)
 
 Erzeugt mit `prepare/build_prepared_packets.py`, geprüft mit
-`analysis/prepare/helper_prepared_packets.py`.
+`analysis_pipeline/prepare/helper_prepared_packets.py`.
 Ausgabe: `pipeline_output/prepared/eth/…` und `…/zigbee/…`, 64 Dateien,
 dazu `pipeline_output/prepared/prepare_manifest.csv`.
 
 > **Alle Zahlen in dieser Datei stammen aus der Ausgabe des Helpers.**
-> `python analysis/prepare/helper_prepared_packets.py` schreibt nichts und
+> `python analysis_pipeline/prepare/helper_prepared_packets.py` schreibt nichts und
 > muss mit „Alle Invarianten erfüllt" enden.
 
 ## 1. Was hier passiert — und was nicht

@@ -6,8 +6,8 @@ berechnet und als \\newcommand geschrieben. Aendert sich der Datensatz,
 aendert ein Lauf dieses Skripts alle Stellen in der Arbeit gleichzeitig.
 
 Aufruf:
-    python analysis/make_thesis_numbers.py                 -> pipeline_output/thesis/zahlen.tex
-    python analysis/make_thesis_numbers.py <zielpfad.tex>  -> dorthin
+    python analysis_pipeline/make_thesis_numbers.py                 -> pipeline_output/thesis/zahlen.tex
+    python analysis_pipeline/make_thesis_numbers.py <zielpfad.tex>  -> dorthin
 
 Im Text dann z. B.  \\NVibrOhneLabel  statt einer harten Zahl.
 Benoetigt \\usepackage{xspace} in der Praeambel.
@@ -423,7 +423,7 @@ if gen_json.exists():
 ziel = Path(sys.argv[1]) if len(sys.argv) > 1 else OUTPUT_ROOT / "thesis" / "zahlen.tex"
 ziel.parent.mkdir(parents=True, exist_ok=True)
 with ziel.open("w", encoding="utf-8") as fh:
-    fh.write("% Automatisch erzeugt von analysis/make_thesis_numbers.py\n"
+    fh.write("% Automatisch erzeugt von analysis_pipeline/make_thesis_numbers.py\n"
              "% NICHT von Hand aendern - Aenderungen gehen beim naechsten Lauf verloren.\n"
              "% Benoetigt \\usepackage{xspace}.\n\n")
     for name, wert in zahlen.items():

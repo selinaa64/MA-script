@@ -39,7 +39,14 @@ from utils.configs import (
     validate_paths,
 )
 
-TSHARK_PROFILE = None      # später: "angreifer" (Profil ohne Zigbee-Schlüssel)
+# Wireshark-Profil OHNE Zigbee-Schluessel: Kopie des Standardprofils (gleiche
+# Decode-As-Regeln), nur ohne zigbee_pc_keys. Damit enthaelt Stufe 1 genau das,
+# was ein passiver Angreifer sieht. Mit Schluessel war zbee_nwk_cmd_id befuellt
+# (NWK-Kommandos liegen im verschluesselten Teil); alle anderen Felder sind
+# mit und ohne Schluessel identisch. Der Schluessel liegt nur im Profil
+# "zigbee_gt" und wird ausschliesslich fuer die Ground Truth benutzt
+# (prepare/build_zigbee_ground_truth.py).
+TSHARK_PROFILE = "angreifer"
 
 def build_cmd(pcap: Path, fields: list, channel: str) -> list[str]:
     """Baut die tshark-Kommandozeile aus der Feldliste."""

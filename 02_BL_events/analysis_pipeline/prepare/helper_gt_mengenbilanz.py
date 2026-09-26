@@ -21,7 +21,7 @@ Belegt zwei Aussagen, die sich aus der Dienst-Logik ergeben:
                     (der bekannte kleine Rest, in dem der Trigger ausbleibt)
 
 Nur lesen, nichts schreiben. Aufruf aus 02_BL_events/:
-    python analysis/prepare/helper_gt_mengenbilanz.py
+    python analysis_pipeline/prepare/helper_gt_mengenbilanz.py
 """
 from __future__ import annotations
 

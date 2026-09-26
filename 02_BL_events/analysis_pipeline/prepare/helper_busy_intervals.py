@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """Invariantenpruefung der Sperrintervalle (Stufe 2, Teil A5).
 
-Die entscheidende Pruefung ist B6: KEIN gelabeltes Ereignis darf in freier
-Zeit liegen - und zwar geprueft gegen alle 137 Ereignisse aus events.csv,
-nicht nur gegen die 122, die in eval_events.csv vertreten sind. Genau die
-15 Ereignisse aus den Runs ohne Long-Poll sind der Grund, warum es die
-Sperrart `no_api_reference` gibt.
+Die entscheidenden Pruefungen sind B6, B7 und B9: KEIN gelabeltes Ereignis,
+KEINE Meldung aus irgendeiner Quelle (API oder entschluesselter Zigbee-
+Verkehr, in allen Runs) und KEINE Luecke im Security-Counter darf in freier
+Zeit liegen. B6 prueft gegen alle Labels aus events.csv, nicht nur gegen die
+in eval_events.csv vertretenen - ein Run ohne jede Referenz faellt so
+sofort auf (Sperrart no_reference).
 
 Das Skript schreibt nichts und endet mit Code 1, wenn eine Invariante
 verletzt ist.
@@ -53,6 +54,11 @@ def vereinigen(intervalle: list[tuple[int, int]]) -> list[tuple[int, int]]:
 
 busy = read_csv(GT_DIR / "busy_intervals.csv")
 events = read_csv(GT_DIR / "eval_events.csv")
+api_meldungen = [a for a in read_csv(GT_DIR / "api_events.csv") if a["kind"] == "sensor_report"]
+zigbee_meldungen = read_csv(GT_DIR / "zigbee_events.csv")
+luecken = read_csv(GT_DIR / "zigbee_counter_gaps.csv")
+mit_zigbee_gt = {(r["condition"], r["run"]) for r in read_csv(GT_DIR / "zigbee_run_gt.csv")
+                 if r["has_zigbee_gt"].strip().lower() == "true"}
 labels = [e for e in read_csv(GT_DIR / "events.csv") if e["kind"] == "sensor_event"]
 run_gt = {(r["condition"], r["run"]): r for r in read_csv(GT_DIR / "run_gt.csv")}
 windows = {(r["condition"], r["run"]): (int(r["valid_from_ns"]), int(r["valid_to_ns"]))
@@ -97,16 +103,18 @@ check("B4  ein Meldungsintervall je Meldung",
       sum(1 for b in busy if b["reason"] == "sensor_report") == len(events),
       f"{sum(1 for b in busy if b['reason'] == 'sensor_report')} gegen {len(events)}")
 
-print("\n=== Vollstaendige Sperrung, wo die Referenz fehlt ===\n")
+print("\n=== Vollstaendige Sperrung, wo jede Referenz fehlt ===\n")
 
 soll_gesperrt = {k for k, r in run_gt.items()
                  if int(r["n_sensor_events"]) > 0
-                 and str(r["has_longpoll_gt"]).strip().lower() != "true"}
+                 and str(r["has_longpoll_gt"]).strip().lower() != "true"
+                 and k not in mit_zigbee_gt}
 ist_gesperrt = {(b["condition"], b["run"]) for b in busy
-                if b["reason"] == "no_api_reference"}
-check("B5  jeder Run mit Ereignissen ohne Long-Poll ist ganz gesperrt",
+                if b["reason"] == "no_reference"}
+check("B5  jeder Run mit Ereignissen ohne jede Referenz ist ganz gesperrt",
       soll_gesperrt == ist_gesperrt,
-      ", ".join(sorted(c + "/" + r for c, r in soll_gesperrt)))
+      ", ".join(sorted(c + "/" + r for c, r in soll_gesperrt))
+      or "kein Run betroffen (alle haben Long-Poll- oder Zigbee-Referenz)")
 
 print("\n=== Die eigentliche Sicherheitspruefung ===\n")
 
@@ -123,15 +131,42 @@ check("B6  kein gelabeltes Ereignis liegt in freier Zeit",
       f"alle {len(labels)} geprueft" if not frei_liegend
       else "; ".join(frei_liegend[:8]))
 
+# Gegen BEIDE Quellen in ALLEN Runs, nicht nur gegen die in eval_events.csv
+# gewaehlte: auch in B/D darf keine entschluesselte Meldung frei liegen.
 nicht_gedeckt = []
-for e in events:
-    key = (e["condition"], e["run"])
-    t = int(e["event_epoch_ns"])
-    if not any(von <= t <= bis for von, bis in je_run.get(key, [])):
-        nicht_gedeckt.append(e["event_id"])
-check("B7  keine API-Meldung liegt in freier Zeit",
-      not nicht_gedeckt, f"alle {len(events)} geprueft" if not nicht_gedeckt
+for quelle, meldungen, zeit in (("api", api_meldungen, "received_epoch_ns"),
+                                ("zigbee", zigbee_meldungen, "frame_epoch_ns"),
+                                ("eval", events, "event_epoch_ns")):
+    for m in meldungen:
+        key = (m["condition"], m["run"])
+        if key not in windows:
+            continue
+        t = int(m[zeit])
+        if not (windows[key][0] <= t <= windows[key][1]):
+            continue
+        if not any(von <= t <= bis for von, bis in je_run.get(key, [])):
+            nicht_gedeckt.append(f"{quelle} {key[0]}/{key[1]} {m['service']}")
+check("B7  keine Meldung (API oder Zigbee) liegt in freier Zeit",
+      not nicht_gedeckt,
+      f"{len(api_meldungen)} api, {len(zigbee_meldungen)} zigbee, "
+      f"{len(events)} eval geprueft" if not nicht_gedeckt
       else "; ".join(nicht_gedeckt[:8]))
+
+# Jede Counter-Luecke muss ueber ihre volle Spanne gesperrt sein: in ihr
+# kann eine Meldung verloren sein, die keine Quelle kennt.
+offen = []
+for g in luecken:
+    key = (g["condition"], g["run"])
+    if key not in windows:
+        continue
+    von = max(int(g["t_vorher_ns"]), windows[key][0])
+    bis = min(int(g["t_nachher_ns"]), windows[key][1])
+    if bis < von:
+        continue
+    if not any(a <= von and bis <= b for a, b in vereinigen(je_run.get(key, []))):
+        offen.append(f"{key[0]}/{key[1]} {g['device_role']} {g['counter_vorher']}-{g['counter_nachher']}")
+check("B9  jede Counter-Luecke liegt vollstaendig in gesperrter Zeit",
+      not offen, f"{len(luecken)} Luecken geprueft" if not offen else "; ".join(offen))
 
 print("\n=== Verbleibende Nullflaeche ===\n")
 

@@ -16,7 +16,7 @@ klarer Konsolenausgabe reproduzierbar:
                                    gegen capture_meta.csv verglichen
 
 Aufruf aus 02_BL_events/:
-    python analysis/extract_metadata/helper_analysis.py
+    python analysis_pipeline/extract_metadata/helper_analysis.py
 
 Liest nur; schreibt nichts. Laufzeit wenige Minuten (Hash-Neuberechnung und
 tshark-Nachlesen von B-LONG dominieren).

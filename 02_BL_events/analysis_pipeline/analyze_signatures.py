@@ -22,7 +22,7 @@ Nur lesen. Ausgabe:
     Konsolenreport
 
 Aufruf aus 02_BL_events/:
-    python analysis/analyze_signatures.py
+    python analysis_pipeline/analyze_signatures.py
 """
 from __future__ import annotations
 

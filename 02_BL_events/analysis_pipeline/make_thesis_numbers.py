@@ -288,6 +288,26 @@ if busy and run_index:
             anteile.append(sum(b - a2 for a2, b in vereint_sl) / (z - a))
     if anteile:
         setze("SnifferLossMaxAnteil", 100 * max(anteile))
+    # Preis der Sperre wegen Mitschnittverlust: freie Zeit, die ohne die
+    # sniffer_loss-Intervalle zusaetzlich zur Verfuegung stuende.
+    frei_ohne_sl = 0.0
+    for key, (a, z) in fenster.items():
+        vereint3: list[list[int]] = []
+        for von, bis in sorted((int(b["from_ns"]), int(b["to_ns"])) for b in busy
+                               if (b["condition"], b["run"]) == key
+                               and b["reason"] != "sniffer_loss"):
+            if vereint3 and von <= vereint3[-1][1]:
+                vereint3[-1][1] = max(vereint3[-1][1], bis)
+            else:
+                vereint3.append([von, bis])
+        frei_ohne_sl += (z - a - sum(b - a2 for a2, b in vereint3)) / NS
+    setze("SnifferLossPreisMin", (frei_ohne_sl - frei) / 60, 1)
+    # Laengste Spanne einer einzelnen Counter-Luecke (letzter Frame vor bis
+    # erster Frame nach der Luecke).
+    spannen_luecke = [(int(g["t_nachher_ns"]) - int(g["t_vorher_ns"])) / NS
+                      for g in read(GT / "zigbee_counter_gaps.csv")]
+    if spannen_luecke:
+        setze("SnifferLossSpanneMax", max(spannen_luecke))
     setze("FreieZeitStunden", frei / 3600, 1)
     setze("AnteilFreieZeit", 100 * frei / dauer)
     run_gt2 = {(r["condition"], r["run"]): int(r["n_sensor_events"])

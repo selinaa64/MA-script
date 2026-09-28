@@ -1,8 +1,61 @@
+## schritt 0 extract meta_data
+- Inputs: alle *.pcap und *.pcapng unter dataset/, also 90 Dateien (45 Runs × ETH0 + ZIGBEE)
+- Für jede Datei läuft capinfos -T -m -Q -K -P
+  - -T → Tabellenformat
+  - -m → trennt die Spalten mit Kommas. Zusammen mit -T entsteht also CSV-artige Ausgabe
+  - -Q → setzt die einzelnen Werte in doppelte Anführungszeichen. Das macht die CSV-Ausgabe robuster, falls Werte selbst Kommas oder Leerzeichen enthalten
+  - -K → unterdrückt den Capture-Kommentar. Kommentare können freie Texte und sogar Zeilenumbrüche enthalten und würden die maschinelle Verarbeitung unnötig erschweren
+  - -P → unterdrückt individuelle Paketkommentare
+- 13 Spalten werden behalten und umbenannt.
+- Dezimalkommas werden zu Punkten, damit die CSV auf jedem Rechner gleich aussieht.
+- Die Zahlenspalten werden als int bzw. float eingelesen. Ist die capinfos-Ausgabe kaputt, bricht der Schritt sofort ab.
+- idb_snaplen() liest in der pcapng-Datei den Snaplen aus dem ersten Interface Description Block. capinfos meldet bei pcapng nur „(not set)", weil der Wert dort je Schnittstelle steht und nicht im Dateikopf.
+- capture_meta.csv wird bei jedem Lauf komplett neu geschrieben. Ein zweiter Lauf erzeugt also keine doppelten Zeilen.
+
+### Warum der Schritt nötig ist:
+
+- Sollwert für Schritt 1: dort muss pro Datei die Zahl der CSV-Zeilen gleich packet_count sein.
+- Randbedingungen für Stufe 2:
+  - µs gegenüber ns → Zeit als ganzzahlige Nanosekunden (K2).
+  - strict_time_order = False → vor jeder Zeitdifferenz sortieren (K1).
+  - Snaplen und Kapselung → keine Kürzung, keine FCS.
+- Herkunft: Hashwerte und Werkzeugversionen.
+
+### Spalten aus output 
+| Spalte                                        | Bedeutung                             | wird verwendet in                                                                                                  |
+| --------------------------------------------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `group, condition, run, channel, source_file` | Identität aus dem Pfad                | Schlüssel für Joins in Schritt 1 und 4a                                                                            |
+| `packet_count`                                | Paketzahl laut capinfos               | **Sollwert in Schritt 1**, 4a `pcap_packets`; Summe 445 446 = `\NPaketeGesamt`                                     |
+| `time_precision`                              | nanoseconds bzw. microseconds         | 4a; Text `sec:zeitaufloesung` (zwischen den Kanälen gilt die µs-Auflösung)                                         |
+| `strict_time_order`                           | 5 ETH0-Dateien `False`                | begründet das Sortieren (K1)                                                                                       |
+| `encapsulation`                               | `ether` / `wpan-nofcs`                | Text: ohne FCS, ohne RSSI/LQI                                                                                      |
+| `snaplen` / `snaplen_interface`               | Zigbee 255 / ETH0 262144              | Text: keine Kürzung                                                                                                |
+| `duration_s`                                  | letzte minus erste Paketzeit          | 4a, nur zum Abgleich mit Wireshark. **Die Raten in der Thesis nutzen die Fensterdauer aus 2a, nicht diese Spalte** |
+| `start/end_time_local`                        | Lokalzeit (08:56 CEST = 06:56 UTC)    | nirgends; nicht als UTC zitieren                                                                                   |
+| `sha256`                                      | Fingerabdruck der Datei               | Prüfung auf Dubletten und auf unveränderte Rohdaten                                                                |
+| `capture_os/application`                      | nur bei ETH0 gefüllt (Dumpcap 4.4.15) | Text                                                                                                               |
+| `capinfos_version`, `extracted_at`            | Auswertungswerkzeug 4.6.6, Zeitpunkt  | Reproduzierbarkeit                                                                                                 |
+| `file_type`, `file_size`                      | Dateiformat, Größe                    | `file_type` nur im Text, `file_size` nirgends                                                                      |
+
+
+
 ## schritt 1 extract packets
+### Inputs
+- 90 PCAPs unter dataset/< group>/< condition>/< run>/, gesucht in genau dieser Tiefe.
+- capture_meta.csv: packet_count ist der Sollwert je Datei.
+- utils/fields.py: die Feldlisten, 24 Felder für ETH0 und 28 für Zigbee.
+- Das Wireshark-Profil angreifer. Es liegt außerhalb des Repos.
+  
+### Warum der Schritt nötig ist:
+- Aus den PCAPs wird eine Tabelle mit einer Zeile je Paket. Alle späteren Schritte arbeiten auf diesen CSVs, die PCAPs bleiben unberührt.
+- Durch die Feldauswahl und das Profil ohne Schlüssel ist das Angreifermodell technisch erzwungen.
+- Weil eine Zeile genau ein Paket ist, lassen sich die Zeilenzahlen gegen capinfos prüfen, und Zeit und Länge je Paket sind direkt nutzbar.
+
 ### build_cmd()
 
-
 Der Befehl baut die tshark-Kommandozeile für Stufe 1: tshark -r <pcap> [Optionen] -T fields -e <feld1> -e <feld2> … — also „lies die Datei, gib pro Paket eine Zeile mit genau diesen Feldern aus". Die Optionen im Einzelnen, mit Begründung und ehrlicher Einschätzung, was davon verzichtbar wäre:
+
+-C angreifer: Profil ohne Zigbee-Schlüssel, also genau das, was ein passiver Angreifer sieht. 
 
 -o tcp.desegment_tcp_streams:FALSE (nur ETH0)
 
@@ -47,13 +100,144 @@ Für die Thesis
 In den Text gehören nur zwei Entscheidungen: die abgeschaltete Desegmentierung (mit Begründung + Typ-25-Artefakt) und occurrence=a/aggregator (Mehrfach-Records bleiben vollständig erhalten, 13 019 betroffene Pakete). Separator, Quoting und Header-Unterdrückung sind Implementierungsdetails ohne methodische Bedeutung — nach deinem eigenen Kriterium nicht beschreiben. Vollständig reproduzierbar ist der Befehl ohnehin: Er steht je Datei wortwörtlich in der Spalte tshark_cmd der extraction_manifest.csv.
 
 
+### Outputs
+- extracted/eth/…/*_ETH0.csv: 45 Dateien, 322 773 Zeilen, 5 + 24 Spalten.
+- extracted/zigbee/…/*_ZIGBEE.csv: 45 Dateien, 122 673 Zeilen, 5 + 28 Spalten.
+- extracted/metadata/extraction_manifest.csv: eine Zeile je Datei mit Herkunft, output_csv, rows, expected_packets, extracted_at, tshark_version und tshark_cmd
+
+
+### Spalten aus output 
+### Zigbee-Spalten
+
+| Spalten                                                                                 | Inhalt im Datensatz                                                                                                        | genutzt                                                                               |
+| --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| `frame_number`                                                                          | 1…N, lückenlos                                                                                                             | nur QC                                                                                |
+| `frame_time_epoch`                                                                      | Zeit in µs-Auflösung                                                                                                       | **2a** (Fenster), **2b** (`epoch_ns`)                                                 |
+| `frame_len`, `wpan_frame_length`                                                        | in jeder Zeile gleich, 3–57 B, ohne FCS                                                                                    | `frame_len`: 4a, Baseline-Analyse, alt als Merkmal. `wpan_frame_length` ist redundant |
+| `wpan_frame_type`                                                                       | ACK 50 206, MAC-Kommando 44 989, Daten 27 475, „Beacon" 3                                                                  | alt als Merkmal                                                                       |
+| `wpan_cmd`                                                                              | nur `0x04` = Data Request, bei allen 44 989 Kommandos                                                                      | noch nirgends. Belegt aber, dass die Kommandos Polling sind                           |
+| `wpan_security`                                                                         | überall False. MAC-Sicherheit ist aus, gesichert wird auf NWK-Ebene                                                        | –                                                                                     |
+| `wpan_ack_request`, `pending`, `pan_id_compression`, `version`, `*_addr_mode`, `seq_no` | MAC-Header-Flags                                                                                                           | noch nirgends; Kandidaten für die Baseline-Analyse                                    |
+| `wpan_dst_pan`                                                                          | nur `0x3dda`. ACKs haben keine PAN-ID                                                                                      | QC gegen fremde Netze                                                                 |
+| `wpan_src16/dst16`                                                                      | `0x0000` Koordinator, `0x748c` Fenster-/Erschütterungssensor, `0x7995` Bewegungsmelder; als Ziel auch `0xffff` (Broadcast) | **2b** (Retransmission-Schlüssel), alt als Senderrolle                                |
+| `wpan_src64/dst64`                                                                      | immer leer                                                                                                                 | –                                                                                     |
+| `zbee_nwk_frame_type`, `radius`, `seqno`, `src`, `dst`                                  | 27 475 NWK-Frames (22 111 Kommandos, 5 364 Daten); NWK-Quelle = MAC-Quelle in allen                                        | noch nirgends                                                                         |
+| `zbee_nwk_cmd_id`                                                                       | **immer leer, gewollt so** (mit Schlüssel waren es genau diese 22 111 Zellen)                                              | Test verbietet Befüllung                                                              |
+| `zbee_sec_counter`                                                                      | Frame-Counter aus dem Security-Header                                                                                      | **2b** (`is_retransmission`), **4a** (`loss_*`), alt                                  |
+| `zbee_sec_src64`                                                                        | EUI-64 bei allen 27 475 gesicherten Frames                                                                                 | **4a** (Verlust je Knoten), QC                                                        |
+| `zbee_sec_key_id`                                                                       | `0x01` (Netzwerkschlüssel) bei allen gesicherten Frames                                                                    | –                                                                                     |
+
+Die Herkunft der Short-Adressen: `0x0000` gehört zur EUI `f0:82:…:21:17`, `0x748c` zu `18:fc:…:1c:50`, `0x7995` zu `00:0d:…:cb:e4`. Das ergibt sich aus den gesicherten Frames.
+
+### ETH0-Spalten
+
+| Spalten                                                                | Inhalt                                                                                                        | genutzt                                  |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| `frame_number`, `frame_cap_len`                                        | lückenlos; `cap_len == len` überall                                                                           | QC (Kürzung)                             |
+| `frame_time_epoch`, `frame_len`                                        | ns-Zeit, 54–2962 B                                                                                            | **2a/2b**, **4a**, Baseline-Analyse, alt |
+| `eth_src/dst`, `eth_type`                                              | IPv4 318 098, ARP 4 454, IPv6 221                                                                             | QC                                       |
+| `ip_src/dst`, `ip_proto`, `ip_len`                                     | TCP 315 425, UDP 2 664, IGMP 8; 1 ICMP-Fehlerpaket mit `1\|6`                                                 | `ip_src/dst` alt (Richtung)              |
+| `tcp_srcport/dstport`, `tcp_stream`, `tcp_flags`, `tcp_len`, `tcp_seq` | Port 443 (Cloud): 169 251, Port 8444 (lokale API): 146 175; 6–3 142 Streams je Run                            | Ports und Flags alt, `tcp_stream` QC     |
+| `tcp_analysis_retransmission`                                          | **1 178 Pakete in 17 Runs**, davon B-LONG-A 800 und B-LONG 234                                                | –                                        |
+| `tls_record_content_type/length`                                       | 133 040 Records: 23 = 77 246, 22 = 38 485, 20 = 8 942, 21 = 8 366, 25 = 1; 14 172 Pakete mit mehreren Records | noch nirgends                            |
+| `tls_record_opaque_type`                                               | immer leer; der ServerHello zeigt TLS 1.2 (`0x0303`, in zwei Runs stichprobenartig geprüft)                   | –                                        |
+| `udp_*`, `dns_qry_name`                                                | Hintergrundverkehr; 168 DNS-Zellen mit mehreren Werten                                                        | –                                        |
+
+
+Wichtig für die Weiterarbeit: Spalten mit | dürfen nicht blind in Zahlen umgewandelt werden. Das betrifft tls_*, dns_qry_name und das eine ICMP-Paket.
+
 ## Schritt 2A
-Versatz	Verlust
-Frage	wer früher, um wie viel?	wie viel Beobachtungszeit weg (auf eth0 bezogen)?
+### Inputs
+- Die 90 extrahierten Paket-CSVs aus Schritt 1, also extracted/{eth,zigbee}/< cond>/< run>/*.csv.
+- Gelesen wird nur die Spalte frame_time_epoch. Condition und Run kommen aus dem Pfad.
+
+
+
 
 end_offset = zigbee_last − eth_last beantwortet „wer hörte zuerst auf?" — negativ heißt: Zigbee endete 0,193 s vor ETH. loss_end beantwortet „wie viel gemeinsame Beobachtungszeit fehlt dadurch am Ende?"
+### Was der Code macht
+- file_bounds() geht jede Datei einmal durch und merkt sich die erste und letzte Zeile sowie die Zeilenzahl. Die Zeit wird dabei exakt als ganzzahlige Nanosekunden gerechnet (über Decimal).
+  - Es wird bewusst nicht sortiert. Der Code nimmt an, dass die Rücksprünge aus Schritt 0 so klein sind, dass erste und letzte Zeile trotzdem Minimum und Maximum sind.
+  - Geprüft: Die Annahme gilt in allen 90 Dateien.
+- build_rows(), je Run:
+  - Fehlt ein Kanal, bekommt der Run usable=False und einen Hinweis, fällt aber nicht stillschweigend weg.
+  - Fenster: valid_from = max(erste Zeit ETH, erste Zeit Zigbee), valid_to = min(letzte Zeit ETH, letzte Zeit Zigbee).
+  - Versatz (mit Vorzeichen, positiv heißt: Zigbee später): start_offset = zigbee_first − eth_first, end_offset = zigbee_last − eth_last.
+  - Verlust: loss_start = max(0, start_offset), loss_end = max(0, −end_offset). Damit gilt loss_start + loss_end = eth_duration − valid_duration.
+  - Frage	wer früher, um wie viel?	wie viel Beobachtungszeit weg (auf eth0 bezogen)?
+- Die Datei prepared/run_index.csv wird bei jedem Lauf komplett neu geschrieben, eine Zeile je Run.
+### Warum der Schritt nötig ist
 
+- Die beiden Mitschnitte laufen getrennt. Außerhalb des gemeinsamen Bereichs fehlt ein Kanal. Ein Fenster dort würde „kein Zigbee-Frame" als Signal lernen, obwohl nur die Aufnahme noch nicht lief.
 
+- Wichtig ist, dass dieser Schritt nichts beschneidet. Er legt nur die Grenzen fest. Beschnitten wird erst in 2b, und alle folgenden Schritte richten sich nach diesen Grenzen.
+
+### Spalten von `run_index.csv` und ihre Verwendung
+
+| Spalten                                    | Bedeutung                         | genutzt von                                                                                                                                                                        |
+| ------------------------------------------ | --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `condition, run`                           | Schlüssel                         | überall                                                                                                                                                                            |
+| `usable, note`                             | auswertbar? (alle 45: `True`)     | alle Leser filtern darauf                                                                                                                                                          |
+| **`valid_from_ns, valid_to_ns`**           | **gemeinsames Gültigkeitsfenster, exakt in ns** | **2b** (Beschnitt, `t_rel_s`), **3a/3b/3b'** (`in_valid_window`, Randabstände), **3d** (Sperrintervalle beschneiden), **4a** (Bezugsdauer für Raten), Tests, `analyze_baseline.py` |
+| `valid_from_utc, valid_to_utc`             | dieselben Grenzen in lesbarer Form | nur Anzeige                                                                                                                                                                        |
+| `eth_first_ns, eth_last_ns`                | Rohgrenzen des Ethernet-Kanals    | Nachvollziehbarkeit                                                                                                                                                                |
+| `zigbee_first_ns, zigbee_last_ns`          | Rohgrenzen des Zigbee-Kanals      | Nachvollziehbarkeit                                                                                                                                                                |
+| `eth_packets, zigbee_packets`              | Pakete vor dem Beschnitt          | nur Information                                                                                                                                                                    |
+| `eth_duration_s, zigbee_duration_s, valid_duration_s` | Dauern, auf 6 Stellen gerundet | Prüfung I5 in `helper_ground_truth`; **4a** rechnet absichtlich mit der ns-Differenz und nicht mit dieser gerundeten Spalte                                                        |
+| `start_offset_s, end_offset_s`             | Start-/Endversatz zwischen ETH0 und Zigbee | Prüfskript, Thesis-Text                                                                                                                                                            |
+| `loss_start_s, loss_end_s, loss_total_s`   | durch das gemeinsame Fenster verlorene Randbereiche | `make_thesis_numbers` → `\VerlustMax`, `\VerlustMedian`, `\NRunsOhneVerlust`                                                                                                       |
+| `zigbee_starts_later, zigbee_ends_earlier` | zeigt, welcher Kanal die jeweilige Grenze bestimmt | Zählungen 25/45 bzw. 27/45                                                                                                                                                         |
+
+### was in thesis anpassen
+sec:gueltigkeitsfenster
+
+## schritt 2B build_prepared_packets.py
+### Inputs
+- Die 90 extrahierten CSVs aus Schritt 1.
+- run_index.csv aus 2a, daraus valid_from_ns und valid_to_ns der auswertbaren Runs.
+### Was der Code macht
+
+- Pro Datei, ohne ein Paket inhaltlich zu verändern oder zu filtern:
+
+- Umrechnen: frame_time_epoch wird über Decimal exakt in ganzzahlige Nanosekunden umgerechnet und als Spalte epoch_ns gespeichert.
+- Rücksprünge zählen: gezählt werden Paare benachbarter Pakete, bei denen das zweite früher liegt (n_rueckwaertsschritte).
+- Sortieren: stabil nach epoch_ns. Bei gleicher Zeit bleibt die Dateireihenfolge erhalten.
+- Beschneiden: Es bleiben nur Pakete mit valid_from ≤ t ≤ valid_to, die Grenzen zählen mit. Weggefallene Pakete werden als „vor" bzw. „nach dem Fenster" gezählt.
+- Neue Spalten berechnen, erst danach:
+  - t_rel_s: Sekunden seit valid_from.
+  - iat_s: Abstand zum vorherigen Paket derselben Datei. Beim ersten Paket bleibt das Feld leer, Abstände über die Fenstergrenze entstehen also nicht.
+  - pkt_index: laufende Nummer 0…n−1 nach dem Sortieren.
+- Nur Zigbee, is_retransmission: Der Schlüssel ist (wpan_src16, zbee_sec_counter). Beim ersten Auftreten wird False gesetzt, bei jeder Wiederholung True. Frames ohne Security-Header (ACKs, Data Requests) bleiben leer. Die Frames werden markiert, nicht gelöscht.
+- Schreiben: prepared/{eth,zigbee}/<cond>/<run>/*.csv bekommt die Originalspalten plus die neuen. Dazu kommt prepare_manifest.csv mit einer Zeile je Datei.
+### Warum der Schritt nötig ist
+- Ohne Sortieren gäbe es negative Paketabstände (K1).
+- Mit float statt ganzzahligen Nanosekunden gingen bei Werten dieser Größe etwa 240 ns Genauigkeit verloren (K2).
+- Außerhalb des Fensters fehlt ein Kanal (K12).
+- Retransmissions tragen denselben Zähler wie das Original und würden sonst als zusätzliche Ereignisse zählen (K29).
+
+### Was damit belegt ist
+- 445 446 Pakete eingelesen, 532 außerhalb der Fenster entfernt, 444 914 geschrieben. Es gibt keine inhaltliche Filterung.
+- 20 Rücksprünge in 5 ETH0-Dateien, in Zigbee keine.
+- 73 Retransmissions: 57 vom Koordinator, 9 vom Bewegungsmelder, 7 vom Fenster-/Erschütterungssensor, verteilt auf 20 Runs.
+  - Alle 73 haben dieselbe MAC-Sequenznummer und dieselbe Länge wie das Original. Das bestätigt, dass es echte MAC-Wiederholungen sind.
+  - 41 Frames wurden einmal wiederholt, 1 zweimal und 10 dreimal. Mehr als drei Wiederholungen kommen nicht vor, das passt zum Standardwert macMaxFrameRetries = 3 in IEEE 802.15.4.
+- Funkverlust im Fenster: 35 fehlende Frames, verteilt auf 23 beim Koordinator, 9 beim Bewegungsmelder und 3 beim Fenster-/Erschütterungssenso
+#### Neue Spalten und Manifest
+
+| Spalte | Bedeutung | genutzt von |
+| --- | --- | --- |
+| `epoch_ns` | exakte Zeit in Nanosekunden | **4a** (Zeitspanne und Raten), `analyze_baseline`, künftige Merkmale |
+| `t_rel_s` | relative Zeit innerhalb des gemeinsamen Gültigkeitsfensters | künftige Fensterbildung |
+| `iat_s` | Abstand zum vorherigen Paket innerhalb derselben Datei; gemischt über alle Geräte und Richtungen | Manifest (`max_iat_s`) → **4a** / Thesis (`\EthPauseMax` = 9,99 s) |
+| `pkt_index` | Position des Pakets nach der Aufbereitung | Prüfung / Nachvollziehbarkeit |
+| `is_retransmission` | Kennzeichnung einer Wiederholung (`ja` / `nein` / leer, je nach Kanal bzw. Verfügbarkeit) | alte Analyseskripte haben danach gefiltert; relevant für Zählungen in `analyze_baseline` |
+| **Manifest:** `n_eingelesen` | Anzahl der vor der Aufbereitung eingelesenen Pakete | Bilanz je Datei; **4a** |
+| **Manifest:** `n_geschrieben` | Anzahl der nach Beschnitt/Aufbereitung geschriebenen Pakete | Bilanz je Datei; **4a** |
+| **Manifest:** `n_vor_fenster`, `n_nach_fenster` | Anzahl der Pakete außerhalb des gemeinsamen Gültigkeitsfensters am Anfang bzw. Ende | **4a** (`cut_*`), `make_thesis_numbers` |
+| **Manifest:** `n_rueckwaertsschritte` | Anzahl erkannter Zeitrücksprünge vor der Sortierung | **4a** (`extract_unsorted_packets`), `make_thesis_numbers` → `\NPaketeUnsortiert` |
+| **Manifest:** `n_retransmissions` | Anzahl erkannter Wiederholungen | `make_thesis_numbers` → `\NRetransmissions`, `analyze_baseline` |
+| **Manifest:** `max_iat_s` | größter Interarrival-Abstand innerhalb der aufbereiteten Datei | **4a** / Thesis → `\EthPauseMax` |
+| **Manifest:** `erstes_t_rel_s`, `letztes_t_rel_s` | relative Zeit des ersten bzw. letzten geschriebenen Pakets innerhalb des Gültigkeitsfensters | Prüfung der zeitlichen Abdeckung / Nachvollziehbarkeit |
 ## Schritt 3A
 margin_start: wie nah am start vom fenster liegt event 
 margin_end:wie nah am ende vom fenster liegt event

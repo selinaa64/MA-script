@@ -86,14 +86,15 @@ MATCH_TOLERANCE_S = 15.0
 # Eine Erschuetterung gilt als von einer Fensterbewegung ausgeloest, wenn ihr
 # innerhalb dieser Zeit eine Kontaktmeldung vorausgeht.
 #
-# Begruendung aus der Messung: von den 66 Erschuetterungen haben 46 eine
-# Kontaktmeldung davor, alle im Bereich 1,25 bis 3,25 s. Die uebrigen 20
-# stehen in Runs, die ueberhaupt keine Kontaktmeldung enthalten (E-S-B, E-S-D).
-# Zwischen 3,25 s und "gar kein Kontakt im ganzen Run" liegt keine einzige
-# Beobachtung - die Schwelle steht also in einer sehr breiten Luecke.
+# Begruendung aus der Messung (Stand 28.09., beide Meldungsquellen): von den
+# 130 Erschuetterungen haben 80 eine Kontaktmeldung davor, alle im Bereich
+# 1,25 bis 3,25 s. Die uebrigen 50 stehen in Runs, die ueberhaupt keine
+# Kontaktmeldung enthalten (E-S-*). Zwischen 3,25 s und "gar kein Kontakt im
+# ganzen Run" liegt keine einzige Beobachtung - die Schwelle steht also in
+# einer sehr breiten Luecke.
 #
 # Gegenprobe: die so bestimmte Herkunft trifft die Labelaufteilung exakt.
-# Alle 20 Erschuetterungen ohne Kontakt davor sind gelabelt, alle 46 mit
+# Alle 50 Erschuetterungen ohne Kontakt davor sind gelabelt, alle 80 mit
 # Kontakt davor sind es nicht.
 COUPLING_WINDOW_S = 5.0
 

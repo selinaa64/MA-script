@@ -30,6 +30,7 @@ import json
 import re
 import statistics
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -133,6 +134,18 @@ if api:
     setze("NApiMeldungen", len(api))
     setze("NSensormeldungen", len(sensor))
     setze("NSystemmeldungen", sum(1 for a in api if a["kind"] == "system_message"))
+    setze("NApiUnbekannt", sum(1 for a in api if a["kind"] == "unknown"))
+    # Verzoegerung Geraeteereignis -> Zustellung beim Long-Poll-Client. Nur
+    # LatestMotion traegt einen Geraetezeitstempel der Zentrale; beide Zeiten
+    # sind UTC, die Zustellzeit stammt von der Systemuhr des Pi.
+    verzug = [int(a["received_epoch_ns"]) / NS
+              - datetime.fromisoformat(a["device_event_utc"].replace("Z", "+00:00")).timestamp()
+              for a in sensor if a["device_event_utc"]]
+    if verzug:
+        setze("NApiMitGeraetezeit", len(verzug))
+        setze("ApiVerzugMin", min(verzug), 3)
+        setze("ApiVerzugMedian", statistics.median(verzug), 3)
+        setze("ApiVerzugMax", max(verzug), 3)
     # Nicht aus api_events zaehlen: Baselines mit Long-Poll, aber ohne Meldung
     # kommen dort nicht vor. Massgeblich ist das Flag im Run-Bericht.
     run_gt = read(GT / "run_gt.csv")
@@ -279,6 +292,30 @@ if zb_runs:
     setze("NZigbeeLueckenRuns", len({(g["condition"], g["run"]) for g in luecken}))
     setze("NZigbeeLueckenFrames", sum(int(g["n_fehlend"]) for g in luecken))
     setze("NZigbeeZeitUnsicher", sum(1 for z in zb if z["zeit_unsicher"] == "True"))
+    # Meldungen, die auf der Annahme "Ruhezustand vor dem ersten Statusframe"
+    # beruhen, und Statusframes ohne Bitwechsel (periodische Statusberichte).
+    setze("NZigbeeStartannahme", sum(1 for z in zb if z["startannahme"] == "True"))
+    setze("NZigbeeStatusOhneWechsel", sum(int(r["n_status_ohne_wechsel"]) for r in zb_runs))
+    setze("NZigbeeRetransmissions", sum(int(r["n_retransmissions"]) for r in zb_runs))
+
+# Takt der periodischen Statusberichte, gemessen in B-LONG (24 h ohne
+# Ereignis, also jeder dieser Frames ohne Zustandswechsel). Ohne Schluessel
+# bestimmt, ueber Geraet und Framelaenge: Supervisionsbericht des
+# Fenster-/Erschuetterungssensors 52 B, Statusbericht des Bewegungsmelders 51 B.
+# Wiederholungen (gleicher Counter) zaehlen nur einmal.
+lang = PREPARED_ZIGBEE_DIR / "B-LONG" / "run01" / "B-LONG_run01_ZIGBEE.csv"
+if lang.exists():
+    eui_je_rolle = {d["role"]: eui for eui, d in ZIGBEE_GERAETE.items()}
+    for rolle, laenge, name in (("contact_vibration", "52", "SupervisionTaktKontaktMin"),
+                                ("motion", "51", "StatusTaktBewegungMin")):
+        zeiten, gesehen = [], set()
+        for z in read(lang):
+            if (z["zbee_sec_src64"] == eui_je_rolle[rolle] and z["frame_len"] == laenge
+                    and z["zbee_sec_counter"] not in gesehen):
+                gesehen.add(z["zbee_sec_counter"])
+                zeiten.append(int(z["epoch_ns"]))
+        if len(zeiten) > 1:
+            setze(name, statistics.median(b - a for a, b in zip(zeiten, zeiten[1:])) / NS / 60, 1)
 
     ref_runs = {(r["condition"], r["run"]) for r in read(GT / "run_gt.csv")
                 if str(r["has_longpoll_gt"]).strip().lower() == "true"

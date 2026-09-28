@@ -238,16 +238,86 @@ sec:gueltigkeitsfenster
 | **Manifest:** `n_retransmissions` | Anzahl erkannter Wiederholungen | `make_thesis_numbers` → `\NRetransmissions`, `analyze_baseline` |
 | **Manifest:** `max_iat_s` | größter Interarrival-Abstand innerhalb der aufbereiteten Datei | **4a** / Thesis → `\EthPauseMax` |
 | **Manifest:** `erstes_t_rel_s`, `letztes_t_rel_s` | relative Zeit des ersten bzw. letzten geschriebenen Pakets innerhalb des Gültigkeitsfensters | Prüfung der zeitlichen Abdeckung / Nachvollziehbarkeit |
-## Schritt 3A
+
+## Schritt 3a: build_ground_truth.py
+### Inputs
+- dataset/*/*/*/labels.csv: 45 Dateien in zwei Formaten.
+  - Kurzes Format action,epoch: die 13 Baselines. Sie enthalten nur capture_start/capture_end, B-SESSION zusätzlich app_open/app_close.
+  - Langes Format id,run,trial,action,epoch,config: die 32 Ereignisaufnahmen.
+- run_index.csv aus 2a, für die Fenstergrenzen.
+- Nicht gelesen werden qc.csv, hold_plan.csv, gap_plan.csv und window_trial_qc.csv. Sie dienen nur der Kontrolle während der Aufnahme.
+Wie ein Label entsteht (capture_event_final.sh): Das Skript fordert die Handlung an, z. B. „Fenster JETZT vollständig ÖFFNEN und direkt danach ENTER". Beim ENTER schreibt es date +%s.%N. Das Skript läuft auf dem Raspberry Pi, der auch eth0 mitschneidet. Die Labels tragen also die Systemuhr des Pi, dieselbe Uhr wie Ethernet, nicht die Uhr des Sniffers.
+### Was der Code macht
+- Einlesen: Pro labels.csv werden nur action, epoch und trial gelesen. Condition und Run kommen aus dem Pfad, id/run/config in der Datei werden ignoriert. Ich habe geprüft: Sie passen überall zum Pfad.
+- Aussortieren: capture_start und capture_end fallen weg, ebenso Zeilen ohne epoch (es gibt keine).
+- Einordnen:
+  - window_open, window_close, motion, shock werden zu sensor_event.
+  - app_open und app_close werden zu context_marker. Sie markieren einen Störfaktor und werden nie als Klasse behandelt.
+  - Alles andere wird zu unknown und führt zu Exit 2.
+- Zeit und Fenster: Die Zeit wird exakt in Nanosekunden umgerechnet. Dazu kommen in_valid_window sowie die Abstände zum Fensteranfang und Fensterende.
+- Run-Bericht je Run: Anzahlen je Aktion, Ereignisse außerhalb des Fensters, der kleinste Randabstand und has_longpoll_gt.
+
+### Warum der Schritt nötig ist
+
+- Er liefert die Handlungsebene: was die Versuchsperson absichtlich getan hat, mit Durchgangsnummer. Er ist die einzige Quelle, die die Absicht kennt, zum Beispiel ob eine Erschütterung gewollt war. Und er belegt, dass alle Handlungen innerhalb des Fensters liegen.
+
+#### Outputs und wer sie nutzt
+
+| Datei / Spalte | Bedeutung | genutzt von |
+| --- | --- | --- |
+| `events.csv`: `group, condition, run, trial, action, kind` | eine Zeile je Handlung oder Marker (226) | **3c** (Zuordnung Label ↔ Meldung; nur `sensor_event`, zusätzlich `trial`), `make_thesis_numbers` |
+| `events.csv`: `epoch_ns`, `epoch_utc` | Zeitpunkt des ENTER / protokollierten Ereignisses | **3c** (Zeitabstand zwischen Handlung und Meldung) |
+| `events.csv`: `in_valid_window`, `margin_start_s`, `margin_end_s` | Lage des Eintrags relativ zum gemeinsamen Gültigkeitsfenster | Prüfung, `make_thesis_numbers` → `\LabelRandabstandMin` |
+| `run_gt.csv`: `has_longpoll_gt` | gibt an, ob für den Run eine `longpoll_events*.jsonl` vorhanden ist | **3c:** entscheidet, ob API oder Zigbee als Meldungsquelle verwendet wird; **3d:** relevant für die Regel `no_reference` |
+| `run_gt.csv`: `n_sensor_events`, `n_<aktion>`, `n_context_markers` | Anzahl der Sensorereignisse, Aktionen und Kontextmarker je Run | **3d** (`no_reference`), `make_thesis_numbers` |
+| `run_gt.csv`: `n_outside_window`, `min_margin_s` | Prüfung, ob Labels außerhalb bzw. nahe am Rand des gültigen Fensters liegen | `make_thesis_numbers`, QC |
+| `run_gt.csv`: `has_labels` | zeigt an, ob für den Run Labels vorhanden sind; aktuell überall `True` | aktuell nirgends weiterverwendet; konstante Spalte |
+
+
+
+
+<!-- 
 margin_start: wie nah am start vom fenster liegt event 
 margin_end:wie nah am ende vom fenster liegt event
 Was ginge bei margin 20 s schief (bei Fensterhälfte 35 s)?
 Das Ereignisfenster [Anker−5 s, Anker+35 s] würde 15 s über valid_to hinausragen — in einen Bereich, in dem die prepared-Daten (K12-beschnitten) schlicht keine Pakete mehr enthalten. Zwei schlechte Optionen: Fenster verwerfen (Trainingsbeispiel verloren) oder gestutzt berechnen — dann fehlen systematisch die späten Anteile (z. B. der ~30-s-Restore des Erschütterungssensors, der für die Klassentrennung wichtig ist), und die effektive Fensterlänge würde selbst zum Klassensignal. Deshalb überwacht min_margin_s das (K13), und deshalb erzwingt dein Aufnahmeskript den 60-s-Post-Roll — die 37,8 s globales Minimum sind kein Glück, sondern Konstruktion.
 
 Welche Fehler holt man sich mit Label-verankerten Fenstern ins Training?
-Drei Schichten: (a) Jitter — Labels streuen um Reaktionszeit (hier +0,25 s, teils Sekunden), die Fenster lägen uneinheitlich relativ zum echten Frame-Burst, zeitaufgelöste Merkmale (Teilfenster-Profile!) verschmieren. (b) Systematik — das Modell lernt Eigenheiten deines Protokollierverhaltens statt Sensorphysik. (c) Am wichtigsten: Train/Deploy-Mismatch — im Live-Betrieb gibt es keine Labels; der Anker muss aus dem Verkehr selbst kommen. Trainiert man auf Label-Ankern, evaluiert man ein anderes System als das, das später läuft. Deine Pipeline hat das sogar quantifiziert: Das anker_validierung-Experiment misst Label- vs. Frame-Anker mit ΔF1 = \AnkerDelta{} (0,009) bei Median-Versatz 0,07 s — Frame-Anker sind der Standard, und die Zahl belegt, dass die Entscheidung wenig kostet und Konsistenz kauft.
+Drei Schichten: (a) Jitter — Labels streuen um Reaktionszeit (hier +0,25 s, teils Sekunden), die Fenster lägen uneinheitlich relativ zum echten Frame-Burst, zeitaufgelöste Merkmale (Teilfenster-Profile!) verschmieren. (b) Systematik — das Modell lernt Eigenheiten deines Protokollierverhaltens statt Sensorphysik. (c) Am wichtigsten: Train/Deploy-Mismatch — im Live-Betrieb gibt es keine Labels; der Anker muss aus dem Verkehr selbst kommen. Trainiert man auf Label-Ankern, evaluiert man ein anderes System als das, das später läuft. Deine Pipeline hat das sogar quantifiziert: Das anker_validierung-Experiment misst Label- vs. Frame-Anker mit ΔF1 = \AnkerDelta{} (0,009) bei Median-Versatz 0,07 s — Frame-Anker sind der Standard, und die Zahl belegt, dass die Entscheidung wenig kostet und Konsistenz kauft. -->
 
-## schritt 3b
+
+## Schritt 3b: build_api_ground_truth.py
+### Inputs
+- dataset/*/*/*/longpoll_events*.jsonl: 29 Dateien, zusammen 6 863 Zeilen. Das sind die 20 Ereignisaufnahmen der Konfigurationen B und D (einschließlich E-COMBI und GEN) sowie die 9 Baselines B-B, B-D, B-LONG und B-SESSION.
+- run_index.csv aus 2a, für die Fenstergrenzen.
+
+Wie die Datei entsteht: Das Aufnahmeskript startet auf dem Pi start_longpoll.sh. Das Skript fragt per curl die Zentrale (192.168.4.25:8444) mit RE/subscribe und anschließendem Long-Poll ab. Jede Antwort wird als Zeile gespeichert, mit received_epoch = time.time() auf dem Pi. Die meisten Zeilen haben ein leeres result: Der Long-Poll ist nach etwa 30 s abgelaufen, ohne dass etwas passiert ist. Nur 282 Zeilen enthalten Meldungen.
+
+### Was der Code macht
+- Zerlegen: Jede Zeile wird zerlegt, jedes Objekt in result ergibt eine Meldung. Leere Antworten fallen weg.
+- Einordnen nach dem Dienstnamen (id):
+  - ShutterContact, VibrationSensor, LatestMotion werden zu sensor_report.
+  - SoftwareUpdate und BatteryLevel werden zu system_message.
+  - Alles andere wird zu unknown. Diese Meldungen werden gezählt, nicht verworfen.
+- Zustand: OPEN/CLOSED, VIBRATION_DETECTED/NO_VIBRATION oder MOTION. Bei LatestMotion kommt die Gerätezeit der Zentrale dazu (device_event_utc).
+- Fensterprüfung: Umrechnung in Nanosekunden, Prüfung gegen das Fenster, Bericht je Run.
+
+### Warum der Schritt nötig ist
+
+Er liefert die Meldungsebene: was das System tatsächlich gemeldet hat. Diese Ebene ist vollständig, einschließlich Nebenwirkungen und Rückstellungen, kennt aber die Absicht nicht. Traffic-basierte Erkennung muss sich an diesen Meldungen messen lassen, denn nur sie erzeugen Verkehr.
+
+#### Outputs und wer sie nutzt
+
+| Datei / Spalte | Bedeutung | genutzt von |
+| --- | --- | --- |
+| `api_events.csv`: `service`, `kind`, `state_value` | eine Zeile je API-Meldung (283) | **3c** (nur `sensor_report`; dort Zuordnung zum Label, Episoden und Herkunft) |
+| `api_events.csv`: `received_epoch_ns`, `received_epoch_utc` | Zeitpunkt, zu dem die Meldung beim lokalen Client eingegangen ist | **3c** (Referenzzeit der Meldung) → **3d** (Sperrintervalle) |
+| `api_events.csv`: `device_event_utc` | Gerätezeit der Meldung; nur bei `LatestMotion` vorhanden | **3c** (Berechnung/Prüfung der Verzögerung) |
+| `api_events.csv`: `device_id` | Gerätekennung der Meldung | Information / Zuordnung |
+| `api_events.csv`: `in_valid_window`, `margin_start_s`, `margin_end_s` | Lage der Meldung relativ zum gemeinsamen Gültigkeitsfenster | Prüfung / QC |
+| `api_run_gt.csv` | aggregierte Anzahlen je Run und Dienst sowie erste und letzte Meldung | Prüfung / QC, `make_thesis_numbers` |
+
+
 Typ	Labels	API-Meldungen des Dienstes	Verhältnis
 Motion	30 motion	30 LatestMotion	1:1 ✓ genau deine Erwartung
 Window	70 open/close	70 ShutterContact	1:1 ✓ — plus 96 VibrationSensor obendrauf
@@ -266,6 +336,35 @@ Der VibrationSensor meldet immer paarweise: einmal VIBRATION_DETECTED (Start) un
 
 Schritt 3: Rechnung.
 48 Episoden × 2 Meldungen = 96.
+
+## Schritt 3b': build_zigbee_ground_truth.py
+### Inputs
+- Die 45 *_ZIGBEE.pcap direkt, nicht die CSVs aus Schritt 1.
+- tshark mit Profil zigbee_gt, in dem der Netzwerkschlüssel hinterlegt ist. Ein anderes Profil lässt sich über ZIGBEE_GT_PROFILE wählen.
+run_index.csv aus 2a.
+### Was der Code macht
+- Lesen (read_frames): tshark gibt nur Frames aus, die einen Security-Header haben und nicht vom Koordinator kommen (zbee.sec.counter && wpan.src16 != 0x0000). Dabei wird eine feste Feldliste gelesen:
+- Zeit, Kurzadresse, EUI-64 und Security-Counter;
+- aus dem entschlüsselten Teil: APS-Typ, Cluster, ZCL-Typ und IAS-Zone-Status.
+
+- Es gibt keine Nutzdaten und keinen Schlüssel in der Ausgabe. Die Frames werden nach (Zeit, Frame-Nummer) sortiert.
+
+- Auswerten je Gerät (analyse_run):
+  - Gerät: über die EUI-64. Das sind zwei bekannte Geräte, ein unbekanntes Gerät führt zu Exit 2.
+  - Wiederholung: (EUI, Counter) schon gesehen → überspringen.
+  - Counter-Lücke: Der Counter springt um mehr als 1. Das wird als luecke, sprung (> 100) oder rueckwaerts protokolliert. Die nächste Meldung dieses Geräts bekommt zeit_unsicher=True.
+  - Meldung: Nur APS-Datenframes im Cluster 0x0500 mit Zone-Status zählen. Verglichen wird mit dem vorherigen Status des Geräts. Jeder Wechsel eines Bits ergibt eine Meldung:
+| Gerät                         | Bit | Dienst          | Zustand bei `1` / bei `0`                                    |
+| ----------------------------- | --- | --------------- | ------------------------------------------------------------- |
+| Fenster-/Erschütterungssensor | 0   | `ShutterContact`  | `OPEN` / `CLOSED`                                             |
+| Fenster-/Erschütterungssensor | 1   | `VibrationSensor` | `VIBRATION_DETECTED` / `NO_VIBRATION`                         |
+| Bewegungsmelder               | 0   | `LatestMotion`    | `MOTION` / Rückstellung wird von der Zentrale nicht gemeldet |
+- Startannahme: Vor dem ersten Statusframe gilt der Ruhezustand. Meldungen, die auf dieser Annahme beruhen, bekommen startannahme=True.
+- Schutz: Gibt es gesicherte Frames, aber keinen einzigen entschlüsselten, bricht der Schritt ab. Ein fehlender Schlüssel darf nicht aussehen wie „keine Ereignisse".
+- Schreiben: Fensterprüfung, dann drei Dateien.
+### Warum der Schritt nötig ist
+
+In den 16 Runs ohne API-Client, also A und C, gab es vorher keine Meldungsreferenz. Die 12 A/C-Ereignisaufnahmen mussten deshalb komplett für Negativbeispiele gesperrt werden, und die durch Fensterbewegung ausgelösten Erschütterungen dort waren unbekannt. Die Meldungen stehen aber auch im Funkverkehr selbst. Sie sind nur mit dem Schlüssel des eigenen Netzes lesbar, und der Schlüssel wird ausschließlich hier verwendet.
 
 ## schritt 3c
 Warum es trotzdem 276 Zeilen sind (mehr Meldungen als gematchte Labels), davon 134 unlabeled — und die Zahl geht exakt auf:

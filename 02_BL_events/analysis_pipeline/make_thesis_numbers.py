@@ -30,6 +30,7 @@ import json
 import re
 import statistics
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -133,6 +134,18 @@ if api:
     setze("NApiMeldungen", len(api))
     setze("NSensormeldungen", len(sensor))
     setze("NSystemmeldungen", sum(1 for a in api if a["kind"] == "system_message"))
+    setze("NApiUnbekannt", sum(1 for a in api if a["kind"] == "unknown"))
+    # Verzoegerung Geraeteereignis -> Zustellung beim Long-Poll-Client. Nur
+    # LatestMotion traegt einen Geraetezeitstempel der Zentrale; beide Zeiten
+    # sind UTC, die Zustellzeit stammt von der Systemuhr des Pi.
+    verzug = [int(a["received_epoch_ns"]) / NS
+              - datetime.fromisoformat(a["device_event_utc"].replace("Z", "+00:00")).timestamp()
+              for a in sensor if a["device_event_utc"]]
+    if verzug:
+        setze("NApiMitGeraetezeit", len(verzug))
+        setze("ApiVerzugMin", min(verzug), 3)
+        setze("ApiVerzugMedian", statistics.median(verzug), 3)
+        setze("ApiVerzugMax", max(verzug), 3)
     # Nicht aus api_events zaehlen: Baselines mit Long-Poll, aber ohne Meldung
     # kommen dort nicht vor. Massgeblich ist das Flag im Run-Bericht.
     run_gt = read(GT / "run_gt.csv")

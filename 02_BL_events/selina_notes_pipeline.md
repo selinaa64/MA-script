@@ -366,17 +366,70 @@ run_index.csv aus 2a.
 
 In den 16 Runs ohne API-Client, also A und C, gab es vorher keine Meldungsreferenz. Die 12 A/C-Ereignisaufnahmen mussten deshalb komplett für Negativbeispiele gesperrt werden, und die durch Fensterbewegung ausgelösten Erschütterungen dort waren unbekannt. Die Meldungen stehen aber auch im Funkverkehr selbst. Sie sind nur mit dem Schlüssel des eigenen Netzes lesbar, und der Schlüssel wird ausschließlich hier verwendet.
 
-## schritt 3c
-Warum es trotzdem 276 Zeilen sind (mehr Meldungen als gematchte Labels), davon 134 unlabeled — und die Zahl geht exakt auf:
+## schritt 3c build_eval_reference.py
 
-unlabeled-Meldungen	Anzahl	Grund
-induzierte Erschütterungs-Onsets (shock_from_open/_from_close)	34 + 18 = 52	Das Fensteröffnen/-schließen rüttelt den Sensor — niemand hat geklopft, also gibt es per Protokollregel kein Label („erfasst werden ausschließlich bewusst ausgelöste Handlungen")
-Rückstellungen (NO_VIBRATION, event_role=restore)	82	Rückstellungen sind Sensorautomatik ~30 s später — dafür existiert nie eine Handlung
-Summe	134	= \NOhneLabel ✓
 
-Und 142 + 134 = 276 = \NEvalZeilen ✓.
+### Inputs
+- events.csv aus 3a: die 222 Sensorereignisse.
+- run_gt.csv aus 3a: has_longpoll_gt.
+- api_events.csv aus 3b: nur Sensormeldungen.
+- zigbee_events.csv aus 3b'.
+### Was der Code macht
+- Meldungsquelle je Run (load_reports):
+  - Runs mit has_longpoll_gt: API-Meldungen. Zeitpunkt ist die Zustellung, von der Pi-Uhr.
+  - Alle anderen Runs: Zigbee-Meldungen. Zeitpunkt ist der Funkframe, von der Sniffer-Uhr.
+  - Die Zigbee-Zeilen werden auf dieselben Spalten gebracht, damit der restliche Code für beide Quellen identisch ist.
+  - Kommen in einem Run Meldungen aus zwei Quellen vor, bricht der Schritt ab.
+- Zuordnung Label ↔ Meldung (match_labels):
+  - Mögliche Paare sind nur solche, bei denen Dienst und Zustand zur Handlung passen (Tabelle tab:meldung_handlung) und die höchstens 15 s auseinander liegen, in beide Richtungen.
+  - Vergeben wird gierig, das engste Paar zuerst. Jede Meldung und jede Handlung wird höchstens einmal verwendet.
+- Episoden und Herkunft (classify_episodes):
+  - Kontakt- und Bewegungsmeldungen sind jeweils eine eigene Episode (single).
+  - VIBRATION_DETECTED beginnt eine Episode (onset). Gab es höchstens 5 s vorher einen Kontaktwechsel, ist die Klasse shock_from_open bzw. shock_from_close, sonst shock_standalone.
+  - NO_VIBRATION schließt die offene Episode (restore) und übernimmt deren Klasse.
+- Ausgabe: eine Zeile je Meldung, mit der Handlung als zusätzlicher Spalte, falls zugeordnet.
+### Warum der Schritt nötig ist
 
-Die 142 labeled sind also: alle Open/Close-, Motion- und eigenständigen Shock-Meldungen (Klopfen, 30 Stück = \NShockEigenstaendig) in den Long-Poll-Runs, die ihr Label innerhalb der Toleranz gefunden haben.
+Das Protokoll kennt die Absicht, aber nicht alle Ereignisse. Die Meldungen sind vollständig, kennen aber die Ursache nicht. Die Bewertung braucht beides: was im Verkehr steht und was davon gewollt war.
+
+#### Output `eval_events.csv` (432 Zeilen) und wer ihn nutzt
+
+| Spalten | Bedeutung | genutzt von |
+| --- | --- | --- |
+| `event_id`, `service`, `state`, `report_level` | beschreibt die jeweilige Meldung auf Meldungsebene (`contact`, `vibration`, `motion`) | **3d:** Grundlage für ein Sperrintervall je Meldung |
+| `event_epoch_ns`, `time_source`, `reference_source` | Zeitpunkt der Meldung sowie verwendete Zeit- und Referenzquelle (`api` / `zigbee`) | **3d**; Tests auf genau eine Referenzquelle je Run |
+| `episode_id`, `event_role`, `event_class` | Zuordnung zu einer Episode, Rolle innerhalb der Episode (`single`, `onset`, `restore`) und Ereignisklasse | **3d:** `source_event_class`; künftig Klasseninformation für die nachfolgenden Stufen |
+| `prev_contact_state`, `prev_contact_delta_s` | vorheriger Kontaktzustand und zeitlicher Abstand; dient zur Herleitung der Ereignisherkunft | `make_thesis_numbers` → `\KopplungAbstand…` |
+| `label_action`, `label_trial`, `label_epoch_ns`, `match_delta_s`, `origin` | Zuordnung zur Handlungsebene: Aktion, Trial, Zeitpunkt, Zuordnungsabstand und Herkunft | `make_thesis_numbers` → u. a. `\NMitLabel`; `label_trial` künftig relevant für Run-/Trial-bezogene Auswertungen |
+| `device_event_utc`, `in_valid_window` | Gerätezeit, soweit verfügbar (nur API), sowie Lage innerhalb des gemeinsamen Gültigkeitsfensters | Information / QC |
+
+
+### Prüfungen
+helper_eval_reference.py (läuft mit --pruefen) und der Test eine_quelle_je_run: OK.
+Heute zusätzlich nachgerechnet:
+Abstand Meldung − Label je Handlung:
+Handlung	kleinster	Median	größter Wert
+Bewegung	−2,97 s	−0,41 s	+7,46 s
+Erschütterung	−0,20 s	+2,55 s	+8,64 s
+Fenster öffnen	−2,65 s	+0,12 s	+3,26 s
+Fenster schließen	−0,88 s	−0,07 s	+2,51 s
+
+Das Maximum von 8,64 s liegt unter der Toleranz von 15 s. Der kleinste Abstand zweier Durchgänge ist 60,9 s (aus 3a) und liegt weit darüber.
+
+Alle 130 Episoden sind vollständig, es gibt keine Rückstellung ohne Episode.
+Die 50 eigenständigen Erschütterungen liegen alle in E-S-Runs, die überhaupt keine Kontaktmeldung haben. Die 80 gekoppelten haben einen Abstand von 1,25 bis 3,25 s. Die Schwelle von 5 s liegt also in einer echten Lücke.
+Was damit belegt ist
+432 Zeilen: 276 aus der API (20 Runs) und 156 aus Zigbee (12 Runs). Jede der 222 Handlungen ist einer Meldung zugeordnet. Nicht zugeordnet sind 210 Meldungen: 130 Rückstellungen und 80 Erschütterungen, die durch Fensterbewegungen ausgelöst wurden.
+Herkunft: 50 eigenständig, 53 durch Öffnen, 27 durch Schließen. Alle 50 eigenständigen sind gelabelt, keine der 80 gekoppelten.
+Neu, der Maskierungseffekt: 118 Kontaktwechsel verteilen sich so:
+Wirkung	Anzahl	welche Kontaktwechsel
+lösen eine Erschütterung aus	80	53 × OPEN, 27 × CLOSED
+fallen in eine noch laufende Erschütterung	32	alle CLOSED
+ohne Erschütterung	6	alle OPEN
+
+Die 32 Schließvorgänge erzeugen keine eigene Erschütterungsmeldung, sondern verlängern die laufende Episode. Deshalb dauern 32 der 53 „durch Öffnen"-Episoden 37 bis 60 s statt rund 30 s. Eigenständige Episoden dauern 28,9 bis 33,5 s, „durch Schließen" 29,2 bis 30,1 s.
+
+Konsequenz für die Klassifikation: Wird das Fenster innerhalb von etwa 30 s nach dem Öffnen geschlossen, entsteht keine shock_from_close-Episode. Die Makros \NKopplung… (80/32/6) rechnen bereits über alle 118 Kontaktwechsel beider Quellen. Die offene Frage im Kommentar Z. 950 ist damit erledigt.
 
 ## Stufe 3d
  Sperrintervalle für Negativbeispiele

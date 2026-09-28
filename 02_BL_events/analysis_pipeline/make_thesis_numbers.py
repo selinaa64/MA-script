@@ -184,6 +184,38 @@ if ev:
     # Parameter der Zusammenfuehrung
     setze("ToleranzZuordnung", MATCH_TOLERANCE_S)
     setze("FensterKopplung", COUPLING_WINDOW_S)
+    # Begruendung der Toleranz: groesster gemessener Abstand Meldung <-> Label
+    # und kleinster Abstand zweier gleichartiger Handlungen im selben Run.
+    deltas = [abs(float(r["match_delta_s"])) for r in ev if r["match_delta_s"] != ""]
+    if deltas:
+        setze("ZuordnungAbstandMax", max(deltas), 1)
+    labels_je_run = collections.defaultdict(list)
+    for e in events:
+        labels_je_run[(e["condition"], e["run"], e["action"])].append(int(e["epoch_ns"]))
+    spannen = [(b - a) / NS for zeiten in labels_je_run.values()
+               for a, b in zip(sorted(zeiten), sorted(zeiten)[1:])]
+    if spannen:
+        setze("DurchgangAbstandMin", min(spannen), 1)
+
+    # Dauer der Erschuetterungsepisoden (Ausloesung -> Rueckstellung). Ersetzt
+    # die frueheren Werte aus der archivierten Analyse. Eigenstaendige Episoden
+    # zeigen den Zeitgeber des Sensors; die laengsten Episoden entstehen, wenn
+    # das Fenster waehrend einer laufenden Episode geschlossen wird.
+    episoden: dict[str, dict[str, int]] = collections.defaultdict(dict)
+    klasse_je_episode: dict[str, str] = {}
+    for r in ev:
+        if r["event_role"] in ("onset", "restore"):
+            episoden[r["episode_id"]][r["event_role"]] = int(r["event_epoch_ns"])
+            klasse_je_episode[r["episode_id"]] = r["event_class"]
+    dauer = {e: (t["restore"] - t["onset"]) / NS for e, t in episoden.items()
+             if "onset" in t and "restore" in t}
+    eigen = [d for e, d in dauer.items() if klasse_je_episode[e] == "shock_standalone"]
+    if eigen:
+        setze("RestoreStandaloneMin", min(eigen), 1)
+        setze("RestoreStandaloneMax", max(eigen), 1)
+    if dauer:
+        setze("RestoreRetriggerMax", max(dauer.values()), 1)
+        setze("NEpisodenVerlaengert", sum(1 for d in dauer.values() if d > 35))
     abstaende = [float(r["prev_contact_delta_s"]) for r in ev
                  if r.get("prev_contact_delta_s") not in (None, "")]
     if abstaende:

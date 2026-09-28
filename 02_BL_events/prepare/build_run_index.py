@@ -43,7 +43,7 @@ def to_ns(epoch_text: str) -> int:
     """Epoch-Sekunden als Text -> ganzzahlige Nanosekunden.
 
     Decimal statt float: die ETH0-Zeitstempel haben neun Nachkommastellen,
-    float64 löst bei Werten um 1,79e9 nur noch etwa 100 ns auf (K2).
+    float64 löst bei Werten um 1,79e9 nur noch rund 240 ns auf (2^-22 s, K2).
     """
     return int(Decimal(epoch_text) * NS)
 
@@ -109,6 +109,20 @@ def build_rows(eth: dict, zigbee: dict) -> list[dict]:
 
         valid_from = max(e["first_ns"], z["first_ns"])
         valid_to = min(e["last_ns"], z["last_ns"])
+
+        # Ueberlappen sich die Mitschnitte nicht, gibt es kein Fenster. Der
+        # Run bleibt wie bei einem fehlenden Kanal sichtbar, gilt aber als
+        # nicht auswertbar.
+        if valid_to <= valid_from:
+            rows.append({
+                "condition": condition, "run": run,
+                "usable": False,
+                "note": "kein gemeinsamer Zeitbereich beider Kanaele",
+                "eth_packets": e["packets"], "zigbee_packets": z["packets"],
+                "eth_first_ns": e["first_ns"], "eth_last_ns": e["last_ns"],
+                "zigbee_first_ns": z["first_ns"], "zigbee_last_ns": z["last_ns"],
+            })
+            continue
 
         # Versatz vorzeichenbehaftet: positiv = Zigbee spaeter als ETH0.
         start_offset = z["first_ns"] - e["first_ns"]

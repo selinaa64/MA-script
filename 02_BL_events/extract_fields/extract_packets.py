@@ -15,6 +15,7 @@
 #Betroffene Runlängen: 0,0–7,5 s Abzug je Run, bei B-LONG 1,9 s von 86 400 s.
 
 
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -50,7 +51,16 @@ TSHARK_PROFILE = "angreifer"
 
 def build_cmd(pcap: Path, fields: list, channel: str) -> list[str]:
     """Baut die tshark-Kommandozeile aus der Feldliste."""
-    cmd = ["tshark", "-r", str(pcap)]
+    return ["tshark", "-r", str(pcap)] + build_args(fields, channel)
+
+
+def build_args(fields: list, channel: str) -> list[str]:
+    """Alles hinter '-r <pcap>': Profil, Optionen, Feldliste.
+
+    Getrennt vom Eingabepfad, damit sich die Argumente mit denen im
+    Manifest vergleichen lassen - der Pfad ist auf jedem Rechner anders.
+    """
+    cmd = []
 
     if TSHARK_PROFILE:
         cmd += ["-C", TSHARK_PROFILE]
@@ -78,6 +88,11 @@ def build_cmd(pcap: Path, fields: list, channel: str) -> list[str]:
 PROVENANCE = ["group", "condition", "run", "channel", "source_file"]
 
 
+def csv_header(fields: list) -> list[str]:
+    """Kopfzeile einer Paket-CSV: Provenienz, dann unsere Feldnamen."""
+    return PROVENANCE + [name for name, _ in fields]
+
+
 def output_path(pcap: Path, provenance: dict) -> Path:
     """Zielpfad der CSV, gespiegelte Struktur unter extracted/."""
     base = EXTRACTED_ETH_DIR if provenance["channel"] == "ETH0" else EXTRACTED_ZIGBEE_DIR
@@ -93,7 +108,7 @@ def extract_to_csv(pcap: Path, out_csv: Path, fields: list,
     """
     cmd = build_cmd(pcap, fields, provenance["channel"])
 
-    header = PROVENANCE + [name for name, _ in fields]
+    header = csv_header(fields)
     prov_row = [provenance[key] for key in PROVENANCE]
 
     out_csv.parent.mkdir(parents=True, exist_ok=True)
@@ -137,12 +152,81 @@ def load_expected() -> dict:
             for row in csv.DictReader(fh)
             if row["source_file"]          # leere Schlusszeile überspringen
         }
+
+
+def load_manifest() -> dict:
+    """Jüngster Manifest-Eintrag je (condition, run, channel).
+
+    Das Manifest wird angehängt. Bei mehreren Einträgen zu einer Datei gilt
+    der letzte, denn nur er beschreibt die CSV, die gerade vorliegt.
+    Geschlüsselt über die Provenienz statt über output_csv, weil der Pfad
+    unter Windows mit Backslash protokolliert wird.
+    """
+    if not EXTRACTION_MANIFEST_CSV.exists():
+        return {}
+    with EXTRACTION_MANIFEST_CSV.open(encoding="utf-8", newline="") as fh:
+        return {(row["condition"], row["run"], row["channel"]): row
+                for row in csv.DictReader(fh)}
+
+
+def profile_of(cmd: str) -> str:
+    """Profilname aus einer protokollierten Kommandozeile, "" ohne -C."""
+    treffer = re.search(r"(?:^|\s)-C\s+(\S+)", cmd)
+    return treffer.group(1) if treffer else ""
+
+
+def reextract_reason(out_csv: Path, fields: list, args: list[str],
+                     expected: int, entry: dict | None,
+                     tshark_version: str) -> str:
+    """Grund, eine vorhandene CSV neu zu erzeugen; "" heißt: aktuell.
+
+    Die Zeilenzahl allein reicht nicht. Sie bleibt gleich, wenn sich Profil,
+    tshark-Optionen, Feldliste oder tshark-Version ändern - so war der
+    gemischte Stand entstanden, bei dem eth0 ohne und Zigbee mit Profil
+    "angreifer" extrahiert war. Deshalb wird zusätzlich gegen den jüngsten
+    Manifest-Eintrag verglichen. Ohne Eintrag ist die Herkunft der Datei
+    unbekannt, dann wird ebenfalls neu extrahiert.
+
+    Die Version zählt mit, weil sie das Ergebnis ändert: tshark 4.2.2 setzt
+    tcp_analysis_retransmission an 997 statt 1178 Paketen und füllt die
+    TLS-Felder wiederholter Segmente anders als 4.6.6.
+    """
+    with out_csv.open(encoding="utf-8", newline="") as fh:
+        header = next(csv.reader(fh), [])
+        have = sum(1 for _ in fh)
+
+    if header != csv_header(fields):
+        return "Kopfzeile passt nicht zur Feldliste"
+    if have != expected:
+        return f"{have} Zeilen statt {expected}"
+    if entry is None:
+        return "kein Manifest-Eintrag, Herkunft unbekannt"
+    if entry["tshark_version"] != tshark_version:
+        return (f"extrahiert mit {entry['tshark_version'] or 'unbekannter Version'}, "
+                f"installiert ist {tshark_version}")
+    alt = profile_of(entry["tshark_cmd"])
+    if alt != TSHARK_PROFILE:
+        return f"Profil {alt or '(keins)'} statt {TSHARK_PROFILE or '(keins)'}"
+    # Der Eingabepfad steht vor den Argumenten und bleibt beim Vergleich
+    # außen vor.
+    if not entry["tshark_cmd"].endswith(" " + " ".join(args)):
+        return "tshark-Optionen oder Feldliste weichen vom Manifest ab"
+    return ""
+
+
 def main() -> int:
     validate_paths()
     ensure_dirs()
 
     expected_by_key = load_expected()
+    manifest_by_key = load_manifest()
     tshark_version = tool_version("tshark")
+    # Ohne Version wäre jede vorhandene CSV "veraltet", und das Manifest
+    # bekäme Einträge ohne Herkunft. Dann lieber gar nicht extrahieren.
+    if not tshark_version:
+        print("tshark-Version nicht ermittelbar ('tshark -v'), Abbruch.",
+              file=sys.stderr)
+        return 1
     extracted_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
 
     manifest = []      # eine Zeile je tatsächlich extrahierter Datei
@@ -167,14 +251,19 @@ def main() -> int:
             failures.append((label, None, None))
             continue
 
-        # Idempotenz: eine vorhandene CSV mit richtiger Zeilenzahl wird
-        # übersprungen. Damit ist ein abgebrochener Lauf einfach fortsetzbar.
+        # Idempotenz: eine vorhandene CSV wird übersprungen, wenn sie zu den
+        # aktuellen Einstellungen passt (reextract_reason). Damit ist ein
+        # abgebrochener Lauf einfach fortsetzbar, ohne dass ein Wechsel von
+        # Profil, Feldliste oder Version unbemerkt bleibt.
         if out_csv.exists():
-            with out_csv.open(encoding="utf-8") as fh:
-                have = sum(1 for _ in fh) - 1          # Kopfzeile abziehen
-            if have == expected:
-                print(f"SKIP     {label}  {have} Zeilen")
+            grund = reextract_reason(out_csv, fields,
+                                     build_args(fields, provenance["channel"]),
+                                     expected, manifest_by_key.get(key),
+                                     tshark_version)
+            if not grund:
+                print(f"SKIP     {label}  {expected} Zeilen, Manifest passt")
                 continue
+            print(f"NEU      {label}  {grund}")
 
         rows, cmd = extract_to_csv(pcap, out_csv, fields, provenance)
 

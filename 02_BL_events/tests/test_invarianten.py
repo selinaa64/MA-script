@@ -25,8 +25,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import (CAPTURE_META_CSV, DATASET_ROOT, EXTRACTED_ZIGBEE_DIR,
-                           FEATURES_DIR, PREPARED_DIR, PREPARED_ZIGBEE_DIR)
+from utils.configs import (CAPTURE_META_CSV, DATASET_ROOT, EXTRACTED_ETH_DIR,
+                           EXTRACTED_ZIGBEE_DIR, FEATURES_DIR, PREPARED_DIR,
+                           PREPARED_ZIGBEE_DIR)
 
 NS = 10 ** 9
 GT = PREPARED_DIR / "ground_truth"
@@ -98,6 +99,30 @@ def test_extraktion_ohne_schluessel():
             befuellt = sum(1 for r in rd(p) if r["zbee_nwk_cmd_id"])
             assert befuellt == 0, (f"{p.name}: zbee_nwk_cmd_id befuellt - Extraktion "
                                    "lief mit Schluessel")
+
+
+def test_extraktion_einheitlich():
+    """Alle Paket-CSVs stammen aus denselben Einstellungen: jede hat einen
+    Manifest-Eintrag mit dem aktuellen Profil, den aktuellen Optionen und der
+    aktuellen Feldliste, und alle wurden mit derselben tshark-Version erzeugt.
+    Faengt den gemischten Stand ab, der bis 28.09. vorlag (eth0 ohne, Zigbee
+    mit Profil "angreifer")."""
+    from extract_fields.extract_packets import build_args, load_manifest
+    from utils.fields import ETH0_FIELDS, ZIGBEE_FIELDS
+
+    manifest = load_manifest()
+    versionen = set()
+    for kanal, basis, felder in (("ETH0", EXTRACTED_ETH_DIR, ETH0_FIELDS),
+                                 ("ZIGBEE", EXTRACTED_ZIGBEE_DIR, ZIGBEE_FIELDS)):
+        erwartet = " " + " ".join(build_args(felder, kanal))
+        for p in basis.glob(f"*/*/*_{kanal}.csv"):
+            eintrag = manifest.get((p.parent.parent.name, p.parent.name, kanal))
+            assert eintrag, f"{p.name}: kein Eintrag in extraction_manifest.csv"
+            assert eintrag["tshark_cmd"].endswith(erwartet), (
+                f"{p.name}: mit anderem Profil, anderen Optionen oder anderer "
+                "Feldliste extrahiert")
+            versionen.add(eintrag["tshark_version"])
+    assert len(versionen) <= 1, f"gemischte tshark-Versionen: {sorted(versionen)}"
 
 
 # ---------------------------------------------------------------------------

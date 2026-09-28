@@ -35,7 +35,7 @@ Die Schritte einzeln:
 
 ```bash
 python extract_fields/extract_metadata.py     # 0  capture_meta.csv (wird neu geschrieben, idempotent)
-python extract_fields/extract_packets.py      # 1  Paket-CSVs, Profil "angreifer" (überspringt Vorhandenes)
+python extract_fields/extract_packets.py      # 1  Paket-CSVs, Profil "angreifer" (überspringt, was zum Manifest passt)
 python prepare/build_run_index.py             # 2a Gültigkeitsfenster je Run
 python prepare/build_prepared_packets.py      # 2b sortieren, beschneiden, indizieren
 python prepare/build_ground_truth.py          # 3a manuelle Labels

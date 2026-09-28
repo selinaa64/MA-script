@@ -292,6 +292,30 @@ if zb_runs:
     setze("NZigbeeLueckenRuns", len({(g["condition"], g["run"]) for g in luecken}))
     setze("NZigbeeLueckenFrames", sum(int(g["n_fehlend"]) for g in luecken))
     setze("NZigbeeZeitUnsicher", sum(1 for z in zb if z["zeit_unsicher"] == "True"))
+    # Meldungen, die auf der Annahme "Ruhezustand vor dem ersten Statusframe"
+    # beruhen, und Statusframes ohne Bitwechsel (periodische Statusberichte).
+    setze("NZigbeeStartannahme", sum(1 for z in zb if z["startannahme"] == "True"))
+    setze("NZigbeeStatusOhneWechsel", sum(int(r["n_status_ohne_wechsel"]) for r in zb_runs))
+    setze("NZigbeeRetransmissions", sum(int(r["n_retransmissions"]) for r in zb_runs))
+
+# Takt der periodischen Statusberichte, gemessen in B-LONG (24 h ohne
+# Ereignis, also jeder dieser Frames ohne Zustandswechsel). Ohne Schluessel
+# bestimmt, ueber Geraet und Framelaenge: Supervisionsbericht des
+# Fenster-/Erschuetterungssensors 52 B, Statusbericht des Bewegungsmelders 51 B.
+# Wiederholungen (gleicher Counter) zaehlen nur einmal.
+lang = PREPARED_ZIGBEE_DIR / "B-LONG" / "run01" / "B-LONG_run01_ZIGBEE.csv"
+if lang.exists():
+    eui_je_rolle = {d["role"]: eui for eui, d in ZIGBEE_GERAETE.items()}
+    for rolle, laenge, name in (("contact_vibration", "52", "SupervisionTaktKontaktMin"),
+                                ("motion", "51", "StatusTaktBewegungMin")):
+        zeiten, gesehen = [], set()
+        for z in read(lang):
+            if (z["zbee_sec_src64"] == eui_je_rolle[rolle] and z["frame_len"] == laenge
+                    and z["zbee_sec_counter"] not in gesehen):
+                gesehen.add(z["zbee_sec_counter"])
+                zeiten.append(int(z["epoch_ns"]))
+        if len(zeiten) > 1:
+            setze(name, statistics.median(b - a for a, b in zip(zeiten, zeiten[1:])) / NS / 60, 1)
 
     ref_runs = {(r["condition"], r["run"]) for r in read(GT / "run_gt.csv")
                 if str(r["has_longpoll_gt"]).strip().lower() == "true"

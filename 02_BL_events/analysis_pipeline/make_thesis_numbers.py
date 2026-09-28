@@ -513,11 +513,16 @@ if traffic:
     # die frueheren RateZigbee*-Makros mischten beide Gruppen, wurden im
     # Text aber als "Baseline-Raten" zitiert - die hohen Werte stammten
     # aus Ereignisaufnahmen.
+    # Kapitel Analyse rechnet ausschliesslich auf dem Entwicklungssatz: die
+    # Generalisierungsaufnahme (HOLDOUT) bleibt bei Raten und Pausen aussen vor
+    # (Korrektur 28.09.; vorher war sie in den Ereignis- und ETH-Werten enthalten).
+    zigbee_entw = [r for r in zigbee if r["condition"] not in HOLDOUT]
+    eth_entw = [r for r in eth if r["condition"] not in HOLDOUT]
     zb_base = sorted(float(r["window_rate_per_s"]) for r in zigbee
                      if r["condition"].startswith("B-"))
-    zb_event = sorted(float(r["window_rate_per_s"]) for r in zigbee
+    zb_event = sorted(float(r["window_rate_per_s"]) for r in zigbee_entw
                       if not r["condition"].startswith("B-"))
-    eth_raten = sorted(float(r["window_rate_per_s"]) for r in eth)
+    eth_raten = sorted(float(r["window_rate_per_s"]) for r in eth_entw)
     setze("RateZigbeeMin", zb_base[0], 2)
     setze("RateZigbeeMedian", statistics.median(zb_base), 2)
     setze("RateZigbeeMax", zb_base[-1], 2)
@@ -538,7 +543,7 @@ if traffic:
         return condition.rsplit("-", 1)[-1]
 
     je_cfg: dict[str, list[float]] = collections.defaultdict(list)
-    for r in eth:
+    for r in eth_entw:
         je_cfg[konfiguration(r["condition"])].append(float(r["window_rate_per_s"]))
     for cfg in ("A", "B", "C", "D"):
         if je_cfg.get(cfg):
@@ -554,8 +559,8 @@ if traffic:
     # Ausfalldetektor K10: groesste eth0-Pause im gesamten Datensatz.
     # Min/Max der groessten Pause JE RUN zusammen belegen den ~10-s-Takt:
     # die Obergrenze wird nie ueberschritten und in jedem Run fast erreicht.
-    setze("EthPauseMax", max(float(r["window_max_iat_s"]) for r in eth), 2)
-    setze("EthPauseMinJeRun", min(float(r["window_max_iat_s"]) for r in eth), 2)
+    setze("EthPauseMax", max(float(r["window_max_iat_s"]) for r in eth_entw), 2)
+    setze("EthPauseMinJeRun", min(float(r["window_max_iat_s"]) for r in eth_entw), 2)
 
 # ---------------------------------------------------------------- Verkehrsanalyse (Teil 2)
 # Zusammensetzung und Zeitkonstanten aus analyze_event_structure.py.

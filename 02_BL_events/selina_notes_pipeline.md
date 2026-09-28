@@ -476,7 +476,7 @@ Negativbeispiele werden als zufällige Fenster gezogen. Fällt eines auf Ereigni
   - Die A/C-Ereignisaufnahmen liefern jetzt ebenfalls freie Zeit. Vorher waren sie komplett gesperrt.
   - Der Preis der Mitschnittsperre: Eine einzelne Lücke des Bewegungsmelders kann bis zu 479 s überspannen. B-B/run01 ist deshalb zu 77 % gesperrt.
   - Bewusst nicht gesperrt: die 3 Software-Update-Meldungen und die 3 unbekannten Meldungen in B-LONG und B-SESSION. Sie liegen in freier Zeit und können also in Negativfenstern vorkommen. Das ist konsequent, weil sie zum Normalbetrieb gehören. Die Thesis sollte es aber ausdrücklich sagen. Die BatteryLevel-Meldung in E-M-D/run02 fällt zufällig in ein Ereignisintervall.
-
+<!-- 
  Sperrintervalle für Negativbeispiele
 
  Warum −60 s (PRE_ROLL): Das ist die maximal vorgesehene Merkmalsfensterbreite. Gedanke: Ein Negativfenster, dessen Anker kurz vor einem Ereignis liegt, reicht nach vorn in das Ereignis hinein — und zwar höchstens um seine eigene Breite. 60 s wurde als Obergrenze für jede denkbare Fenstergeometrie gewählt (die tatsächlichen Fenster sind mit 40 s [−5, +35] schmaler — der Puffer deckt also auch Designänderungen ab, ohne dass die Sperrintervalle neu gerechnet werden müssten).
@@ -492,7 +492,40 @@ Run-Typ	Negativquelle?	Warum
 Baselines B/D (B-B, B-D, B-LONG, B-SESSION)	ja	freie Zeit + API-Referenz bestätigt „wirklich ereignisfrei"
 Baselines A/C — inkl. B-LONG-A (12 h!) und B-A	ja	keine gelabelten Ereignisse → kein no_api_reference-Block; dort wurde nichts ausgelöst, und es läuft kein Client, dessen Fehlen etwas verbergen würde… genauer: es gibt schlicht keine Ereignisse laut Protokoll
 Event-Runs B/D	ja, Restzeit	Ereignisse + Ränder (−60/+150) sind gesperrt, die Lücken dazwischen sind belegt frei (API-Referenz vorhanden)
-Event-Runs A/C	nein, komplett gesperrt	no_api_reference: dort ist bekannt, wann gelabelt wurde, aber nicht, ob der Sensor zusätzlich ungelabelt ausgelöst hat — „keine Ereignisse bekannt" ≠ „keine vorhanden"
+Event-Runs A/C	nein, komplett gesperrt	no_api_reference: dort ist bekannt, wann gelabelt wurde, aber nicht, ob der Sensor zusätzlich ungelabelt ausgelöst hat — „keine Ereignisse bekannt" ≠ „keine vorhanden" -->
+
+
+## Schritt 4a
+### Inputs
+- capture_meta.csv aus Schritt 0: Paketzahl, Dauer und Zeitauflösung der Original-PCAPs.
+- prepare_manifest.csv aus 2b: eingelesen, vor und nach dem Fenster, größte Pause, Rücksprünge.
+- run_index.csv aus 2a: Fenstergrenzen als Bezugsdauer.
+- Die 90 aufbereiteten CSVs aus 2b, gestreamt gelesen.
+### Was der Code macht
+- Zusammenfassung je Datei: Pakete, Bytes (frame_len), erstes und letztes Paket, und bei Zigbee die Zählerlücken je Quellgerät (zbee_sec_src64).
+- Eine Zeile je Run und Kanal, die Spaltenpräfixe zeigen den Datenzustand:
+  - Präfix	Stand der Daten
+  - pcap_*	unveränderte Aufnahme
+  - extract_*	nach Schritt 1
+  - cut_*	durch das Fenster entfernt
+  - window_*	im Fenster; Raten bezogen auf die Fensterdauer aus 2a, nicht auf die Paketspanne
+  - loss_*	vom Sniffer verpasste Frames
+  - check_*	muss null sein
+Prüfungen: check_extract_delta = pcap − extrahiert und check_cut_delta = gemessener gegen protokollierten Beschnitt. Dazu Hinweise bei einem Zählersprung ab 100, einer eth0-Pause über 12 s, unsortierten Zigbee-Dateien und Zählerspalten auf ETH0. Am Ende wird geprüft, ob jeder Run eine ETH0- und eine Zigbee-Zeile hat.
+### Warum der Schritt nötig ist
+
+Er ist die Mengenbilanz über die ganze Kette, von der Original-PCAP bis zum Fenster, und liefert die ersten Kennzahlen zum Verkehrsumfang für Kapitel 6
+#### Output `traffic_volume.csv` (90 × 31) und wer ihn nutzt
+
+| Spalte | Bedeutung / abgeleiteter Wert | genutzt von / wo |
+| --- | --- | --- |
+| `cut_total` | Anzahl der durch den Beschnitt auf das gemeinsame Gültigkeitsfenster entfernten Pakete | `make_thesis_numbers` → `\NPaketeBeschnitten`; Kap. 5 **Aufbereitete Paketdaten** |
+| `loss_frames`, `loss_gaps`, `loss_max_gap` | Kennzahlen zu erkannten Funkverlusten bzw. Counter-Lücken | `make_thesis_numbers` → `\NFunkverlust…`; Kap. 5 **Aufbereitete Paketdaten** |
+| `extract_unsorted_packets` | Anzahl der vor der Sortierung nicht chronologisch eingeordneten Pakete | `make_thesis_numbers` → `\NDateienUnsortiert`, `\NPaketeUnsortiert`; Kap. 5 **Metadaten der Aufnahmen** |
+| `window_rate_per_s` (Zigbee) | Paket-/Framerate innerhalb des gültigen Analysefensters | `make_thesis_numbers` → `\RateZigbee…`, `\RateZigbeeEreignis…`; Kap. 6 **Analyse des Baseline-Verkehrs** |
+| `window_rate_per_s` (ETH0) | Ethernet-Paketrate innerhalb des gültigen Analysefensters | `make_thesis_numbers` → `\RateEth…`, `\RateEthMedianA–D`; derzeit noch nicht im Fließtext verwendet |
+| `window_max_iat_s` (ETH0) | größter Interarrival-Abstand innerhalb des gültigen Analysefensters | `make_thesis_numbers` → `\EthPauseMax`, `\EthPauseMinJeRun`; Kap. 6 **Analyse des Baseline-Verkehrs** |
+| `window_packets` | Anzahl der Pakete innerhalb des gemeinsamen Gültigkeitsfensters | `analyze_baseline.py` zur Konsistenzprüfung / zum Abgleich |
 
 
 ## Analysis

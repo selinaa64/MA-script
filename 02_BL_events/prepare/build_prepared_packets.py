@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stufe 2, Teil B: aufbereitete Paketdaten.
 
-Nimmt die 64 Paket-CSVs aus Stufe 1 und macht sie auswertbar. Es werden
+Nimmt alle Paket-CSVs aus Stufe 1 und macht sie auswertbar. Es werden
 KEINE Merkmale gebildet und keine Pakete inhaltlich gefiltert - dieselben
 Pakete, nur sortiert, zeitlich indiziert und auf den auswertbaren Bereich
 beschnitten.

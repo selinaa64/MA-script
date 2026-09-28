@@ -33,9 +33,10 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import PREPARED_DIR, OUTPUT_ROOT, EVALUATION_DIR
+from utils.configs import PREPARED_DIR, PREPARED_ZIGBEE_DIR, OUTPUT_ROOT, EVALUATION_DIR
 from prepare.build_eval_reference import COUPLING_WINDOW_S, MATCH_TOLERANCE_S
 from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
+from prepare.build_zigbee_ground_truth import DEVICES as ZIGBEE_GERAETE
 
 NS = 10 ** 9
 GT = PREPARED_DIR / "ground_truth"
@@ -95,10 +96,19 @@ if run_index:
     setze("NRuns", len(run_index))
     setze("NRunsEntwicklung",
           sum(1 for r in run_index if not r["condition"].endswith("-GEN")))
-    verlust = [float(r["loss_start_s"]) + float(r["loss_end_s"]) for r in run_index]
+    # Nicht auswertbare Runs (fehlender Kanal, leeres Fenster) haben keine
+    # Dauern und bleiben bei den Verlustzahlen aussen vor.
+    nutzbar = [r for r in run_index if str(r["usable"]).strip().lower() == "true"]
+    # Verlust bezieht sich auf die Ethernet-Dauer (loss_* in run_index.csv).
+    verlust = [float(r["loss_start_s"]) + float(r["loss_end_s"]) for r in nutzbar]
     setze("VerlustMax", max(verlust), 2)
     setze("VerlustMedian", statistics.median(verlust), 2)
     setze("NRunsOhneVerlust", sum(1 for v in verlust if v == 0))
+    # Getrennt davon: was vom Zigbee-Mitschnitt ausserhalb des Fensters liegt.
+    verlust_zb = [float(r["zigbee_duration_s"]) - float(r["valid_duration_s"])
+                  for r in nutzbar]
+    setze("VerlustZigbeeMax", max(verlust_zb), 2)
+    setze("VerlustZigbeeMedian", statistics.median(verlust_zb), 2)
 
 # ---------------------------------------------------------------- Handlungsebene
 if events:
@@ -343,6 +353,53 @@ if manifest:
                                     if not m["condition"].endswith("-GEN")))
     setze("NRetransmissions", sum(int(m["n_retransmissions"]) for m in manifest))
 
+# Retransmissions (K29) und Funkverlust je Knoten aus den aufbereiteten
+# Zigbee-Dateien. Ersetzt die frueheren Retransmission-Abstaende aus
+# signatures.json der archivierten Analyse.
+#   Abstand: jede Wiederholung zur VORANGEHENDEN Aussendung desselben Frames
+#            (gleiche Kurzadresse, gleicher Security-Counter), nicht zum
+#            Original - bei mehrfacher Wiederholung ist das der Abstand
+#            zwischen zwei Sendeversuchen.
+#   Verlust: fehlende Counter-Werte je Quellgeraet (EUI-64) im Fenster, wie
+#            loss_frames in analyze_traffic.py, hier nach Rolle aufgeteilt.
+zb_dateien = sorted(PREPARED_ZIGBEE_DIR.glob("*/*/*_ZIGBEE.csv"))
+if zb_dateien:
+    rolle_je_eui = {eui: d["role"] for eui, d in ZIGBEE_GERAETE.items()}
+    abstaende_ms: list[float] = []
+    wiederholungen: collections.Counter = collections.Counter()
+    fehlend_je_rolle: collections.Counter = collections.Counter()
+    for pfad in zb_dateien:
+        zuletzt: dict[tuple[str, str], int] = {}
+        zaehler_je_eui: dict[str, set[int]] = collections.defaultdict(set)
+        for z in read(pfad):
+            if not z["zbee_sec_counter"]:
+                continue
+            schluessel = (z["wpan_src16"], z["zbee_sec_counter"])
+            t = int(z["epoch_ns"])
+            if z["is_retransmission"] == "True":
+                abstaende_ms.append((t - zuletzt[schluessel]) / 1e6)
+                wiederholungen[(pfad.name, schluessel)] += 1
+            zuletzt[schluessel] = t
+            if z["zbee_sec_src64"]:
+                zaehler_je_eui[z["zbee_sec_src64"]].add(int(z["zbee_sec_counter"]))
+        for eui, werte in zaehler_je_eui.items():
+            werte = sorted(werte)
+            fehlend_je_rolle[rolle_je_eui.get(eui, "coordinator")] += sum(
+                b - a - 1 for a, b in zip(werte, werte[1:]))
+    if abstaende_ms:
+        setze("RetransAbstandMinMs", min(abstaende_ms), 1)
+        setze("RetransAbstandMedianMs", statistics.median(abstaende_ms), 1)
+        setze("RetransAbstandMaxMs", max(abstaende_ms), 1)
+        je_anzahl = collections.Counter(wiederholungen.values())
+        setze("NRetransFrames", len(wiederholungen))
+        setze("NRetransFramesEinmal", je_anzahl.get(1, 0))
+        setze("NRetransFramesZweimal", je_anzahl.get(2, 0))
+        setze("NRetransFramesDreimal", je_anzahl.get(3, 0))
+        setze("NRetransMaxWiederholungen", max(je_anzahl))
+    setze("NFunkverlustKoordinator", fehlend_je_rolle["coordinator"])
+    setze("NFunkverlustBewegung", fehlend_je_rolle["motion"])
+    setze("NFunkverlustKontakt", fehlend_je_rolle["contact_vibration"])
+
 # ---------------------------------------------------------------- Verkehrsanalyse (Teil 1)
 # Kennzahlen aus analyze_traffic.py fuer das Kapitel "Analyse des
 # Netzwerkverkehrs" (Umfang und Qualitaet). Ergaenzt 25.09.
@@ -486,10 +543,6 @@ if sig_json.exists():
         sg = json.load(fh)
     setze("AnkerAbdeckung", sg["anker_abdeckung"]["quote_prozent"], 1)
     setze("NMeldungenMitFrame", sg["anker_abdeckung"]["n_mit_frame"])
-    rt = sg["retransmission_abstand"]
-    setze("RetransAbstandMinMs", rt["min"] * 1000, 1)
-    setze("RetransAbstandMedianMs", rt["median"] * 1000, 1)
-    setze("RetransAbstandMaxMs", rt["max"] * 1000, 1)
 
 # ---------------------------------------------------------------- Modellmetriken
 # Seit dem Audit-Refactoring (P0-3) schreiben alle Modell-/Validierungsskripte

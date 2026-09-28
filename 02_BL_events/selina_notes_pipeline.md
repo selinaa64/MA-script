@@ -431,7 +431,52 @@ Die 32 Schließvorgänge erzeugen keine eigene Erschütterungsmeldung, sondern v
 
 Konsequenz für die Klassifikation: Wird das Fenster innerhalb von etwa 30 s nach dem Öffnen geschlossen, entsteht keine shock_from_close-Episode. Die Makros \NKopplung… (80/32/6) rechnen bereits über alle 118 Kontaktwechsel beider Quellen. Die offene Frage im Kommentar Z. 950 ist damit erledigt.
 
-## Stufe 3d
+## Stufe 3d: build_busy_intervals.py
+### Inputs
+- run_index.csv aus 2a: die Fenster.
+- eval_events.csv aus 3c: alle 432 Meldungen.
+- zigbee_counter_gaps.csv aus 3b': die 12 Lücken.
+- run_gt.csv und zigbee_run_gt.csv: ob ein Run eine Referenz hat.
+### Was der Code macht
+Je Run werden Sperrintervalle angelegt und jeweils auf das Gültigkeitsfenster beschnitten:
+
+- sensor_report: um jede Meldung der Bewertungsreferenz, von 60 s davor bis 150 s danach.
+- sniffer_loss: um jede Counter-Lücke eines Sensorknotens, über die volle Spanne der Lücke plus denselben Rand (60 s davor, 150 s danach).
+- no_reference: der ganze Run, wenn er gelabelte Ereignisse hat, aber weder Long-Poll- noch Funkreferenz. Das trifft derzeit auf keinen Run zu.
+
+Die Intervalle werden einzeln geschrieben und nicht vereinigt.
+
+### Warum der Schritt nötig ist
+
+Negativbeispiele werden als zufällige Fenster gezogen. Fällt eines auf Ereignisverkehr, lernt das Modell Ereignisse als Normalzustand, und die gemessene Fehlalarmrate stimmt nicht. Die Datei legt fest, wo nicht gezogen werden darf.
+#### Output `busy_intervals.csv` (444 Zeilen)
+
+| Spalten | Bedeutung | genutzt von |
+| --- | --- | --- |
+| `condition`, `run`, `interval_id` | Zuordnung des Sperrintervalls zu Run und eindeutige Intervall-ID | – |
+| `from_ns`, `to_ns`, `from_utc`, `to_utc`, `duration_s` | gesperrter Zeitbereich; auf das gemeinsame Gültigkeitsfenster des Runs beschnitten | **künftige Stufe 3:** Ziehung von Negativfenstern; `helper_busy_intervals` zur Bestimmung freier Zeit; `make_thesis_numbers` |
+| `reason` | Grund der Sperre: `sensor_report`, `sniffer_loss` oder `no_reference` | `make_thesis_numbers` → z. B. `\NSperrenSnifferLoss` |
+| `source_event_id`, `source_event_class` | verweist auf die zugrunde liegende Meldung bzw. den Ursprung der Sperre | Nachvollziehbarkeit / QC |
+
+### Prüfungen
+- helper_busy_intervals.py B1–B9 (läuft mit --pruefen), alles OK:
+  - Jedes Intervall hat eine positive Dauer und liegt im Fenster.
+  - Es gibt genau ein Intervall je Meldung.
+  - Kein Label, keine Meldung und keine Lücke liegt in freier Zeit. Geprüft sind 222 Labels, 276 API-Meldungen, 430 Zigbee-Meldungen und 12 Lücken.
+  - Die freie Zeit stammt überwiegend aus Baselines.
+- Tests: test_counter_luecken_gesperrt und test_kein_run_mit_ereignissen_ohne_referenz sind OK.
+  - Die Tests, die die Negativfenster gegen die Sperren prüfen, werden übersprungen, weil es für die neue Stufe 3 noch keine Fensterliste gibt.
+- Heute zusätzlich nachgerechnet:
+  - Summe aller Intervalle 25,9 h, Vereinigung 7,9 h. Wer die Datei nutzt, muss selbst vereinigen.
+  - Die Sperre für Mitschnittverluste kostet insgesamt 29 min freie Zeit (40,45 h → 39,97 h).
+  - Behauptung aus deinem Kommentar geprüft: In der alten Fensterliste (Fensterbreite 40 s) überlappten tatsächlich 22 Negativfenster eine Counter-Lücke: 13 in B-B/run01, 3 in B-B/run04 und 6 in B-LONG.
+- Was damit belegt ist
+  - 444 Intervalle: 432 um Meldungen und 12 wegen Mitschnittverlust. Es gibt keine Vollsperrung mehr.
+  - Freie Zeit: 40,0 h von 47,9 h (83 %). Davon stammen 96 % aus Baselines.
+  - Die A/C-Ereignisaufnahmen liefern jetzt ebenfalls freie Zeit. Vorher waren sie komplett gesperrt.
+  - Der Preis der Mitschnittsperre: Eine einzelne Lücke des Bewegungsmelders kann bis zu 479 s überspannen. B-B/run01 ist deshalb zu 77 % gesperrt.
+  - Bewusst nicht gesperrt: die 3 Software-Update-Meldungen und die 3 unbekannten Meldungen in B-LONG und B-SESSION. Sie liegen in freier Zeit und können also in Negativfenstern vorkommen. Das ist konsequent, weil sie zum Normalbetrieb gehören. Die Thesis sollte es aber ausdrücklich sagen. Die BatteryLevel-Meldung in E-M-D/run02 fällt zufällig in ein Ereignisintervall.
+
  Sperrintervalle für Negativbeispiele
 
  Warum −60 s (PRE_ROLL): Das ist die maximal vorgesehene Merkmalsfensterbreite. Gedanke: Ein Negativfenster, dessen Anker kurz vor einem Ereignis liegt, reicht nach vorn in das Ereignis hinein — und zwar höchstens um seine eigene Breite. 60 s wurde als Obergrenze für jede denkbare Fenstergeometrie gewählt (die tatsächlichen Fenster sind mit 40 s [−5, +35] schmaler — der Puffer deckt also auch Designänderungen ab, ohne dass die Sperrintervalle neu gerechnet werden müssten).

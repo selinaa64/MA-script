@@ -3,6 +3,12 @@
 Stand: 26.09.2026. **Arbeitsplan, kein Endstand.** Das Vorgehen darf sich im
 Verlauf ändern; Änderungen werden hier nachgetragen.
 
+Nachträge:
+
+- 29.09.2026: 8444-Seitenkanal korrigiert (Abschnitt 2.1, Phase 2, D5, D7,
+  Phase 4, Phase 6, 5.1). Die Antwort auf ein Ereignis ist exakt je Meldung
+  bestimmt; OPEN ist nicht 11–12 kB. A3 wird Regeltabelle statt Modell.
+
 Kennzeichnung im Dokument:
 
 - **[belegt]**: durch aktuellen Code und aktuelle Pipeline-Ausgaben nachgerechnet
@@ -69,7 +75,7 @@ In `zahlen.tex` stehen noch 82 übernommene Archivmakros (Block
 |---|---|---|---|
 | **Zigbee-only** | A1, Funkreichweite | Zigbee-/IEEE-802.15.4-Metadaten ohne Schlüssel | Zigbee |
 | **eth0 (WAN)** | A2, Netzübergang | Verkehr, der das Gateway passiert: Cloud (443), DNS, NTP, Broadcasts | eth0 ohne lokalen Clientpfad |
-| **eth0 (LAN)** | A3, lokales Netzsegment | zusätzlich Verkehr zwischen Controller und lokaler Integration (8444) | eth0 inkl. 8444 und dessen RST |
+| **eth0 (LAN)** | A3, lokales Netzsegment | zusätzlich Verkehr zwischen Controller und lokaler Integration (8444) | A2 plus Längentabelle der 8444-Antwort (Regel, kein Modell) |
 | **Fusion** | A1 + A2, Variante A1 + A3 | beide Ebenen | Einzelkanal- plus Cross-Layer-Merkmale |
 
 Begründung der Trennung A2/A3 [belegt]:
@@ -82,6 +88,14 @@ Begründung der Trennung A2/A3 [belegt]:
 
 Hauptsicht für eth0 ist A2. A3 ist eine Variante für B/D, die ausdrücklich
 als stärkere Position gekennzeichnet wird.
+
+Einschränkung zu A3 [belegt]: Der 8444-Verkehr stammt vom eigenen
+Referenz-Client, der die Long-Poll-Ground-Truth aufzeichnet. A3 beobachtet
+also das Messinstrument. Das Szenario gilt nur für Installationen mit einer
+lokalen Integration, die dieselbe Schnittstelle abfragt, und wird so
+gekennzeichnet. Auch das Verbindungsverhalten auf diesem Pfad (neue
+TLS-Verbindung je Abfrage, RST durch den Client) ist Verhalten des Clients,
+nicht der Zentrale.
 
 ### 2.2 Verbotene Merkmale
 
@@ -248,7 +262,7 @@ Gleiche Funktionen wie Phase 1, angewendet auf den Entwicklungssatz.
 | E-c | Motion: Paar 52 → 51 B, Abstand, Sequenz inkl. Data Requests, Rückstellung nach 3,8 s | [geplant] |
 | E-d | OPEN/CLOSE: primärer Kontaktframe, induzierte Erschütterung, nächster Zustandswechsel getrennt | [geplant] |
 | E-e | Erschütterung: Auslösung, Signatur, Rückstellung; Vergleich mit 52-B-Supervisionsberichten | [geplant] |
-| E-f | eth0 je Config und Sicht (A2/A3): Fenstermerkmale, Teilfensterprofil, 443 gegen Hard Negatives, 8444 als Längen-Seitenkanal | [geplant] |
+| E-f | eth0 je Config und Sicht (A2/A3): Fenstermerkmale, Teilfensterprofil, 443 gegen Hard Negatives; 8444 als Längen-Seitenkanal (Tabelle unten) als Funktion übernehmen | 8444: [belegt, Ad-hoc-Prüfung]; Rest [geplant] |
 | E-g | Cross-Layer: Follow-up vorhanden innerhalb einer Toleranz; Vergleich mit der Zufallsrate aus K1 | [geplant] |
 | E-h | Problem-B-Vorbereitung: Candidate Recall, Latenz, Mehrfachkandidaten je Generator | [geplant] |
 | E-i | Merkmalseffekte je Run, Config und Datum; ist der Klasseneffekt größer als der Config-/Datumseffekt? | [geplant] |
@@ -275,10 +289,49 @@ Gleiche Funktionen wie Phase 1, angewendet auf den Entwicklungssatz.
 Das ist ein physischer Hinweis, der von Montage und Bediener abhängen kann.
 n = 10–20 je Zelle.
 
-**8444-Seitenkanal [belegt, nur A3]:** Die Antwortgröße ist je Dienst fast
-deterministisch (Close ≈ 6013 B, Motion ≈ 6044 B, eigenständige Erschütterung
-≈ 6067 B, Open 11–12 kB wegen der gekoppelten Meldung). Sie hängt von
-JSON-Format und Firmware ab.
+**8444-Seitenkanal [belegt, nur A3]** (Ad-hoc-Prüfung 29.09.; wird in E-f als
+Funktion übernommen):
+
+Aufbau: Jede Long-Poll-Abfrage ist eine eigene TLS-Verbindung mit
+Client-Zertifikat. Die Zentrale sendet je Verbindung den Handshake, einen
+Application-Data-Record von 592 B und dann ein Paket mit vier
+Application-Data-Records. Dessen **zweiter Record** trägt die Meldung. Der
+Handshake ist konstant, deshalb ist auch die Summe je Verbindung eindeutig.
+
+Sensormeldungen in den 20 Ereignisruns mit API-Client (inkl. COMBI und GEN):
+
+| Meldung | Länge 2. Record | Summe je Verbindung (Zentrale → Client) | n |
+|---|---:|---:|---:|
+| OPEN | 273 B | 6011 B | 39 |
+| CLOSED | 275 B | 6013 B | 39 |
+| MOTION | 305 B | 6044 B | 34 |
+| Erschütterung erkannt | 328 B | 6067 B | 82 |
+| Erschütterung zurückgesetzt | 322 B | 6061 B | 82 |
+
+Alle übrigen Antworten auf 8444, über alle B-/D-Runs einschließlich Baselines:
+
+| Antwort | Länge 2. Record | n |
+|---|---:|---:|
+| leer (Zeitablauf, keine Meldung; Summe je Verbindung 5794 B) | 56 B | alle übrigen |
+| Batteriestand (Systemmeldung, E-M-D run02) | 214 B | 1 |
+| Software-Update und zwei unbekannte Meldungen (B-LONG) | 492–644 B | 4 |
+| unbekannte Meldung (B-SESSION run01) | 818 B | 1 |
+| Client-Fehlerschleife, letzte ~92 s von B-LONG | 118 B | 74 |
+
+- Alle 276 API-Sensormeldungen haben genau die Länge ihrer Meldung, ohne
+  Ausnahme. Die Tabelle ist ein Nachschlagewerk, kein Klassifikationsproblem.
+- Die kurzen Baselines B-B und B-D enthalten nur leere Antworten; dort
+  entsteht also kein einziger Fehlkandidat.
+- OPEN und CLOSED unterscheiden sich um 2 B (Zustandstext „OPEN“ gegen
+  „CLOSED“). Die Recordlängen sind nicht auf eine Blockgröße gerundet; die
+  Verschlüsselung polstert hier also nicht auf, und die Länge des Klartexts
+  ist bytegenau sichtbar.
+- Induzierte Erschütterungen kommen in eigenen Verbindungen. Die früher
+  notierten „11–12 kB für OPEN“ entstanden, weil zwei Verbindungen (OPEN und
+  induzierte Erschütterung) in einem Fenster summiert wurden.
+- Gilt für diese Firmware und dieses JSON-Format. Zwischen August und
+  September sind die Längen gleich; das Format hat sich also nicht geändert.
+- Einschränkung aus 2.1: Der Client ist das eigene Messinstrument.
 
 **Fertig, wenn:** für jede Merkmalsfamilie ein Baseline-/Ereignis-Vergleich je
 Config und Run vorliegt und die Entscheidungen aus Phase 3 begründet werden
@@ -292,9 +345,9 @@ können.
 | D2 | Episodenfenster | länger, getrennt ausgewertet; darf den nächsten Zustandswechsel enthalten, dann aber nur in Episodenmerkmalen | Restore bis ~33,5 s, Fast Poll 5,5–7 s |
 | D3 | Anker in eth0-only unter A/C | Oracle-Anker aus der Referenz, ausdrücklich als Informationsvorsprung gegenüber A2 gekennzeichnet; realistische Zahl nur aus Problem B | auf 443 gibt es in A/C keinen eigenen Ereignisanker |
 | D4 | Negativklasse (IDLE) | gleiche Länge und **gleiche Verankerung** wie die Ereignisfenster, zusätzlich frame-verankerte Hard Negatives (52/51/50/53/57 B); Deckelung je Run; B-SESSION-Regel (Phase 1); je Config und Run bilanziert | verhindert das Anker-Artefakt: Ereignisfenster beginnen immer an einem 52-B-Frame, zufällige IDLE-Fenster fast nie |
-| D5 | eth0-Merkmale je Sicht | A2: nur Verkehr, der das Gateway passiert; A3: zusätzlich 8444 und **RST auf dem 8444-Pfad**; RST immer **je Pfad** berechnen | RST/h: B 347, D 358 (8444, vom Client); A 0,6, C 1,0 (443, Gegenstelle) |
+| D5 | eth0-Merkmale je Sicht | A2: nur Verkehr, der das Gateway passiert; RST immer **je Pfad** berechnen. A3: keine zusätzlichen Modellmerkmale, sondern die Längentabelle der 8444-Antwort (Phase 2) | RST/h: B 347, D 358 (8444, vom Client); A 0,6, C 1,0 (443, Gegenstelle). RST und Verbindungsaufbau auf 8444 sind Verhalten des eigenen Referenz-Clients; die Recordlänge bestimmt die Meldung bereits vollständig |
 | D6 | Cross-Layer-Merkmale | nur Koinzidenz mit Toleranz (z. B. Follow-up in ±1–2 s), keine Latenzwerte als Merkmal | Drift je Run nicht korrigierbar; realer Fusions-Angreifer hat zwei unabhängige Uhren |
-| D7 | Regelbaseline je Sicht | Zigbee: 52 → 51 B = Motion usw.; A3: Größentabelle 8444; Problem B: Kandidatenregel. Je Trainingsfalte festgelegt, nie am Testteil nachjustiert | zeigt, was ML über offensichtliche Signaturen hinaus leistet |
+| D7 | Regelbaseline je Sicht | Zigbee: 52 → 51 B = Motion usw.; A3: Nachschlagen der Länge des 2. Records (56/273/275/305/328/322 B), trifft alle 276 API-Meldungen; Problem B: Kandidatenregel. Je Trainingsfalte festgelegt, nie am Testteil nachjustiert | zeigt, was ML über offensichtliche Signaturen hinaus leistet |
 | D8 | Zustand in Problem B | ob der beobachtete Wechsel OPEN/CLOSE als Live-Zustand genutzt wird; dann Anfangszustand als Annahme deklarieren | wahrscheinlich wichtigster Hinweis für OPEN gegen CLOSE im kurzen Fenster |
 | D9 | endgültige Merkmalsliste | Familien vorab aus Mechanismus und Literatur (Tabelle in 5.2); datengetriebene Auswahl nur innerhalb der Falten | vermeidet Auswahl-Leakage |
 
@@ -326,11 +379,14 @@ Feature-Sets:
 | Zigbee-only (A1) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | eth0 (A2) | ✓ | ✓ | ✓ | ✓ | ✓ |
 | Fusion (A1+A2) | ✓ | ✓ | ✓ | ✓ | ✓ |
-| eth0 (A3), Fusion (A1+A3) | – | Variante | – | Variante | Variante |
+| eth0 (A3), Fusion (A1+A3) | – | Regeltabelle | – | Regeltabelle | – |
 
-Das ergibt 12 konfigurationsspezifische und 3 gepoolte Hauptmodelle; A3 kommt
-als gekennzeichnete Variante hinzu. In A und C sind A2 und A3 gleich, weil es
-keinen lokalen Client gibt.
+Das ergibt 12 konfigurationsspezifische und 3 gepoolte Hauptmodelle. A3 wird
+**nicht** als Modell trainiert: Die Länge der 8444-Antwort bestimmt die Meldung
+bereits vollständig (Phase 2). Ein Modell auf A3 würde nur diese Tabelle
+nachlernen. A3 wird als eigenes Seitenkanal-Ergebnis berichtet, mit der
+Einschränkung aus 2.1. In A und C sind A2 und A3 gleich, weil es keinen
+lokalen Client gibt.
 
 **Tests ergänzen** (in `tests/test_invarianten.py`):
 - keine B-SESSION-App-Phase und keine Sonderintervalle in IDLE
@@ -357,7 +413,10 @@ keinen lokalen Client gibt.
 
 - Kandidatengeneratoren je Sicht:
   - Zigbee: 52-B-Kandidat mit Kontext
-  - A3: 8444-Transaktion außerhalb des Leerlaufmusters
+  - A3: jede 8444-Antwort, deren 2. Record genau eine der fünf
+    Meldungslängen hat (273/275/305/322/328 B); die Länge liefert zugleich
+    die Klasse. „Alles außer 56 B“ reicht nicht: Systemmeldungen und die
+    Client-Fehlerschleife hätten 80 Fehlkandidaten erzeugt (Tabelle Phase 2).
   - A2 unter A/C: bisher kein Generator belegt; wenn keiner gefunden wird,
     ist das selbst ein Ergebnis
   - Fusion: Zigbee-Kandidat plus eth0-Kontext
@@ -410,8 +469,10 @@ keinen lokalen Client gibt.
 - 443 je Richtung, Gegenstellenzahl (Klassen, keine IPs)
 - RST und Flags nur auf WAN-Pfaden
 
-**eth0 (A3):** zusätzlich 8444-Transaktion, Payload je Richtung,
-Transaktionsdauer, Abweichung vom Long-Poll-Zyklus, RST des 8444-Pfads.
+**eth0 (A3):** nur die Länge des 2. Records der 8444-Antwort als Regeltabelle
+(Phase 2). Payload je Richtung, Transaktionsdauer, Abweichung vom
+Long-Poll-Zyklus und RST des 8444-Pfads entfallen: Die Länge bestimmt die
+Meldung bereits, und die übrigen Größen beschreiben den eigenen Referenz-Client.
 Fensterübergreifende Größen nur mit definiertem Rückblick (Problem A) oder als
 Live-Zustand (Problem B).
 

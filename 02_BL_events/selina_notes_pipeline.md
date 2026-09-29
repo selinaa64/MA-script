@@ -354,6 +354,7 @@ run_index.csv aus 2a.
   - Wiederholung: (EUI, Counter) schon gesehen → überspringen.
   - Counter-Lücke: Der Counter springt um mehr als 1. Das wird als luecke, sprung (> 100) oder rueckwaerts protokolliert. Die nächste Meldung dieses Geräts bekommt zeit_unsicher=True.
   - Meldung: Nur APS-Datenframes im Cluster 0x0500 mit Zone-Status zählen. Verglichen wird mit dem vorherigen Status des Geräts. Jeder Wechsel eines Bits ergibt eine Meldung:
+  - 
 | Gerät                         | Bit | Dienst          | Zustand bei `1` / bei `0`                                    |
 | ----------------------------- | --- | --------------- | ------------------------------------------------------------- |
 | Fenster-/Erschütterungssensor | 0   | `ShutterContact`  | `OPEN` / `CLOSED`                                             |
@@ -594,5 +595,23 @@ Kurz: Angreifer-Seite analytisch komplett; IDS-Seite hat ihren festgezogenen Ana
 loss_gaps	Anzahl der Lücken
 loss_frames	Summe der fehlenden Frames (im Beispiel: 2)
 loss_max_gap	größte Einzellücke
+
+
+
+
+## analyze_baseline
+- u1_zigbee_einordnen
+  - Zwei Nachschlagetabellen:
+  - rolle_von: Kurzadresse → Rolle
+  - quelle_von: Kurzadresse → woher die Rolle stammt
+
+- Die Herkunft hat vier mögliche Werte:
+
+  - Wert	Bedeutung
+  - run	in dieser Aufnahme selbst gesehen
+  - andere_runs	aus anderen Aufnahmen übernommen
+  - spezifikation	0x0000, steht im Standard
+  - keine	nicht bestimmbar
+
 # TODOS
 def to_ns auslagern in utils, in 3 Dateien drin 

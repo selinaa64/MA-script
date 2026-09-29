@@ -51,18 +51,26 @@ ENTSCHEIDUNGEN (27.09.2026)
 
 REIHENFOLGE
     0   Einlesen, Eingabe pruefen, S2, Inventar, Abgleich
-    1   S3      Sonderintervalle zuerst: jede Kennzahl wird mit und ohne sie
+    1   U1      Ueberblick zuerst: Frames und Pakete einordnen, dann je Run
+                zeigen, was vorliegt, wie es ueber die Zeit verlaeuft und was
+                auffaellt. Alle Z- und E-Schritte bauen auf den Spalten auf,
+                die U1 ergaenzt. Erst danach wird entschieden, wie die
+                Sonderintervalle aussehen
+    2   S3      Sonderintervalle: jede Kennzahl ab hier wird mit und ohne sie
                 ausgewiesen
-    2   V1, V2  Frames und Pakete einordnen; alle Z- und E-Schritte bauen auf
-                diesen Spalten auf
-    3   Z1-Z4   Zigbee
-    4   E1-E3   eth0, je Sicht
+    3   Z2-Z4   Zigbee
+    4   E2, E3  eth0, je Sicht
     5   T       Taktkatalog, fuehrt die Takte aus Z2, Z3 und E2 zusammen
     6   KR      Kandidaten je Generator, braucht das Leerlaufmuster aus E2 und T
     7   K1      Koinzidenz beider Kanaele, an Zufallszeitpunkten und an den
                 Kandidaten aus KR
-    8   F2      Konfigurationstest ueber die Tabellen der Schritte 3 bis 7
+    8   F2      Konfigurationstest ueber die Tabellen der Schritte 1 bis 7
     --  S4, F1  zurueckgestellt, nicht in SCHRITTE
+
+    Die Platzhalter stehen in der Datei in der Reihenfolge
+    U1, S2, S3, Z2, Z3, Z4, E2, E3, T, K1, S4, F1, F2; der Hilfsschritt KR
+    steht bei dem Schritt, der ihn braucht. Die frueheren Schritte V1 und V2
+    (Einordnen) sind in U1 aufgegangen.
 
 STAND: Grundgeruest. Einlesen, Einordnen, Pruefen der Eingabe und Inventar
 sind fertig. Alle uebrigen Schritte sind Platzhalter mit festgelegter Aufgabe,
@@ -96,10 +104,13 @@ API_EVENTS_CSV = GT_DIR / "api_events.csv"
 EVAL_EVENTS_CSV = GT_DIR / "eval_events.csv"
 EVENTS_CSV = GT_DIR / "events.csv"
 ZIGBEE_GAPS_CSV = GT_DIR / "zigbee_counter_gaps.csv"
+ZIGBEE_RUN_GT_CSV = GT_DIR / "zigbee_run_gt.csv"
+RUN_GT_CSV = GT_DIR / "run_gt.csv"
 BASELINE_ROHDATEN = DATASET_ROOT / "baselines"
 
 OUT_DIR = OUTPUT_ROOT / "analysis_new" / "baseline"
 BASELINE_RUNS_CSV = OUT_DIR / "baseline_runs.csv"
+ZIGBEE_INVENTAR_CSV = OUT_DIR / "zigbee_inventar.csv"
 
 # Konfiguration = Zustand von App und lokalem API-Client waehrend der Aufnahme
 # (Abschnitt Messreihen). B-LONG und B-SESSION tragen den Buchstaben nicht im
@@ -125,13 +136,28 @@ ROLLE = {
     "B-SESSION": "session",
 }
 
-# Kennungen des Testbeds. Sie dienen nur der Einordnung der Pakete (V1, V2)
+# Kennungen des Testbeds. Sie dienen nur der Einordnung der Pakete (U1)
 # und erscheinen in keiner Ausgabe als Merkmal: Adressen sind
 # installationsspezifisch.
 CONTROLLER_MAC = "64:da:a0:41:89:d0"
 CONTROLLER_IP = "192.168.4.25"
 GATEWAY_IP = "192.168.4.1"
 KOORDINATOR = "0x0000"          # in der Zigbee-Spezifikation festgelegt
+
+# Geraete des Funknetzes, erkannt an der EUI-64 im Sicherheitsheader (dieselben
+# wie in prepare/build_zigbee_ground_truth.py). Die EUI-64 ist fest mit dem
+# Geraet verbunden, die Kurzadresse nicht.
+ZIGBEE_GERAETE = {
+    "f0:82:c0:ff:fe:25:21:17": "koordinator",
+    "00:0d:6f:00:13:66:cb:e4": "bewegung",
+    "18:fc:26:00:00:0e:1c:50": "kontakt",
+}
+
+# Rahmenart aus dem Frame-Typ der MAC-Schicht (IEEE 802.15.4). MAC-Kommandos
+# werden weiter nach wpan_cmd getrennt, siehe u1_zigbee_einordnen.
+RAHMENART = {"0x0000": "beacon", "0x0001": "daten", "0x0002": "ack",
+             "0x0003": "mac_kommando"}
+MAC_DATA_REQUEST = "0x04"
 
 # Pfadklassen des eth0-Verkehrs mit Beteiligung des Controllers und ihre
 # Sichtbarkeit (Entscheidung A2/A3). True = in Sicht A2 enthalten; A3 enthaelt
@@ -253,28 +279,6 @@ def pruefe(aufnahmen: list[Aufnahme]) -> list[str]:
     return fehler
 
 
-def s2_ereignisfreiheit(aufnahmen: list[Aufnahme]) -> list[str]:
-    """S2: pruefen, dass die Referenz in keiner Baseline eine Sensormeldung
-    kennt.
-
-    Keine Analyse. Die Ereignisfreiheit ist durch die Ground Truth belegt
-    (Z4 in helper_zigbee_ground_truth.py); hier wird sie zugesichert, damit
-    die Analyse nicht auf einer veraenderten Referenz weiterrechnet.
-
-    Geprueft wird je Aufnahme:
-        zigbee_events.csv   keine Zeile (liegt fuer alle Runs vor)
-        api_events.csv      keine Zeile mit kind == sensor_report
-        eval_events.csv     keine Zeile
-
-    System- und unbekannte Meldungen der API sind keine Sensormeldungen und
-    hier kein Verstoss; sie gehoeren zu S3.
-
-    Rueckgabe wie pruefe(): Liste der Verstoesse, leer = bestanden. Ein
-    Verstoss bricht den Lauf ab.
-    """
-    raise NotImplementedError
-
-
 def abgleich_traffic_volume(aufnahmen: list[Aufnahme]) -> list[str]:
     """Paketzahlen gegen traffic_volume.csv (Analyse Teil 1) abgleichen.
 
@@ -285,15 +289,20 @@ def abgleich_traffic_volume(aufnahmen: list[Aufnahme]) -> list[str]:
     if not TRAFFIC_VOLUME_CSV.exists():
         return ["traffic_volume.csv fehlt - Abgleich uebersprungen"]
     with TRAFFIC_VOLUME_CSV.open(encoding="utf-8", newline="") as fh:
-        referenz = {(r["condition"], r["run"], r["channel"]): int(r["window_packets"])
+        referenz = {(r["condition"], r["run"], r["channel"]): (int(r["window_packets"]), float(r["window_rate_per_s"]))
                     for r in csv.DictReader(fh)}
+    ## check auf gleiche länge und bytes /s
     abweichungen = []
     for a in aufnahmen:
         for kanal, df in (("ZIGBEE", a.zigbee), ("ETH0", a.eth)):
-            soll = referenz.get((a.condition, a.run, kanal))
-            if soll != len(df):
+            soll_len = referenz.get((a.condition, a.run, kanal))[0]
+            soll_bytes = referenz.get((a.condition, a.run, kanal))[1]
+            if soll_len != len(df):
                 abweichungen.append(f"{a.name} {kanal}: hier {len(df)}, "
-                                    f"traffic_volume {soll}")
+                                    f"traffic_volume {soll_len}")
+            if soll_bytes != round(len(df) / a.dauer_s, 4):
+                abweichungen.append(f"{a.name} {kanal}: hier {len(df)/a.dauer_s}, "
+                                    f"traffic_volume {soll_bytes}")
     return abweichungen
 
 
@@ -330,7 +339,8 @@ def schreibe_csv(pfad: Path, zeilen: list[dict]) -> None:
 # =============================================================================
 # ANALYSESCHRITTE - Platzhalter, werden gemeinsam gefuellt
 # =============================================================================
-# Plan und Begruendung: docs/feature_sets_event_classifier_ids_aktualisiert_v3.md
+# Plan und Begruendung:
+#   docs/feature_sets_event_classifier_ids_aktualisiert_v3.md, Phase 1
 #
 # Gemeinsame Regeln fuer alle Schritte:
 #   - Dieselbe Signatur (Liste von Aufnahmen hinein, Tabellenzeilen heraus),
@@ -347,7 +357,439 @@ def schreibe_csv(pfad: Path, zeilen: list[dict]) -> None:
 
 
 # -----------------------------------------------------------------------------
-# Schritt 1: S3 Sonderintervalle
+# Schritt 1: U1 Ueberblick
+# -----------------------------------------------------------------------------
+
+def u1_ueberblick(aufnahmen: list[Aufnahme]) -> list[dict]:
+    """U1: was liegt in jeder Baseline vor, bevor irgendetwas gedeutet wird?
+
+    Ersetzt die frueheren Schritte Z1 (Zusammensetzung Zigbee) und E1
+    (Dienste und Gegenstellen eth0). Der Ueberblick steht vor S3, weil die
+    Sonderintervalle erst festgelegt werden koennen, wenn man gesehen hat,
+    was in den Aufnahmen liegt. Er beschreibt deshalb die ganze Aufnahme
+    und filtert nichts weg.
+
+    Vier Teile, je Run:
+        1  Zigbee-Inventar   Rolle des Senders x Rahmenart x Laenge: Anzahl,
+                             Anteil, Rate; Wiederholungen getrennt
+        2  eth0-Inventar     Pakete der Zentrale je Dienst: Pakete, Bytes,
+                             Rate, Zahl der Gegenstellen, Richtung
+        3  Zeitverlauf       Frames je Rolle und Bytes je Dienst in festen
+                             Zeitabschnitten, als Tabelle und als Bild
+        4  Auffaelligkeiten  Unbekanntes, Spitzen und Pausen, automatisch
+                             aufgelistet
+
+    Vor den vier Teilen ordnet U1 jeden Frame und jedes Paket ein
+    (u1_zigbee_einordnen, u1_eth_einordnen). Das waren frueher die eigenen
+    Schritte V1 und V2. Die ergaenzten Spalten bleiben an der Aufnahme
+    haengen; alle spaeteren Schritte benutzen sie, statt selbst einzuordnen.
+
+    Gegenstellen werden gezaehlt, nicht benannt. Die Zuordnung der Rollen
+    ueber die EUI-64 dient der Beschreibung und ist kein Merkmal.
+
+    Schreibt seine Dateien selbst nach OUT_DIR, weil es mehrere sind.
+    Abnehmer: S3 (Grenzen der Sonderintervalle), Thesis (Zusammensetzung des
+    Ruhezustands), Merkmale (Anteile der Rahmenarten), F2, und mit den
+    ergaenzten Spalten alle Schritte ab Z2.
+
+    Solange ein Teil noch Platzhalter ist, meldet der Durchlauf U1 als offen.
+    """
+    teile = [
+        ("Teil 1  Zigbee-Inventar", u1_zigbee_inventar, ZIGBEE_INVENTAR_CSV),
+        ("Teil 2  eth0-Inventar", u1_eth_inventar, None),
+        ("Teil 3  Zeitverlauf", u1_zeitverlauf, None),
+        ("Teil 4  Auffaelligkeiten", u1_auffaelligkeiten, None),
+    ]
+    offen = []
+    for titel, teil, datei in teile:
+        try:
+            zeilen = teil(aufnahmen)
+        except NotImplementedError:
+            offen.append(titel)
+            print(f"\n   U1 {titel}: offen")
+            continue
+        if datei and zeilen:
+            schreibe_csv(datei, zeilen)
+            print(f"\n   {datei}")
+    if offen:
+        raise NotImplementedError(", ".join(offen))
+    return []
+
+
+def lerne_kurzadressen(zigbee: pd.DataFrame) -> dict[str, set[str]]:
+    """Kurzadresse -> EUI-64, aus den Frames, die beides tragen.
+
+    Die Werte sind Mengen: eine Kurzadresse mit zwei EUI-64 waere ein Befund
+    (Rejoin oder Adresskonflikt) und darf nicht still ueberschrieben werden.
+    """
+    beides = zigbee[(zigbee["wpan_src16"] != "") & (zigbee["zbee_sec_src64"] != "")]
+    return {kurz: set(gruppe) for kurz, gruppe
+            in beides.groupby("wpan_src16")["zbee_sec_src64"]}
+
+
+def u1_zigbee_einordnen(a: Aufnahme,
+                        rueckfall: dict[str, set[str]] | None = None) -> list[str]:
+    """U1, Einordnen Zigbee (frueher V1): jedem Frame Senderrolle und
+    Rahmenart zuordnen.
+
+    Ergaenzt in a.zigbee die Spalten:
+        sender_rolle  koordinator | bewegung | kontakt | unbekannt | ack
+        rahmenart     ack | data_request | mac_kommando | daten | beacon,
+                      aus wpan_frame_type und wpan_cmd
+        gesichert     Sicherheitsheader der Netzwerkschicht vorhanden.
+                      wpan_security ist dafuer ungeeignet: die MAC-Schicht
+                      ist in diesem Netz nie gesichert
+
+    Die Rolle haengt am Geraet, also an der EUI-64 (zbee_sec_src64). Die
+    steht aber nur in gesicherten Frames; Data Requests tragen allein die
+    Kurzadresse (wpan_src16). Deshalb wird je Run aus den Frames, die beides
+    tragen, die Zuordnung Kurzadresse -> EUI-64 gelernt und auf alle Frames
+    der Kurzadresse angewendet. Je Run, weil die Kurzadresse beim Beitritt
+    vergeben wird und sich nach einem Rejoin aendern kann.
+
+    In einem kurzen Run kann ein Knoten nur gepollt und nie einen
+    gesicherten Frame gesendet haben. Dann laesst sich seine Rolle aus diesem
+    Run allein nicht bestimmen. Fuer diesen Fall gibt es rueckfall: die
+    Zuordnung aus allen geladenen Aufnahmen. Sie wird nur benutzt, wenn sie
+    eindeutig ist, und die Spalte rolle_quelle sagt, woher die Rolle stammt:
+        run           aus diesem Run gelernt
+        andere_runs   aus rueckfall uebernommen
+        spezifikation Kurzadresse 0x0000 ist immer der Koordinator
+        keine         nicht bestimmbar, sender_rolle = unbekannt
+        (leer)        ACK
+
+    ACKs tragen keine Adresse, ihre Richtung ist nicht beobachtbar; sie
+    bekommen die Rolle ack.
+
+    zbee_nwk_cmd_id wird nicht verwendet: die Spalte ist ohne Schluessel leer.
+    Netzwerkkommandos sind fuer den Beobachter nur ueber ihre Laenge
+    unterscheidbar.
+
+    Rueckgabe: Befunde als Text, z. B. eine unbekannte Kurzadresse, eine
+    Kurzadresse mit zwei EUI-64 oder eine zweite PAN-ID. Sie gehen in Teil 4
+    (Auffaelligkeiten) ein.
+    """
+    z = a.zigbee
+    befunde = []
+
+    # Rahmenart
+    rahmenart = z["wpan_frame_type"].map(RAHMENART).fillna("unbekannt")
+    rahmenart = rahmenart.mask((z["wpan_frame_type"] == "0x0003")
+                               & (z["wpan_cmd"] == MAC_DATA_REQUEST), "data_request")
+    z["rahmenart"] = rahmenart
+    for typ in sorted(set(z.loc[rahmenart == "unbekannt", "wpan_frame_type"])):
+        befunde.append(f"{a.name}: unbekannter Frame-Typ {typ!r}")
+
+    z["gesichert"] = z["zbee_sec_src64"] != ""
+
+    # Rolle je Kurzadresse
+    im_run = lerne_kurzadressen(z)
+    rolle_von, quelle_von = {}, {}
+    for kurz in sorted(set(z["wpan_src16"]) - {""}):
+        euis, quelle = im_run.get(kurz, set()), "run"
+        if not euis and rueckfall and len(rueckfall.get(kurz, ())) == 1:
+            euis, quelle = rueckfall[kurz], "andere_runs"
+            befunde.append(f"{a.name}: {kurz} ohne gesicherten Frame, "
+                           f"Rolle aus anderen Runs uebernommen")
+        if len(euis) > 1:
+            befunde.append(f"{a.name}: {kurz} mit {len(euis)} EUI-64")
+        rollen = {ZIGBEE_GERAETE.get(e, "unbekannt") for e in euis}
+        if kurz == KOORDINATOR:
+            if rollen - {"koordinator"}:
+                befunde.append(f"{a.name}: {kurz} traegt eine fremde EUI-64")
+            rolle_von[kurz] = "koordinator"
+            quelle_von[kurz] = quelle if euis else "spezifikation"
+        elif len(rollen) == 1 and rollen != {"unbekannt"}:
+            rolle_von[kurz], quelle_von[kurz] = rollen.pop(), quelle
+        else:
+            rolle_von[kurz], quelle_von[kurz] = "unbekannt", "keine"
+            befunde.append(f"{a.name}: Sender {kurz} nicht zuordenbar "
+                           f"({len(euis)} EUI-64, davon bekannt: "
+                           f"{len(euis & set(ZIGBEE_GERAETE))})")
+
+    z["sender_rolle"] = z["wpan_src16"].map(rolle_von).fillna("unbekannt")
+    z["rolle_quelle"] = z["wpan_src16"].map(quelle_von).fillna("keine")
+    ist_ack = (z["rahmenart"] == "ack") & (z["wpan_src16"] == "")
+    z.loc[ist_ack, "sender_rolle"] = "ack"
+    z.loc[ist_ack, "rolle_quelle"] = ""
+
+    ohne_adresse = int(((z["wpan_src16"] == "") & ~ist_ack).sum())
+    if ohne_adresse:
+        befunde.append(f"{a.name}: {ohne_adresse} Frames ohne Absender, die "
+                       f"keine ACKs sind")
+
+    # Die PAN-ID wird nicht vorgegeben: gemeldet wird, wenn es mehr als eine gibt.
+    pans = sorted(set(z["wpan_dst_pan"]) - {""})
+    if len(pans) > 1:
+        befunde.append(f"{a.name}: {len(pans)} PAN-IDs")
+    return befunde
+
+
+def u1_zigbee_inventar(aufnahmen: list[Aufnahme]) -> list[dict]:
+    """U1 Teil 1: welche Frames sendet wer, wie oft?
+
+    Je Run eine Zeile je Kombination aus Senderrolle, Frame-Typ, MAC-Kommando
+    und Laenge. Das ist die feinste Aufteilung, die ein Beobachter ohne
+    Schluessel treffen kann; alle groeberen Sichten (nur Rolle, nur Laenge)
+    lassen sich daraus summieren.
+
+        anzahl               Frames der Kombination
+        anteil               an allen Frames des Runs
+        rate_pro_h           bezogen auf die Dauer des Gueltigkeitsfensters,
+                             nicht auf die Spanne der Frames (wie in
+                             analyze_traffic.py)
+        davon_wiederholung   is_retransmission == True. Wiederholungen bleiben
+                             in anzahl enthalten und werden hier nur
+                             zusaetzlich ausgewiesen
+
+    Es wird nicht ueber Runs summiert. Die Zusammenfassung auf der Konsole
+    zeigt die Runs nebeneinander.
+    """
+    rueckfall: dict[str, set[str]] = {}
+    for a in aufnahmen:
+        for kurz, euis in lerne_kurzadressen(a.zigbee).items():
+            rueckfall.setdefault(kurz, set()).update(euis)
+
+    zeilen, befunde = [], []
+    for a in aufnahmen:
+        befunde += u1_zigbee_einordnen(a, rueckfall)
+        z = a.zigbee
+        spalten = ["sender_rolle", "rahmenart", "wpan_frame_type", "wpan_cmd",
+                   "frame_len"]
+        gruppen = z.groupby(spalten, sort=True).agg(
+            anzahl=("frame_len", "size"),
+            davon_wiederholung=("is_retransmission", lambda s: int((s == "True").sum())),
+            rolle_quelle=("rolle_quelle", "first"),
+        ).reset_index()
+        
+        for g in gruppen.itertuples(index=False):
+            zeilen.append({
+                "condition": a.condition,
+                "run": a.run,
+                "konfiguration": a.konfiguration,
+                "rolle": a.rolle,
+                "sender_rolle": g.sender_rolle,
+                "rolle_quelle": g.rolle_quelle,
+                "rahmenart": g.rahmenart,
+                "wpan_frame_type": g.wpan_frame_type,
+                "wpan_cmd": g.wpan_cmd,
+                "frame_len": int(g.frame_len),
+                "anzahl": int(g.anzahl),
+                "anteil": round(g.anzahl / len(z), 6),
+                "rate_pro_h": round(g.anzahl / a.dauer_s * 3600, 3),
+                "davon_wiederholung": int(g.davon_wiederholung),
+            })
+        if sum(zl["anzahl"] for zl in zeilen
+               if (zl["condition"], zl["run"]) == (a.condition, a.run)) != len(z):
+            raise ValueError(f"{a.name}: Inventar zaehlt nicht alle Frames")
+
+    drucke_zigbee_inventar(aufnahmen, zeilen, befunde)
+    return zeilen
+
+
+def drucke_zigbee_inventar(aufnahmen: list[Aufnahme], zeilen: list[dict],
+                           befunde: list[str]) -> None:
+    """Zusammenfassung von Teil 1 auf der Konsole. Rechnet nichts Neues,
+    sondern summiert die Zeilen des Inventars."""
+    inv = pd.DataFrame(zeilen)
+    inv["aufnahme"] = inv["condition"] + "/" + inv["run"]
+    reihenfolge = [a.name for a in aufnahmen]
+
+    print("\n   U1 Teil 1  Zigbee-Inventar")
+    print("\n   Anteil an allen Frames des Runs in %, je Senderrolle und Rahmenart")
+    inv["spalte"] = inv["sender_rolle"] + " " + inv["rahmenart"]
+    inv.loc[inv["sender_rolle"] == "ack", "spalte"] = "ack"
+    anteile = (inv.pivot_table(index="aufnahme", columns="spalte", values="anteil",
+                               aggfunc="sum", fill_value=0.0)
+               .reindex(reihenfolge) * 100)
+    wdh = inv.groupby("aufnahme")["davon_wiederholung"].sum().reindex(reihenfolge)
+    anteile["Wdh."] = wdh
+    print(anteile.to_string(float_format=lambda x: f"{x:.1f}",
+                            formatters={"Wdh.": lambda x: f"{int(x)}"})
+          .replace("\n", "\n   ").join(["   ", ""]))
+
+    print("\n   Laengen der Datenframes je Senderrolle: Frames je Stunde")
+    print("   (kurz = Median ueber die kurzen Runs und die Session-Runs, "
+          "n = Runs mit Beleg)")
+    daten = inv[inv["rahmenart"] == "daten"]
+    je_run = (daten.pivot_table(index=["sender_rolle", "frame_len"],
+                                columns="aufnahme", values="rate_pro_h",
+                                aggfunc="sum", fill_value=0.0)
+              .reindex(columns=reihenfolge, fill_value=0.0))
+    anzahl = (daten.pivot_table(index=["sender_rolle", "frame_len"],
+                                columns="aufnahme", values="anzahl",
+                                aggfunc="sum", fill_value=0)
+              .reindex(columns=reihenfolge, fill_value=0))
+    kurze = [a.name for a in aufnahmen if a.rolle != "lang"]
+    lange = [a.name for a in aufnahmen if a.rolle == "lang"]
+    tabelle = pd.DataFrame({
+        "kurz /h": je_run[kurze].median(axis=1),
+        "n": (anzahl[kurze] > 0).sum(axis=1).astype(str) + f"/{len(kurze)}",
+    })
+    for name in lange:
+        tabelle[f"{name} /h"] = je_run[name]
+        tabelle[f"{name} n"] = anzahl[name]
+    print(tabelle.to_string(float_format=lambda x: f"{x:.2f}")
+          .replace("\n", "\n   ").join(["   ", ""]))
+
+    print(f"\n   Befunde beim Einordnen: {len(befunde)}")
+    for b in befunde:
+        print(f"      {b}")
+
+
+def u1_eth_inventar(aufnahmen: list[Aufnahme]) -> list[dict]:
+    """U1 Teil 2: eth0-Inventar je Run. Platzhalter."""
+    raise NotImplementedError
+
+
+def u1_zeitverlauf(aufnahmen: list[Aufnahme]) -> list[dict]:
+    """U1 Teil 3: Zeitverlauf je Run. Platzhalter."""
+    raise NotImplementedError
+
+
+def u1_auffaelligkeiten(aufnahmen: list[Aufnahme]) -> list[dict]:
+    """U1 Teil 4: Auffaelligkeiten sammeln. Platzhalter."""
+    raise NotImplementedError
+
+
+def u1_eth_einordnen(a: Aufnahme) -> list[str]:
+    """U1, Einordnen eth0 (frueher V2): jedem Paket Dienst, Sicht und
+    Richtung zuordnen.
+
+    Setzt die Entscheidung A2/A3 um. Getrennt wird nach Rolle und Dienst,
+    nicht nach dem IP-Paar; die Klassen stehen in PFADKLASSEN.
+
+    Ergaenzt in a.eth die Spalten:
+        pfad      Klasse aus PFADKLASSEN, sonst messrechner oder
+                  unklassifiziert
+        sicht_a2  True, wenn das Paket unter A2 sichtbar ist
+        sicht_a3  True fuer jedes Paket mit Beteiligung des Controllers
+        richtung  vom_controller | zum_controller | ohne_controller
+
+    TCP-Segmente ohne Nutzdaten (SYN, FIN, RST, reine Bestaetigungen) erben
+    die Klasse ihrer Verbindung ueber tcp_stream. Ein RST gehoert damit immer
+    zu genau einem Pfad.
+
+    Rueckgabe: Befunde als Text, z. B. Pakete der Klasse unklassifiziert mit
+    Anzahl und Beispiel. Sie gehen in Teil 4 (Auffaelligkeiten) ein.
+    """
+    raise NotImplementedError
+
+
+# -----------------------------------------------------------------------------
+# S2 Ereignisfreiheit (laeuft als Pruefung in main(), nicht ueber SCHRITTE)
+# -----------------------------------------------------------------------------
+
+def lies_tabelle(pfad: Path) -> list[dict]:
+    """Eine kleine Tabelle der Pipeline als Liste von Zeilen lesen, alles als
+    Text. Fuer die Paketdaten ist lade_kanal() da."""
+    with pfad.open(encoding="utf-8", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
+def s2_ereignisfreiheit(aufnahmen: list[Aufnahme]) -> tuple[list[str], list[dict]]:
+    """S2: pruefen, dass die Referenz in keiner Baseline eine Sensormeldung
+    kennt.
+
+    Keine Analyse. Die Ereignisfreiheit ist durch die Ground Truth belegt
+    (Z4 in helper_zigbee_ground_truth.py); hier wird sie uebernommen und
+    zugesichert, damit die Analyse nicht auf einer veraenderten Referenz
+    weiterrechnet. Aus dem Verkehr selbst wird nichts abgeleitet.
+
+    Geprueft wird je Aufnahme:
+        zigbee_run_gt.csv   die Zigbee-Referenz liegt vor und hat etwas
+                            entschluesselt. "Keine Zeile" ist nur dann ein
+                            Beleg, wenn die Quelle den Run gelesen hat -
+                            sonst hiesse es nur "nicht nachgesehen".
+        zigbee_events.csv   keine Zeile
+        api_events.csv      keine Zeile mit kind == sensor_report
+        eval_events.csv     keine Zeile
+
+    Der Long-Poll liegt nur dort vor, wo der lokale Client lief. Er ist fuer
+    die Ereignisfreiheit die zweite, unabhaengige Quelle, nicht die
+    Voraussetzung; welche Runs ihn haben, steht in run_gt.csv.
+
+    System- und unbekannte Meldungen der API sind keine Sensormeldungen und
+    hier kein Verstoss. Sie werden aufgelistet, weil S3 sie als
+    Sonderintervalle braucht.
+
+    Rueckgabe:
+        verstoesse  wie pruefe(): leer = bestanden, sonst Abbruch
+        meldungen   eine Zeile je API-Meldung ohne Sensorbezug, zeitlich
+                    sortiert. Welche Aufnahmen ueberhaupt einen Long-Poll
+                    haben, liefert s2_referenzlage()
+    """
+    baselines = {(a.condition, a.run): a for a in aufnahmen}
+    verstoesse = []
+
+    fehlend = [p for p in (ZIGBEE_RUN_GT_CSV, ZIGBEE_EVENTS_CSV, API_EVENTS_CSV,
+                           EVAL_EVENTS_CSV, RUN_GT_CSV) if not p.exists()]
+    if fehlend:
+        return [f"S2: {p.name} fehlt" for p in fehlend], []
+
+    def in_baseline(zeile: dict) -> bool:
+        # Beide Bedingungen: die Gruppe laut Pipeline und die Aufnahmen, mit
+        # denen hier tatsaechlich gerechnet wird.
+        return (zeile["group"] == "baselines"
+                or (zeile["condition"], zeile["run"]) in baselines)
+
+    # 1. Die Zigbee-Referenz hat jeden Run gelesen.
+    zigbee_gt = {(z["condition"], z["run"]): z for z in lies_tabelle(ZIGBEE_RUN_GT_CSV)}
+    for schluessel, a in baselines.items():
+        z = zigbee_gt.get(schluessel)
+        if z is None or z["has_zigbee_gt"] != "True":
+            verstoesse.append(f"S2 {a.name}: keine Zigbee-Referenz")
+        elif int(z["n_aps_entschluesselt"]) == 0:
+            verstoesse.append(f"S2 {a.name}: Zigbee-Referenz hat nichts entschluesselt")
+
+    # 2. Keine Sensormeldung in einer der drei Tabellen.
+    api = [z for z in lies_tabelle(API_EVENTS_CSV) if in_baseline(z)]
+    gefunden = (
+        [("zigbee_events", z) for z in lies_tabelle(ZIGBEE_EVENTS_CSV) if in_baseline(z)]
+        + [("api_events", z) for z in api if z["kind"] == "sensor_report"]
+        + [("eval_events", z) for z in lies_tabelle(EVAL_EVENTS_CSV) if in_baseline(z)]
+    )
+    for tabelle, z in gefunden:
+        verstoesse.append(f"S2 {z['condition']}/{z['run']}: Sensormeldung in "
+                          f"{tabelle}.csv ({z['service']})")
+
+    # 3. Was uebrig bleibt, sind Meldungen ohne Sensorbezug.
+    meldungen = []
+    for z in api:
+        if z["kind"] == "sensor_report":
+            continue
+        a = baselines.get((z["condition"], z["run"]))
+        t_ns = int(z["received_epoch_ns"])
+        meldungen.append({
+            "condition": z["condition"],
+            "run": z["run"],
+            "kind": z["kind"],
+            "service": z["service"],
+            "received_epoch_ns": t_ns,
+            "received_utc": z["received_utc"],
+            "t_rel_s": round((t_ns - a.valid_from_ns) / 1e9, 3) if a else "",
+            "in_valid_window": z["in_valid_window"],
+        })
+    meldungen.sort(key=lambda m: (m["condition"], m["run"], m["received_epoch_ns"]))
+    return verstoesse, meldungen
+
+
+def s2_referenzlage(aufnahmen: list[Aufnahme]) -> dict[str, str]:
+    """Je Aufnahme: auf welche Quellen stuetzt sich die Ereignisfreiheit?
+
+    'zigbee' heisst, nur die entschluesselte Funkreferenz liegt vor;
+    'zigbee+api' heisst, zusaetzlich hat der Long-Poll den Run mitgeschrieben.
+    Nur in diesen Runs kann es ueberhaupt System- oder unbekannte Meldungen
+    geben: in den anderen fehlt nicht die Meldung, sondern die Quelle.
+    """
+    longpoll = {(z["condition"], z["run"]): z["has_longpoll_gt"] == "True"
+                for z in lies_tabelle(RUN_GT_CSV)}
+    return {a.name: "zigbee+api" if longpoll.get((a.condition, a.run)) else "zigbee"
+            for a in aufnahmen}
+
+
+# -----------------------------------------------------------------------------
+# Schritt 2: S3 Sonderintervalle
 # -----------------------------------------------------------------------------
 
 def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
@@ -373,7 +815,7 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     Ausgabe je Intervall: condition, run, art, von_ns, bis_ns, t_rel_von_s,
     t_rel_bis_s, dauer_s, quelle, hinweis.
-    Abnehmer: Negativklasse, alle Schritte ab Z1.
+    Abnehmer: Negativklasse, alle Schritte ab Z2.
 
     Die Uebernahme in die Pipeline (Sperre oder Sampling-Regel) ist ein
     eigener Schritt in prepare/. Dieses Skript schreibt nur nach analysis_new/.
@@ -388,52 +830,8 @@ def ausserhalb_sonderintervalle(a: Aufnahme, df: pd.DataFrame) -> pd.Series:
 
 
 # -----------------------------------------------------------------------------
-# Schritt 2: V1, V2 Einordnen
+# Hilfsfunktionen fuer die Schritte ab Z2
 # -----------------------------------------------------------------------------
-
-def v1_zigbee_frames_einordnen(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """V1: jedem Zigbee-Frame Rahmenart und Senderrolle zuordnen.
-
-    Ergaenzt in a.zigbee die Spalten:
-        rahmenart     ack | data_request | mac_kommando | daten | beacon,
-                      aus wpan_frame_type und wpan_cmd
-        sender_rolle  koordinator | knoten | ohne_adresse. ACKs tragen keine
-                      Adresse, ihre Richtung ist nicht beobachtbar
-        knoten        Kurzadresse des Senders, nur zur Beschreibung
-        gesichert     Security-Header vorhanden
-
-    zbee_nwk_cmd_id wird nicht verwendet: die Spalte ist ohne Schluessel leer.
-    Netzwerkkommandos sind fuer den Beobachter nur ueber ihre Laenge
-    unterscheidbar.
-
-    Eine unbekannte Kurzadresse oder PAN-ID ist ein Befund und wird gemeldet.
-    Schreibt keine Datei.
-    """
-    raise NotImplementedError
-
-
-def v2_eth_pfade_einordnen(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """V2: jedem eth0-Paket Pfadklasse, Sicht und Richtung zuordnen.
-
-    Setzt die Entscheidung A2/A3 um. Getrennt wird nach Rolle und Dienst,
-    nicht nach dem IP-Paar; die Klassen stehen in PFADKLASSEN.
-
-    Ergaenzt in a.eth die Spalten:
-        pfad      Klasse aus PFADKLASSEN, sonst messrechner oder
-                  unklassifiziert
-        sicht_a2  True, wenn das Paket unter A2 sichtbar ist
-        sicht_a3  True fuer jedes Paket mit Beteiligung des Controllers
-        richtung  vom_controller | zum_controller | ohne_controller
-
-    TCP-Segmente ohne Nutzdaten (SYN, FIN, RST, reine Bestaetigungen) erben
-    die Klasse ihrer Verbindung ueber tcp_stream. Ein RST gehoert damit immer
-    zu genau einem Pfad.
-
-    Pakete der Klasse unklassifiziert werden mit Anzahl und Beispiel gemeldet.
-    Schreibt keine Datei; die Zaehlung je Klasse liefert E1.
-    """
-    raise NotImplementedError
-
 
 def zerlege_in_bloecke(zeiten_ns: pd.Series, luecke_s: float) -> pd.Series:
     """Hilfsfunktion: Blocknummer je Paket. Eine Pause ueber luecke_s beginnt
@@ -458,19 +856,6 @@ def fasse_ueber_runs_zusammen(zeilen: list[dict], groessen: list[str]) -> list[d
 # -----------------------------------------------------------------------------
 # Schritt 3: Zigbee
 # -----------------------------------------------------------------------------
-
-def z1_zusammensetzung(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """Z1: woraus besteht der Zigbee-Verkehr im Ruhezustand?
-
-    Je Run Anzahl, Anteil, Bytes und Rate je Rahmenart und Senderrolle.
-    Daraus der Anteil protokollbedingter Frames (Bestaetigungen, Data
-    Requests, Netzwerkkommandos).
-
-    Abnehmer: Thesis (ersetzt den uebernommenen Wert zum Protokollanteil),
-    Merkmale (Anteile der Rahmenarten).
-    """
-    raise NotImplementedError
-
 
 def z2_knoten_und_takte(aufnahmen: list[Aufnahme]) -> list[dict]:
     """Z2: wie verhaelt sich jeder Knoten zeitlich?
@@ -518,20 +903,6 @@ def z4_zaehlerkontinuitaet(aufnahmen: list[Aufnahme]) -> list[dict]:
 # -----------------------------------------------------------------------------
 # Schritt 4: eth0, je Sicht
 # -----------------------------------------------------------------------------
-
-def e1_dienste_und_gegenstellen(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """E1: welche Pfade gibt es, und wie viel Verkehr tragen sie?
-
-    Je Run, Pfad und Richtung: Pakete, Bytes, Raten, Zahl der Gegenstellen.
-    Zusaetzlich die Summen je Sicht (A2, A3) und die Klassen messrechner und
-    unklassifiziert.
-
-    Gegenstellen werden gezaehlt, nicht benannt: keine IP-Adresse in der
-    Ausgabe.
-    Abnehmer: Merkmale je Sicht, Thesis, F2.
-    """
-    raise NotImplementedError
-
 
 def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
     """E2: in welchen Bloecken laeuft der Verkehr je Pfad?
@@ -617,24 +988,6 @@ def k1_kanalkopplung(aufnahmen: list[Aufnahme]) -> list[dict]:
     raise NotImplementedError
 
 
-def f2_konfigurationstest(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """F2: welche Groessen verraten die Konfiguration statt des Ereignisses?
-
-    Vergleicht die Kennzahlen je Run aus Z1 bis Z4, E1 bis E3, T und KR
-    zwischen den Konfigurationen A bis D, je Sicht. B-SESSION wird getrennt
-    gefuehrt.
-
-    Zu pruefen: unter A2 sollte B wie A und D wie C aussehen, weil der lokale
-    Client dort nicht sichtbar ist; der Zigbee-Verkehr sollte von der
-    Konfiguration unabhaengig sein.
-
-    Die Aussage ist beschreibend: je Konfiguration liegen ein bis vier kurze
-    Aufnahmen vor. Der Vergleich auf Fensterebene folgt mit F1.
-    Abnehmer: Merkmalsauswahl, Thesis (Leckage der Aufnahmebedingung).
-    """
-    raise NotImplementedError
-
-
 # -----------------------------------------------------------------------------
 # Zurueckgestellt - nicht in SCHRITTE
 # -----------------------------------------------------------------------------
@@ -652,6 +1005,28 @@ def f1_fensterprofil(aufnahmen: list[Aufnahme]) -> list[dict]:
     raise NotImplementedError
 
 
+# -----------------------------------------------------------------------------
+# F2 Konfigurationstest
+# -----------------------------------------------------------------------------
+
+def f2_konfigurationstest(aufnahmen: list[Aufnahme]) -> list[dict]:
+    """F2: welche Groessen verraten die Konfiguration statt des Ereignisses?
+
+    Vergleicht die Kennzahlen je Run aus U1, Z2 bis Z4, E2, E3, T und KR
+    zwischen den Konfigurationen A bis D, je Sicht. B-SESSION wird getrennt
+    gefuehrt.
+
+    Zu pruefen: unter A2 sollte B wie A und D wie C aussehen, weil der lokale
+    Client dort nicht sichtbar ist; der Zigbee-Verkehr sollte von der
+    Konfiguration unabhaengig sein.
+
+    Die Aussage ist beschreibend: je Konfiguration liegen ein bis vier kurze
+    Aufnahmen vor. Der Vergleich auf Fensterebene folgt mit F1.
+    Abnehmer: Merkmalsauswahl, Thesis (Leckage der Aufnahmebedingung).
+    """
+    raise NotImplementedError
+
+
 # =============================================================================
 # DURCHLAUF
 # =============================================================================
@@ -659,14 +1034,11 @@ def f1_fensterprofil(aufnahmen: list[Aufnahme]) -> list[dict]:
 # Ausfuehrungsreihenfolge: (Kuerzel, Schritt, Ausgabedatei oder None).
 # Begruendung der Reihenfolge im Kopf der Datei.
 SCHRITTE = [
+    ("U1", u1_ueberblick,               None),   # schreibt seine Dateien selbst
     ("S3", s3_sonderintervalle,         "baseline_sonderintervalle.csv"),
-    ("V1", v1_zigbee_frames_einordnen,  None),
-    ("V2", v2_eth_pfade_einordnen,      None),
-    ("Z1", z1_zusammensetzung,          "baseline_zigbee_zusammensetzung.csv"),
     ("Z2", z2_knoten_und_takte,         "baseline_zigbee_knoten.csv"),
     ("Z3", z3_laengen,                  "baseline_zigbee_laengen.csv"),
     ("Z4", z4_zaehlerkontinuitaet,      "baseline_zigbee_zaehler.csv"),
-    ("E1", e1_dienste_und_gegenstellen, "baseline_eth_pfade.csv"),
     ("E2", e2_blockstruktur,            "baseline_eth_bloecke.csv"),
     ("E3", e3_verbindungsverhalten,     "baseline_eth_verbindungen.csv"),
     ("T",  t_taktkatalog,               "baseline_takte.csv"),
@@ -680,10 +1052,8 @@ def main() -> None:
     aufnahmen = lade_baselines()
 
     fehler = pruefe(aufnahmen)
-    try:
-        fehler += s2_ereignisfreiheit(aufnahmen)
-    except NotImplementedError:
-        print("HINWEIS: S2 (Ereignisfreiheit) ist noch nicht umgesetzt.\n")
+    verstoesse, meldungen = s2_ereignisfreiheit(aufnahmen)
+    fehler += verstoesse
     if fehler:
         print("ABBRUCH, Eingabe verletzt Annahmen:")
         for f in fehler:
@@ -708,6 +1078,19 @@ def main() -> None:
 
     schreibe_csv(BASELINE_RUNS_CSV, zeilen)
     print(f"\n{BASELINE_RUNS_CSV}")
+
+    referenz = s2_referenzlage(aufnahmen)
+    mit_api = [n for n, r in referenz.items() if r == "zigbee+api"]
+    print(f"\nS2 Ereignisfreiheit: bestanden, keine Sensormeldung in "
+          f"{len(aufnahmen)} Baselines")
+    print(f"   Zigbee-Referenz in {len(referenz)} von {len(aufnahmen)} Aufnahmen, "
+          f"zusaetzlich Long-Poll in {len(mit_api)}")
+    print(f"   ohne Long-Poll: "
+          f"{', '.join(n for n in referenz if n not in mit_api)}")
+    print(f"   Meldungen ohne Sensorbezug (nur aus dem Long-Poll): {len(meldungen)}")
+    for m in meldungen:
+        print(f"      {m['condition'] + '/' + m['run']:<18}{m['received_utc']:<32}"
+              f"{m['t_rel_s']:>11.3f} s  {m['kind']:<16}{m['service']}")
 
     print("\nAnalyseschritte in Ausfuehrungsreihenfolge:")
     for kuerzel, schritt, datei in SCHRITTE:

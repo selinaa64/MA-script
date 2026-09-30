@@ -111,6 +111,7 @@ BASELINE_ROHDATEN = DATASET_ROOT / "baselines"
 OUT_DIR = OUTPUT_ROOT / "analysis_new" / "baseline"
 BASELINE_RUNS_CSV = OUT_DIR / "baseline_runs.csv"
 ZIGBEE_INVENTAR_CSV = OUT_DIR / "zigbee_inventar.csv"
+ETH_INVENTAR_CSV = OUT_DIR / "eth_inventar.csv"
 
 # Konfiguration = Zustand von App und lokalem API-Client waehrend der Aufnahme
 # (Abschnitt Messreihen). B-LONG und B-SESSION tragen den Buchstaben nicht im
@@ -175,6 +176,20 @@ PFADKLASSEN = {
 #                    das ist eine Eigenschaft des Testbeds, kein Verkehr des
 #                    Smart-Home-Systems.
 #   unklassifiziert  alles Uebrige. Darf nicht still in einer Klasse landen.
+
+# Dienste des eth0-Inventars (U1) und ihre Sichtbarkeit unter A2. Feiner als
+# noetig wird hier nicht getrennt; was genau in nicht_ip und sonstige steckt,
+# steht in der Spalte protokoll.
+#   nicht_ip     kein IPv4: ARP und IPv6. Die Extraktion liest nur IPv4-Felder,
+#                deshalb hat auch IPv6 hier keine Adresse
+#   sonstige     IPv4 der Zentrale ausserhalb der vier Dienste (mDNS, DHCP,
+#                IGMP, ICMP, weitere Ports)
+#   messrechner  ohne Beteiligung der Zentrale, keiner Sicht zugeordnet
+DIENSTE_A2 = {
+    "tcp_443": True, "dns_53": True, "ntp_123": True,
+    "nicht_ip": True, "sonstige": True,
+    "tcp_8444": False,
+}
 
 
 # =============================================================================
@@ -396,7 +411,7 @@ def u1_ueberblick(aufnahmen: list[Aufnahme]) -> list[dict]:
     """
     teile = [
         ("Teil 1  Zigbee-Inventar", u1_zigbee_inventar, ZIGBEE_INVENTAR_CSV),
-        ("Teil 2  eth0-Inventar", u1_eth_inventar, None),
+        ("Teil 2  eth0-Inventar", u1_eth_inventar, ETH_INVENTAR_CSV),
         ("Teil 3  Zeitverlauf", u1_zeitverlauf, None),
         ("Teil 4  Auffaelligkeiten", u1_auffaelligkeiten, None),
     ]
@@ -637,9 +652,219 @@ def drucke_zigbee_inventar(aufnahmen: list[Aufnahme], zeilen: list[dict],
         print(f"      {b}")
 
 
+def u1_eth_einordnen(a: Aufnahme) -> list[str]:
+    """U1, Einordnen eth0 (frueher V2): jedem Paket Dienst, Richtung, Sicht
+    und Gegenstelle zuordnen.
+
+    Setzt die Entscheidung A2/A3 um. Getrennt wird nach Dienst, nicht nach
+    dem IP-Paar: DNS und der lokale Client laufen beide zwischen Zentrale und
+    Gateway.
+
+    Ergaenzt in a.eth die Spalten:
+        protokoll    arp | ipv6 | tcp | udp | dns | ntp | mdns | dhcp | igmp |
+                     icmp | ip_<nr>, nur zur Beschreibung
+        dienst       tcp_443 | tcp_8444 | dns_53 | ntp_123 | nicht_ip |
+                     sonstige | messrechner
+        richtung     vom_controller | zum_controller | ohne_controller
+        gegenstelle  die andere Seite: IPv4-Adresse, sonst MAC-Adresse. Nur
+                     zum Zaehlen, erscheint in keiner Ausgabe
+        sicht_a2     True, wenn das Paket unter A2 sichtbar ist (DIENSTE_A2)
+        sicht_a3     True fuer jedes Paket mit Beteiligung der Zentrale
+
+    Die Beteiligung der Zentrale wird an der MAC-Adresse festgemacht, nicht
+    an der IP-Adresse: ARP und IPv6 haben in den extrahierten Spalten keine.
+
+    Jedes TCP-Segment traegt seine Ports, auch SYN, FIN, RST und reine
+    Bestaetigungen. Ein RST gehoert damit immer zu genau einem Dienst; eine
+    Vererbung ueber tcp_stream ist nicht noetig.
+
+    Ein ICMP-Paket zitiert den Kopf des Pakets, auf das es antwortet. tshark
+    liefert dann zwei Protokollnummern ('1|6') und die Ports des zitierten
+    Pakets, ebenso zwei Adresspaare. Es zaehlt als icmp unter sonstige, nicht
+    zum zitierten Dienst; als Adresse gilt die aeussere, also die erste.
+
+    Rueckgabe: Befunde als Text. Sie gehen in Teil 4 (Auffaelligkeiten) ein.
+    """
+    e = a.eth
+    befunde = []
+
+    vom = e["eth_src"] == CONTROLLER_MAC
+    zum = e["eth_dst"] == CONTROLLER_MAC
+    e["richtung"] = "ohne_controller"
+    e.loc[zum, "richtung"] = "zum_controller"
+    e.loc[vom, "richtung"] = "vom_controller"
+    beteiligt = vom | zum
+
+    ipv4 = e["eth_type"] == "0x0800"
+    tcp = ipv4 & (e["ip_proto"] == "6")
+    udp = ipv4 & (e["ip_proto"] == "17")
+
+    def port(spalte_src: str, spalte_dst: str, nummer: str) -> pd.Series:
+        return (e[spalte_src] == nummer) | (e[spalte_dst] == nummer)
+
+    protokoll = pd.Series("ip_" + e["ip_proto"], index=e.index)
+    protokoll[e["eth_type"] == "0x0806"] = "arp"
+    protokoll[e["eth_type"] == "0x86dd"] = "ipv6"
+    protokoll[~ipv4 & ~e["eth_type"].isin(["0x0806", "0x86dd"])] = "eth_" + e["eth_type"]
+    protokoll[tcp] = "tcp"
+    protokoll[udp] = "udp"
+    protokoll[udp & port("udp_srcport", "udp_dstport", "53")] = "dns"
+    protokoll[udp & port("udp_srcport", "udp_dstport", "123")] = "ntp"
+    protokoll[udp & port("udp_srcport", "udp_dstport", "5353")] = "mdns"
+    protokoll[udp & (port("udp_srcport", "udp_dstport", "67")
+                     | port("udp_srcport", "udp_dstport", "68"))] = "dhcp"
+    protokoll[ipv4 & (e["ip_proto"] == "2")] = "igmp"
+    protokoll[ipv4 & e["ip_proto"].str.split("|").str[0].eq("1")] = "icmp"
+    e["protokoll"] = protokoll
+
+    dienst = pd.Series("sonstige", index=e.index)
+    dienst[~ipv4] = "nicht_ip"
+    dienst[tcp & port("tcp_srcport", "tcp_dstport", "443")] = "tcp_443"
+    dienst[tcp & port("tcp_srcport", "tcp_dstport", "8444")] = "tcp_8444"
+    dienst[protokoll == "dns"] = "dns_53"
+    dienst[protokoll == "ntp"] = "ntp_123"
+    dienst[~beteiligt] = "messrechner"
+    e["dienst"] = dienst
+
+    e["sicht_a3"] = beteiligt
+    e["sicht_a2"] = beteiligt & e["dienst"].map(DIENSTE_A2).fillna(False).astype(bool)
+
+    ip_src = e["ip_src"].str.split("|").str[0]
+    ip_dst = e["ip_dst"].str.split("|").str[0]
+    gegen_ip = ip_dst.where(vom, ip_src)
+    gegen_mac = e["eth_dst"].where(vom, e["eth_src"])
+    e["gegenstelle"] = gegen_ip.where(gegen_ip != "", gegen_mac)
+    e.loc[~beteiligt, "gegenstelle"] = ""
+
+    # Befunde: alles, was nicht zu den vier Diensten gehoert, wird benannt.
+    rest = e[e["dienst"] == "sonstige"].groupby("protokoll").size()
+    for name, n in rest.items():
+        befunde.append(f"{a.name}: sonstige, {name}: {n} Pakete")
+    beides = int((tcp & port("tcp_srcport", "tcp_dstport", "443")
+                  & port("tcp_srcport", "tcp_dstport", "8444")).sum())
+    if beides:
+        befunde.append(f"{a.name}: {beides} Pakete zwischen Port 443 und 8444")
+    fremd = int((beteiligt & ipv4 & (ip_src != CONTROLLER_IP)
+                 & (ip_dst != CONTROLLER_IP)).sum())
+    if fremd:
+        befunde.append(f"{a.name}: {fremd} Pakete mit der MAC der Zentrale, "
+                       f"aber anderer IP-Adresse")
+    return befunde
+
+
 def u1_eth_inventar(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """U1 Teil 2: eth0-Inventar je Run. Platzhalter."""
-    raise NotImplementedError
+    """U1 Teil 2: welche Dienste nutzt die Zentrale, und wie viel Verkehr
+    tragen sie?
+
+    Je Run eine Zeile je Dienst, Protokoll und Richtung:
+
+        pakete, bytes          Anzahl und Summe von frame_len
+        anteil_pakete,         an allen Paketen bzw. Bytes des Runs,
+        anteil_bytes           einschliesslich messrechner
+        pakete_pro_h,          bezogen auf die Dauer des Gueltigkeitsfensters
+        bytes_pro_h
+        gegenstellen           verschiedene Gegenstellen in dieser Zeile
+        gegenstellen_dienst    verschiedene Gegenstellen des Dienstes, beide
+                               Richtungen zusammen
+
+    Gegenstellen werden gezaehlt, nicht benannt: keine Adresse in der
+    Ausgabe. Pakete ohne Beteiligung der Zentrale stehen als dienst
+    messrechner in der Tabelle, damit die Summe je Run aufgeht; sie sind
+    Verkehr des Testbeds, nicht des Smart-Home-Systems.
+
+    Es wird nicht ueber Runs summiert.
+    """
+    zeilen, befunde = [], []
+    for a in aufnahmen:
+        befunde += u1_eth_einordnen(a)
+        e = a.eth
+        je_dienst = e.groupby("dienst")["gegenstelle"].nunique()
+        gruppen = e.groupby(["dienst", "protokoll", "richtung"], sort=True).agg(
+            pakete=("frame_len", "size"),
+            bytes=("frame_len", "sum"),
+            gegenstellen=("gegenstelle", "nunique"),
+        ).reset_index()
+        gesamt_bytes = int(e["frame_len"].sum())
+        for g in gruppen.itertuples(index=False):
+            ohne = g.dienst == "messrechner"
+            zeilen.append({
+                "condition": a.condition,
+                "run": a.run,
+                "konfiguration": a.konfiguration,
+                "rolle": a.rolle,
+                "dienst": g.dienst,
+                "protokoll": g.protokoll,
+                "richtung": g.richtung,
+                "sicht_a2": bool(DIENSTE_A2.get(g.dienst, False)),
+                "sicht_a3": not ohne,
+                "pakete": int(g.pakete),
+                "bytes": int(g.bytes),
+                "anteil_pakete": round(g.pakete / len(e), 6),
+                "anteil_bytes": round(g.bytes / gesamt_bytes, 6),
+                "pakete_pro_h": round(g.pakete / a.dauer_s * 3600, 3),
+                "bytes_pro_h": round(g.bytes / a.dauer_s * 3600, 1),
+                "gegenstellen": 0 if ohne else int(g.gegenstellen),
+                "gegenstellen_dienst": 0 if ohne else int(je_dienst[g.dienst]),
+            })
+        eigene = [zl for zl in zeilen if (zl["condition"], zl["run"]) == (a.condition, a.run)]
+        if (sum(zl["pakete"] for zl in eigene) != len(e)
+                or sum(zl["bytes"] for zl in eigene) != gesamt_bytes):
+            raise ValueError(f"{a.name}: Inventar zaehlt nicht alle Pakete")
+
+    drucke_eth_inventar(aufnahmen, zeilen, befunde)
+    return zeilen
+
+
+def drucke_eth_inventar(aufnahmen: list[Aufnahme], zeilen: list[dict],
+                        befunde: list[str]) -> None:
+    """Zusammenfassung von Teil 2 auf der Konsole. Rechnet nichts Neues,
+    sondern summiert die Zeilen des Inventars."""
+    inv = pd.DataFrame(zeilen)
+    inv["aufnahme"] = inv["condition"] + "/" + inv["run"]
+    reihenfolge = [a.name for a in aufnahmen]
+    dienste = [d for d in list(DIENSTE_A2) + ["messrechner"]
+               if d in set(inv["dienst"])]
+
+    def tabelle(groesse: str) -> pd.DataFrame:
+        return (inv.pivot_table(index="aufnahme", columns="dienst", values=groesse,
+                                aggfunc="sum", fill_value=0.0)
+                .reindex(index=reihenfolge, columns=dienste, fill_value=0.0))
+
+    def drucke(t: pd.DataFrame, fmt: str) -> None:
+        print(t.to_string(float_format=lambda x: format(x, fmt))
+              .replace("\n", "\n   ").join(["   ", ""]))
+
+    print("\n   U1 Teil 2  eth0-Inventar")
+    print("\n   Pakete je Stunde, je Dienst")
+    drucke(tabelle("pakete_pro_h"), ".0f")
+
+    print("\n   kB je Stunde, je Dienst; A2 = Summe der unter A2 sichtbaren Dienste")
+    kb = tabelle("bytes_pro_h") / 1000
+    kb["A2"] = kb[[d for d in dienste if DIENSTE_A2.get(d)]].sum(axis=1)
+    drucke(kb, ".1f")
+
+    print("\n   Anteil der Richtung vom_controller an den Bytes des Dienstes in %")
+    vom = (inv[inv["richtung"] == "vom_controller"]
+           .pivot_table(index="aufnahme", columns="dienst", values="bytes",
+                        aggfunc="sum", fill_value=0)
+           .reindex(index=reihenfolge, columns=dienste, fill_value=0))
+    alle = (inv.pivot_table(index="aufnahme", columns="dienst", values="bytes",
+                            aggfunc="sum", fill_value=0)
+            .reindex(index=reihenfolge, columns=dienste, fill_value=0))
+    drucke((vom / alle.where(alle > 0) * 100).drop(columns="messrechner",
+                                                   errors="ignore"), ".1f")
+
+    print("\n   Zahl der Gegenstellen je Dienst")
+    gegen = (inv.pivot_table(index="aufnahme", columns="dienst",
+                             values="gegenstellen_dienst", aggfunc="max",
+                             fill_value=0)
+             .reindex(index=reihenfolge, columns=dienste, fill_value=0)
+             .drop(columns="messrechner", errors="ignore"))
+    drucke(gegen, ".0f")
+
+    print(f"\n   Befunde beim Einordnen: {len(befunde)}")
+    for b in befunde:
+        print(f"      {b}")
 
 
 def u1_zeitverlauf(aufnahmen: list[Aufnahme]) -> list[dict]:
@@ -649,30 +874,6 @@ def u1_zeitverlauf(aufnahmen: list[Aufnahme]) -> list[dict]:
 
 def u1_auffaelligkeiten(aufnahmen: list[Aufnahme]) -> list[dict]:
     """U1 Teil 4: Auffaelligkeiten sammeln. Platzhalter."""
-    raise NotImplementedError
-
-
-def u1_eth_einordnen(a: Aufnahme) -> list[str]:
-    """U1, Einordnen eth0 (frueher V2): jedem Paket Dienst, Sicht und
-    Richtung zuordnen.
-
-    Setzt die Entscheidung A2/A3 um. Getrennt wird nach Rolle und Dienst,
-    nicht nach dem IP-Paar; die Klassen stehen in PFADKLASSEN.
-
-    Ergaenzt in a.eth die Spalten:
-        pfad      Klasse aus PFADKLASSEN, sonst messrechner oder
-                  unklassifiziert
-        sicht_a2  True, wenn das Paket unter A2 sichtbar ist
-        sicht_a3  True fuer jedes Paket mit Beteiligung des Controllers
-        richtung  vom_controller | zum_controller | ohne_controller
-
-    TCP-Segmente ohne Nutzdaten (SYN, FIN, RST, reine Bestaetigungen) erben
-    die Klasse ihrer Verbindung ueber tcp_stream. Ein RST gehoert damit immer
-    zu genau einem Pfad.
-
-    Rueckgabe: Befunde als Text, z. B. Pakete der Klasse unklassifiziert mit
-    Anzahl und Beispiel. Sie gehen in Teil 4 (Auffaelligkeiten) ein.
-    """
     raise NotImplementedError
 
 

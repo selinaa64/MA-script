@@ -613,5 +613,13 @@ loss_max_gap	größte Einzellücke
   - spezifikation	0x0000, steht im Standard
   - keine	nicht bestimmbar
 
+- u1_eth_einordnen
+  - gegenstellen	verschiedene Partner in dieser Zeile (Dienst, Protokoll, Richtung)
+  - gegenstellen_dienst	verschiedene Partner des Dienstes insgesamt, beide Richtungen zusammen
+  - Was die Zahl dir sagt
+    - 8444: genau 1 Gegenstelle, der lokale Client. Mehr wäre ein Befund.
+    - DNS: genau 1, das Gateway.
+    - 443: mehrere, weil die Zentrale mit verschiedenen Cloud-Servern spricht. In B-LONG habe ich vorhin rund zehn gesehen.
+
 # TODOS
 def to_ns auslagern in utils, in 3 Dateien drin 

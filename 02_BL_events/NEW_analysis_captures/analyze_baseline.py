@@ -87,7 +87,11 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+import matplotlib
 import pandas as pd
+
+matplotlib.use("Agg")           # nur Dateien schreiben, kein Fenster
+import matplotlib.pyplot as plt  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.configs import (DATASET_ROOT, OUTPUT_ROOT, PREPARED_DIR,
@@ -112,6 +116,28 @@ OUT_DIR = OUTPUT_ROOT / "analysis_new" / "baseline"
 BASELINE_RUNS_CSV = OUT_DIR / "baseline_runs.csv"
 ZIGBEE_INVENTAR_CSV = OUT_DIR / "zigbee_inventar.csv"
 ETH_INVENTAR_CSV = OUT_DIR / "eth_inventar.csv"
+ZEITVERLAUF_DIR = OUT_DIR / "zeitverlauf"
+ZEITVERLAUF_UEBERSICHT_CSV = ZEITVERLAUF_DIR / "zeitverlauf_uebersicht.csv"
+
+# Zeitraster des Zeitverlaufs (U1 Teil 3), ganzzahlig in ns. Kurze Runs
+# (15 min) in 10-s-Abschnitten, Langzeitaufnahmen in 60-s-Abschnitten: bei
+# 24 h ergaeben 10 s ueber 8600 Punkte je Reihe, die kein Bild mehr aufloest.
+BIN_KURZ_NS = 10 * 10**9
+BIN_LANG_NS = 60 * 10**9
+
+# Feste Reihenfolge und Farben der Reihen in Tabellen und Bildern, damit
+# dieselbe Rolle bzw. derselbe Dienst in jedem Bild gleich aussieht. Farben
+# nach Okabe und Ito (2008), fuer Farbfehlsichtigkeit unterscheidbar.
+ZIGBEE_ROLLEN = ["koordinator", "bewegung", "kontakt", "unbekannt", "ack"]
+DIENSTE = ["tcp_443", "dns_53", "ntp_123", "nicht_ip", "sonstige", "tcp_8444",
+           "messrechner"]   # = DIENSTE_A2 (steht weiter unten) plus messrechner
+FARBEN = {
+    "koordinator": "#0072B2", "bewegung": "#E69F00", "kontakt": "#009E73",
+    "unbekannt": "#CC79A7", "ack": "#999999",
+    "tcp_443": "#0072B2", "tcp_8444": "#D55E00", "dns_53": "#009E73",
+    "ntp_123": "#CC79A7", "nicht_ip": "#E69F00", "sonstige": "#56B4E9",
+    "messrechner": "#999999",
+}
 
 # Konfiguration = Zustand von App und lokalem API-Client waehrend der Aufnahme
 # (Abschnitt Messreihen). B-LONG und B-SESSION tragen den Buchstaben nicht im
@@ -868,8 +894,125 @@ def drucke_eth_inventar(aufnahmen: list[Aufnahme], zeilen: list[dict],
 
 
 def u1_zeitverlauf(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """U1 Teil 3: Zeitverlauf je Run. Platzhalter."""
-    raise NotImplementedError
+    """U1 Teil 3: wie verteilt sich der Verkehr ueber die Aufnahme?
+
+    Je Run eine Tabelle mit einer Zeile je Zeitabschnitt (BIN_KURZ_NS bzw.
+    BIN_LANG_NS ab Beginn des Gueltigkeitsfensters):
+        zb_<rolle>         Zigbee-Frames je Senderrolle
+        eth_bytes_<dienst> eth0-Bytes je Dienst
+    Der letzte Abschnitt ist meist kuerzer als die Rasterbreite; t_bis_s
+    zeigt sein wahres Ende.
+
+    Dazu ein Bild je Run (zwei Achsen, oben Zigbee, unten eth0, x in Minuten
+    ab Beginn) und eine Uebersicht je Run: wo liegt das Maximum jeder
+    Hauptreihe? Die Uebersicht ist keine Auffaelligkeitsliste, das macht
+    Teil 4; sie sagt nur, wohin man im Bild zuerst schaut.
+
+    Ausgabe unter ZEITVERLAUF_DIR: <condition>_<run>_zeitverlauf.csv,
+    <condition>_<run>_zeitverlauf.png, zeitverlauf_uebersicht.csv.
+    Abnehmer: S3 (Lage der Sonderintervalle), Teil 4, T (Takte), Thesis.
+    """
+    ZEITVERLAUF_DIR.mkdir(parents=True, exist_ok=True)
+    uebersicht = []
+    for a in aufnahmen:
+        breite_ns = BIN_LANG_NS if a.rolle == "lang" else BIN_KURZ_NS
+        tab = zeitverlauf_tabelle(a, breite_ns)
+        pfad = ZEITVERLAUF_DIR / f"{a.condition}_{a.run}_zeitverlauf"
+        tab.to_csv(pfad.with_suffix(".csv"), index=False, lineterminator="\n")
+        zeichne_zeitverlauf(a, tab, breite_ns, pfad.with_suffix(".png"))
+
+        zeile = {"condition": a.condition, "run": a.run, "bin_s": breite_ns // 10**9,
+                 "bins": len(tab)}
+        for name, spalte, faktor in (("zigbee", "zb_gesamt", 1),
+                                     ("tcp_443_kb", "eth_bytes_tcp_443", 1e-3),
+                                     ("tcp_8444_kb", "eth_bytes_tcp_8444", 1e-3)):
+            i = int(tab[spalte].idxmax())
+            zeile[f"{name}_median"] = round(float(tab[spalte].median()) * faktor, 2)
+            zeile[f"{name}_max"] = round(float(tab.loc[i, spalte]) * faktor, 2)
+            zeile[f"{name}_max_bei_min"] = round(float(tab.loc[i, "t_von_s"]) / 60, 1)
+        uebersicht.append(zeile)
+
+    schreibe_csv(ZEITVERLAUF_UEBERSICHT_CSV, uebersicht)
+    drucke_zeitverlauf(uebersicht)
+    return []
+
+
+def zeitverlauf_tabelle(a: Aufnahme, breite_ns: int) -> pd.DataFrame:
+    """Eine Zeile je Zeitabschnitt; Abschnittsnummer = (t - Beginn) // Breite,
+    ganzzahlig in ns gerechnet."""
+    n = -(-(a.valid_to_ns - a.valid_from_ns) // breite_ns)     # aufgerundet
+    bins = range(n)
+    tab = pd.DataFrame({"condition": a.condition, "run": a.run, "bin": list(bins)})
+    tab["t_von_s"] = tab["bin"] * breite_ns / 1e9
+    tab["t_bis_s"] = ((tab["bin"] + 1) * breite_ns).clip(upper=a.valid_to_ns
+                                                          - a.valid_from_ns) / 1e9
+
+    zb = a.zigbee
+    zb_bin = (zb["epoch_ns"] - a.valid_from_ns) // breite_ns
+    for rolle in ZIGBEE_ROLLEN:
+        tab[f"zb_{rolle}"] = (zb_bin[zb["sender_rolle"] == rolle].value_counts()
+                              .reindex(bins, fill_value=0).to_numpy())
+    tab["zb_gesamt"] = tab[[f"zb_{r}" for r in ZIGBEE_ROLLEN]].sum(axis=1)
+
+    e = a.eth
+    e_bin = (e["epoch_ns"] - a.valid_from_ns) // breite_ns
+    for dienst in DIENSTE:
+        tab[f"eth_bytes_{dienst}"] = (e.loc[e["dienst"] == dienst, "frame_len"]
+                                      .groupby(e_bin[e["dienst"] == dienst]).sum()
+                                      .reindex(bins, fill_value=0).to_numpy())
+    tab["eth_bytes_gesamt"] = tab[[f"eth_bytes_{d}" for d in DIENSTE]].sum(axis=1)
+
+    if tab["zb_gesamt"].sum() != len(zb) or tab["eth_bytes_gesamt"].sum() != e["frame_len"].sum():
+        raise ValueError(f"{a.name}: Zeitverlauf zaehlt nicht alles")
+    return tab
+
+
+def zeichne_zeitverlauf(a: Aufnahme, tab: pd.DataFrame, breite_ns: int,
+                        pfad: Path) -> None:
+    """Zwei Achsen uebereinander, gleiche Zeitachse. Reihen ohne Verkehr
+    werden weggelassen, damit die Legende nur zeigt, was im Bild ist."""
+    minuten = tab["t_von_s"] / 60
+    breite_s = breite_ns // 10**9
+    fig, (oben, unten) = plt.subplots(2, 1, sharex=True, figsize=(12, 6.5),
+                                      constrained_layout=True)
+    for ax in (oben, unten):
+        ax.grid(True, color="#e0e0e0", linewidth=0.6)
+        ax.set_axisbelow(True)
+        for seite in ("top", "right"):
+            ax.spines[seite].set_visible(False)
+
+    for rolle in ZIGBEE_ROLLEN:
+        y = tab[f"zb_{rolle}"]
+        if y.sum():
+            oben.plot(minuten, y, color=FARBEN[rolle], linewidth=1.2, label=rolle)
+    oben.set_ylabel(f"Zigbee-Frames je {breite_s} s")
+    oben.legend(loc="upper right", ncol=5, fontsize=8, frameon=False)
+
+    for dienst in DIENSTE:
+        y = tab[f"eth_bytes_{dienst}"] / 1000
+        if y.sum():
+            unten.plot(minuten, y, color=FARBEN[dienst], linewidth=1.2, label=dienst)
+    unten.set_ylabel(f"eth0-kB je {breite_s} s")
+    unten.set_xlabel("Minuten ab Beginn des Gueltigkeitsfensters")
+    unten.legend(loc="upper right", ncol=7, fontsize=8, frameon=False)
+
+    fig.suptitle(f"{a.name}   Konfiguration {a.konfiguration}, {a.rolle}, "
+                 f"{a.dauer_s / 60:.0f} min", fontsize=11)
+    fig.savefig(pfad, dpi=110)
+    plt.close(fig)
+
+
+def drucke_zeitverlauf(uebersicht: list[dict]) -> None:
+    print("\n   U1 Teil 3  Zeitverlauf")
+    print("\n   Median und Maximum je Abschnitt; 'bei' = Minute ab Beginn")
+    print(f"   {'Aufnahme':<17}{'Bin s':>6}{'Zigbee med':>11}{'max':>6}{'bei':>8}"
+          f"{'443 kB med':>12}{'max':>9}{'bei':>8}{'8444 kB med':>13}{'max':>7}{'bei':>8}")
+    for z in uebersicht:
+        print(f"   {z['condition'] + '/' + z['run']:<17}{z['bin_s']:>6}"
+              f"{z['zigbee_median']:>11.0f}{z['zigbee_max']:>6.0f}{z['zigbee_max_bei_min']:>8.1f}"
+              f"{z['tcp_443_kb_median']:>12.1f}{z['tcp_443_kb_max']:>9.1f}{z['tcp_443_kb_max_bei_min']:>8.1f}"
+              f"{z['tcp_8444_kb_median']:>13.1f}{z['tcp_8444_kb_max']:>7.1f}{z['tcp_8444_kb_max_bei_min']:>8.1f}")
+    print(f"\n   {ZEITVERLAUF_DIR}")
 
 
 def u1_auffaelligkeiten(aufnahmen: list[Aufnahme]) -> list[dict]:

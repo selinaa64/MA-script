@@ -620,6 +620,29 @@ loss_max_gap	größte Einzellücke
     - 8444: genau 1 Gegenstelle, der lokale Client. Mehr wäre ein Befund.
     - DNS: genau 1, das Gateway.
     - 443: mehrere, weil die Zentrale mit verschiedenen Cloud-Servern spricht. In B-LONG habe ich vorhin rund zehn gesehen.
+- auffälligkeit B-B run02 (503 statt 350, unklar).
+  -  Neuaufbau der Cloud-Verbindung, ausgelöst von der Cloud, bei etwa 11,4 Minuten. Alles Weitere in dem Run folgt daraus.
 
+
+### zusammenfassung analyse nach eth0 und zigbee u1
+Zusammengefasst: was das Inventar für den Klassifikator hergibt
+
+Brauchbar, weil im Ruhezustand stabil und laut Vorwissen bei Ereignissen anders:
+
+Poll-Rate des Kandidatenknotens im Fenster, bezogen auf seine Grundrate (Zigbee)
+52-B-Frame eines Sensorknotens als Kandidatenanker, mit Kontext danach (Zigbee)
+Paar 52 → 51 B für Bewegung (Zigbee)
+Bytes und Pakete auf 443 im Fenster, relativ zur Grundlast des Runs (A2)
+Richtungsanteil auf 443 im Fenster (A2)
+Zahl der Gegenstellen im Fenster (A2)
+
+Unbrauchbar als Merkmal, aber wichtig als Bezugswert oder für das IDS:
+
+ACK- und Poll-Anteile über ganze Aufnahmen
+45/49-B-Frames des Koordinators
+DNS-Takt, ARP, mDNS
+absolute Bytes auf 443 ohne Bezug zur Konfiguration (Leckage)
+
+Was das Inventar nicht kann: Es kennt keine Zeit. Ob ein 52-B-Frame ein Ereignis oder der 2-Stunden-Bericht ist, ob ein 443-Block zum Ereignis gehört oder zum 5-Minuten-Takt, entscheidet erst der Zeitverlauf (Schritt 5) und die Blockstruktur (E2).
 # TODOS
 def to_ns auslagern in utils, in 3 Dateien drin 

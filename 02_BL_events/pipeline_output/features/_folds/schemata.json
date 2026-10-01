@@ -1,0 +1,72 @@
+{
+  "A": {
+    "konfigurationen": [
+      "A"
+    ],
+    "falten": 2,
+    "sets": [
+      "a1_A",
+      "a2_A",
+      "fusion_a1a2_A"
+    ]
+  },
+  "B": {
+    "konfigurationen": [
+      "B"
+    ],
+    "falten": 4,
+    "sets": [
+      "a1_B",
+      "a2_B",
+      "fusion_a1a2_B",
+      "fusion_a1a3_B"
+    ]
+  },
+  "C": {
+    "konfigurationen": [
+      "C"
+    ],
+    "falten": 2,
+    "sets": [
+      "a1_C",
+      "a2_C",
+      "fusion_a1a2_C"
+    ]
+  },
+  "D": {
+    "konfigurationen": [
+      "D"
+    ],
+    "falten": 2,
+    "sets": [
+      "a1_D",
+      "a2_D",
+      "fusion_a1a2_D",
+      "fusion_a1a3_D"
+    ]
+  },
+  "pooled": {
+    "konfigurationen": [
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "falten": 2,
+    "sets": [
+      "a1_pooled",
+      "a2_pooled",
+      "fusion_a1a2_pooled"
+    ]
+  },
+  "pooled_BD": {
+    "konfigurationen": [
+      "B",
+      "D"
+    ],
+    "falten": 2,
+    "sets": [
+      "fusion_a1a3_pooled_BD"
+    ]
+  }
+}

@@ -618,7 +618,52 @@ lokalen Client gibt.
 - verbotene Spalten
 - GEN nie in Sets
 
-### Phase 5 – Evaluation Problem A [geplant]
+### Phase 5 – Evaluation Problem A [Falten belegt, Modelle geplant]
+
+**Faltenschema und Trainingsvorbereitung [entschieden und belegt,
+02.10.2026]** (`models/build_folds.py`; Ausgabe
+`pipeline_output/features/_folds/`, QC unter `pipeline_output/qc/folds/`).
+Es wird noch kein Modell angepasst.
+
+- **Hauptauswertung: 15 Modelle** – A1, A2 und A1+A2 je A, B, C, D und
+  pooled. Die 18 Set-Ordner sind nicht 18 Hauptmodelle:
+  `fusion_a1a3_{B, D, pooled_BD}` sind getrennt berichtete
+  A3-/Seitenkanal-Varianten.
+- **Falten der Ereignisruns:** A, C, D je 2 Falten (Falte 1 hält
+  `E-W-X/run01`, `E-M-X/run01`, `E-S-X/run01` ganz zurück, Falte 2 `run02`);
+  B 4 Falten über run01–run04; pooled 2 Falten (A/C/D run01 + B run01, run03
+  gegen A/C/D run02 + B run02, run04); pooled_BD entsprechend für B und D.
+- **Baselines:** jeder Run ganz in genau einer Testfalte, reihum nach Herkunft
+  (kurz, lang, session) verteilt. Kein Run hat Fenster in Training und Test;
+  jede Ereignisaufnahme und jeder Baseline-Run liegt genau einmal out of fold
+  (geprüft, Verstoß ist Abbruch).
+- **`fit_bezug` (A2, Fusion):** je Falte aus allen Baseline-Runs, die nicht im
+  Test dieser Falte liegen, gleich welcher Konfiguration (gemeinsames
+  Preprocessing); danach unverändert auf Training und Test. Nie Testdaten.
+- **Gewichte (Hauptlauf, geändert 02.10.2026):** nur klassenbalanciert,
+  `gewicht = 1 / (5 · Trainingsfenster der Klasse)`. Jede Klasse hat das
+  Gesamtgewicht 0,2, alle Fenster einer Klasse wiegen gleich. Keine
+  Gewichtung nach Run oder idle-Herkunft; die idle-Gruppen werden getrennt
+  ausgewertet, aber nicht künstlich gleichgestellt. Testfalten bleiben
+  vollständig. Die zuerst erwogene Gleichgewichtung der Runs innerhalb der
+  Klasse führte zu Einzelgewichten, die sich um mehr als das 5000-Fache
+  unterschieden; sie steht nur als `gewicht_run_balanciert` für eine spätere
+  Sensitivitätsanalyse bereit.
+  Folge der Hauptgewichtung: im idle-Training tragen die Rasterfenster 92 bis
+  98 % des Gewichts, `hn_austausch` rund 2 %, `hn_bericht_52b` höchstens
+  0,07 %; wo eine Langzeitaufnahme im Training liegt, stellt sie 86 bis 97 %
+  des idle-Gewichts.
+- **Imputation:** nur in der Trainingsfalte, numerische NaN per
+  Trainingsmedian, keine Missing-Indikatoren im Kern.
+- **`sonderverkehr`** bleibt Label `idle`, ist aber eigene Auswertungsgruppe.
+  `hn_bericht_52b` wird über alle Out-of-fold-Vorhersagen zusammengefasst;
+  nicht jede Falte enthält die Gruppe.
+- **Grenzen, die die QC zeigt:** In A, C und D hat jede Ereignisklasse im
+  Training genau einen Run (5 Fenster). In C liegt die einzige Baseline nur
+  in Falte 1 im Test; dort stammen die Trainingsnegative allein aus
+  Ereignisaufnahmen. Der 2-h-Bericht liegt in A und B nur in je einem Run
+  (Langzeitaufnahme): in dessen Testfalte fehlt er im Training.
+
 
 - Splits immer nach Run; GEN nie; COMBI getrennt.
 - **Je Config:** A, C und D sind explorativ (2 Runs je Klasse); Ergebnisse je

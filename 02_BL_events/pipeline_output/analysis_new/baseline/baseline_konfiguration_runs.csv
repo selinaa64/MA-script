@@ -21,8 +21,8 @@ B-A,run01,A,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.342
 B-A,run01,A,kurz,A2,443 leere bestaetigungen je h,1/h,E2,706.645
 B-A,run01,A,kurz,A2,443 block 31|31 je h,1/h,E2,36.342
 B-A,run01,A,kurz,A2,kandidaten je h,1/h,KR,0.0
-B-A,run01,A,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.5066
-B-A,run01,A,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-A,run01,A,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2896
+B-A,run01,A,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0
 B-A,run02,A,kurz,A1,frames je h,1/h,U1,2277.072
 B-A,run02,A,kurz,A1,anteil ack,Anteil,U1,0.3996
 B-A,run02,A,kurz,A1,anteil data_request,Anteil,U1,0.3695
@@ -45,8 +45,8 @@ B-A,run02,A,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.919
 B-A,run02,A,kurz,A2,443 leere bestaetigungen je h,1/h,E2,364.008
 B-A,run02,A,kurz,A2,443 block 31|31 je h,1/h,E2,40.445
 B-A,run02,A,kurz,A2,kandidaten je h,1/h,KR,0.0
-B-A,run02,A,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4183
-B-A,run02,A,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-A,run02,A,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2252
+B-A,run02,A,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0
 B-B,run01,B,kurz,A1,frames je h,1/h,U1,2636.373
 B-B,run01,B,kurz,A1,anteil ack,Anteil,U1,0.4107
 B-B,run01,B,kurz,A1,anteil data_request,Anteil,U1,0.3695
@@ -69,8 +69,8 @@ B-B,run01,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,358.557
 B-B,run01,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,713.039
 B-B,run01,B,kurz,A2,443 block 31|31 je h,1/h,E2,40.745
 B-B,run01,B,kurz,A2,kandidaten je h,1/h,KR,0.0
-B-B,run01,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4764
-B-B,run01,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run01,B,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2722
+B-B,run01,B,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0
 B-B,run01,B,kurz,A3,bytes je h,B/h,U1,1660979.1
 B-B,run01,B,kurz,A3,8444 aufbau je h,1/h,E3,110.01
 B-B,run01,B,kurz,A3,8444 dauer verbindung,s,E3,31.157
@@ -78,7 +78,7 @@ B-B,run01,B,kurz,A3,8444 rst je h,1/h,E3,252.62
 B-B,run01,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-B,run01,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,668.22
 B-B,run01,B,kurz,A3,kandidaten je h,1/h,KR,0.0
-B-B,run01,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1001
+B-B,run01,B,kurz,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0681
 B-B,run02,B,kurz,A1,frames je h,1/h,U1,2204.055
 B-B,run02,B,kurz,A1,anteil ack,Anteil,U1,0.3949
 B-B,run02,B,kurz,A1,anteil data_request,Anteil,U1,0.3693
@@ -101,8 +101,8 @@ B-B,run02,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.982
 B-B,run02,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,360.121
 B-B,run02,B,kurz,A2,443 block 31|31 je h,1/h,E2,37.254
 B-B,run02,B,kurz,A2,kandidaten je h,1/h,KR,0.0
-B-B,run02,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3978
-B-B,run02,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run02,B,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2126
+B-B,run02,B,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0
 B-B,run02,B,kurz,A3,bytes je h,B/h,U1,1830877.1
 B-B,run02,B,kurz,A3,8444 aufbau je h,1/h,E3,115.9
 B-B,run02,B,kurz,A3,8444 dauer verbindung,s,E3,31.157
@@ -110,7 +110,7 @@ B-B,run02,B,kurz,A3,8444 rst je h,1/h,E3,252.5
 B-B,run02,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-B,run02,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,695.41
 B-B,run02,B,kurz,A3,kandidaten je h,1/h,KR,0.0
-B-B,run02,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1048
+B-B,run02,B,kurz,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0711
 B-B,run03,B,kurz,A1,frames je h,1/h,U1,2392.678
 B-B,run03,B,kurz,A1,anteil ack,Anteil,U1,0.4085
 B-B,run03,B,kurz,A1,anteil data_request,Anteil,U1,0.3695
@@ -133,8 +133,8 @@ B-B,run03,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,356.874
 B-B,run03,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,364.985
 B-B,run03,B,kurz,A2,443 block 31|31 je h,1/h,E2,40.554
 B-B,run03,B,kurz,A2,kandidaten je h,1/h,KR,0.0
-B-B,run03,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3878
-B-B,run03,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run03,B,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2085
+B-B,run03,B,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0
 B-B,run03,B,kurz,A3,bytes je h,B/h,U1,1662663.9
 B-B,run03,B,kurz,A3,8444 aufbau je h,1/h,E3,117.61
 B-B,run03,B,kurz,A3,8444 dauer verbindung,s,E3,31.156
@@ -142,7 +142,7 @@ B-B,run03,B,kurz,A3,8444 rst je h,1/h,E3,263.6
 B-B,run03,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-B,run03,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,705.64
 B-B,run03,B,kurz,A3,kandidaten je h,1/h,KR,0.0
-B-B,run03,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1058
+B-B,run03,B,kurz,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0718
 B-B,run04,B,kurz,A1,frames je h,1/h,U1,2417.172
 B-B,run04,B,kurz,A1,anteil ack,Anteil,U1,0.406
 B-B,run04,B,kurz,A1,anteil data_request,Anteil,U1,0.3641
@@ -165,8 +165,8 @@ B-B,run04,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,357.092
 B-B,run04,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,361.149
 B-B,run04,B,kurz,A2,443 block 31|31 je h,1/h,E2,40.579
 B-B,run04,B,kurz,A2,kandidaten je h,1/h,KR,0.0
-B-B,run04,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4005
-B-B,run04,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run04,B,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2174
+B-B,run04,B,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0
 B-B,run04,B,kurz,A3,bytes je h,B/h,U1,1622312.3
 B-B,run04,B,kurz,A3,8444 aufbau je h,1/h,E3,113.62
 B-B,run04,B,kurz,A3,8444 dauer verbindung,s,E3,31.157
@@ -174,7 +174,7 @@ B-B,run04,B,kurz,A3,8444 rst je h,1/h,E3,259.7
 B-B,run04,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-B,run04,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,681.72
 B-B,run04,B,kurz,A3,kandidaten je h,1/h,KR,0.0
-B-B,run04,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1026
+B-B,run04,B,kurz,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0696
 B-C,run01,C,kurz,A1,frames je h,1/h,U1,2467.164
 B-C,run01,C,kurz,A1,anteil ack,Anteil,U1,0.4075
 B-C,run01,C,kurz,A1,anteil data_request,Anteil,U1,0.3633
@@ -197,8 +197,8 @@ B-C,run01,C,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.336
 B-C,run01,C,kurz,A2,443 leere bestaetigungen je h,1/h,E2,714.71
 B-C,run01,C,kurz,A2,443 block 31|31 je h,1/h,E2,
 B-C,run01,C,kurz,A2,kandidaten je h,1/h,KR,181.706
-B-C,run01,C,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.5427
-B-C,run01,C,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.1012
+B-C,run01,C,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.3191
+B-C,run01,C,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0505
 B-D,run01,D,kurz,A1,frames je h,1/h,U1,2446.632
 B-D,run01,D,kurz,A1,anteil ack,Anteil,U1,0.402
 B-D,run01,D,kurz,A1,anteil data_request,Anteil,U1,0.3624
@@ -221,8 +221,8 @@ B-D,run01,D,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,358.732
 B-D,run01,D,kurz,A2,443 leere bestaetigungen je h,1/h,E2,709.402
 B-D,run01,D,kurz,A2,443 block 31|31 je h,1/h,E2,
 B-D,run01,D,kurz,A2,kandidaten je h,1/h,KR,169.289
-B-D,run01,D,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.5248
-B-D,run01,D,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0943
+B-D,run01,D,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.305
+B-D,run01,D,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0471
 B-D,run01,D,kurz,A3,bytes je h,B/h,U1,2228139.9
 B-D,run01,D,kurz,A3,8444 aufbau je h,1/h,E3,116.89
 B-D,run01,D,kurz,A3,8444 dauer verbindung,s,E3,31.157
@@ -230,7 +230,7 @@ B-D,run01,D,kurz,A3,8444 rst je h,1/h,E3,278.12
 B-D,run01,D,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-D,run01,D,kurz,A3,8444 tls-datenrecords je h,1/h,E3,701.34
 B-D,run01,D,kurz,A3,kandidaten je h,1/h,KR,0.0
-B-D,run01,D,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1055
+B-D,run01,D,kurz,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0717
 B-D,run02,D,kurz,A1,frames je h,1/h,U1,2201.109
 B-D,run02,D,kurz,A1,anteil ack,Anteil,U1,0.3912
 B-D,run02,D,kurz,A1,anteil data_request,Anteil,U1,0.3693
@@ -253,8 +253,8 @@ B-D,run02,D,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,358.133
 B-D,run02,D,kurz,A2,443 leere bestaetigungen je h,1/h,E2,358.133
 B-D,run02,D,kurz,A2,443 block 31|31 je h,1/h,E2,
 B-D,run02,D,kurz,A2,kandidaten je h,1/h,KR,164.982
-B-D,run02,D,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4578
-B-D,run02,D,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0919
+B-D,run02,D,kurz,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2436
+B-D,run02,D,kurz,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0459
 B-D,run02,D,kurz,A3,bytes je h,B/h,U1,2178561.6
 B-D,run02,D,kurz,A3,8444 aufbau je h,1/h,E3,116.69
 B-D,run02,D,kurz,A3,8444 dauer verbindung,s,E3,31.157
@@ -262,7 +262,7 @@ B-D,run02,D,kurz,A3,8444 rst je h,1/h,E3,285.7
 B-D,run02,D,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-D,run02,D,kurz,A3,8444 tls-datenrecords je h,1/h,E3,696.15
 B-D,run02,D,kurz,A3,kandidaten je h,1/h,KR,0.0
-B-D,run02,D,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1029
+B-D,run02,D,kurz,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0703
 B-LONG,run01,B,lang,A1,frames je h,1/h,U1,2338.22
 B-LONG,run01,B,lang,A1,anteil ack,Anteil,U1,0.4007
 B-LONG,run01,B,lang,A1,anteil data_request,Anteil,U1,0.3679
@@ -285,8 +285,8 @@ B-LONG,run01,B,lang,A2,443 lebenszeichen 35|31 je h,1/h,E2,359.961
 B-LONG,run01,B,lang,A2,443 leere bestaetigungen je h,1/h,E2,700.655
 B-LONG,run01,B,lang,A2,443 block 31|31 je h,1/h,E2,39.669
 B-LONG,run01,B,lang,A2,kandidaten je h,1/h,KR,0.336
-B-LONG,run01,B,lang,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4853
-B-LONG,run01,B,lang,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0002
+B-LONG,run01,B,lang,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2859
+B-LONG,run01,B,lang,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0001
 B-LONG,run01,B,lang,A3,bytes je h,B/h,U1,2309871.5
 B-LONG,run01,B,lang,A3,8444 aufbau je h,1/h,E3,114.94
 B-LONG,run01,B,lang,A3,8444 dauer verbindung,s,E3,31.153
@@ -294,7 +294,7 @@ B-LONG,run01,B,lang,A3,8444 rst je h,1/h,E3,340.61
 B-LONG,run01,B,lang,A3,8444 rst je verbindung,Anzahl,E3,3.0
 B-LONG,run01,B,lang,A3,8444 tls-datenrecords je h,1/h,E3,689.82
 B-LONG,run01,B,lang,A3,kandidaten je h,1/h,KR,0.042
-B-LONG,run01,B,lang,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1034
+B-LONG,run01,B,lang,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0703
 B-LONG-A,run01,A,lang,A1,frames je h,1/h,U1,2320.521
 B-LONG-A,run01,A,lang,A1,anteil ack,Anteil,U1,0.4
 B-LONG-A,run01,A,lang,A1,anteil data_request,Anteil,U1,0.3668
@@ -317,8 +317,8 @@ B-LONG-A,run01,A,lang,A2,443 lebenszeichen 35|31 je h,1/h,E2,359.811
 B-LONG-A,run01,A,lang,A2,443 leere bestaetigungen je h,1/h,E2,290.897
 B-LONG-A,run01,A,lang,A2,443 block 31|31 je h,1/h,E2,38.602
 B-LONG-A,run01,A,lang,A2,kandidaten je h,1/h,KR,0.419
-B-LONG-A,run01,A,lang,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.39
-B-LONG-A,run01,A,lang,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0002
+B-LONG-A,run01,A,lang,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2089
+B-LONG-A,run01,A,lang,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0001
 B-SESSION,run01,B,session,A1,frames je h,1/h,U1,2409.011
 B-SESSION,run01,B,session,A1,anteil ack,Anteil,U1,0.406
 B-SESSION,run01,B,session,A1,anteil data_request,Anteil,U1,0.3658
@@ -341,8 +341,8 @@ B-SESSION,run01,B,session,A2,443 lebenszeichen 35|31 je h,1/h,E2,351.983
 B-SESSION,run01,B,session,A2,443 leere bestaetigungen je h,1/h,E2,357.084
 B-SESSION,run01,B,session,A2,443 block 31|31 je h,1/h,E2,35.708
 B-SESSION,run01,B,session,A2,kandidaten je h,1/h,KR,10.202
-B-SESSION,run01,B,session,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3943
-B-SESSION,run01,B,session,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0052
+B-SESSION,run01,B,session,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.212
+B-SESSION,run01,B,session,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0028
 B-SESSION,run01,B,session,A3,bytes je h,B/h,U1,2093158.6
 B-SESSION,run01,B,session,A3,8444 aufbau je h,1/h,E3,117.33
 B-SESSION,run01,B,session,A3,8444 dauer verbindung,s,E3,31.157
@@ -350,7 +350,7 @@ B-SESSION,run01,B,session,A3,8444 rst je h,1/h,E3,260.16
 B-SESSION,run01,B,session,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-SESSION,run01,B,session,A3,8444 tls-datenrecords je h,1/h,E3,703.97
 B-SESSION,run01,B,session,A3,kandidaten je h,1/h,KR,0.0
-B-SESSION,run01,B,session,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1058
+B-SESSION,run01,B,session,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0718
 B-SESSION,run02,B,session,A1,frames je h,1/h,U1,2402.83
 B-SESSION,run02,B,session,A1,anteil ack,Anteil,U1,0.4017
 B-SESSION,run02,B,session,A1,anteil data_request,Anteil,U1,0.3664
@@ -373,8 +373,8 @@ B-SESSION,run02,B,session,A2,443 lebenszeichen 35|31 je h,1/h,E2,356.382
 B-SESSION,run02,B,session,A2,443 leere bestaetigungen je h,1/h,E2,356.382
 B-SESSION,run02,B,session,A2,443 block 31|31 je h,1/h,E2,40.729
 B-SESSION,run02,B,session,A2,kandidaten je h,1/h,KR,5.091
-B-SESSION,run02,B,session,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3841
-B-SESSION,run02,B,session,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0015
+B-SESSION,run02,B,session,A2,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.2078
+B-SESSION,run02,B,session,A2,"zufallsfolge in toleranz, kandidat",Anteil,K1,0.0014
 B-SESSION,run02,B,session,A3,bytes je h,B/h,U1,2149793.5
 B-SESSION,run02,B,session,A3,8444 aufbau je h,1/h,E3,117.1
 B-SESSION,run02,B,session,A3,8444 dauer verbindung,s,E3,31.156
@@ -382,4 +382,4 @@ B-SESSION,run02,B,session,A3,8444 rst je h,1/h,E3,264.74
 B-SESSION,run02,B,session,A3,8444 rst je verbindung,Anzahl,E3,2.0
 B-SESSION,run02,B,session,A3,8444 tls-datenrecords je h,1/h,E3,702.58
 B-SESSION,run02,B,session,A3,kandidaten je h,1/h,KR,0.0
-B-SESSION,run02,B,session,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1031
+B-SESSION,run02,B,session,A3,"zufallsfolge in toleranz, jeder block",Anteil,K1,0.0704

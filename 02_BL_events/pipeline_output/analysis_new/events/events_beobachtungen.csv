@@ -1,0 +1,2 @@
+condition,run,konfiguration,art,von_ns,bis_ns,t_rel_von_s,dauer_s,hinweis,naechster_anker_s,naechster_anker_klasse,naechster_anker_rolle,naechster_anker_status
+E-S-A,run02,A,cloud_neuaufbau,1789549911389195896,1789549970402831022,311.233,59.014,1 Aufbau: d-ujdnkiftx5.execute-api.eu-central-1.amazonaws.com; 1 Abbau,18.408,shock_standalone,restore,ok

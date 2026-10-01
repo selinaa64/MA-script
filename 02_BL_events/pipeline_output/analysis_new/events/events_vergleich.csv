@@ -1,0 +1,53 @@
+kenngroesse,einheit,konfiguration,baseline,baseline_basis,ereignis,ereignis_basis
+kandidaten A2,je h,A,0.64,8 in 12.5 h,0.59,1 in 1.7 h
+kandidaten A1,je h,A,0.48,6 in 12.5 h,52.9,89 in 1.7 h
+kandidaten A2,je h,B,1.81,46 in 25.5 h,0.0,0 in 3.4 h
+kandidaten A3,je h,B,3.1,79 in 25.5 h,45.94,156 in 3.4 h
+kandidaten A1,je h,B,0.47,12 in 25.5 h,52.71,179 in 3.4 h
+kandidaten A2,je h,C,181.71,45 in 0.2 h,194.19,337 in 1.7 h
+kandidaten A1,je h,C,0.0,0 in 0.2 h,51.28,89 in 1.7 h
+kandidaten A2,je h,D,167.13,83 in 0.5 h,189.77,320 in 1.7 h
+kandidaten A3,je h,D,0.0,0 in 0.5 h,46.85,79 in 1.7 h
+kandidaten A1,je h,D,0.0,0 in 0.5 h,52.19,88 in 1.7 h
+A3 mit Ereignisnutzlast,je h,B,0.0,0 von 79 Kandidaten,45.64,155 von 156 Kandidaten
+A3 mit Ereignisnutzlast,je h,D,,,46.26,78 von 79 Kandidaten
+kopplung A1>A3 +-0.5 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.877,157 von 179 A1-Kandidaten
+kopplung A1>A3 +-0.5 s,Anteil,D,,,0.875,77 von 88 A1-Kandidaten
+kopplung A1>A3 +-1 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.877,157 von 179 A1-Kandidaten
+kopplung A1>A3 +-1 s,Anteil,D,,,0.886,78 von 88 A1-Kandidaten
+kopplung A1>A3 +-2 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.883,158 von 179 A1-Kandidaten
+kopplung A1>A3 +-2 s,Anteil,D,,,0.886,78 von 88 A1-Kandidaten
+kopplung A1>A3 +-5 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.989,177 von 179 A1-Kandidaten
+kopplung A1>A3 +-5 s,Anteil,D,,,1.0,88 von 88 A1-Kandidaten
+kopplung A1>A2 +-0.5 s,Anteil,A,0.0,0 von 6 A1-Kandidaten,0.0,0 von 89 A1-Kandidaten
+kopplung A1>A2 +-0.5 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.0,0 von 179 A1-Kandidaten
+kopplung A1>A2 +-0.5 s,Anteil,C,,,0.73,65 von 89 A1-Kandidaten
+kopplung A1>A2 +-0.5 s,Anteil,D,,,0.795,70 von 88 A1-Kandidaten
+kopplung A1>A2 +-1 s,Anteil,A,0.0,0 von 6 A1-Kandidaten,0.0,0 von 89 A1-Kandidaten
+kopplung A1>A2 +-1 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.0,0 von 179 A1-Kandidaten
+kopplung A1>A2 +-1 s,Anteil,C,,,0.742,66 von 89 A1-Kandidaten
+kopplung A1>A2 +-1 s,Anteil,D,,,0.807,71 von 88 A1-Kandidaten
+kopplung A1>A2 +-2 s,Anteil,A,0.0,0 von 6 A1-Kandidaten,0.0,0 von 89 A1-Kandidaten
+kopplung A1>A2 +-2 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.0,0 von 179 A1-Kandidaten
+kopplung A1>A2 +-2 s,Anteil,C,,,0.888,79 von 89 A1-Kandidaten
+kopplung A1>A2 +-2 s,Anteil,D,,,0.875,77 von 88 A1-Kandidaten
+kopplung A1>A2 +-5 s,Anteil,A,0.0,0 von 6 A1-Kandidaten,0.0,0 von 89 A1-Kandidaten
+kopplung A1>A2 +-5 s,Anteil,B,0.083,1 von 12 A1-Kandidaten,0.0,0 von 179 A1-Kandidaten
+kopplung A1>A2 +-5 s,Anteil,C,,,0.989,88 von 89 A1-Kandidaten
+kopplung A1>A2 +-5 s,Anteil,D,,,1.0,88 von 88 A1-Kandidaten
+pollfolge bewegung polls,Median,A,8.0,167 Folgen,18.0,10 Folgen
+pollfolge bewegung dauer,Median s,A,2.52,167 Folgen,6.81,10 Folgen
+pollfolge bewegung polls,Median,B,8.0,346 Folgen,18.0,20 Folgen
+pollfolge bewegung dauer,Median s,B,3.22,346 Folgen,6.87,20 Folgen
+pollfolge bewegung polls,Median,C,8.0,5 Folgen,18.0,10 Folgen
+pollfolge bewegung dauer,Median s,C,3.02,5 Folgen,6.86,10 Folgen
+pollfolge bewegung polls,Median,D,7.0,7 Folgen,19.0,9 Folgen
+pollfolge bewegung dauer,Median s,D,2.51,7 Folgen,6.82,9 Folgen
+pollfolge kontakt polls,Median,A,13.0,42 Folgen,11.0,68 Folgen
+pollfolge kontakt dauer,Median s,A,7.18,42 Folgen,5.51,68 Folgen
+pollfolge kontakt polls,Median,B,13.0,89 Folgen,11.0,133 Folgen
+pollfolge kontakt dauer,Median s,B,7.16,89 Folgen,5.51,133 Folgen
+pollfolge kontakt polls,Median,C,12.0,1 Folgen,11.0,68 Folgen
+pollfolge kontakt dauer,Median s,C,5.5,1 Folgen,5.51,68 Folgen
+pollfolge kontakt polls,Median,D,14.0,1 Folgen,11.0,66 Folgen
+pollfolge kontakt dauer,Median s,D,7.67,1 Folgen,5.51,66 Folgen

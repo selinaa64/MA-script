@@ -1,0 +1,389 @@
+condition,run,konfiguration,event_id,event_class,event_role,ereignisart,anchor_status,a3_sicht_vorhanden,a3_versatz_s,a3_eigener,a3_klasse,a3_nutzlast_vom,a3_nutzlast_zum,a3_folge,a3_minus_api_s,a2_sicht_vorhanden,a2_versatz_s,a2_eigener,a2_klasse,a2_nutzlast_vom,a2_nutzlast_zum
+E-M-A,run01,A,E-M-A_run01_0001,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run01,A,E-M-A_run01_0002,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run01,A,E-M-A_run01_0003,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run01,A,E-M-A_run01_0004,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run01,A,E-M-A_run01_0005,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run02,A,E-M-A_run02_0001,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run02,A,E-M-A_run02_0002,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run02,A,E-M-A_run02_0003,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run02,A,E-M-A_run02_0004,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-A,run02,A,E-M-A_run02_0005,motion,single,primaer,ok,False,,,,,,,,True,,,,,
+E-M-B,run01,B,E-M-B_run01_0001,motion,single,primaer,ok,True,0.4024,True,neu 1818|1488,1818,1488,4226|1551 > neu 1818|1488,-0.2344,True,,,,,
+E-M-B,run01,B,E-M-B_run01_0002,motion,single,primaer,ok,True,-0.0227,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1774,True,,,,,
+E-M-B,run01,B,E-M-B_run01_0003,motion,single,primaer,ok,True,-0.055,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1288,True,,,,,
+E-M-B,run01,B,E-M-B_run01_0004,motion,single,primaer,ok,True,-0.0897,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.2101,True,,,,,
+E-M-B,run01,B,E-M-B_run01_0005,motion,single,primaer,ok,True,-0.1245,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1182,True,,,,,
+E-M-B,run02,B,E-M-B_run02_0001,motion,single,primaer,ok,True,0.0253,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.155,True,,,,,
+E-M-B,run02,B,E-M-B_run02_0002,motion,single,primaer,ok,True,-0.0169,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1307,True,,,,,
+E-M-B,run02,B,E-M-B_run02_0003,motion,single,primaer,ok,True,-0.0527,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.154,True,,,,,
+E-M-B,run02,B,E-M-B_run02_0004,motion,single,primaer,ok,True,-0.0916,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1089,True,,,,,
+E-M-B,run02,B,E-M-B_run02_0005,motion,single,primaer,ok,True,-0.1309,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1106,True,,,,,
+E-M-B,run03,B,E-M-B_run03_0001,motion,single,primaer,ok,True,0.0223,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.11,True,,,,,
+E-M-B,run03,B,E-M-B_run03_0002,motion,single,primaer,ok,True,-0.018,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1451,True,,,,,
+E-M-B,run03,B,E-M-B_run03_0003,motion,single,primaer,ok,True,-0.0582,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.135,True,,,,,
+E-M-B,run03,B,E-M-B_run03_0004,motion,single,primaer,ok,True,-0.1007,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1481,True,,,,,
+E-M-B,run03,B,E-M-B_run03_0005,motion,single,primaer,ok,True,-0.1392,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1605,True,,,,,
+E-M-B,run04,B,E-M-B_run04_0001,motion,single,primaer,ok,True,0.0173,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1416,True,,,,,
+E-M-B,run04,B,E-M-B_run04_0002,motion,single,primaer,ok,True,-0.028,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1105,True,,,,,
+E-M-B,run04,B,E-M-B_run04_0003,motion,single,primaer,ok,True,-0.0646,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1613,True,,,,,
+E-M-B,run04,B,E-M-B_run04_0004,motion,single,primaer,ok,True,-0.1013,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1323,True,,,,,
+E-M-B,run04,B,E-M-B_run04_0005,motion,single,primaer,ok,True,-0.1509,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1474,True,,,,,
+E-M-C,run01,C,E-M-C_run01_0001,motion,single,primaer,ok,False,,,,,,,,True,-0.4269,True,neu 3206|1256,3206,1256
+E-M-C,run01,C,E-M-C_run01_0002,motion,single,primaer,ok,False,,,,,,,,True,-0.0217,True,neu 1706|604,1706,604
+E-M-C,run01,C,E-M-C_run01_0003,motion,single,primaer,ok,False,,,,,,,,True,-1.5916,True,neu 3147|1143,3147,1143
+E-M-C,run01,C,E-M-C_run01_0004,motion,single,primaer,ok,False,,,,,,,,True,-1.1291,True,neu 3270|1179,3270,1179
+E-M-C,run01,C,E-M-C_run01_0005,motion,single,primaer,ok,False,,,,,,,,True,-0.1344,True,neu 1706|604,1706,604
+E-M-C,run02,C,E-M-C_run02_0001,motion,single,primaer,ok,False,,,,,,,,True,0.0157,True,neu 1706|604,1706,604
+E-M-C,run02,C,E-M-C_run02_0002,motion,single,primaer,ok,False,,,,,,,,True,-0.6488,True,neu 3150|1143,3150,1143
+E-M-C,run02,C,E-M-C_run02_0003,motion,single,primaer,ok,False,,,,,,,,True,-0.0649,True,neu 1331|496,1331,496
+E-M-C,run02,C,E-M-C_run02_0004,motion,single,primaer,ok,False,,,,,,,,True,-1.0961,True,neu 3271|1208,3271,1208
+E-M-C,run02,C,E-M-C_run02_0005,motion,single,primaer,ok,False,,,,,,,,True,-0.1817,True,neu 1581|568,1581,568
+E-M-D,run01,D,E-M-D_run01_0001,motion,single,primaer,ok,True,0.0133,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1196,True,0.0143,True,neu 1335|497,1335,497
+E-M-D,run01,D,E-M-D_run01_0002,motion,single,primaer,ok,True,-0.0252,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1109,True,-0.0243,True,neu 1460|533,1460,533
+E-M-D,run01,D,E-M-D_run01_0003,motion,single,primaer,ok,True,-0.0642,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1082,True,-0.4473,True,neu 2902|1102,2902,1102
+E-M-D,run01,D,E-M-D_run01_0004,motion,single,primaer,zeit_unsicher,True,-0.098,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1082,True,-0.097,True,neu 1460|533,1460,533
+E-M-D,run01,D,E-M-D_run01_0005,motion,single,primaer,ok,True,-0.1346,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1538,True,-0.1332,True,neu 1335|497,1335,497
+E-M-D,run02,D,E-M-D_run02_0001,motion,single,primaer,ok,True,0.0194,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1505,True,0.0205,True,neu 1333|497,1333,497
+E-M-D,run02,D,E-M-D_run02_0002,motion,single,primaer,ok,True,-0.0147,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1625,True,-0.0148,True,neu 1333|497,1333,497
+E-M-D,run02,D,E-M-D_run02_0003,motion,single,primaer,ok,True,-0.06,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1351,True,-0.059,True,neu 1335|497,1335,497
+E-M-D,run02,D,E-M-D_run02_0004,motion,single,primaer,ok,True,-0.1094,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1088,True,-0.1059,True,neu 1332|497,1332,497
+E-M-D,run02,D,E-M-D_run02_0005,motion,single,primaer,ok,True,-0.1461,True,neu 1037|31,1037,31,4226|1551 > 781|1457 > neu 1037|31,-0.1469,True,-0.1446,True,neu 1584|540,1584,540
+E-S-A,run01,A,E-S-A_run01_0001,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0002,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0003,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0004,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0005,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0006,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0007,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0008,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0009,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run01,A,E-S-A_run01_0010,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0001,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0002,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0003,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0004,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0005,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0006,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0007,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0008,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0009,shock_standalone,onset,primaer,ok,False,,,,,,,,True,,,,,
+E-S-A,run02,A,E-S-A_run02_0010,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0001,shock_standalone,onset,primaer,ok,True,0.0102,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1538,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0002,shock_standalone,restore,folge_restore,ok,True,-0.0016,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1613,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0003,shock_standalone,onset,primaer,ok,True,-0.0061,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1622,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0004,shock_standalone,restore,folge_restore,ok,True,-0.0123,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1553,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0005,shock_standalone,onset,primaer,ok,True,-0.0052,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1625,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0006,shock_standalone,restore,folge_restore,ok,True,-0.0236,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1659,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0007,shock_standalone,onset,primaer,ok,True,-0.0275,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1093,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0008,shock_standalone,restore,folge_restore,ok,True,-0.3331,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.4059,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0009,shock_standalone,onset,primaer,ok,True,-0.041,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1094,True,,,,,
+E-S-B,run01,B,E-S-B_run01_0010,shock_standalone,restore,folge_restore,ok,True,-0.047,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1573,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0001,shock_standalone,onset,primaer,ok,True,0.1073,True,neu 1841|1488,1841,1488,4226|1551 > neu 1841|1488,-0.1808,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0002,shock_standalone,restore,folge_restore,ok,True,0.0008,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1526,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0003,shock_standalone,onset,primaer,ok,True,-0.0013,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1088,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0004,shock_standalone,restore,folge_restore,ok,True,-0.0093,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1647,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0005,shock_standalone,onset,primaer,ok,True,-0.0139,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.11,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0006,shock_standalone,restore,folge_restore,ok,True,-0.0224,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1443,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0007,shock_standalone,onset,primaer,ok,True,-0.0255,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1555,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0008,shock_standalone,restore,folge_restore,ok,True,-0.0347,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1533,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0009,shock_standalone,onset,primaer,ok,True,-0.0432,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1077,True,,,,,
+E-S-B,run02,B,E-S-B_run02_0010,shock_standalone,restore,folge_restore,ok,True,-0.0509,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1699,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0001,shock_standalone,onset,primaer,ok,True,0.0085,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1084,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0002,shock_standalone,restore,folge_restore,ok,True,0.001,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1591,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0003,shock_standalone,onset,primaer,ok,True,-0.0089,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.109,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0004,shock_standalone,restore,folge_restore,ok,True,-0.0154,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1611,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0005,shock_standalone,onset,primaer,ok,True,-0.0183,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1467,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0006,shock_standalone,restore,folge_restore,ok,True,-0.2187,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.2985,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0007,shock_standalone,onset,primaer,ok,True,-0.0388,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1067,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0008,shock_standalone,restore,folge_restore,ok,True,-0.0452,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1523,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0009,shock_standalone,onset,primaer,ok,True,-0.0522,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1067,True,,,,,
+E-S-B,run03,B,E-S-B_run03_0010,shock_standalone,restore,folge_restore,ok,True,-0.0585,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1691,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0001,shock_standalone,onset,primaer,ok,True,0.0093,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1095,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0002,shock_standalone,restore,folge_restore,ok,True,0.0021,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1645,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0003,shock_standalone,onset,primaer,ok,True,-0.0033,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1102,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0004,shock_standalone,restore,folge_restore,ok,True,-0.0102,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.162,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0005,shock_standalone,onset,primaer,ok,True,-0.0205,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.161,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0006,shock_standalone,restore,folge_restore,ok,True,-0.0281,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1064,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0007,shock_standalone,onset,primaer,ok,True,0.4433,True,neu 1841|1488,1841,1488,4226|1551 > neu 1841|1488,-0.181,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0008,shock_standalone,restore,folge_restore,ok,True,-0.0385,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1438,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0009,shock_standalone,onset,primaer,ok,True,-0.0458,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1711,True,,,,,
+E-S-B,run04,B,E-S-B_run04_0010,shock_standalone,restore,folge_restore,ok,True,-0.2896,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.3437,True,,,,,
+E-S-C,run01,C,E-S-C_run01_0001,shock_standalone,onset,primaer,ok,False,,,,,,,,True,0.0066,True,neu 1612|569,1612,569
+E-S-C,run01,C,E-S-C_run01_0002,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,0.0,True,neu 1725|605,1725,605
+E-S-C,run01,C,E-S-C_run01_0003,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.0029,True,neu 1736|605,1736,605
+E-S-C,run01,C,E-S-C_run01_0004,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0108,True,neu 1727|605,1727,605
+E-S-C,run01,C,E-S-C_run01_0005,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.014,True,neu 1736|605,1736,605
+E-S-C,run01,C,E-S-C_run01_0006,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0189,True,neu 1349|497,1349,497
+E-S-C,run01,C,E-S-C_run01_0007,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.0209,True,neu 1360|497,1360,497
+E-S-C,run01,C,E-S-C_run01_0008,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0307,True,neu 1727|576,1727,576
+E-S-C,run01,C,E-S-C_run01_0009,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.0258,True,neu 1736|605,1736,605
+E-S-C,run01,C,E-S-C_run01_0010,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0406,True,neu 1727|605,1727,605
+E-S-C,run02,C,E-S-C_run02_0001,shock_standalone,onset,primaer,ok,False,,,,,,,,True,0.0084,True,neu 1607|568,1607,568
+E-S-C,run02,C,E-S-C_run02_0002,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,0.0006,True,neu 1721|604,1721,604
+E-S-C,run02,C,E-S-C_run02_0003,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.0036,True,neu 1605|539,1605,539
+E-S-C,run02,C,E-S-C_run02_0004,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0105,True,neu 1721|575,1721,575
+E-S-C,run02,C,E-S-C_run02_0005,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.0185,True,neu 1605|539,1605,539
+E-S-C,run02,C,E-S-C_run02_0006,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0259,True,neu 1721|604,1721,604
+E-S-C,run02,C,E-S-C_run02_0007,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.0313,True,neu 1730|604,1730,604
+E-S-C,run02,C,E-S-C_run02_0008,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0382,True,neu 1348|496,1348,496
+E-S-C,run02,C,E-S-C_run02_0009,shock_standalone,onset,primaer,ok,False,,,,,,,,True,-0.0469,True,neu 1357|496,1357,496
+E-S-C,run02,C,E-S-C_run02_0010,shock_standalone,restore,folge_restore,ok,False,,,,,,,,True,-0.0566,True,neu 1721|575,1721,575
+E-S-D,run01,D,E-S-D_run01_0001,shock_standalone,onset,primaer,ok,True,0.009,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1625,True,0.0116,True,neu 1734|605,1734,605
+E-S-D,run01,D,E-S-D_run01_0002,shock_standalone,restore,folge_restore,ok,True,0.002,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1617,True,0.0038,True,neu 1726|605,1726,605
+E-S-D,run01,D,E-S-D_run01_0003,shock_standalone,onset,primaer,ok,True,-0.0012,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1762,True,0.0001,True,neu 1358|497,1358,497
+E-S-D,run01,D,E-S-D_run01_0004,shock_standalone,restore,folge_restore,ok,True,-0.0072,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1749,True,-0.0061,True,neu 1350|497,1350,497
+E-S-D,run01,D,E-S-D_run01_0005,shock_standalone,onset,primaer,ok,True,-0.0118,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1607,True,-0.0107,True,neu 1484|533,1484,533
+E-S-D,run01,D,E-S-D_run01_0006,shock_standalone,restore,folge_restore,ok,True,-0.0181,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1266,True,-0.0172,True,neu 1350|497,1350,497
+E-S-D,run01,D,E-S-D_run01_0007,shock_standalone,onset,primaer,ok,True,0.9762,True,neu 1841|1488,1841,1488,4226|1551 > neu 1841|1488,-0.1996,True,-0.0167,True,neu 1358|497,1358,497
+E-S-D,run01,D,E-S-D_run01_0008,shock_standalone,restore,folge_restore,ok,True,-0.0275,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1218,True,-0.0263,True,neu 1350|497,1350,497
+E-S-D,run01,D,E-S-D_run01_0009,shock_standalone,onset,primaer,ok,True,-0.0309,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.118,True,-0.027,True,neu 1358|497,1358,497
+E-S-D,run01,D,E-S-D_run01_0010,shock_standalone,restore,folge_restore,ok,True,-0.0375,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1249,True,-0.0365,True,neu 1476|533,1476,533
+E-S-D,run02,D,E-S-D_run02_0001,shock_standalone,onset,primaer,ok,True,0.014,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.11,True,0.0129,True,neu 1359|497,1359,497
+E-S-D,run02,D,E-S-D_run02_0002,shock_standalone,restore,folge_restore,ok,True,0.0034,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1437,True,0.0045,True,neu 1474|533,1474,533
+E-S-D,run02,D,E-S-D_run02_0003,shock_standalone,onset,primaer,ok,True,0.0012,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1108,True,0.0022,True,neu 1359|497,1359,497
+E-S-D,run02,D,E-S-D_run02_0004,shock_standalone,restore,folge_restore,ok,True,-0.0066,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1395,True,-0.0054,True,neu 1350|497,1350,497
+E-S-D,run02,D,E-S-D_run02_0005,shock_standalone,onset,primaer,ok,True,-0.012,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.11,True,-0.0108,True,neu 1359|497,1359,497
+E-S-D,run02,D,E-S-D_run02_0006,shock_standalone,restore,folge_restore,ok,True,-0.0204,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1418,True,-0.0192,True,neu 1350|497,1350,497
+E-S-D,run02,D,E-S-D_run02_0007,shock_standalone,onset,primaer,ok,True,-0.0187,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1487,True,-0.9423,True,neu 2928|1102,2928,1102
+E-S-D,run02,D,E-S-D_run02_0008,shock_standalone,restore,folge_restore,ok,True,-0.0311,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.143,True,-0.0266,True,neu 1348|497,1348,497
+E-S-D,run02,D,E-S-D_run02_0009,shock_standalone,onset,primaer,ok,True,-0.0397,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1078,True,-0.0379,True,neu 1359|497,1359,497
+E-S-D,run02,D,E-S-D_run02_0010,shock_standalone,restore,folge_restore,ok,True,-0.0496,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1602,True,-0.0485,True,neu 1350|497,1350,497
+E-W-A,run01,A,E-W-A_run01_0001,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0002,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0003,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0004,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0005,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0006,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0007,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0008,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0009,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0010,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0011,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0012,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0013,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0014,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0015,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0016,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0017,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0018,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0019,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0020,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0021,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0022,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0023,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run01,A,E-W-A_run01_0024,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0001,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0002,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0003,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0004,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0005,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0006,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0007,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0008,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0009,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0010,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0011,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0012,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0013,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0014,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0015,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0016,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0017,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0018,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0019,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0020,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0021,window_open,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0022,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0023,window_close,single,primaer,ok,False,,,,,,,,True,,,,,
+E-W-A,run02,A,E-W-A_run02_0024,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0001,window_open,single,primaer,ok,True,1.1145,False,neu 1785|1488,1785,1488,4226|1551 > neu 1785|1488,-0.1842,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0002,shock_from_open,onset,folge_induziert,ok,True,0.4077,True,neu 1841|1488,1841,1488,4226|1551 > neu 1841|1488,-0.18,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0003,window_close,single,primaer,ok,True,0.0036,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1656,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0004,shock_from_open,restore,folge_restore,ok,True,0.16,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1776,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0005,window_open,single,primaer,ok,True,-0.0103,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1573,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0006,shock_from_open,onset,folge_induziert,ok,True,-0.0143,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1087,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0007,window_close,single,primaer,ok,True,-0.0146,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1541,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0008,shock_from_open,restore,folge_restore,ok,True,0.1763,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1807,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0009,window_open,single,primaer,ok,True,-0.0294,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1107,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0010,shock_from_open,onset,folge_induziert,ok,True,-0.0329,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1087,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0011,window_close,single,primaer,ok,True,-0.0355,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1427,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0012,shock_from_open,restore,folge_restore,ok,True,0.1078,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1806,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0013,window_open,single,primaer,ok,True,-0.05,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1528,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0014,shock_from_open,onset,folge_induziert,ok,True,-0.0529,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1104,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0015,shock_from_open,restore,folge_restore,ok,True,-0.059,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1646,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0016,window_close,single,primaer,ok,True,-0.0582,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1468,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0017,shock_from_close,onset,folge_induziert,ok,True,-0.0599,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1101,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0018,shock_from_close,restore,folge_restore,ok,True,-0.0661,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1616,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0019,window_open,single,primaer,ok,True,-0.0725,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1338,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0020,window_close,single,primaer,ok,True,-0.0936,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1165,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0021,shock_from_close,onset,folge_induziert,ok,True,-0.0958,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1088,True,,,,,
+E-W-B,run01,B,E-W-B_run01_0022,shock_from_close,restore,folge_restore,ok,True,-0.1012,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1589,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0001,window_open,single,primaer,ok,True,0.0077,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1099,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0002,shock_from_open,onset,folge_induziert,ok,True,0.0061,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1506,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0003,window_close,single,primaer,ok,True,0.0043,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1539,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0004,shock_from_open,restore,folge_restore,ok,True,0.21,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1805,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0005,window_open,single,primaer,ok,True,-0.0101,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1414,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0006,shock_from_open,onset,folge_induziert,ok,True,-0.0136,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1084,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0007,window_close,single,primaer,ok,True,-0.0164,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.131,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0008,shock_from_open,restore,folge_restore,ok,True,-0.02,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1088,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0009,shock_from_close,onset,folge_induziert,ok,True,-0.4285,False,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-1.36,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0010,shock_from_close,restore,folge_restore,ok,True,-0.025,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1614,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0011,window_open,single,primaer,ok,True,-0.0367,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1378,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0012,shock_from_open,onset,folge_induziert,ok,True,-0.0406,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1096,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0013,shock_from_open,restore,folge_restore,ok,True,-0.0467,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1655,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0014,window_close,single,primaer,ok,True,-0.0425,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1441,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0015,shock_from_close,onset,folge_induziert,ok,True,-0.0479,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1114,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0016,shock_from_close,restore,folge_restore,ok,True,-0.0536,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1714,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0017,window_open,single,primaer,ok,True,-0.0622,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1691,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0018,shock_from_open,onset,folge_induziert,ok,True,-0.0652,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1104,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0019,shock_from_open,restore,folge_restore,ok,True,-0.0716,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1505,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0020,window_close,single,primaer,ok,True,-0.0843,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1488,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0021,shock_from_close,onset,folge_induziert,ok,True,-0.086,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1099,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0022,shock_from_close,restore,folge_restore,ok,True,-0.0932,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1569,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0023,window_open,single,primaer,ok,True,-0.1097,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1597,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0024,shock_from_open,onset,folge_induziert,ok,True,-0.1124,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1094,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0025,window_close,single,primaer,ok,True,-0.1112,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1429,True,,,,,
+E-W-B,run02,B,E-W-B_run02_0026,shock_from_open,restore,folge_restore,ok,True,0.0128,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1798,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0001,window_open,single,primaer,zeit_unsicher,True,0.0048,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1684,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0002,shock_from_open,onset,folge_induziert,ok,True,0.0018,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1086,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0003,window_close,single,primaer,ok,True,-0.0006,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1528,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0004,shock_from_open,restore,folge_restore,ok,True,0.0946,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1798,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0005,window_open,single,primaer,ok,True,-0.0226,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1569,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0006,shock_from_open,onset,folge_induziert,ok,True,-0.3508,True,neu 1841|1488,1841,1488,4226|1551 > neu 1841|1488,-0.432,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0007,shock_from_open,restore,folge_restore,ok,True,-0.0326,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.144,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0008,window_close,single,primaer,ok,True,-0.031,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.162,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0009,shock_from_close,onset,folge_induziert,ok,True,-0.033,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1093,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0010,shock_from_close,restore,folge_restore,ok,True,-0.0392,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1547,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0011,window_open,single,primaer,ok,True,-0.0458,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1084,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0012,shock_from_open,onset,folge_induziert,ok,True,-0.0483,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1067,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0013,shock_from_open,restore,folge_restore,ok,True,-0.055,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1578,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0014,window_close,single,primaer,ok,True,-0.0669,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.203,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0015,shock_from_close,onset,folge_induziert,ok,True,-0.069,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1081,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0016,shock_from_close,restore,folge_restore,ok,True,-0.075,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1665,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0017,window_open,single,primaer,ok,True,-0.0891,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.147,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0018,shock_from_open,onset,folge_induziert,ok,True,-0.0932,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1068,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0019,window_close,single,primaer,ok,True,-0.0918,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.149,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0020,shock_from_open,restore,folge_restore,ok,True,0.042,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1796,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0021,window_open,single,primaer,ok,True,-0.1104,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1433,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0022,shock_from_open,onset,folge_induziert,ok,True,-0.1136,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1075,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0023,window_close,single,primaer,ok,True,-0.1134,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1705,True,,,,,
+E-W-B,run03,B,E-W-B_run03_0024,shock_from_open,restore,folge_restore,ok,True,0.2261,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1799,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0001,window_open,single,primaer,ok,True,0.0167,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1682,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0002,shock_from_open,onset,folge_induziert,ok,True,-0.2954,True,neu 1841|1488,1841,1488,4226|1551 > neu 1841|1488,-0.4123,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0003,shock_from_open,restore,folge_restore,ok,True,0.0005,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1702,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0004,window_close,single,primaer,zeit_unsicher,True,0.0014,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,2.3814,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0005,shock_from_close,onset,folge_induziert,zeit_unsicher,True,0.0014,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1067,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0006,shock_from_close,restore,folge_restore,ok,True,-0.0055,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1595,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0007,window_open,single,primaer,ok,True,-0.0118,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1513,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0008,shock_from_open,onset,folge_induziert,ok,True,-0.0147,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1107,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0009,shock_from_open,restore,folge_restore,ok,True,-0.0229,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1598,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0010,window_close,single,primaer,ok,True,-0.0339,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1647,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0011,shock_from_close,onset,folge_induziert,ok,True,-0.036,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1076,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0012,shock_from_close,restore,folge_restore,ok,True,-0.044,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1676,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0013,window_open,single,primaer,ok,True,-0.0573,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1611,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0014,shock_from_open,onset,folge_induziert,ok,True,-0.0611,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1094,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0015,window_close,single,primaer,ok,True,-0.0602,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1462,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0016,shock_from_open,restore,folge_restore,ok,True,0.0507,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1824,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0017,window_open,single,primaer,ok,True,-0.0738,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1622,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0018,shock_from_open,onset,folge_induziert,ok,True,-0.0761,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1108,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0019,window_close,single,primaer,ok,True,-0.0786,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1232,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0020,shock_from_open,restore,folge_restore,ok,True,0.032,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1792,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0021,window_open,single,primaer,ok,True,-0.0991,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1453,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0022,shock_from_open,onset,folge_induziert,ok,True,-0.1021,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1081,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0023,window_close,single,primaer,ok,True,-0.1052,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1485,True,,,,,
+E-W-B,run04,B,E-W-B_run04_0024,shock_from_open,restore,folge_restore,ok,True,0.1652,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.1798,True,,,,,
+E-W-C,run01,C,E-W-C_run01_0001,window_open,single,primaer,ok,False,,,,,,,,True,-1.2798,True,neu 4980|1754,4980,1754
+E-W-C,run01,C,E-W-C_run01_0002,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-2.9655,False,neu 4980|1754,4980,1754
+E-W-C,run01,C,E-W-C_run01_0003,window_close,single,primaer,ok,False,,,,,,,,True,0.0106,True,neu 1565|539,1565,539
+E-W-C,run01,C,E-W-C_run01_0004,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,0.0018,True,neu 1721|604,1721,604
+E-W-C,run01,C,E-W-C_run01_0005,window_open,single,primaer,ok,False,,,,,,,,True,-0.0041,True,neu 3293|1114,3293,1114
+E-W-C,run01,C,E-W-C_run01_0006,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.8737,False,neu 3293|1114,3293,1114
+E-W-C,run01,C,E-W-C_run01_0007,window_close,single,primaer,ok,False,,,,,,,,True,-0.0098,True,neu 1688|546,1688,546
+E-W-C,run01,C,E-W-C_run01_0008,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.0193,True,neu 1598|568,1598,568
+E-W-C,run01,C,E-W-C_run01_0009,window_open,single,primaer,ok,False,,,,,,,,True,-0.0326,True,neu 3416|1179,3416,1179
+E-W-C,run01,C,E-W-C_run01_0010,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.6926,False,neu 3416|1179,3416,1179
+E-W-C,run01,C,E-W-C_run01_0011,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.0417,True,neu 1721|575,1721,575
+E-W-C,run01,C,E-W-C_run01_0012,window_close,single,primaer,ok,False,,,,,,,,True,-0.0546,True,neu 1690|575,1690,575
+E-W-C,run01,C,E-W-C_run01_0013,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,-0.0553,True,neu 1729|604,1729,604
+E-W-C,run01,C,E-W-C_run01_0014,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,-0.0615,True,neu 1346|496,1346,496
+E-W-C,run01,C,E-W-C_run01_0015,window_open,single,primaer,ok,False,,,,,,,,True,-0.0735,True,neu 3416|1208,3416,1208
+E-W-C,run01,C,E-W-C_run01_0016,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.9976,False,neu 3416|1208,3416,1208
+E-W-C,run01,C,E-W-C_run01_0017,window_close,single,primaer,ok,False,,,,,,,,True,-0.0771,True,neu 1690|575,1690,575
+E-W-C,run01,C,E-W-C_run01_0018,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.0852,True,neu 1842|640,1842,640
+E-W-C,run01,C,E-W-C_run01_0019,window_open,single,primaer,ok,False,,,,,,,,True,-0.091,True,neu 3414|1208,3414,1208
+E-W-C,run01,C,E-W-C_run01_0020,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.8238,False,neu 3414|1208,3414,1208
+E-W-C,run01,C,E-W-C_run01_0021,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.1013,True,neu 1721|604,1721,604
+E-W-C,run01,C,E-W-C_run01_0022,window_close,single,primaer,ok,False,,,,,,,,True,-0.0997,True,neu 1565|539,1565,539
+E-W-C,run01,C,E-W-C_run01_0023,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,-0.1003,True,neu 1356|496,1356,496
+E-W-C,run01,C,E-W-C_run01_0024,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,-0.1086,True,neu 1721|604,1721,604
+E-W-C,run02,C,E-W-C_run02_0001,window_open,single,primaer,ok,False,,,,,,,,True,0.0131,True,neu 3296|1143,3296,1143
+E-W-C,run02,C,E-W-C_run02_0002,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.9191,False,neu 3296|1143,3296,1143
+E-W-C,run02,C,E-W-C_run02_0003,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,0.0089,True,neu 1722|604,1722,604
+E-W-C,run02,C,E-W-C_run02_0004,window_close,single,primaer,ok,False,,,,,,,,True,-0.0069,True,neu 1689|604,1689,604
+E-W-C,run02,C,E-W-C_run02_0005,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,-0.0103,True,neu 1608|568,1608,568
+E-W-C,run02,C,E-W-C_run02_0006,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,-0.017,True,neu 1597|568,1597,568
+E-W-C,run02,C,E-W-C_run02_0007,window_open,single,primaer,ok,False,,,,,,,,True,-0.0266,True,neu 3296|1172,3296,1172
+E-W-C,run02,C,E-W-C_run02_0008,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.7364,False,neu 3296|1172,3296,1172
+E-W-C,run02,C,E-W-C_run02_0009,window_close,single,primaer,ok,False,,,,,,,,True,-0.0344,True,neu 1689|604,1689,604
+E-W-C,run02,C,E-W-C_run02_0010,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.04,True,neu 1347|496,1347,496
+E-W-C,run02,C,E-W-C_run02_0011,window_open,single,primaer,ok,False,,,,,,,,True,-0.0493,True,neu 3046|1042,3046,1042
+E-W-C,run02,C,E-W-C_run02_0012,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.7739,False,neu 3046|1042,3046,1042
+E-W-C,run02,C,E-W-C_run02_0013,window_close,single,primaer,ok,False,,,,,,,,True,-0.05,True,neu 1314|496,1314,496
+E-W-C,run02,C,E-W-C_run02_0014,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.0643,True,neu 1722|546,1722,546
+E-W-C,run02,C,E-W-C_run02_0015,window_open,single,primaer,ok,False,,,,,,,,True,-0.074,True,neu 2671|992,2671,992
+E-W-C,run02,C,E-W-C_run02_0016,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.7313,False,neu 2671|992,2671,992
+E-W-C,run02,C,E-W-C_run02_0017,window_close,single,primaer,ok,False,,,,,,,,True,-0.0812,True,neu 1316|496,1316,496
+E-W-C,run02,C,E-W-C_run02_0018,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.0919,True,neu 1722|546,1722,546
+E-W-C,run02,C,E-W-C_run02_0019,window_open,single,primaer,ok,False,,,,,,,,True,-0.096,True,neu 3048|1042,3048,1042
+E-W-C,run02,C,E-W-C_run02_0020,shock_from_open,onset,folge_induziert,ok,False,,,,,,,,True,-1.6607,False,neu 3048|1042,3048,1042
+E-W-C,run02,C,E-W-C_run02_0021,shock_from_open,restore,folge_restore,ok,False,,,,,,,,True,-0.1066,True,neu 1722|575,1722,575
+E-W-C,run02,C,E-W-C_run02_0022,window_close,single,primaer,ok,False,,,,,,,,True,-0.1047,True,neu 1687|575,1687,575
+E-W-C,run02,C,E-W-C_run02_0023,shock_from_close,onset,folge_induziert,ok,False,,,,,,,,True,-0.1044,True,neu 1358|496,1358,496
+E-W-C,run02,C,E-W-C_run02_0024,shock_from_close,restore,folge_restore,ok,False,,,,,,,,True,-0.1135,True,neu 1843|611,1843,611
+E-W-D,run01,D,E-W-D_run01_0001,window_open,single,primaer,ok,True,0.0035,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1095,True,0.0046,True,neu 2675|994,2675,994
+E-W-D,run01,D,E-W-D_run01_0002,shock_from_open,onset,folge_induziert,ok,True,0.0007,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.15,True,-1.7395,False,neu 2675|994,2675,994
+E-W-D,run01,D,E-W-D_run01_0003,shock_from_open,restore,folge_restore,ok,True,-0.0057,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1491,True,-0.0045,True,neu 1350|497,1350,497
+E-W-D,run01,D,E-W-D_run01_0004,window_close,single,primaer,ok,True,-0.0178,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1529,True,-0.0167,True,neu 1443|533,1443,533
+E-W-D,run01,D,E-W-D_run01_0005,shock_from_close,onset,folge_induziert,ok,True,-0.02,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1075,True,-0.0189,True,neu 1483|533,1483,533
+E-W-D,run01,D,E-W-D_run01_0006,shock_from_close,restore,folge_restore,ok,True,-0.0264,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1624,True,-0.0253,True,neu 1350|497,1350,497
+E-W-D,run01,D,E-W-D_run01_0007,window_open,single,primaer,ok,True,-0.0431,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1564,True,-0.0417,True,neu 2801|1030,2801,1030
+E-W-D,run01,D,E-W-D_run01_0008,shock_from_open,onset,folge_induziert,ok,True,-0.3561,True,neu 1841|1488,1841,1488,4226|1551 > neu 1841|1488,-0.4225,True,-1.5914,False,neu 2801|1030,2801,1030
+E-W-D,run01,D,E-W-D_run01_0009,window_close,single,primaer,ok,True,-0.0443,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1561,True,-0.0433,True,neu 1319|497,1319,497
+E-W-D,run01,D,E-W-D_run01_0010,shock_from_open,restore,folge_restore,ok,True,0.0937,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.18,True,-0.0476,True,neu 1348|497,1348,497
+E-W-D,run01,D,E-W-D_run01_0011,window_open,single,primaer,ok,True,-0.062,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1541,True,-0.0608,True,neu 2675|994,2675,994
+E-W-D,run01,D,E-W-D_run01_0012,shock_from_open,onset,folge_induziert,ok,True,-0.0643,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1072,True,-2.0172,False,neu 2675|994,2675,994
+E-W-D,run01,D,E-W-D_run01_0013,window_close,single,primaer,ok,True,-0.0653,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.158,True,-0.0642,True,neu 1569|569,1569,569
+E-W-D,run01,D,E-W-D_run01_0014,shock_from_open,restore,folge_restore,ok,True,0.0745,True,neu 1835|1488,1835,1488,4226|1551 > neu 1835|1488,-0.182,True,-0.0692,True,neu 1348|468,1348,468
+E-W-D,run01,D,E-W-D_run01_0015,window_open,single,primaer,ok,True,-0.0869,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1705,True,-0.0858,True,neu 1440|533,1440,533
+E-W-D,run01,D,E-W-D_run01_0016,window_close,single,primaer,ok,True,-0.0926,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1415,True,-0.0915,True,neu 1319|497,1319,497
+E-W-D,run01,D,E-W-D_run01_0019,window_open,single,primaer,ok,True,-0.1013,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1566,True,-0.1004,True,neu 2675|965,2675,965
+E-W-D,run01,D,E-W-D_run01_0020,shock_from_open,onset,folge_induziert,ok,True,-0.1105,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1078,True,-1.8077,False,neu 2675|965,2675,965
+E-W-D,run01,D,E-W-D_run01_0021,shock_from_open,restore,folge_restore,ok,True,-0.1172,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1569,True,-0.1162,True,neu 1350|497,1350,497
+E-W-D,run01,D,E-W-D_run01_0022,window_close,single,primaer,ok,True,-0.1154,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1596,True,-0.1144,True,neu 1319|497,1319,497
+E-W-D,run01,D,E-W-D_run01_0023,shock_from_close,onset,folge_induziert,ok,True,-0.1175,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1072,True,-0.1165,True,neu 1359|497,1359,497
+E-W-D,run01,D,E-W-D_run01_0024,shock_from_close,restore,folge_restore,ok,True,-0.1243,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1522,True,-0.1233,True,neu 1350|497,1350,497
+E-W-D,run02,D,E-W-D_run02_0001,window_open,single,primaer,ok,True,0.144,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1423,True,0.146,True,neu 2927|1064,2927,1064
+E-W-D,run02,D,E-W-D_run02_0002,shock_from_open,onset,folge_induziert,ok,True,0.0344,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1099,True,-1.9176,False,neu 2927|1064,2927,1064
+E-W-D,run02,D,E-W-D_run02_0003,window_close,single,primaer,ok,True,0.0276,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1748,True,0.0286,True,neu 1445|532,1445,532
+E-W-D,run02,D,E-W-D_run02_0004,shock_from_open,restore,folge_restore,ok,True,0.3162,True,neu 1835|1487,1835,1487,4226|1551 > neu 1835|1487,-0.1916,True,0.0243,True,neu 1349|496,1349,496
+E-W-D,run02,D,E-W-D_run02_0005,window_open,single,primaer,ok,True,0.0069,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1583,True,0.0103,True,neu 1693|604,1693,604
+E-W-D,run02,D,E-W-D_run02_0006,window_close,single,primaer,ok,True,-0.0004,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1593,True,0.0011,True,neu 1319|496,1319,496
+E-W-D,run02,D,E-W-D_run02_0007,shock_from_close,onset,folge_induziert,ok,True,0.0105,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1082,True,0.0118,True,neu 1360|496,1360,496
+E-W-D,run02,D,E-W-D_run02_0008,shock_from_close,restore,folge_restore,ok,True,-0.0107,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1655,True,-0.0051,True,neu 1349|496,1349,496
+E-W-D,run02,D,E-W-D_run02_0009,window_open,single,primaer,ok,True,-0.0227,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1625,True,-0.019,True,neu 2675|992,2675,992
+E-W-D,run02,D,E-W-D_run02_0010,shock_from_open,onset,folge_induziert,ok,True,-0.0199,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1078,True,-1.697,False,neu 2675|992,2675,992
+E-W-D,run02,D,E-W-D_run02_0011,shock_from_open,restore,folge_restore,ok,True,-0.0333,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1603,True,-0.0293,True,neu 1725|604,1725,604
+E-W-D,run02,D,E-W-D_run02_0012,window_close,single,primaer,ok,True,-0.0319,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1474,True,-0.0327,True,neu 1317|496,1317,496
+E-W-D,run02,D,E-W-D_run02_0013,shock_from_close,onset,folge_induziert,ok,True,-0.0352,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1073,True,-0.0277,True,neu 1360|496,1360,496
+E-W-D,run02,D,E-W-D_run02_0014,shock_from_close,restore,folge_restore,ok,True,-0.0503,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1522,True,-0.0458,True,neu 1349|496,1349,496
+E-W-D,run02,D,E-W-D_run02_0015,window_open,single,primaer,ok,True,-0.068,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1382,True,-0.0667,True,neu 2929|1064,2929,1064
+E-W-D,run02,D,E-W-D_run02_0016,shock_from_open,onset,folge_induziert,ok,True,-0.071,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1096,True,-1.7975,False,neu 2929|1064,2929,1064
+E-W-D,run02,D,E-W-D_run02_0017,window_close,single,primaer,ok,True,-0.0609,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1503,True,-0.0594,True,neu 1319|496,1319,496
+E-W-D,run02,D,E-W-D_run02_0018,shock_from_open,restore,folge_restore,ok,True,0.1778,True,neu 1835|1487,1835,1487,4226|1551 > neu 1835|1487,-0.1854,True,-0.0682,True,neu 1349|496,1349,496
+E-W-D,run02,D,E-W-D_run02_0019,window_open,single,primaer,ok,True,-0.0832,True,neu 1004|31,1004,31,4226|1551 > 781|1457 > neu 1004|31,-0.1123,True,-0.0805,True,neu 1317|496,1317,496
+E-W-D,run02,D,E-W-D_run02_0020,shock_from_open,onset,folge_induziert,ok,True,-0.0885,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1112,True,-0.0854,True,neu 1360|496,1360,496
+E-W-D,run02,D,E-W-D_run02_0021,shock_from_open,restore,folge_restore,ok,True,-0.0926,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1544,True,-0.0915,True,neu 1601|568,1601,568
+E-W-D,run02,D,E-W-D_run02_0022,window_close,single,primaer,ok,True,-0.0857,True,neu 1006|31,1006,31,4226|1551 > 781|1457 > neu 1006|31,-0.1527,True,-0.0837,True,neu 1317|496,1317,496
+E-W-D,run02,D,E-W-D_run02_0023,shock_from_close,onset,folge_induziert,ok,True,-0.0925,True,neu 1060|31,1060,31,4226|1551 > 781|1457 > neu 1060|31,-0.1071,True,-0.0915,True,neu 1360|496,1360,496
+E-W-D,run02,D,E-W-D_run02_0024,shock_from_close,restore,folge_restore,ok,True,-0.1018,True,neu 1054|31,1054,31,4226|1551 > 781|1457 > neu 1054|31,-0.1418,True,-0.0981,True,neu 1349|496,1349,496

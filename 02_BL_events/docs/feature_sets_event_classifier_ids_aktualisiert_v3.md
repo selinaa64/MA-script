@@ -8,6 +8,19 @@ Nachträge:
 - 29.09.2026: 8444-Seitenkanal korrigiert (Abschnitt 2.1, Phase 2, D5, D7,
   Phase 4, Phase 6, 5.1). Die Antwort auf ein Ereignis ist exakt je Meldung
   bestimmt; OPEN ist nicht 11–12 kB. A3 wird Regeltabelle statt Modell.
+- 02.10.2026: Phase 1 (Baseline-Analyse) abgeschlossen und eingetragen
+  (Abschnitte 1.1, 2.1, 3, Phase 1, Phase 2, D1–D6, Phase 6, Phase 7, 5.1, 6).
+  Überholt und korrigiert: Vor- und Nachlauf der App-Sitzung, „Fast-Poll-Folgen
+  ohne Ereignis“ als eigene Erscheinung, RST-Raten auf 8444, Dauer des Fast
+  Poll. Neu: Schritt U1, drei Sonderintervall-Arten ohne Referenz,
+  gemeinsames Modul `analyse_kern.py`. Einzelheiten und alle Zahlen:
+  `docs/baseline_analyse_uebersicht.md`.
+- 02.10.2026 (2): Phase 2 (Ereignisanalyse) umgesetzt und eingetragen
+  (Abschnitt 3, Phase 2, D6). **D6 festgelegt:** Kopplung der Kanäle mit
+  ±0,5 s symmetrisch um den Zigbee-Anker (vorher Vorschlag ±1–2 s). Baseline-K1
+  rechnet seitdem symmetrisch; die K1-Zahlen in diesem Dokument sind
+  nachgezogen. Einzelheiten und alle Zahlen:
+  `docs/ereignis_analyse_uebersicht.md`.
 
 Kennzeichnung im Dokument:
 
@@ -27,9 +40,9 @@ gilt der Pipeline-Stand. Archivergebnisse sind nur historische Hinweise.
 - Stufen 0–3 (Extraktion, Aufbereitung, Ground Truth, Sperrintervalle) sind
   aktuell und geprüft. `python run_pipeline.py --pruefen` läuft durch.
   - alle Prepare-Helper grün
-  - `python tests/test_invarianten.py`: 9 bestanden, 6 übersprungen; die
-    übersprungenen betreffen die noch nicht neu gebauten Fenster und
-    Feature-Sets
+  - `python tests/test_invarianten.py`: 10 bestanden, 6 übersprungen (Stand
+    29.09.); die übersprungenen betreffen die noch nicht neu gebauten Fenster
+    und Feature-Sets
 - Stufe 1 ist schlüssellos (Wireshark-Profil `angreifer`). Einziger
   Unterschied zur früheren Extraktion: `zbee_nwk_cmd_id` ist leer. Die Spalte
   ist als Merkmal verboten.
@@ -44,6 +57,9 @@ gilt der Pipeline-Stand. Archivergebnisse sind nur historische Hinweise.
   der Sensorknoten (`sniffer_loss`). Kein Run ist mehr ganz gesperrt.
 - **Baselines nachweislich ereignisfrei:** 0 entschlüsselte Meldungen in allen
   13 Baselines.
+- **Baseline-Analyse (Phase 1) abgeschlossen:** alle Schritte umgesetzt,
+  Ausgaben unter `pipeline_output/analysis_new/baseline/`. Zurückgestellt sind
+  S4 und F1. Die Sonderintervalle sind noch nicht in die Pipeline übernommen.
 
 ### 1.2 Archiv ist nicht mehr gültig [belegt]
 
@@ -84,7 +100,10 @@ Begründung der Trennung A2/A3 [belegt]:
 - In A und C ist es rund 1 %, und das ist DNS zum Gateway.
 - Ein Router sieht LAN-internen Unicast normalerweise nicht; im Testbed war
   der Pi Gateway, Capture-Host und Client zugleich.
-- Folge: Unter A2 gilt für eth0 praktisch B ≈ A und D ≈ C.
+- Folge: Unter A2 gilt für eth0 praktisch B ≈ A und D ≈ C. Im
+  Konfigurationstest (F2) bestätigt: Unter A2 trennt keine von 15 Kenngrößen
+  die Runs mit lokalem Client von denen ohne; 6 von 14 trennen A/B von C/D.
+  Der Funkverkehr trennt auf keiner der beiden Achsen (0 von 9).
 
 Hauptsicht für eth0 ist A2. A3 ist eine Variante für B/D, die ausdrücklich
 als stärkere Position gekennzeichnet wird.
@@ -95,7 +114,8 @@ also das Messinstrument. Das Szenario gilt nur für Installationen mit einer
 lokalen Integration, die dieselbe Schnittstelle abfragt, und wird so
 gekennzeichnet. Auch das Verbindungsverhalten auf diesem Pfad (neue
 TLS-Verbindung je Abfrage, RST durch den Client) ist Verhalten des Clients,
-nicht der Zentrale.
+nicht der Zentrale. In E3 bestätigt: Auf 8444 öffnet immer der Client, der
+Abbau beginnt mit seinem FIN, und alle RST stammen von ihm.
 
 ### 2.2 Verbotene Merkmale
 
@@ -186,8 +206,8 @@ konfigurationsbedingt.
 ## 3. Arbeitsplan im Überblick
 
 ```text
-Phase 1  Baseline-Analyse            NEW_analysis_captures/analyze_baseline.py
-Phase 2  Ereignisanalyse             analyze_events.py (gleiche Funktionen)
+Phase 1  Baseline-Analyse            analyze_baseline.py + analyse_kern.py   erledigt
+Phase 2  Ereignisanalyse             analyze_events.py + analyse_kern.py     erledigt
 Phase 3  Entscheidungen vor Stufe 5  Fenster, Negativklasse, Sichten, Featureliste
 Phase 4  Stufe 5 neu bauen           features/, models/ (neu)
 Phase 5  Evaluation Problem A        je Config, pooled, LOCO, Datum, Regelbaseline
@@ -197,75 +217,143 @@ Phase 7  IDS (später)                Normalinvarianten → eigene Angriffsdaten
 
 Grundregel für Phase 1 und 2: dieselben Funktionen und Definitionen für
 Baseline und Ereignisse. Jede Kennzahl hat einen benannten Abnehmer (Thesis,
-Merkmal oder IDS).
+Merkmal oder IDS). Umgesetzt [belegt]: Die Schritte, das Einordnen, die
+Hilfsfunktionen und alle Suchparameter stehen in
+`NEW_analysis_captures/analyse_kern.py`; `analyze_baseline.py` enthält nur,
+was die Baseline betrifft (Laden, S2, S3, F2, Durchlauf).
 
 ---
 
 ## 4. Die Phasen im Einzelnen
 
-### Phase 1 – Baseline-Analyse [geplant]
+### Phase 1 – Baseline-Analyse [belegt]
 
-Skript: `NEW_analysis_captures/analyze_baseline.py`; Einlesen und Inventar
-sind fertig.
+Skripte: `NEW_analysis_captures/analyze_baseline.py` und `analyse_kern.py`.
+Alle Zahlen dieses Abschnitts stammen aus `pipeline_output/analysis_new/baseline/`.
+Ausführliche Fassung mit Problemen und Folgerungen:
+`docs/baseline_analyse_uebersicht.md`.
 
 | Schritt | Inhalt | Ergebnis | entscheidet über |
 |---|---|---|---|
-| S2 | Ereignisfreiheit | **erledigt** über die Zigbee-GT (0 Meldungen); nur übernehmen | Gültigkeit der Referenz |
-| S3 | Sonderintervalle markieren und **in die Pipeline** übernehmen (Sperre oder Sampling-Regel) | `baseline_sonderintervalle.csv` | Negativklasse |
-| S4 | August gegen September (B-A gegen B-LONG-A) | Stabilitätstabelle | Deutung von Datum/Firmware |
-| T | Taktkatalog: Periode, Streuung, Anteil der Fenster, in die der Takt fällt | `baseline_takte.csv` | Hard Negatives, IDS-Regeln |
-| Z1–Z4 | Zigbee: Frame-Arten, Größen, Poll-Takte und Pausen je Knoten, Counter und Sequenznummern | CSV je Knoten/Run | Merkmale, IDS-Normalbasis |
-| E1–E3 | eth0: Dienste, Blockstruktur (Bytes **und** Pakete), Verbindungsverhalten (SYN, RST je Pfad, TLS, TCP-Wiederholungen) | CSV je Config/Run | A2/A3-Merkmale |
-| K1 | Zufallskoinzidenz Zigbee ↔ eth0 (Kontrollfenster mit zufälliger Phase) | Rate je Toleranz | Cross-Layer-Merkmale |
-| KR | Kandidatenrate je Generator (Zigbee 52 B, 8444, 443) | Kandidaten/h, Fehlkandidaten/h | Problem B |
+| S2 | Ereignisfreiheit, übernommen aus der Referenz | Prüfung mit Abbruch | Gültigkeit der Referenz |
+| U1 | Überblick: Einordnen (Rolle, Rahmenart, Dienst, Sicht), Inventar je Kanal, Zeitverlauf, Auffälligkeiten. Ersetzt Z1, E1 und das frühere Einordnen | `zigbee_inventar.csv`, `eth_inventar.csv`, `zeitverlauf/`, `auffaelligkeiten.csv` | Grenzen der Sonderintervalle |
+| S3 | Sonderintervalle markieren | `baseline_sonderintervalle.csv` | Negativklasse |
+| Z2–Z4 | Zigbee: Poll-Takte und Pollfolgen je Knoten; Längen und Austausch-Signaturen; Zähler und Wiederholungen | sechs CSVs | Merkmale, IDS-Normalbasis |
+| E2, E3 | eth0: Blöcke und Blockklassen; Verbindungsverhalten | drei CSVs | A2/A3-Merkmale |
+| T | Taktkatalog: Periode, Streuung, Anteil der Fenster je Fensterlänge | `baseline_takte.csv` | Hard Negatives, IDS-Regeln, D1 |
+| KR | Kandidatenrate je Generator | `baseline_kandidaten.csv`, `…_zeitpunkte.csv` | Problem B, Negativklasse |
+| K1 | Zufallskoinzidenz Zigbee ↔ eth0, exakt gerechnet | `baseline_koinzidenz.csv` | Cross-Layer-Merkmale |
+| F2 | Konfigurationstest | `baseline_konfiguration.csv` | Merkmalsauswahl, Leckage |
+| S4, F1 | August gegen September; Fensterprofil | zurückgestellt | – |
 
-**Sonderintervalle, die markiert werden müssen [belegt]:**
-- **B-SESSION ist ein eigener Zustand „App-Sitzung“, kein Ersatz für C:**
-  - 443 während der offenen App: rund 41 kB/min (C: 15,5, B: 6,3)
-  - 0–2 min nach dem Schließen: 11 kB/min
-  - run02 schon vor dem Öffnen: 15 kB/min
+**Sonderintervalle [belegt]** (29 in den 13 Baselines):
 
-  Aus B-IDLE ausschließen: App-Phase, 2 min Nachlauf, Vorlauf von run02. Als
-  App-Hard-Negatives getrennt führen.
-- B-LONG: Update-Download (+7,76 h, 13,6 MB in 3 min).
-- B-LONG: Client-Fehlerschleife in den letzten rund 108 s. Das ist ein
-  Artefakt und wird ausgeschlossen.
+| Art | Grenze aus | Fundstellen |
+|---|---|---|
+| `app_sitzung` | Kontextmarker `app_open` bis `app_close` | B-SESSION, je 185 s |
+| `update_download` | SoftwareUpdate-Meldungen; Beginn am ersten Paket der Update-Verbindung (0,9 s vor der ersten Meldung) | B-LONG ab 27 953 s (+7,76 h), 93 s, 13,4 MB |
+| `client_fehlerschleife` | Fehlerantworten im Long-Poll-Mitschnitt | B-LONG, letzte 92,5 s |
+| `systemmeldung` | API-Meldung ohne Sensorbezug | 5 in B-LONG, 1 in B-SESSION run01 |
+| `sniffer_loss` | Counter-Lücke, eingegrenzt über die MAC-Sequenznummer | 5, alle am Bewegungsmelder |
+| `cloud_neuaufbau` | nur am Verkehr: Abbau und Aufbau einer 443-Verbindung in einem Vorgang | B-B run02, zweimal B-LONG, B-LONG-A |
+| `verbindung_ausser_takt` | nur am Verkehr | 6 |
+| `verbindungsversuch` | nur am Verkehr: 11 SYN ohne Antwort über 69 s | je 2 in B-LONG und B-LONG-A |
+
+- **B-SESSION ist ein eigener Zustand „App-Sitzung“, kein Ersatz für C.** 443
+  während der offenen App: rund 41 kB/min. Der App-Verkehr läuft über eine
+  bestehende Verbindung (die mit dem 90-s-Takt), nicht über eine neue.
+- **Überholt:** „0–2 min nach dem Schließen 11 kB/min“ und „run02 vor dem
+  Öffnen 15 kB/min“. Diese Werte waren der normale Aufbau der Takt-Verbindung
+  (rund 13 kB alle 300 s), der zufällig in das Messfenster fiel. Der echte
+  Nachlauf beträgt rund 30 s. Aus B-IDLE auszuschließen ist die App-Phase
+  selbst.
+- **Überholt:** Die Fehlerschleife dauert 92,5 s im Gültigkeitsfenster, nicht
+  rund 108 s (das war der Abstand zum Aufnahmeende).
+- **Abweichung von der Pipeline:** Die Analyse grenzt Counter-Lücken ein (in
+  B-B run01 10,9 s); `build_busy_intervals.py` sperrt weiter die ganze Spanne
+  plus Rand (689 s). Die Abweichung geht in die sichere Richtung und ist in der
+  Thesis zu nennen.
+- Sonderintervalle gelten in der Analyse für beide Kanäle zugleich.
 
 **Hard-Negative-Katalog Zigbee [belegt]** (Baselines, Sensorknoten). Die
 Bedeutung stammt aus der Entschlüsselung und dient nur der Beschreibung, nie
-als Merkmal:
+als Merkmal. Signatur = Folge der Datenframes zwischen Knoten (K) und
+Koordinator (C):
 
-| Länge | Bedeutung | Anzahl |
-|---|---|---:|
-| 52 B | Supervisionsbericht ohne Zustandswechsel (2-h-Takt) | 18 |
-| 51 B | Zonenstatus-Attributbericht des Bewegungsmelders (begleitet den Check-in 46/48 B) | 260 |
-| 50 B / 53 B | Batteriebericht | 23 / 6 |
-| 55 B / 57 B | OTA-Abfrage | 2 / 5 |
-| – | Fast-Poll-artige Folgen ohne Ereignis | ~17 pro Stunde (neu messen) |
+| Vorgang | Knoten | Signatur | Periode | Anzahl |
+|---|---|---|---:|---:|
+| Check-in | Bewegung | `K>C:51 C>K:43 C>K:48 K>C:43` | 540,8 s | 253 |
+| Check-in | Bewegung | `K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43` | 540,8 s | 248 |
+| Check-in | Kontakt | `K>C:46 C>K:43 C>K:49 K>C:43` | 1620,3 s | 82 |
+| Supervisionsbericht ohne Zustandswechsel | Kontakt | `K>C:52 C>K:43` | 7201,3 s | 18 |
+| Batteriebericht | Kontakt | `K>C:50 C>K:43` | 7201,4 s | 19 |
+| OTA-Abfrage | Kontakt | `K>C:57 C>K:43 C>K:47 K>C:43` | 28 807 s | 4 |
+| 53 B | beide | `K>C:53 C>K:43` | rund 65 600 s | je 3 |
 
-**Hard-Negative-Katalog eth0:** Cloud- und Keepalive-Takte (u. a. 300-s-Transfer
-von rund 13 kB auf 443), App-Sitzung, DNS/NTP, TLS-Reconnects,
-TCP-Wiederholungen, leere Long-Poll-Antworten, Update, Client-Fehlerschleife.
-Alle Perioden werden neu im Skript gemessen, keine Werte aus alten Notizen.
+- 52 B kommt in der Baseline nur vom Kontaktknoten und nur als Bericht vor;
+  51 B nie allein; das Paar 52 → 51 B in keiner Baseline.
+- **Überholt:** „Fast-Poll-artige Folgen ohne Ereignis“ sind keine eigene
+  Erscheinung. 657 von 658 schnellen Pollfolgen folgen auf einen Datenframe
+  desselben Knotens, also auf einen der Vorgänge oben. Raten: 13,4 je Stunde
+  (Bewegung), 3,4 je Stunde (Kontakt).
+- Der Supervisionsbericht ist der härteste Hard Negative: Ereignislänge plus
+  Pollfolge. Er löst keinen Folgeverkehr auf eth0 aus (0 von 18).
 
-**Fertig, wenn:** alle Tabellen reproduzierbar erzeugt sind, S3 in der Pipeline
-wirkt und die Kennzahlen für Kapitel 6 als Makros vorliegen.
+**Hard-Negative-Katalog eth0 [belegt]:**
 
-### Phase 2 – Ereignisanalyse [geplant]
+| Vorgang | Dienst | Periode | Größe |
+|---|---|---:|---|
+| Lebenszeichen der Dauerverbindung | 443 | 10,00 s | 35 B / 31 B Nutzlast |
+| leere Bestätigungen je Dauerverbindung | 443 | 20,48 s | ohne Nutzlast |
+| Aufbau der Takt-Verbindung, mit DNS davor | 443 | 300,3 s | 12–15 kB, mehrere Größenformen |
+| Long-Poll-Zyklus, leere Antwort | 8444 | 31,31 s | drei Blöcke, bytegenau |
+| DNS | 53 | 300,3 s | 4 Pakete |
+| selten | 443 | – | Cloud-Neuaufbau, Verbindungsversuch, Update, App-Sitzung |
 
-Gleiche Funktionen wie Phase 1, angewendet auf den Entwicklungssatz.
+Der Aufbau der Takt-Verbindung wird am DNS-Namen vor dem SYN erkannt, nicht an
+Dauer oder Größe.
+
+**Stand gegenüber „Fertig, wenn“:** Alle Tabellen werden reproduzierbar
+erzeugt. Offen sind die Übernahme von S3 in die Pipeline und die Makros für
+Kapitel 6.
+
+### Phase 2 – Ereignisanalyse [belegt]
+
+Gleiche Funktionen wie Phase 1 (aus `analyse_kern.py`), angewendet auf den
+Entwicklungssatz (30 Runs). Umgesetzt in `analyze_events.py` mit den Schritten
+U1, S, A, Z2–Z4, E2, E3, KR, P, N, F, V; Ausgaben unter
+`pipeline_output/analysis_new/events/`. Blockpause, Klassenvertreter,
+Bezugsliste und Leerlaufzyklus stammen eingefroren aus der Baseline
+(`baseline_bezug.json`). Anker ist der Zigbee-Ereignisframe; die Referenz
+liefert nur Metadaten. Alle Zahlen: `docs/ereignis_analyse_uebersicht.md`.
+
+**Fragen, die die Baseline hinterlassen hatte, und die Antworten [belegt]:**
+- Hat ein Kontaktereignis eine andere Austausch-Signatur als der
+  Supervisionsbericht `K>C:52 C>K:43`? **Nein.** Öffnen, Schließen,
+  Erschütterung und Rückstellung haben genau diese Signatur (334 von 335
+  Ankern). Zigbee allein trennt ein Kontaktereignis nicht über die Signatur
+  vom 2-h-Bericht und OPEN nicht von CLOSE.
+- Unterscheidet sich die Pollfolge nach einem Ereignis von der nach einem
+  Check-in? **Beim Bewegungsmelder ja** (18 Polls in 6,9 s gegen 8 in rund
+  3 s), **beim Kontaktknoten kaum** (11 Polls in 5,5 s gegen 13 in rund 7 s).
+- Ist die Länge des Ereignisframes immer 52 B? **Ja,** 388 von 388, gemessen
+  in Schritt P.
+- Was sind die Beacons eines unbekannten Senders? **Offen.** Dazu drei Frames
+  ohne Sequenznummer in E-W-C/run01.
+- Trägt das Pending-Bit? **Am Anker nicht** (immer nicht gesetzt). Im
+  Nachlauf trägt beim Kontaktknoten ein ACK je Ereignis das Bit.
 
 | Schritt | Inhalt | Stand |
 |---|---|---|
 | E-a | Versatz Label → Meldung je Klasse, Run und Config | [belegt, Tabelle unten] |
-| E-b | Primärsignatur (kurz, am Funkanker) getrennt von der Episode (lang) | [geplant] |
-| E-c | Motion: Paar 52 → 51 B, Abstand, Sequenz inkl. Data Requests, Rückstellung nach 3,8 s | [geplant] |
-| E-d | OPEN/CLOSE: primärer Kontaktframe, induzierte Erschütterung, nächster Zustandswechsel getrennt | [geplant] |
-| E-e | Erschütterung: Auslösung, Signatur, Rückstellung; Vergleich mit 52-B-Supervisionsberichten | [geplant] |
-| E-f | eth0 je Config und Sicht (A2/A3): Fenstermerkmale, Teilfensterprofil, 443 gegen Hard Negatives; 8444 als Längen-Seitenkanal (Tabelle unten) als Funktion übernehmen | 8444: [belegt, Ad-hoc-Prüfung]; Rest [geplant] |
-| E-g | Cross-Layer: Follow-up vorhanden innerhalb einer Toleranz; Vergleich mit der Zufallsrate aus K1 | [geplant] |
-| E-h | Problem-B-Vorbereitung: Candidate Recall, Latenz, Mehrfachkandidaten je Generator | [geplant] |
-| E-i | Merkmalseffekte je Run, Config und Datum; ist der Klasseneffekt größer als der Config-/Datumseffekt? | [geplant] |
+| E-b | Primärsignatur (kurz, am Funkanker) getrennt von der Episode (lang) | [belegt] Schritte P und N; getrennte Bereiche `p_bis_ns` und `episode_bis_ns` |
+| E-c | Motion: Paar 52 → 51 B, Abstand, Sequenz inkl. Data Requests, zweiter Austausch nach 3,8 s | [belegt] Signatur in 47 von 49 Fällen gleich, nie in der Baseline; zweiter 52-B-Austausch nach 3,77–3,89 s in 49 von 49 Fällen, ohne Referenzmeldung und ohne Long-Poll-Block |
+| E-d | OPEN/CLOSE: primärer Kontaktframe, induzierte Erschütterung, nächster Zustandswechsel getrennt | [belegt] induzierte Erschütterung nach OPEN 45/49 bei 1,72 s (1,47–2,12), nach CLOSE 23/49 bei 2,35 s (2,20–2,50), gemessen zwischen den Funkframes |
+| E-e | Erschütterung: Auslösung, Signatur, Rückstellung; Vergleich mit 52-B-Supervisionsberichten | [belegt] gleiche Signatur wie der Supervisionsbericht; Rückstellung 30,0 s nach der **letzten** Erschütterung: schließt das Fenster währenddessen, kommt keine neue Beginn-Meldung und die Rückstellung 32,2–32,5 s nach dem Schließen (26 Fälle, bis 59,8 s nach Beginn) |
+| E-f | eth0 je Config und Sicht (A2/A3): Folgeverkehr am Anker, 443 gegen Hard Negatives; 8444 als Längen-Seitenkanal | [belegt] Schritt F. A3: 228/228 Anker mit Kandidat, Nutzlast des abweichenden Blocks 1004/1006/1037/1054/1060 B je Meldung (in 26 Fällen +781 B); stimmt mit der Record-Tabelle unten überein. A2: nur mit App (C, D), Blockgröße streut, 509 Kandidaten ohne Anker. Fenstermerkmale und Teilfensterprofil: nicht gerechnet, gehört zu Phase 4 |
+| E-g | Cross-Layer: Kandidat der anderen Sicht innerhalb der Toleranz; Vergleich mit K1 | [belegt] Toleranz ±0,5 s symmetrisch (D6). Ereignis: A3 99,1 %, A2 (C, D) 85,0 % der Anker. Baseline-K1 bei ±0,5 s: irgendein A2-Block zufällig 21–32 %, A2-Kandidat 0 % in A/B und rund 5 % in C/D, irgendein 8444-Block 7 %, A3-Kandidat 0 %; 2-h-Berichte mit A3-Kandidat 0 von 12 |
+| E-h | Problem-B-Vorbereitung: Candidate Recall, Latenz, Mehrfachkandidaten je Generator; Gegenstück zu den Fehlkandidaten aus KR | [belegt] A1: Recall 388/388, 58 Kandidaten ohne Referenz (51 zweiter Bewegungsaustausch, 6 Wiederholungen, 1 Rückstellung ohne Referenz). A3: 2 Kandidaten ohne Anker. Versatz A3 minus Funkanker: Median −0,033 s |
+| E-i | Merkmalseffekte je Run, Config und Datum; ist der Klasseneffekt größer als der Config-/Datumseffekt? | [teilweise] Schritt V stellt Baseline und Ereignis je Config nebeneinander; die Werte sind in A–D praktisch gleich. Datum zurückgestellt |
 
 **Versatz Meldung minus Label [belegt]** (Entwicklungssatz):
 
@@ -341,12 +429,12 @@ können.
 
 | Nr. | Entscheidung | aktueller Vorschlag | Begründung |
 |---|---|---|---|
-| D1 | Anker und Länge des Primärfensters | am **Funk-/Referenzzeitpunkt** verankert, bis ca. **4,5 s** danach; als Oracle-Segmentierung deklariert | Label-Versatz bis +8,64 s; kürzester Abstand zweier unabhängiger Ereignisse 5,60 s (nach Meldungen; nach Labels 6,2 s); induzierte Erschütterung 1,25–3,25 s und Motion-Rückstellung 3,8 s liegen innerhalb |
-| D2 | Episodenfenster | länger, getrennt ausgewertet; darf den nächsten Zustandswechsel enthalten, dann aber nur in Episodenmerkmalen | Restore bis ~33,5 s, Fast Poll 5,5–7 s |
+| D1 | Anker und Länge des Primärfensters | am **Funk-/Referenzzeitpunkt** verankert, bis ca. **4,5 s** danach; als Oracle-Segmentierung deklariert | Label-Versatz bis +8,64 s; kürzester Abstand zweier unabhängiger Ereignisse 5,60 s (nach Meldungen; nach Labels 6,2 s); induzierte Erschütterung 1,25–3,25 s und Motion-Rückstellung 3,8 s liegen innerhalb. Aus dem Taktkatalog: Ein Fenster von 5 s enthält keinen Hintergrundmechanismus sicher (Poll Kontaktknoten 67 %, 443-Lebenszeichen 50 %, 8444-Zyklus 16 %); Zählmerkmale schwanken dann mit der Phasenlage |
+| D2 | Episodenfenster | länger, getrennt ausgewertet; darf den nächsten Zustandswechsel enthalten, dann aber nur in Episodenmerkmalen | Restore bis ~33,5 s; Pollfolge nach einem Datenframe: rund 7 s beim Kontaktknoten, rund 3 s beim Bewegungsmelder (Baseline). Ab 40 s liegt der Aufbau der Takt-Verbindung (12–15 kB) in 14 % der Fenster |
 | D3 | Anker in eth0-only unter A/C | Oracle-Anker aus der Referenz, ausdrücklich als Informationsvorsprung gegenüber A2 gekennzeichnet; realistische Zahl nur aus Problem B | auf 443 gibt es in A/C keinen eigenen Ereignisanker |
-| D4 | Negativklasse (IDLE) | gleiche Länge und **gleiche Verankerung** wie die Ereignisfenster, zusätzlich frame-verankerte Hard Negatives (52/51/50/53/57 B); Deckelung je Run; B-SESSION-Regel (Phase 1); je Config und Run bilanziert | verhindert das Anker-Artefakt: Ereignisfenster beginnen immer an einem 52-B-Frame, zufällige IDLE-Fenster fast nie |
-| D5 | eth0-Merkmale je Sicht | A2: nur Verkehr, der das Gateway passiert; RST immer **je Pfad** berechnen. A3: keine zusätzlichen Modellmerkmale, sondern die Längentabelle der 8444-Antwort (Phase 2) | RST/h: B 347, D 358 (8444, vom Client); A 0,6, C 1,0 (443, Gegenstelle). RST und Verbindungsaufbau auf 8444 sind Verhalten des eigenen Referenz-Clients; die Recordlänge bestimmt die Meldung bereits vollständig |
-| D6 | Cross-Layer-Merkmale | nur Koinzidenz mit Toleranz (z. B. Follow-up in ±1–2 s), keine Latenzwerte als Merkmal | Drift je Run nicht korrigierbar; realer Fusions-Angreifer hat zwei unabhängige Uhren |
+| D4 | Negativklasse (IDLE) | gleiche Länge und **gleiche Verankerung** wie die Ereignisfenster, zusätzlich frame-verankerte Hard Negatives (52/51/50/53/57 B); Deckelung je Run; Sonderintervalle aus Phase 1 ausschließen und als eigene Hard Negatives führen; je Config und Run bilanziert | verhindert das Anker-Artefakt: Ereignisfenster beginnen immer an einem 52-B-Frame, zufällige IDLE-Fenster fast nie. Gemessen: Der 52-B-Bericht liegt selbst bei 60 s nur in 1 % der Zufallsfenster. Die Zeitpunkte liegen bereit (`baseline_kandidaten_zeitpunkte.csv`, `baseline_zigbee_austausch.csv`) |
+| D5 | eth0-Merkmale je Sicht | A2: nur Verkehr, der das Gateway passiert; RST immer **je Pfad** berechnen. A3: keine zusätzlichen Modellmerkmale, sondern die Längentabelle der 8444-Antwort (Phase 2) | RST auf 8444 stammen ausnahmslos vom Client: 253–286 je Stunde in den kurzen Runs, 341 in B-LONG (2 bis 3 je Verbindung, abhängig vom Zeitverhalten). Auf 443 sind RST selten (0 bis 4 je Stunde). RST und Verbindungsaufbau auf 8444 sind Verhalten des eigenen Referenz-Clients; die Recordlänge bestimmt die Meldung bereits vollständig. Für A2 zusätzlich: absolute Bytes und TLS-Datenrecords verraten die Konfiguration (Faktor 2,5 bzw. 3,1 zwischen A/B und C/D); TCP-Wiederholungen hängen an der Laufzeit zur Cloud am Aufnahmetag und sind als Merkmal ungeeignet |
+| D6 | Cross-Layer-Merkmale | **festgelegt (02.10.2026):** Koinzidenz mit Toleranz **±0,5 s, symmetrisch um den Zigbee-Anker** (`KOPPLUNG_TOLERANZ_S` im Kern); gezählt werden nur Kandidaten der anderen Sicht, nicht irgendein Block; keine Latenzwerte als Merkmal | Gemessen (Schritt F): Versatz A3-Block minus Funkanker −0,36 bis +0,98 s, rund 80 % negativ (zwei Uhren). ±0,5 s: 99,1 % der Anker, ±1 s: 99,6 %, ±2 s: 100 %; nur nach dem Anker: 22 %. Weiter nicht, weil der Cloud-Hintergrund in C/D dann zufällig trifft. Der frühere Vorschlag ±1–2 s ist damit ersetzt. Aus K1 (symmetrisch): „irgendein eth0-Block“ ist wertlos (Zufall 21–32 % auf A2); „A3-Kandidat“ hat im Ruhezustand die Rate null (0 von 449 Austauschen, 0 von 12 2-h-Berichten) |
 | D7 | Regelbaseline je Sicht | Zigbee: 52 → 51 B = Motion usw.; A3: Nachschlagen der Länge des 2. Records (56/273/275/305/328/322 B), trifft alle 276 API-Meldungen; Problem B: Kandidatenregel. Je Trainingsfalte festgelegt, nie am Testteil nachjustiert | zeigt, was ML über offensichtliche Signaturen hinaus leistet |
 | D8 | Zustand in Problem B | ob der beobachtete Wechsel OPEN/CLOSE als Live-Zustand genutzt wird; dann Anfangszustand als Annahme deklarieren | wahrscheinlich wichtigster Hinweis für OPEN gegen CLOSE im kurzen Fenster |
 | D9 | endgültige Merkmalsliste | Familien vorab aus Mechanismus und Literatur (Tabelle in 5.2); datengetriebene Auswahl nur innerhalb der Falten | vermeidet Auswahl-Leakage |
@@ -418,7 +506,13 @@ lokalen Client gibt.
     die Klasse. „Alles außer 56 B“ reicht nicht: Systemmeldungen und die
     Client-Fehlerschleife hätten 80 Fehlkandidaten erzeugt (Tabelle Phase 2).
   - A2 unter A/C: bisher kein Generator belegt; wenn keiner gefunden wird,
-    ist das selbst ein Ergebnis
+    ist das selbst ein Ergebnis. Baseline [belegt]: „Block auf 443 außerhalb
+    des wiederkehrenden Hintergrunds“ erzeugt in A und B 0,3–0,4 Fehlkandidaten
+    je Stunde, in C und D aber 165–182, weil der Verkehr der App-Verbindung
+    nicht taktfest ist. In C und D reicht diese Regel nicht.
+  - Fehlkandidaten der beiden anderen Generatoren in der Baseline [belegt]:
+    Zigbee 52 B 0,50 je Stunde (nur der Supervisionsbericht); 8444 „alles
+    außer Leerlauf“ 79, davon 73 Fehlerschleife und 5 Systemmeldungen.
   - Fusion: Zigbee-Kandidat plus eth0-Kontext
 - Deduplizierung: induzierte Erschütterungen, Motion-Rückstellung,
   Wiederholungen.
@@ -433,7 +527,14 @@ lokalen Client gibt.
   Bewertung.
 - Aus Phase 1/2 wird die Normalbasis vorbereitet:
   - Counter- und Sequenznummernfortschritt, legitime Wiederholungen
-  - Poll-Takte, Long-Poll-Zyklus, Cloud-Takte, TCP-Wiederholungsrate
+    [belegt]: Der Security-Counter läuft nie rückwärts; derselbe Wert kommt
+    höchstens 48 ms später noch einmal (Wiederholung auf der MAC-Schicht).
+    Rundrufe des Koordinators werden mit **neuem** Counter wiederholt. Die
+    NWK-Sequenznummer ist ungeeignet (Reihenfolge-Artefakt).
+  - Poll-Takte, Long-Poll-Zyklus, Cloud-Takte [belegt]: 15,02 s und 7,50 s
+    (längste Pause zwei Takte), 31,31 s, 10,00 s und 300,3 s. Die
+    TCP-Wiederholungsrate taugt nicht als feste Schwelle (0 im August, bis
+    64 je Stunde im September).
   - normale Abweichungen zwischen Funk- und Meldeebene in **beiden** Richtungen:
     - Funk ohne Meldung: Supervisionsberichte, Motion-Rückstellung,
       Statusframes aus K30
@@ -457,7 +558,13 @@ lokalen Client gibt.
 - Volumen, Längenhistogramm, beobachtbare Frame-Typen (ohne
   `zbee_nwk_cmd_id`)
 - Rollen auf adressierbaren Frames
-- Data Requests und Poll-IAT, Fast-Poll-Episoden
+- Data Requests und Poll-IAT, Fast-Poll-Episoden. Baseline: Eine Pollfolge
+  allein ist kein Ereigniszeichen, sie folgt auf jeden Datenframe des Knotens.
+  Tragfähig sind Abstand (0,50 s), Zahl der Polls und Dauer.
+- Austausch-Signatur am Anker (Folge aus Richtung und Länge der Datenframes);
+  aufeinanderfolgende gleiche Tokens zusammenfassen, sonst erzeugt jede
+  Wiederholung eine neue Klasse
+- Pending-Bit im ACK (noch nicht als Spalte aufgenommen)
 - Sequenzen aus Größe, Rolle und Data Requests (z. B. Motion:
   `K>C:52 K>C:51 K>C:req10 C>K:43 …`, 40 von 50)
 - Bursts, Paar 52 → 51 B
@@ -468,6 +575,9 @@ lokalen Client gibt.
   festlegen)
 - 443 je Richtung, Gegenstellenzahl (Klassen, keine IPs)
 - RST und Flags nur auf WAN-Pfaden
+- Blöcke innerhalb der Verbindung, beschrieben über die Nutzlast je Richtung
+  (robust gegen einzelne ACKs und RST); Bezug ist die Grundlast des Runs,
+  nicht der absolute Wert
 
 **eth0 (A3):** nur die Länge des 2. Records der 8444-Antwort als Regeltabelle
 (Phase 2). Payload je Richtung, Transaktionsdauer, Abweichung vom
@@ -518,3 +628,14 @@ klassenabhängige Fensterlängen).
     anpassen
   - `analyze_signatures` ohne die Kategorie „nicht bewertbar“
 - Thesis 03b: Stichpunkte `ANPASSEN (Pipeline 26.09.)` ausformulieren.
+- Aus Phase 1:
+  - Sonderintervalle in die Pipeline übernehmen (`prepare/`), sobald beim
+    Fensterbau IDLE-Fenster knapp werden; bis dahin sperrt die Pipeline
+    konservativer als die Analyse.
+  - Thesis: Abweichung bei Counter-Lücken nennen (Analyse grenzt ein, Pipeline
+    sperrt die ganze Spanne).
+  - S3: Grenze der Fehlerschleife liegt 0,18 s nach dem ersten abweichenden
+    Block.
+  - Taktkatalog: Langsame Takte verlieren im Umfang ohne Sonderintervalle ihre
+    Periode; vorerst gilt für sie der Umfang „alles“.
+  - Makros für Kapitel 6 aus den Baseline-Tabellen erzeugen.

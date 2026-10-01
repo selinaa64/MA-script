@@ -1,7 +1,12 @@
 # Baseline-Analyse: was gemacht wurde, warum, und was daraus folgt
 
-Stand: 01.10.2026. Bezieht sich auf `NEW_analysis_captures/analyze_baseline.py`
-und die Ausgaben unter `pipeline_output/analysis_new/baseline/`.
+Stand: 02.10.2026. Bezieht sich auf `NEW_analysis_captures/analyze_baseline.py`,
+`NEW_analysis_captures/analyse_kern.py` und die Ausgaben unter
+`pipeline_output/analysis_new/baseline/`. Seit dem 02.10. stehen die Schritte,
+das Einordnen, die Hilfsfunktionen und alle Suchparameter in `analyse_kern.py`,
+damit die Ereignisanalyse dieselben Funktionen benutzt; `analyze_baseline.py`
+enthält nur noch Laden, S2, S3, F2 und den Durchlauf. Beim Aufteilen blieben
+alle 47 Ausgabedateien bytegleich.
 Alle Zahlen stammen aus diesen Ausgaben. Plan dazu:
 `docs/feature_sets_event_classifier_ids_aktualisiert_v3.md`, Phase 1.
 
@@ -53,7 +58,7 @@ Feste Regeln im Skript:
 | E3 | Wie verhalten sich die Verbindungen? | `baseline_eth_verbindungen.csv` |
 | T | Welche Mechanismen wiederholen sich, und wie oft liegen sie in einem Fenster? | `baseline_takte.csv` |
 | KR | Wie oft schlägt ein Kandidatengenerator ohne Ereignis an? | `baseline_kandidaten.csv`, `baseline_kandidaten_zeitpunkte.csv` |
-| K1 | Wie oft folgt auf einen Funkzeitpunkt zufällig eth0-Verkehr? | `baseline_koinzidenz.csv` |
+| K1 | Wie oft liegt um einen Funkzeitpunkt zufällig eth0-Verkehr? | `baseline_koinzidenz.csv` |
 | F2 | Welche Größen verraten die Konfiguration? | `baseline_konfiguration.csv`, `baseline_konfiguration_runs.csv` |
 
 Warum diese Reihenfolge: Der Überblick (U1) kommt vor den Sonderintervallen
@@ -100,7 +105,7 @@ Meldungen ohne Sensorbezug: fünf in B-LONG um das Software-Update (ab
 | app_sitzung | Kontextmarker | 2 |
 | client_fehlerschleife | Fehlerantworten im Long-Poll-Mitschnitt | 1 (B-LONG, letzte 92,5 s) |
 | cloud_neuaufbau | nur am Verkehr: Abbau und Aufbau in einem Vorgang | 4 |
-| verbindung_ausser_takt | nur am Verkehr | 7 |
+| verbindung_ausser_takt | nur am Verkehr | 6 |
 | verbindungsversuch | nur am Verkehr: SYN ohne Antwort | 4 |
 
 Markiert ist unter 1 % der Zeit der Langzeitaufnahmen und rund 21 % von
@@ -181,15 +186,20 @@ Fenster, die einen Mechanismus enthalten:
 | A2 `cloud_block` | 443-Block außerhalb von Takt-Verbindungen und Bezugsliste | A, B: 0 in kurzen Runs, 0,3 bis 0,4 je Stunde in Langzeit; C, D: 165 bis 182 je Stunde |
 
 ### K1 Kanalkopplung
-Im Ruhezustand koppeln die Kanäle nicht: Auf einen Zigbee-Austausch folgt
-eth0-Verkehr genauso oft wie auf einen beliebigen Zeitpunkt.
+Im Ruhezustand koppeln die Kanäle nicht: Um einen Zigbee-Austausch liegt
+eth0-Verkehr genauso oft wie um einen beliebigen Zeitpunkt.
 
-| Folge innerhalb von 2 s | Zufall | nach Austausch Bewegung | nach Austausch Kontakt |
-|---|---|---|---|
-| irgendein A2-Block | 40 bis 54 % | 45 % | 47 % |
-| A2-Kandidat | 0 % (A, B), rund 10 % (C, D) | 0,6 % | 0 % |
-| irgendein 8444-Block | 10 % | 10 % | 10 % |
-| A3-Kandidat | 0 % | 0 % | 0 % |
+Seit dem 02.10.2026 zählt K1 symmetrisch: ein Block gehört zum Anker, wenn er
+höchstens ±0,5 s entfernt beginnt (`KOPPLUNG_TOLERANZ_S`, festgelegt aus der
+Ereignisanalyse, D6). Vorher zählte nur Verkehr nach dem Anker, und die
+Tabelle galt für 2 s.
+
+| Block in ±0,5 s | Zufall | bei Austausch Bewegung | bei Austausch Kontakt | bei 52-B-Frame (2-h-Bericht) |
+|---|---|---|---|---|
+| irgendein A2-Block | 21 bis 32 % | 26 % | 29 % | 2 von 18 |
+| A2-Kandidat | 0 % (A, B), rund 5 % (C, D) | 0,2 % | 0 % | 0 von 18 |
+| irgendein 8444-Block | 7 % | 7 % | 1 % | 0 von 12 |
+| A3-Kandidat | 0 % | 0 % | 0 % | 0 von 12 |
 
 ### F2 Konfigurationstest
 32 Kenngrößen je Run aus den früheren Schritten, verglichen über die neun
@@ -323,10 +333,10 @@ wiederhergestellt), und eine Konstante wurde vor ihrer Definition benutzt.
 
 ### Fusion
 
-- **„Zigbee-Kandidat, danach A3-Kandidat" hat im Ruhezustand die Zufallsrate
-  null.** Das ist das schärfste Cross-Layer-Merkmal.
-- **„Zigbee-Kandidat, danach irgendein eth0-Block" ist wertlos:** Schon der
-  Zufall liefert bei 2 s 40 bis 54 %.
+- **„Zigbee-Kandidat mit A3-Kandidat in ±0,5 s" hat im Ruhezustand die
+  Zufallsrate null.** Das ist das schärfste Cross-Layer-Merkmal.
+- **„Zigbee-Kandidat mit irgendeinem eth0-Block in ±0,5 s" ist wertlos:**
+  Schon der Zufall liefert 21 bis 32 %.
 - Für A2 trägt die Kopplung nur in A und B.
 
 ### Fenster und Negativklasse
@@ -405,7 +415,8 @@ Firmware und zwei Aufnahmewochen. Die Takte sind Eigenschaften dieser Geräte.
 
 ## 8. Suchparameter im Skript
 
-Alle stehen als benannte Konstanten am Anfang von `analyze_baseline.py`.
+Alle stehen als benannte Konstanten am Anfang von `analyse_kern.py`
+(`PRUEF_REIHE` und `F2_MIN_UNTERSCHIED` in `analyze_baseline.py`).
 
 | Parameter | Wert | wofür |
 |---|---|---|

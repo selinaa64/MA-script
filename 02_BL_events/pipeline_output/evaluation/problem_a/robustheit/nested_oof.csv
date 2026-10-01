@@ -1,0 +1,5 @@
+set,modell,macro_f1,close_recall,close_f1,open_recall,shock_recall
+a1_B,lr,0.8388,0.5263,0.6452,0.8947,1.0
+a1_B,rf,0.8255,0.6842,0.6667,0.8947,0.8
+a1_pooled,lr,0.8719,0.6458,0.747,0.898,0.92
+a1_pooled,rf,0.8518,0.625,0.6667,0.898,0.84

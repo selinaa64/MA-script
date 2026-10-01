@@ -700,5 +700,191 @@ Die Baselines liefern drei Dinge:
 | Sniffer-Verlust       | Ein Fenster könnte ein verlorenes Ereignis enthalten; „keine Meldung bekannt“ heißt dort nicht „kein Ereignis“. |
 | Systemmeldungen       | Verkehr, der kein Sensorereignis ist, aber auch kein Ruhezustand. |
 | App öffnen            | Beim Öffnen der App treten in `B-SESSION run01` bei Minute 1 deutliche Verkehrsspitzen auf: 92 kB auf Port 443 innerhalb von 10 Sekunden statt normalerweise etwa 0,6 kB. Gleichzeitig sendet der Kontaktknoten 11 Frames und der Bewegungsmelder 9 Frames statt normalerweise jeweils 1 Frame. |
+
+
+
+
+## CLAUDE ZU ANALYSE
+## Notizen zu analyze_baseline.py (U1 Teil 4, S3, Z2)
+
+### U1 Teil 4: Auffälligkeiten (`u1_auffaelligkeiten`)
+
+Grundsatz: Die Liste filtert und deutet nichts. Sie sagt nur, wo man nachsehen muss.
+
+#### Seltene und unbekannte Längen (`rate_lang`)
+
+- `kombi` = eine „Sorte" Frame: Senderrolle + Rahmenart + Länge, z. B. `("kontakt", "daten", 52)`.
+- `rate_lang` = Merkliste: wie oft kommt jede Sorte pro Stunde in den Langzeitaufnahmen vor (B-LONG, B-LONG-A). Je Sorte zählt die höhere der beiden Raten.
+- Danach wird jeder Frame aller 13 Aufnahmen (auch der langen selbst) in der Merkliste nachgeschlagen:
+  - Rate unter `SELTEN_PRO_H` (1 pro Stunde) → `seltene_laenge`
+  - Sorte steht gar nicht in der Merkliste → `unbekannte_laenge`
+- Warum nur die Langzeitaufnahmen als Maßstab: In 15 Minuten ergibt ein einzelner Frame rechnerisch schon 4 pro Stunde. „Selten" lässt sich dort nicht messen.
+- Warum die Schwelle 1 pro Stunde passt: Die Raten haben eine Lücke.
+  - selten: 0,04 bis 0,50 pro Stunde (50, 52, 53, 55, 57 B der Sensoren, 47 B des Koordinators)
+  - Lücke: 0,50 bis 2,25 pro Stunde, dort liegt nichts
+  - regelmäßig: ab 2,25 pro Stunde (43 und 46 B des Kontaktknotens, sein Check-in)
+  - Jede Schwelle in der Lücke liefert dieselben 61 Zeilen. Die Schwelle ist ein Suchparameter, kein Ergebnis.
+- Ergebnis:
+  - 52 B und 50 B vom Kontaktknoten kommen genau alle 120 Minuten.
+  - 57 B vom Kontaktknoten kommt alle 480 Minuten, zusammen mit 47 B vom Koordinator.
+  - 52 B ist die Länge eines echten Ereignisses → in Ruhe 12 Fehlkandidaten pro Tag.
+
+#### Sonstiger Verkehr
+
+- `rest` = Pakete der Zentrale mit `dienst == "sonstige"` (alles außer 443, 8444, DNS, NTP).
+- `ports` = Text „Quellport>Zielport"; TCP-Port, sonst UDP-Port; ohne Ports bleibt nur `>`.
+- Gruppiert nach Protokoll und Portpaar; je Gruppe eine Zeile mit erstem und letztem Paket, Anzahl, Bytes.
+- Ergebnis: nur DHCP, IGMP, mDNS und ein ICMP, rund 40 Pakete in 36 Stunden. Netzwerk-Kleinkram, für den Klassifikator egal. Kein unerwarteter Dienst.
+
+#### Einmalige Gegenstellen (`gegen_runs`, `gegenstelle_nur_hier`)
+
+- `gegen_runs` zählt je Paar (Dienst, Gegenstelle), in wie vielen **Aufnahmen** es vorkommt, nicht wie viele Pakete. `set(...)` sorgt dafür, dass jede Aufnahme höchstens einmal zählt.
+  - Beispiel: `('tcp_443', '139.15.9.199') = 13` → diese Gegenstelle kommt in allen 13 Aufnahmen vor (Dauerverbindung zur Cloud).
+- Gegenstelle = IP-Adresse der anderen Seite; bei ARP und IPv6 die MAC-Adresse. Sie wird nur intern zum Zählen benutzt und steht in keiner Ausgabe.
+- Gemeldet wird ein Paar mit dem Wert 1: nur diese eine Aufnahme kennt die Gegenstelle.
+- `len(aufnahmen) > 1` ist eine Absicherung: bei nur einer geladenen Aufnahme wäre sonst alles „einmalig".
+- Schwäche: Cloud-Dienste wechseln ihre Adressen. Eine Gegenstelle kann einmalig aussehen, nur weil sie an einem anderen Tag eine andere Adresse hatte.
+  - Nicht schwerwiegend, solange die Regel nur Suchhilfe bleibt.
+  - Nicht als Grenze für S3, nicht als Zahl in der Thesis, nicht als Merkmal verwenden.
+- Ergebnis: 14 Treffer, alle in den Langzeitaufnahmen. Einer ist eindeutig: der Update-Server in B-LONG (7,5 Minuten, 13,4 MB).
+- Für Merkmale brauchbar ist nur die **Zahl** der Gegenstellen in einem Fenster, nicht die Adresse.
+
+#### Spitzen im Zeitverlauf
+
+- `tab` = Kopie der Zeitverlaufs-Tabelle (eine Zeile je 10 s bzw. 60 s). Kopie, damit die CSV aus Teil 3 unverändert bleibt.
+- Neue Spalte `eth_syn_tcp_443`: wie viele neue Verbindungen zur Cloud die Zentrale je Abschnitt beginnt (`tcp_flags == 0x0002`, Dienst `tcp_443`, Richtung von der Zentrale).
+  - Grund: Ein Neuaufbau der Cloud-Verbindung trägt wenig Bytes, fällt aber bei den SYN auf (normal 0, alle 5 Minuten 1, in B-B run02 einmal 3).
+- Geprüft werden 15 Spalten: 6 Zigbee (Frames je Rolle + gesamt), 8 eth0 (Bytes je Dienst + gesamt), 1 SYN.
+- Je Spalte: Schwelle = 99-%-Quantil der Spalte. Jeder Abschnitt darüber wird gemeldet, mit Wert, Schwelle und Median.
+- Haken: Das oberste 1 % gibt es immer. Bei 90 Abschnitten wird fast immer genau einer je Spalte gemeldet, auch wenn nichts Besonderes war. Die Regel zeigt den höchsten Punkt, nicht automatisch etwas Ungewöhnliches.
+- Größenordnungen auf 443 (je 10 s): normal 0,5 bis 3 kB, 5-Minuten-Transfer 13 kB, Cloud-Neuaufbau 30 kB, App öffnen 90 kB, Update 11 MB je Minute.
+
+#### Stunden ohne Frames
+
+- Je Gerät (Koordinator, Bewegung, Kontakt): in welchen vollen Stunden hat es mindestens einen Frame gesendet? Fehlt eine Stunde, wird sie gemeldet.
+- Ergebnis: 0 bei 34 geprüften Stunden je Gerät.
+- Kurze Runs haben keine volle Stunde → sie werden von dieser Regel nicht geprüft. „0" heißt dort „nicht geprüft".
+- Die letzte angebrochene Stunde zählt absichtlich nicht.
+
+#### Was die Auffälligkeiten für die Merkmale bedeuten
+
+- 52 B kommt auch ohne Ereignis → Länge allein reicht nicht, Kontext nach dem Frame als Merkmal.
+- Zigbee-Bursts kommen auch ohne Ereignis → Frame-Anzahl allein reicht nicht, Reihenfolge und Längen dazu.
+- 13 kB alle 5 Minuten auf 443 → Byte-Merkmale gegen diesen Takt absichern.
+- Grundlast auf 443 hängt von der Konfiguration ab (0,5 kB in A/B, 2 bis 3 kB in C/D je 10 s) → Merkmale relativ, nicht absolut.
+- SYN-Zahl im Fenster ist ein einfaches Zusatzmerkmal.
+- Die Zeitpunkte der seltenen Frames sind fertige Hard Negatives.
+
+### S3: Sonderintervalle
+
+#### Wozu
+
+- Sonderintervalle sind Markierungen, keine Löschungen: „Hier war die Baseline kein Ruhezustand."
+- Die Baseline liefert die Negativklasse (IDLE), die IDS-Normalbasis und die Vergleichswerte für die Ereignisanalyse. Alle drei stimmen nur, wenn wirklich Ruhe war.
+- App-Sitzung: beim Öffnen 92 kB auf 443 in 10 s. Ungekennzeichnet als IDLE würde das Modell lernen, dass das Ruhe ist.
+- Umgang je Art:
+  - App-Sitzung: nicht als IDLE, aber getrennt als Hard Negative nutzbar.
+  - Update-Download, Client-Fehlerschleife: ganz herauslassen (einmaliger Vorgang bzw. Artefakt des eigenen Clients).
+  - Sniffer-Verlust: dort könnte ein Ereignis verloren sein.
+- Grenzen der App-Sitzung kommen aus `events.csv` (Marker `app_open`, `app_close`), nicht aus dem Verkehr. Sonst wäre es ein Zirkelschluss.
+- Befund: Der echte Nachlauf nach `app_close` dauert nur rund 30 s. Was früher als Vor- und Nachlauf galt, ist größtenteils der normale 13-kB-Transfer.
+
+#### Eingrenzung von `sniffer_loss` (`grenze_luecke`, `LUECKE_EINGRENZEN`)
+
+- Die Pipeline kennt nur: zwischen zwei gesicherten Frames fehlt einer. Gesicherte Frames sind selten, die Spanne kann Minuten lang sein.
+- Eingrenzung: Jeder Frame trägt eine MAC-Sequenznummer, auch jeder Data Request. Springt sie in der Spanne an genau so vielen Stellen, wie Frames fehlen, lag der Verlust dort. Ist es nicht eindeutig, bleibt die ganze Spanne.
+- Wirkung:
+
+  | Lücke | ganze Spanne | eingegrenzt |
+  |---|---|---|
+  | B-B run01 | 479,0 s | 10,9 s |
+  | B-B run04 | 61,1 s | 0,5 s |
+  | B-LONG, Lücke 1 und 3 | je 0,5 s | 0,02 s |
+  | B-LONG, Lücke 2 | 139,4 s | bleibt (nicht eindeutig) |
+
+- Ohne Eingrenzung wären 54 % von B-B run01 Sonderintervall, wegen eines einzigen Frames.
+- Entscheidung: in der Analyse eingrenzen, die Pipeline (`build_busy_intervals.py`) vorerst nicht ändern.
+  - Gewinn in der Pipeline wäre unter 0,5 % der freien Baseline-Zeit.
+  - Die Abweichung geht in die sichere Richtung: Die Pipeline sperrt mehr, als die Analyse markiert.
+  - Die Abweichung muss im Docstring und in der Thesis stehen.
+- Eine Übernahme in `prepare/` bräuchte: Eingrenzung in `zigbee_counter_gaps.csv` oder `build_busy_intervals.py`, Anpassung von `helper_busy_intervals.py` und `test_counter_luecken_gesperrt`, Neulauf ab Schritt 3d.
+
+### Z2: Knoten und Takte
+
+#### Poll-Verhalten
+
+- Poll (Data Request) = der Sensor fragt den Koordinator, ob Daten anliegen.
+- Normaler Takt: Bewegungsmelder 15,02 s, Kontaktknoten 7,50 s. Schwankung nur wenige Millisekunden.
+- „Kurz" = Abstand unter der Hälfte des oberen Quartils (`POLL_SCHNELL_ANTEIL = 0.5`), also unter 7,5 s bzw. 3,75 s.
+- Tatsächliche Länge der kurzen Abstände: rund 0,5 s. Dazwischen liegt fast nichts, die genaue Schwelle ist deshalb unkritisch.
+- Schnelle Pollfolge = mindestens 3 kurze Abstände hintereinander (`FOLGE_MIN_ABSTAENDE`).
+- Alle Folgen in der Baseline gehören zu periodischen Vorgängen:
+  - Bewegungsmelder: Folge mit 9 Polls (46, 48, 43 B), 62 s später Folge mit 7 Polls (51, 43 B); das Paar alle 9 Minuten.
+  - Kontaktknoten: 12 bis 14 Polls mit 46 und 43 B, sein Check-in.
+
+#### App-Sitzung und Polls
+
+- Die Polls werden auch in B-SESSION gemessen, mit und ohne App-Sitzung.
+- Der Takt ist mit und ohne Sitzung gleich (15,02 s und 7,50 s).
+- Der Überschuss an Polls während der Sitzung entspricht genau den schnellen Folgen; die des Bewegungsmelders sind seine planmäßigen Check-ins.
+- Offen: In run01 kommt 7 s nach dem Öffnen eine Folge des Kontaktknotens, in run02 nicht. Mit zwei Runs nicht entscheidbar.
+- Fazit: Die offene App ändert den Poll-Takt nicht messbar.
+
+#### Spalten von `baseline_zigbee_knoten.csv`
+
+Eine Zeile je Gerät, Aufnahme und Umfang.
+
+- `condition`, `run`, `konfiguration`, `rolle`: welche Aufnahme
+- `sender_rolle`: koordinator, bewegung, kontakt
+- `umfang`: `alles` oder `ohne_sonderintervalle`
+- `dauer_s`: Länge des betrachteten Zeitraums
+- `frames`: alle Frames des Geräts
+- `groesste_pause_s`, `groesste_pause_bei_s`: längste Zeit ohne irgendeinen Frame und wann (IDS-Normalwert)
+- `data_requests`: Zahl der Polls
+- `takt_s`, `takt_q25_s`, `takt_q75_s`: normaler Poll-Abstand und seine Streuung
+- `anteil_kurz`: Anteil der kurzen an allen Poll-Abständen
+- `kurz_median_s`, `kurz_q25_s`, `kurz_q75_s`, `kurz_min_s`, `kurz_max_s`: die kurzen Abstände selbst
+- `laengster_poll_s`: längster Abstand zwischen zwei Polls; doppelter Takt = ein Poll fehlt
+- `folgen`, `folgen_pro_h`: Zahl der schnellen Pollfolgen, auch pro Stunde
+- `folge_polls_median`, `folge_dauer_median_s`: typische Größe und Dauer einer Folge
+- `kurz_einzeln`: Häufungen mit nur 1 oder 2 kurzen Abständen
+
+Beim Koordinator sind die Spalten ab `takt_s` leer: Er pollt nicht.
+Raten aus kurzen Runs sind grob; belastbar sind die Langzeitwerte (13,4 Folgen pro Stunde beim Bewegungsmelder, 3,4 beim Kontaktknoten).
+
+#### Spalten von `baseline_zigbee_pollfolgen.csv`
+
+Eine Zeile je schneller Pollfolge.
+
+- `von_ns`, `bis_ns`: erster und letzter Poll
+- `t_rel_s`: Beginn in Sekunden ab Gültigkeitsfenster
+- `dauer_s`, `polls`: Dauer und Zahl der Polls
+- `abstaende_ms`: Abstände in der Folge, der Reihe nach
+- `abstand_davor_s`, `abstand_danach_s`: normaler Abstand unmittelbar vor und nach der Folge
+- `datenframes_knoten`, `laengen`: Datenframes des Geräts im Umfeld (±1 s) und ihre Längen
+- `im_sonderintervall`: liegt die Folge in einem markierten Bereich
+
+Ablesbar:
+- Erster Abstand ist anders (Bewegungsmelder 8 ms, Kontaktknoten rund 2 s), danach gleichmäßig 500 ms.
+- Nach der Folge beginnt der Takt neu (voller Abstand danach, verkürzter davor).
+
+Nutzen: Zeitpunkte für Hard Negatives, Vergleich mit Folgen nach echten Ereignissen, Periode für den Taktkatalog.
+
+### Prüfen in Wireshark
+
+- Für alle ACKs: `wpan.frame_type == 0x2`. Nicht `wpan.fcf == 0x0002`, das lässt ACKs mit gesetztem Pending-Bit (`0x0012`) weg.
+- Epochenzeit braucht den Dezimalpunkt: `1786665473.372736`, nicht die ns-Zahl aus der CSV.
+- Wireshark zählt die Zeit ab dem ersten Frame der Datei, das Skript ab dem Gültigkeitsfenster. Der Unterschied steht in `run_index.csv`, Spalte `start_offset_s`.
+- Beispiel, erste Zeile der Pollfolgen (B-A run01, Bewegungsmelder `0x7995`):
+
+  ```text
+  wpan.src16 == 0x7995 && wpan.cmd == 0x04 && frame.time_epoch >= 1786665473.3 && frame.time_epoch <= 1786665476.9
+  ```
+
+  - Erwartung: 9 Frames.
+  - View → Time Display Format → Seconds Since Previous Displayed Packet zeigt die Abstände 0,008 / 0,496 / 0,503 …
+  - Ohne `wpan.cmd == 0x04` und mit 1 s Rand: zusätzlich 3 Datenframes mit 46, 48, 43 B.
+  - Mit 20 s Rand: Abstand davor 10,869 s, danach 15,019 s.
+  - Relative Zeit in Wireshark: 391,789 + 2,753 = 394,542 s.
 # TODOS
 def to_ns auslagern in utils, in 3 Dateien drin 

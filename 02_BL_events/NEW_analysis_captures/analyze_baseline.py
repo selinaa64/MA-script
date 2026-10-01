@@ -123,6 +123,7 @@ ZEITVERLAUF_DIR = OUT_DIR / "zeitverlauf"
 ZEITVERLAUF_UEBERSICHT_CSV = ZEITVERLAUF_DIR / "zeitverlauf_uebersicht.csv"
 AUFFAELLIGKEITEN_CSV = OUT_DIR / "auffaelligkeiten.csv"
 POLLFOLGEN_CSV = OUT_DIR / "baseline_zigbee_pollfolgen.csv"
+AUSTAUSCH_CSV = OUT_DIR / "baseline_zigbee_austausch.csv"
 
 # Konfiguration = Zustand von App und lokalem API-Client waehrend der Aufnahme
 # (Abschnitt Messreihen). B-LONG und B-SESSION tragen den Buchstaben nicht im
@@ -251,6 +252,12 @@ POLL_SCHNELL_ANTEIL = 0.5
 FOLGE_MIN_ABSTAENDE = 3
 FOLGE_UMFELD_NS = 1 * 10**9
 
+# Austausch zwischen Knoten und Koordinator (Z3): Datenframes, die hoechstens
+# so weit auseinanderliegen, gehoeren zu einem Austausch. Gemessen liegen die
+# Abstaende innerhalb eines Austauschs unter 0,6 s und zwischen zwei
+# Austauschen ueber 5 s; die Schwelle liegt in der Luecke dazwischen.
+AUSTAUSCH_LUECKE_NS = 2 * 10**9
+
 # Verbindungen auf tcp_443 ausserhalb des Takts (S3). Alles Suchparameter:
 #   DNS_VORLAUF_NS     so kurz vor dem SYN muss die DNS-Anfrage liegen, damit
 #                      ihr Name der Verbindung zugeordnet wird (gemessen:
@@ -302,6 +309,8 @@ class Aufnahme:
     # Von U1 gefuellt: Befunde beim Einordnen und die Tabelle des Zeitverlaufs.
     befunde: list[str] = field(default_factory=list)
     zeitverlauf: pd.DataFrame | None = None
+    # Von Z3 gefuellt: eine Zeile je Austausch zwischen Knoten und Koordinator.
+    austausch: pd.DataFrame | None = None
 
     @property
     def rasterbreite_ns(self) -> int:
@@ -2208,19 +2217,203 @@ def drucke_knoten(aufnahmen: list[Aufnahme], zeilen: list[dict],
         print(f"\n   {POLLFOLGEN_CSV}")
 
 
+def abstand_kennzahlen(zeiten: np.ndarray, sperren: list[tuple[int, int]]) -> dict:
+    """Kennzahlen der Abstaende einer Zeitreihe in s: Anzahl, Median,
+    Quartile, kleinster und groesster. Leer, wenn es keinen gueltigen Abstand
+    gibt (siehe abstaende_ns)."""
+    _, d, ok = abstaende_ns(zeiten, sperren)
+    d = d[ok] / 1e9
+    if len(d) == 0:
+        return dict.fromkeys(["abstaende", "abstand_median_s", "abstand_q25_s",
+                              "abstand_q75_s", "abstand_min_s", "abstand_max_s"], "") | {
+                                  "abstaende": 0}
+    return {
+        "abstaende": len(d),
+        "abstand_median_s": round(float(np.median(d)), 3),
+        "abstand_q25_s": round(float(np.quantile(d, 0.25)), 3),
+        "abstand_q75_s": round(float(np.quantile(d, 0.75)), 3),
+        "abstand_min_s": round(float(d.min()), 3),
+        "abstand_max_s": round(float(d.max()), 3),
+    }
+
+
 def z3_laengen(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """Z3: welche Framelaengen treten auf, und welche sehen wie ein Ereignis
-    aus?
+    """Z3: welche Framelaengen treten auf, wie regelmaessig, und in welcher
+    Gesellschaft?
 
-    Je Run Laengeninventar je Senderrolle. Fuer die Laengen, die auch
-    Ereignisframes haben (52 B) oder sie begleiten (51 B), sowie fuer die
-    uebrigen seltenen Laengen der Sensorknoten: Anzahl, Rate je Stunde,
-    Abstaende.
+    Teil 1, Laengen. Je Run, Umfang, Sender, Ziel, Rahmenart und Laenge:
+    Anzahl, Rate je Stunde, Wiederholungen und die Abstaende zwischen zwei
+    Frames dieser Sorte. An den Abstaenden sieht man, ob eine Laenge einem
+    Takt folgt (Quartile eng beieinander) oder unregelmaessig kommt.
 
-    Die Zeitpunkte dieser Frames gehen an KR weiter.
-    Abnehmer: Hard-Negative-Katalog, T, Thesis.
+    Das Ziel ist neu gegenueber U1: der Koordinator sendet dieselbe Laenge
+    als Rundruf an alle und gezielt an einen Knoten, und nur das Zweite
+    gehoert zu einem Austausch mit dem Knoten. Ziel und Sender sind Rollen,
+    keine Adressen (Spalte ziel_rolle, hier an a.zigbee ergaenzt).
+
+    Teil 2, Austausch. Ein Frame kommt selten allein: der Knoten sendet,
+    fragt nach, der Koordinator antwortet. Alle Datenframes zwischen einem
+    Knoten und dem Koordinator, die hoechstens AUSTAUSCH_LUECKE_NS
+    auseinanderliegen, bilden einen Austausch; seine Signatur ist die Folge
+    aus Richtung und Laenge, z. B. 'K>C:46 C>K:43 C>K:49 K>C:43' (K = Knoten,
+    C = Koordinator). Data Requests und ACKs stehen nicht in der Signatur:
+    ihre Zahl schwankt, und sie sind in Z2 beschrieben. Je Run, Umfang,
+    Knoten und Signatur: Anzahl, Rate je Stunde, Abstaende, Dauer.
+
+    Die Signatur ist das, was ein Beobachter ohne Schluessel von einem
+    Vorgang sieht. In der Baseline ist keine von einem Ereignis ausgeloest;
+    jede Signatur, die auch bei Ereignissen vorkommt, ist ein Hard Negative.
+
+    Die einzelnen Austausche bleiben mit Zeitpunkt an Aufnahme.austausch
+    haengen und gehen an KR weiter. Geschrieben werden zwei Dateien: die
+    Laengen (Rueckgabe) und AUSTAUSCH_CSV.
+    Abnehmer: Hard-Negative-Katalog, KR, T (Takte), Thesis, Merkmale
+    (Sequenzen aus Richtung und Laenge).
     """
-    raise NotImplementedError
+    zeilen, austausch_zeilen = [], []
+    for a in aufnahmen:
+        if "sender_rolle" not in a.zigbee:
+            raise ValueError(f"{a.name}: Z3 braucht die Spalten aus U1")
+        z = a.zigbee
+        rolle_von = dict(z.loc[z["wpan_src16"] != "", ["wpan_src16", "sender_rolle"]]
+                         .drop_duplicates().to_numpy())
+        z["ziel_rolle"] = z["wpan_dst16"].map(
+            lambda ziel: "" if ziel == "" else "broadcast" if ziel == "0xffff"
+            else rolle_von.get(ziel, "unbekannt"))
+
+        alle_sperren = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
+        fenster_ns = a.valid_to_ns - a.valid_from_ns
+        kopf = {"condition": a.condition, "run": a.run,
+                "konfiguration": a.konfiguration, "rolle": a.rolle}
+
+        # --- Austausche je Knoten finden (einmal, fuer die ganze Aufnahme) ---
+        teile = []
+        for knoten in [r for r in ("bewegung", "kontakt", "unbekannt")
+                       if (z["sender_rolle"] == r).any()]:
+            m = z[(z["rahmenart"] == "daten")
+                  & ((z["sender_rolle"] == knoten)
+                     | ((z["sender_rolle"] == "koordinator") & (z["ziel_rolle"] == knoten)))]
+            if m.empty:
+                continue
+            nummer = (m["epoch_ns"].diff() > AUSTAUSCH_LUECKE_NS).cumsum()
+            marke = (np.where(m["sender_rolle"] == knoten, "K>C:", "C>K:")
+                     + m["frame_len"].astype(str))
+            g = pd.DataFrame({"nummer": nummer, "marke": marke, "t": m["epoch_ns"],
+                              "vom_knoten": m["sender_rolle"] == knoten}).groupby("nummer")
+            teile.append(pd.DataFrame({
+                "knoten": knoten,
+                "von_ns": g["t"].min(), "bis_ns": g["t"].max(),
+                "signatur": g["marke"].agg(" ".join),
+                "frames_knoten": g["vom_knoten"].sum(),
+            }))
+        a.austausch = (pd.concat(teile, ignore_index=True) if teile else
+                       pd.DataFrame(columns=["knoten", "von_ns", "bis_ns", "signatur",
+                                             "frames_knoten"]))
+        frei = ausserhalb_sonderintervalle(
+            a, a.austausch.rename(columns={"von_ns": "epoch_ns"}))
+        a.austausch["im_sonderintervall"] = ~frei.to_numpy()
+
+        for umfang in UMFAENGE:
+            sperren = alle_sperren if umfang == "ohne_sonderintervalle" else []
+            dauer_s = (fenster_ns - sum(b - v for v, b in sperren)) / 1e9
+
+            # --- Teil 1: Laengen ---
+            zz = z[ausserhalb_sonderintervalle(a, z)] if sperren else z
+            for schluessel, g in zz.groupby(["sender_rolle", "ziel_rolle", "rahmenart",
+                                             "frame_len"], sort=True):
+                zeilen.append(kopf | {
+                    "umfang": umfang, "sender_rolle": schluessel[0],
+                    "ziel_rolle": schluessel[1], "rahmenart": schluessel[2],
+                    "frame_len": int(schluessel[3]), "anzahl": len(g),
+                    "rate_pro_h": round(len(g) / dauer_s * 3600, 3),
+                    "davon_wiederholung": int((g["is_retransmission"] == "True").sum()),
+                } | abstand_kennzahlen(g["epoch_ns"].to_numpy(), sperren))
+
+            # --- Teil 2: Austausch ---
+            au = a.austausch[~a.austausch["im_sonderintervall"]] if sperren else a.austausch
+            for (knoten, signatur), g in au.groupby(["knoten", "signatur"], sort=True):
+                austausch_zeilen.append(kopf | {
+                    "umfang": umfang, "knoten": knoten, "signatur": signatur,
+                    "frames": len(signatur.split()),
+                    "anzahl": len(g),
+                    "rate_pro_h": round(len(g) / dauer_s * 3600, 3),
+                    "dauer_median_s": round(float(((g["bis_ns"] - g["von_ns"]) / 1e9).median()), 3),
+                } | abstand_kennzahlen(g["von_ns"].to_numpy(), sperren))
+
+    if austausch_zeilen:
+        schreibe_csv(AUSTAUSCH_CSV, austausch_zeilen)
+    drucke_laengen(aufnahmen, zeilen, austausch_zeilen)
+    return zeilen
+
+
+def drucke_laengen(aufnahmen: list[Aufnahme], zeilen: list[dict],
+                   austausch_zeilen: list[dict]) -> None:
+    """Zusammenfassung von Z3. Seltene Sorten sind nur in den
+    Langzeitaufnahmen belastbar; die kurzen Runs stehen als Zahl der Runs mit
+    Beleg und als Median der Rate daneben."""
+    def drucke(t: pd.DataFrame) -> None:
+        print(t.to_string(float_format=lambda x: f"{x:.2f}", na_rep="-")
+              .replace("\n", "\n   ").join(["   ", ""]))
+
+    lange = [a.name for a in aufnahmen if a.rolle == "lang"]
+    kurze = [a.name for a in aufnahmen if a.rolle != "lang"]
+
+    def uebersicht(df: pd.DataFrame, schluessel: list[str]) -> pd.DataFrame:
+        df = df[df["umfang"] == "ohne_sonderintervalle"].copy()
+        df["aufnahme"] = df["condition"] + "/" + df["run"]
+        for spalte in ("abstand_median_s", "abstand_q25_s", "abstand_q75_s"):
+            df[spalte] = pd.to_numeric(df[spalte], errors="coerce")
+        rate = (df.pivot_table(index=schluessel, columns="aufnahme", values="rate_pro_h",
+                               aggfunc="sum", fill_value=0.0)
+                .reindex(columns=kurze + lange, fill_value=0.0))
+        t = pd.DataFrame({
+            "kurz /h": rate[kurze].median(axis=1),
+            "n": (rate[kurze] > 0).sum(axis=1).astype(str) + f"/{len(kurze)}",
+        })
+        for name in lange:
+            d = df[df["aufnahme"] == name].set_index(schluessel)
+            kurzname = name.split("/")[0]
+            t[f"{kurzname} n"] = d["anzahl"].reindex(t.index).fillna(0).astype(int)
+            t[f"{kurzname} /h"] = rate[name]
+            t[f"{kurzname} Abstand s"] = d["abstand_median_s"].reindex(t.index)
+            t[f"{kurzname} q25-q75"] = (
+                d["abstand_q25_s"].reindex(t.index).map(lambda x: f"{x:.0f}", na_action="ignore")
+                + "-" + d["abstand_q75_s"].reindex(t.index).map(lambda x: f"{x:.0f}",
+                                                                na_action="ignore"))
+        return t
+
+    print("\n   Z3  Laengen (Umfang ohne_sonderintervalle)")
+    la = pd.DataFrame(zeilen)
+    print("\n   Datenframes je Sender, Ziel und Laenge: Rate und Abstand zwischen zwei "
+          "Frames der Sorte")
+    drucke(uebersicht(la[la["rahmenart"] == "daten"],
+                      ["sender_rolle", "ziel_rolle", "frame_len"]))
+
+    if austausch_zeilen:
+        au = pd.DataFrame(austausch_zeilen)
+        alle = au[au["umfang"] == "alles"].copy()
+        alle["aufnahme"] = alle["condition"] + "/" + alle["run"]
+        alle["abstand_median_s"] = pd.to_numeric(alle["abstand_median_s"], errors="coerce")
+        t = alle.groupby(["knoten", "signatur"]).agg(runs=("run", "size"),
+                                                     anzahl=("anzahl", "sum"))
+        for name in lange:
+            d = alle[alle["aufnahme"] == name].set_index(["knoten", "signatur"])
+            kurzname = name.split("/")[0]
+            t[f"{kurzname} n"] = d["anzahl"].reindex(t.index).fillna(0).astype(int)
+            t[f"{kurzname} Abstand s"] = d["abstand_median_s"].reindex(t.index)
+        t = t.sort_values(["knoten", "anzahl"], ascending=[True, False])
+        haeufig = t[t["anzahl"] >= 3]
+        print("\n   Austausch je Knoten (Umfang alles): Signatur (K = Knoten, "
+              "C = Koordinator),\n   Runs mit Beleg, Anzahl in allen Aufnahmen, je "
+              "Langzeitaufnahme Anzahl und Abstand.\n   Nur Signaturen, die mindestens "
+              "dreimal vorkommen.")
+        drucke(haeufig)
+        rest = t[t["anzahl"] < 3].groupby("knoten")["anzahl"].agg(["size", "sum"])
+        for knoten, r in rest.iterrows():
+            print(f"   {knoten}: dazu {r['size']} seltene Signaturen mit zusammen "
+                  f"{r['sum']} Austauschen")
+        print(f"\n   {int(t['anzahl'].sum())} Austausche, {len(t)} verschiedene Signaturen")
+        print(f"   {AUSTAUSCH_CSV}")
 
 
 def z4_zaehlerkontinuitaet(aufnahmen: list[Aufnahme]) -> list[dict]:

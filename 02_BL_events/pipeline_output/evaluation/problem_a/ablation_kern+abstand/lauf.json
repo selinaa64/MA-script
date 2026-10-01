@@ -1,0 +1,17 @@
+{
+  "variante": "kern+abstand",
+  "rf_seed": 20261002,
+  "rf": {
+    "n_estimators": 500,
+    "min_samples_leaf": 2,
+    "max_features": "sqrt",
+    "max_depth": null
+  },
+  "lr": {
+    "C": 1.0,
+    "max_iter": 5000
+  },
+  "gewichtung": "klassenbalanciert, 1/(5*n_klasse), als sample_weight * n_train",
+  "imputation": "Median der Trainingsfalte, leere Spalte -> 0",
+  "hinweise": []
+}

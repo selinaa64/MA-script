@@ -51,7 +51,13 @@ MODELLE (fest, keine Suche, keine Auswahl an den Testfalten)
 
 SPALTEN
     Hauptlauf: die Variante 'kern' des Sets (Manifest aus make_feature_set).
-    Die Ablationen (Abstand, History) laufen nicht hier.
+    ABLATIONEN: derselbe Lauf mit einer anderen Variante,
+        python models/train_eval.py --variante kern+abstand --sichten a1
+    (ebenso kern+history, kern+abstand+history). Alles andere bleibt gleich:
+    Falten, Gewichte, Imputation, Hyperparameter, Seed. Die Regelbaseline
+    benutzt die zusaetzlichen Spalten nicht und aendert sich deshalb nicht.
+    Die Ausgabe liegt dann unter evaluation/problem_a/ablation_<variante>/.
+    Eine Ablation waehlt kein Modell aus; sie zeigt, woran die Leistung haengt.
 
 AUSWERTUNG (out of fold, alle Testfenster)
     Je Set und Modell: Macro-F1 ueber die fuenf Klassen, Precision, Recall
@@ -76,6 +82,7 @@ AUSGABE unter evaluation/problem_a/
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 import time
@@ -264,6 +271,16 @@ def main() -> None:
     def drucke(t: pd.DataFrame | pd.Series) -> None:
         print(t.to_string(na_rep="-").replace("\n", "\n   ").join(["   ", ""]))
 
+    global VARIANTE, AUS_DIR
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--variante", default="kern")
+    parser.add_argument("--sichten", nargs="*", default=None,
+                        help="nur diese Sichten (a1, a2, fusion_a1a2, fusion_a1a3)")
+    argumente = parser.parse_args()
+    VARIANTE = argumente.variante
+    if VARIANTE != "kern":
+        AUS_DIR = EVALUATION_DIR / "problem_a" / f"ablation_{VARIANTE}"
+
     schemata = json.loads(SCHEMATA_JSON.read_text(encoding="utf-8"))
     folds = pd.DataFrame(lies_tabelle(FOLDS_CSV))
     folds["falte"] = folds["falte"].astype(int)
@@ -294,7 +311,11 @@ def main() -> None:
             for setname in s["sets"]:
                 manifest = json.loads((FEATURES_DIR / setname / "manifest.json")
                                       .read_text(encoding="utf-8"))
-                sicht, spalten = manifest["sicht"], manifest["varianten"][VARIANTE]
+                sicht = manifest["sicht"]
+                if ((argumente.sichten is not None and sicht not in argumente.sichten)
+                        or VARIANTE not in manifest["varianten"]):
+                    continue
+                spalten = manifest["varianten"][VARIANTE]
                 pool = set(pd.read_csv(FEATURES_DIR / setname / "fenster.csv",
                                        usecols=["window_id"])["window_id"])
                 teil = m[m["window_id"].isin(pool)]
@@ -413,6 +434,13 @@ def main() -> None:
     s["konfiguration"] = s["set"].str.split("_").str[-1].replace({"BD": "pooled_BD"})
     haupt = s[s["sicht"].isin(HAUPTSICHTEN) & (s["modell"] != "d7_a3")]
     reihen = ["A", "B", "C", "D", "pooled"]
+    if argumente.sichten is not None:
+        # Teil-Lauf (Ablation): nur die Tabelle der Macro-F1, der Rest steht in den Dateien
+        print(f"\nProblem A, Variante {VARIANTE}, Sichten {argumente.sichten}: Macro-F1")
+        drucke(haupt.pivot_table(index=["sicht", "modell"], columns="konfiguration",
+                                 values="macro_f1").reindex(columns=reihen))
+        print(f"\n   {AUS_DIR}")
+        return
     print(f"\nProblem A, Hauptlauf (Variante {VARIANTE}): {v['set'].nunique()} Sets, "
           f"{len(v)} Vorhersagen out of fold")
     print("Separierbarkeit auf Oracle-Fenstern mit clean idle - keine Live-Raten.")

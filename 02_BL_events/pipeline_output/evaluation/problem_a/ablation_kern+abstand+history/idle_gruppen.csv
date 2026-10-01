@@ -1,0 +1,49 @@
+set,sicht,modell,auswertungsgruppe,testfenster,als_idle,anteil_idle,falsch_als
+a1_A,a1,d7,hn_bericht_52b,6,0,0.0,shock 6
+a1_A,a1,d7,hn_austausch,205,205,1.0,
+a1_A,a1,d7,idle_raster,8734,8734,1.0,
+a1_A,a1,d7,sonderverkehr,42,42,1.0,
+a1_A,a1,lr,hn_bericht_52b,6,0,0.0,shock 6
+a1_A,a1,lr,hn_austausch,205,203,0.9902,shock 2
+a1_A,a1,lr,idle_raster,8734,8724,0.9989,window_close 5; shock 5
+a1_A,a1,lr,sonderverkehr,42,42,1.0,
+a1_A,a1,rf,hn_bericht_52b,6,0,0.0,shock 6
+a1_A,a1,rf,hn_austausch,205,198,0.9659,shock 6; window_close 1
+a1_A,a1,rf,idle_raster,8734,8734,1.0,
+a1_A,a1,rf,sonderverkehr,42,42,1.0,
+a1_B,a1,d7,hn_bericht_52b,12,0,0.0,shock 12
+a1_B,a1,d7,hn_austausch,402,402,1.0,
+a1_B,a1,d7,idle_raster,17408,17408,1.0,
+a1_B,a1,d7,sonderverkehr,182,182,1.0,
+a1_B,a1,lr,hn_bericht_52b,12,0,0.0,shock 12
+a1_B,a1,lr,hn_austausch,402,401,0.9975,motion 1
+a1_B,a1,lr,idle_raster,17408,17387,0.9988,window_close 12; shock 9
+a1_B,a1,lr,sonderverkehr,182,181,0.9945,shock 1
+a1_B,a1,rf,hn_bericht_52b,12,0,0.0,shock 12
+a1_B,a1,rf,hn_austausch,402,390,0.9701,shock 12
+a1_B,a1,rf,idle_raster,17408,17408,1.0,
+a1_B,a1,rf,sonderverkehr,182,181,0.9945,shock 1
+a1_C,a1,d7,hn_austausch,11,11,1.0,
+a1_C,a1,d7,idle_raster,408,408,1.0,
+a1_C,a1,lr,hn_austausch,11,7,0.6364,shock 4
+a1_C,a1,lr,idle_raster,408,407,0.9975,shock 1
+a1_C,a1,rf,hn_austausch,11,2,0.1818,shock 9
+a1_C,a1,rf,idle_raster,408,408,1.0,
+a1_D,a1,d7,hn_austausch,12,12,1.0,
+a1_D,a1,d7,idle_raster,542,542,1.0,
+a1_D,a1,lr,hn_austausch,12,12,1.0,
+a1_D,a1,lr,idle_raster,542,542,1.0,
+a1_D,a1,rf,hn_austausch,12,12,1.0,
+a1_D,a1,rf,idle_raster,542,542,1.0,
+a1_pooled,a1,d7,hn_bericht_52b,18,0,0.0,shock 18
+a1_pooled,a1,d7,hn_austausch,630,630,1.0,
+a1_pooled,a1,d7,idle_raster,27092,27092,1.0,
+a1_pooled,a1,d7,sonderverkehr,224,224,1.0,
+a1_pooled,a1,lr,hn_bericht_52b,18,0,0.0,shock 17; window_open 1
+a1_pooled,a1,lr,hn_austausch,630,629,0.9984,shock 1
+a1_pooled,a1,lr,idle_raster,27092,27089,0.9999,window_close 2; window_open 1
+a1_pooled,a1,lr,sonderverkehr,224,224,1.0,
+a1_pooled,a1,rf,hn_bericht_52b,18,0,0.0,shock 18
+a1_pooled,a1,rf,hn_austausch,630,630,1.0,
+a1_pooled,a1,rf,idle_raster,27092,27092,1.0,
+a1_pooled,a1,rf,sonderverkehr,224,224,1.0,

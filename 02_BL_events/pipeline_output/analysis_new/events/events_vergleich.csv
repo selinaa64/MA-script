@@ -9,7 +9,7 @@ kandidaten A1,je h,C,0.0,0 in 0.2 h,51.28,89 in 1.7 h
 kandidaten A2,je h,D,167.13,83 in 0.5 h,189.77,320 in 1.7 h
 kandidaten A3,je h,D,0.0,0 in 0.5 h,46.85,79 in 1.7 h
 kandidaten A1,je h,D,0.0,0 in 0.5 h,52.19,88 in 1.7 h
-A3 mit Ereignisnutzlast,je h,B,0.0,0 von 79 Kandidaten,45.64,155 von 156 Kandidaten
+A3 mit Ereignisnutzlast,je h,B,0.0,0 von 79 Kandidaten,45.94,156 von 156 Kandidaten
 A3 mit Ereignisnutzlast,je h,D,,,46.26,78 von 79 Kandidaten
 kopplung A1>A3 +-0.5 s,Anteil,B,0.0,0 von 12 A1-Kandidaten,0.877,157 von 179 A1-Kandidaten
 kopplung A1>A3 +-0.5 s,Anteil,D,,,0.875,77 von 88 A1-Kandidaten
@@ -35,6 +35,12 @@ kopplung A1>A2 +-5 s,Anteil,A,0.0,0 von 6 A1-Kandidaten,0.0,0 von 89 A1-Kandidat
 kopplung A1>A2 +-5 s,Anteil,B,0.083,1 von 12 A1-Kandidaten,0.0,0 von 179 A1-Kandidaten
 kopplung A1>A2 +-5 s,Anteil,C,,,0.989,88 von 89 A1-Kandidaten
 kopplung A1>A2 +-5 s,Anteil,D,,,1.0,88 von 88 A1-Kandidaten
+A3-kandidat bei anker/zufall +-0.5 s,Anteil,B,0.0,"Zufall, 7 Baselines",0.993,152 von 153 Ankern
+A3-kandidat bei anker/zufall +-0.5 s,Anteil,D,0.0,"Zufall, 2 Baselines",0.987,74 von 75 Ankern
+A2-kandidat bei anker/zufall +-0.5 s,Anteil,A,0.0,"Zufall, 3 Baselines",0.0,0 von 78 Ankern
+A2-kandidat bei anker/zufall +-0.5 s,Anteil,B,0.0002,"Zufall, 7 Baselines",0.0,0 von 153 Ankern
+A2-kandidat bei anker/zufall +-0.5 s,Anteil,C,0.0505,"Zufall, 1 Baselines",0.808,63 von 78 Ankern
+A2-kandidat bei anker/zufall +-0.5 s,Anteil,D,0.0465,"Zufall, 2 Baselines",0.893,67 von 75 Ankern
 pollfolge bewegung polls,Median,A,8.0,167 Folgen,18.0,10 Folgen
 pollfolge bewegung dauer,Median s,A,2.52,167 Folgen,6.81,10 Folgen
 pollfolge bewegung polls,Median,B,8.0,346 Folgen,18.0,20 Folgen

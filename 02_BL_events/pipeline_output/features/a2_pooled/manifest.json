@@ -1,0 +1,70 @@
+{
+  "set": "a2_pooled",
+  "sicht": "a2",
+  "konfigurationen": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "quelle": {
+    "matrix": "merkmale_roh.csv",
+    "spalten": "merkmale_spalten.csv"
+  },
+  "zeilenregel": "alle Fenster der Konfigurationen, Ereignis und Negativ; kein Fenster entfernt, keine Stichprobe",
+  "kennzeichen": [
+    "window_id",
+    "condition",
+    "run",
+    "konfiguration",
+    "kind",
+    "klasse",
+    "herkunft",
+    "auswertungsgruppe",
+    "clean_positive",
+    "sonderverkehr"
+  ],
+  "varianten": {
+    "kern": [
+      "a2_n_kandidaten",
+      "a2_kandidat_in_toleranz",
+      "a2_nutzlast_vom",
+      "a2_nutzlast_zum"
+    ]
+  },
+  "requires_fold_fit": [
+    "a2_kandidat_in_toleranz",
+    "a2_n_kandidaten",
+    "a2_nutzlast_vom",
+    "a2_nutzlast_zum"
+  ],
+  "features_csv": false,
+  "hinweise": [
+    "Aufteilen nach Run; Testfalten bleiben vollstaendig.",
+    "Ausgleich der Klassen ueber Gewichte je Trainingsfalte, keine globale Stichprobe.",
+    "NaN je Trainingsfalte imputieren.",
+    "idle getrennt je auswertungsgruppe berichten.",
+    "Spalten unter requires_fold_fit je Trainingsfalte neu bilden; die Werte der Roh-Matrix sind nur fuer QC."
+  ],
+  "fenster": 28158,
+  "fenster_je_auswertungsgruppe": {
+    "hn_austausch": 630,
+    "hn_bericht_52b": 18,
+    "idle_raster": 27092,
+    "motion": 47,
+    "shock": 50,
+    "sonderverkehr": 224,
+    "window_close": 48,
+    "window_open": 49
+  },
+  "runs_je_auswertungsgruppe": {
+    "hn_austausch": 26,
+    "hn_bericht_52b": 2,
+    "idle_raster": 39,
+    "motion": 10,
+    "shock": 10,
+    "sonderverkehr": 5,
+    "window_close": 10,
+    "window_open": 10
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "set": "a1_pooled",
+  "sicht": "a1",
+  "konfigurationen": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "quelle": {
+    "matrix": "merkmale_roh.csv",
+    "spalten": "merkmale_spalten.csv"
+  },
+  "zeilenregel": "alle Fenster der Konfigurationen, Ereignis und Negativ; kein Fenster entfernt, keine Stichprobe",
+  "kennzeichen": [
+    "window_id",
+    "condition",
+    "run",
+    "konfiguration",
+    "kind",
+    "klasse",
+    "herkunft",
+    "auswertungsgruppe",
+    "clean_positive",
+    "sonderverkehr"
+  ],
+  "varianten": {
+    "kern": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending"
+    ],
+    "kern+abstand": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending",
+      "zweiter_52_abstand_s"
+    ],
+    "kern+history": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending",
+      "dt_voriger_52_s",
+      "voriger_52_im_rueckblick"
+    ],
+    "kern+abstand+history": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending",
+      "zweiter_52_abstand_s",
+      "dt_voriger_52_s",
+      "voriger_52_im_rueckblick"
+    ]
+  },
+  "requires_fold_fit": [],
+  "features_csv": true,
+  "hinweise": [
+    "Aufteilen nach Run; Testfalten bleiben vollstaendig.",
+    "Ausgleich der Klassen ueber Gewichte je Trainingsfalte, keine globale Stichprobe.",
+    "NaN je Trainingsfalte imputieren.",
+    "idle getrennt je auswertungsgruppe berichten."
+  ],
+  "fenster": 28158,
+  "fenster_je_auswertungsgruppe": {
+    "hn_austausch": 630,
+    "hn_bericht_52b": 18,
+    "idle_raster": 27092,
+    "motion": 47,
+    "shock": 50,
+    "sonderverkehr": 224,
+    "window_close": 48,
+    "window_open": 49
+  },
+  "runs_je_auswertungsgruppe": {
+    "hn_austausch": 26,
+    "hn_bericht_52b": 2,
+    "idle_raster": 39,
+    "motion": 10,
+    "shock": 10,
+    "sonderverkehr": 5,
+    "window_close": 10,
+    "window_open": 10
+  }
+}

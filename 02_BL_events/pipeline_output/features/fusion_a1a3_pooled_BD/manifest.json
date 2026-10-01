@@ -1,0 +1,125 @@
+{
+  "set": "fusion_a1a3_pooled_BD",
+  "sicht": "fusion_a1a3",
+  "konfigurationen": [
+    "B",
+    "D"
+  ],
+  "quelle": {
+    "matrix": "merkmale_roh.csv",
+    "spalten": "merkmale_spalten.csv"
+  },
+  "zeilenregel": "alle Fenster der Konfigurationen, Ereignis und Negativ; kein Fenster entfernt, keine Stichprobe; nur Aufnahmen mit lokalem Client",
+  "kennzeichen": [
+    "window_id",
+    "condition",
+    "run",
+    "konfiguration",
+    "kind",
+    "klasse",
+    "herkunft",
+    "auswertungsgruppe",
+    "clean_positive",
+    "sonderverkehr"
+  ],
+  "varianten": {
+    "kern": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending",
+      "fusion_a3_bei_fokus"
+    ],
+    "kern+abstand": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending",
+      "fusion_a3_bei_fokus",
+      "zweiter_52_abstand_s"
+    ],
+    "kern+history": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending",
+      "fusion_a3_bei_fokus",
+      "dt_voriger_52_s",
+      "voriger_52_im_rueckblick"
+    ],
+    "kern+abstand+history": [
+      "n_k2c_52",
+      "n_k2c_51",
+      "n_k2c_43",
+      "n_k2c_sonst",
+      "n_c2k_43",
+      "n_c2k_48",
+      "n_c2k_sonst",
+      "zweiter_52_vorhanden",
+      "n_polls",
+      "erster_poll_s",
+      "poll_abstand_median_s",
+      "n_ack_pending",
+      "fusion_a3_bei_fokus",
+      "zweiter_52_abstand_s",
+      "dt_voriger_52_s",
+      "voriger_52_im_rueckblick"
+    ]
+  },
+  "requires_fold_fit": [
+    "fusion_a3_bei_fokus"
+  ],
+  "features_csv": false,
+  "hinweise": [
+    "Aufteilen nach Run; Testfalten bleiben vollstaendig.",
+    "Ausgleich der Klassen ueber Gewichte je Trainingsfalte, keine globale Stichprobe.",
+    "NaN je Trainingsfalte imputieren.",
+    "idle getrennt je auswertungsgruppe berichten.",
+    "Spalten unter requires_fold_fit je Trainingsfalte neu bilden; die Werte der Roh-Matrix sind nur fuer QC."
+  ],
+  "fenster": 18672,
+  "fenster_je_auswertungsgruppe": {
+    "hn_austausch": 414,
+    "hn_bericht_52b": 12,
+    "idle_raster": 17950,
+    "motion": 27,
+    "shock": 30,
+    "sonderverkehr": 182,
+    "window_close": 28,
+    "window_open": 29
+  },
+  "runs_je_auswertungsgruppe": {
+    "hn_austausch": 17,
+    "hn_bericht_52b": 1,
+    "idle_raster": 25,
+    "motion": 6,
+    "shock": 6,
+    "sonderverkehr": 4,
+    "window_close": 6,
+    "window_open": 6
+  }
+}

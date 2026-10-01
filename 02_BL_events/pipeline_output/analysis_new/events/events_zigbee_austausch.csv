@@ -105,13 +105,13 @@ E-M-D,run02,D,ereignis,alles,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:43 C>K:48 
 E-M-D,run02,D,ereignis,alles,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:48 C>K:48 C>K:48 K>C:43 K>C:43,9,1,2.399,0.547,0,,,,,
 E-M-D,run02,D,ereignis,alles,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:48 C>K:48 K>C:43 K>C:43,8,5,11.994,0.543,4,228.382,169.716,309.508,3.792,542.811
 E-M-D,run02,D,ereignis,alles,kontakt,K>C:46 C>K:43 C>K:49 K>C:43,4,1,2.399,1.018,0,,,,,
-E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43,6,3,7.197,1.007,1,540.807,540.807,540.807,540.807,540.807
+E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43,6,3,7.197,1.007,2,540.794,540.788,540.8,540.781,540.807
 E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:50 C>K:43,2,1,2.399,0.508,0,,,,,
 E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:43 C>K:48 C>K:48 C>K:48 C>K:48 K>C:43 K>C:43,11,1,2.399,0.557,0,,,,,
 E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:43 C>K:48 C>K:48 C>K:48 K>C:43 K>C:43,10,1,2.399,0.54,0,,,,,
 E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:43 C>K:48 C>K:48 K>C:43 K>C:43,9,2,4.798,0.545,1,281.65,281.65,281.65,281.65,281.65
 E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:48 C>K:48 C>K:48 K>C:43 K>C:43,9,1,2.399,0.547,0,,,,,
-E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:48 C>K:48 K>C:43 K>C:43,8,5,11.994,0.543,3,225.023,114.408,228.382,3.792,231.74
+E-M-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:52 K>C:51 C>K:43 C>K:43 C>K:48 C>K:48 K>C:43 K>C:43,8,5,11.994,0.543,4,228.382,169.716,309.508,3.792,542.811
 E-M-D,run02,D,ereignis,ohne_sonderintervalle,kontakt,K>C:46 C>K:43 C>K:49 K>C:43,4,1,2.399,1.018,0,,,,,
 E-S-A,run01,A,ereignis,alles,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43,6,1,7.462,1.008,0,,,,,
 E-S-A,run01,A,ereignis,alles,bewegung,K>C:51 C>K:43 C>K:48 K>C:43,4,1,7.462,0.52,0,,,,,

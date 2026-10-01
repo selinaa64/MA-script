@@ -61,13 +61,23 @@ ENTSCHEIDUNGEN (02.10.2026)
                angewendet (analyse_kern.BEZUG). Ein Block, der zu keinem
                Vertreter passt, heisst 'neu ...'; der Bezug wird durch
                Ereignisverkehr nie erweitert.
-    Stoerung   Als Sonderintervall gilt nur, was unabhaengig vom Ereignis
-               stoert: Verlust des Sniffers, Systemmeldung, Fehlerschleife
-               des Clients. Am Verkehr erkannte Vorgaenge (Neuaufbau einer
-               Cloud-Verbindung, Verbindung ausserhalb des Takts,
-               Verbindungsversuch) sind hier BEOBACHTUNGEN: sie koennten die
-               Reaktion auf das Ereignis sein und werden deshalb markiert,
-               nicht ausgeschlossen.
+    Stoerung   Drei Dinge werden auseinandergehalten:
+               - STOERUNG DER MESSUNG (Sonderintervall): Verlust des
+                 Sniffers, Fehlerschleife des Clients. Nur das wird im
+                 Umfang ohne_sonderintervalle herausgenommen.
+               - BEKANNTES NICHT-ZIELEREIGNIS: eine Systemmeldung der Anlage
+                 (z. B. Batteriestand), aus der Referenz bekannt. Echter,
+                 legitimer Verkehr ohne Zielereignis und damit ein Hard
+                 Negative; bleibt in allen Umfaengen enthalten.
+               - VERKEHRSBEOBACHTUNG: am Verkehr erkannte Vorgaenge ohne
+                 Referenz (Neuaufbau einer Cloud-Verbindung, Verbindung
+                 ausserhalb des Takts, Verbindungsversuch). Sie koennten die
+                 Reaktion auf das Ereignis sein und werden deshalb markiert,
+                 nicht ausgeschlossen.
+    API        In den Aufnahmen mit lokalem Client dient die Zustellzeit der
+               API als unabhaengige Pruefreferenz: sie sagt, welcher
+               Long-Poll-Block zu welcher Meldung gehoert (F). Sie ist nie
+               Anker und nie Merkmal.
     Unsicher   Ein Anker mit zeit_unsicher (vor ihm fehlt ein Frame des
                Geraets) ist als Zeitpunkt nicht belastbar; in einem Fall
                liegt er 2,38 s nach der API-Zeit. Er wird aus zeitkritischen
@@ -113,8 +123,8 @@ from utils.configs import (DATASET_ROOT, OUTPUT_ROOT, PREPARED_ETH_DIR,
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analyse_kern import (
-    API_EVENTS_CSV, ERGEBNISSE, EVAL_EVENTS_CSV, KANDIDAT_LAENGEN_B,
-    KOPPLUNG_TOLERANZEN_S, POLL_SCHNELL_ANTEIL,
+    ACK_FRIST_NS, API_EVENTS_CSV, ERGEBNISSE, EVAL_EVENTS_CSV, KANDIDAT_LAENGEN_B,
+    KOPPLUNG_TOLERANZ_S, KOPPLUNG_TOLERANZEN_S, POLL_SCHNELL_ANTEIL,
     RUN_INDEX_CSV,
     ZIGBEE_EVENTS_CSV,
     ZIGBEE_GAPS_CSV, Aufnahme, drucke_sonderintervalle, e2_blockstruktur,
@@ -161,7 +171,6 @@ ANKER_TOLERANZ_NS = 10 * 10**9
 # sichtbar sein sollte (wie PRUEF_REIHE in der Baseline-Analyse).
 PRUEF_REIHE = {
     "sniffer_loss":          ("zigbee", ""),
-    "systemmeldung":         ("eth", "tcp_8444"),
     "client_fehlerschleife": ("eth", "tcp_8444"),
 }
 
@@ -174,13 +183,7 @@ BASELINE_POLLFOLGEN_CSV = BEZUG_JSON.parent / "baseline_zigbee_pollfolgen.csv"
 BASELINE_KANDIDATEN_CSV = BEZUG_JSON.parent / "baseline_kandidaten.csv"
 BASELINE_KANDIDATEN_ZEITPUNKTE_CSV = BEZUG_JSON.parent / "baseline_kandidaten_zeitpunkte.csv"
 BASELINE_BLOECKE_CSV = BEZUG_JSON.parent / "baseline_eth_bloecke.csv"
-
-# Die Bestaetigung (ACK) eines Frames traegt keine Adresse; sie wird ueber die
-# MAC-Sequenznummer und die Zeit zugeordnet. Gemessen an allen 12 854 Frames
-# des Entwicklungssatzes, die eine Bestaetigung anfordern: Median 0,543 ms,
-# 99,9 % unter 8,4 ms, groesster Wert 21,3 ms. Die Frist liegt deutlich
-# darueber und weit unter dem Abstand zum naechsten Frame mit derselben Nummer.
-ACK_FRIST_NS = 100 * 10**6
+BASELINE_KOINZIDENZ_CSV = BEZUG_JSON.parent / "baseline_koinzidenz.csv"
 
 # Folgeverkehr (F): so weit um den Anker wird der naechste Kandidat auf eth0
 # gesucht. Bewusst weit und in beide Richtungen, weil der Versatz erst
@@ -265,14 +268,13 @@ def s_stoerintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
     """S: was stoert die Aufnahme unabhaengig vom Ereignis, und was faellt am
     Verkehr auf?
 
-    STOERINTERVALLE haben eine Quelle ausserhalb des Ereignisses. Nur sie
-    werden an Aufnahme.sonderintervalle gehaengt und damit im Umfang
+    STOERINTERVALLE sind Stoerungen der Messung. Nur sie werden an
+    Aufnahme.sonderintervalle gehaengt und damit im Umfang
     ohne_sonderintervalle der Kernschritte herausgenommen:
 
         sniffer_loss           Counter-Luecke eines Sensorknotens
                                (zigbee_counter_gaps.csv), eingegrenzt wie in
                                der Baseline (grenze_luecke im Kern)
-        systemmeldung          API-Meldung ohne Sensorbezug, als Zeitpunkt
         client_fehlerschleife  Folge von Fehlerantworten im Long-Poll-
                                Mitschnitt unter dataset/events/
 
@@ -287,6 +289,19 @@ def s_stoerintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
     kennt) und erst nach Pruefung als Stoerung oder als Ereignisfolge
     eingeordnet.
 
+    Diese beiden Gruppen stehen in derselben Liste, getrennt durch die
+    Spalte kategorie:
+        verkehrsbeobachtung   die eben genannten, ohne Referenz
+        nicht_zielereignis    eine SYSTEMMELDUNG (API-Meldung ohne
+                              Sensorbezug, z. B. Batteriestand), mit der
+                              Zustellzeit der API als Zeitpunkt. Aus der
+                              Referenz bekannt, legitim, kein Zielereignis:
+                              ein Hard Negative. Bleibt in allen Umfaengen
+                              enthalten. Als nulllanges Sonderintervall
+                              haette sie ihren eigenen Long-Poll-Block
+                              ohnehin nicht erfasst: er beginnt vor der
+                              Zustellzeit
+
     Nebenwirkung: verbindungen_ausser_takt bestimmt die Verbindungen des
     300-s-Takts je Aufnahme; E2 braucht sie.
 
@@ -299,6 +314,7 @@ def s_stoerintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
         a.sonderintervalle = []
     geladen = {(a.condition, a.run): a for a in aufnahmen}
     ausserhalb = []
+    systemmeldungen: dict[str, list[dict]] = {}
 
     def merke(a: Aufnahme, art: str, von_ns: int, bis_ns: int, quelle: str,
               hinweis: str) -> None:
@@ -320,8 +336,11 @@ def s_stoerintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
         a = geladen.get((z["condition"], z["run"]))
         if a is not None and z["kind"] != "sensor_report":
             t_ns = int(z["received_epoch_ns"])
-            merke(a, "systemmeldung", t_ns, t_ns, API_EVENTS_CSV.name,
-                  f"{z['kind']}, Dienst {z['service']}")
+            if a.valid_from_ns <= t_ns <= a.valid_to_ns:
+                systemmeldungen.setdefault(a.name, []).append({
+                    "kategorie": "nicht_zielereignis",
+                    "art": "systemmeldung", "von_ns": t_ns, "bis_ns": t_ns,
+                    "hinweis": f"{z['kind']}, Dienst {z['service']}"})
 
     for a in aufnahmen:
         # Der Mitschnitt heisst je nach Aufnahmeskript verschieden.
@@ -333,8 +352,10 @@ def s_stoerintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
                       f"Fehlercode {folge['codes']}")
 
         BEOBACHTUNGEN[a.name] = [
-            {"art": art, "von_ns": von_ns, "bis_ns": bis_ns, "hinweis": hinweis}
+            {"kategorie": "verkehrsbeobachtung", "art": art, "von_ns": von_ns,
+             "bis_ns": bis_ns, "hinweis": hinweis}
             for art, von_ns, bis_ns, hinweis in verbindungen_ausser_takt(a)]
+        BEOBACHTUNGEN[a.name] += systemmeldungen.get(a.name, [])
 
     zeilen = []
     for a in aufnahmen:
@@ -354,8 +375,9 @@ def s_stoerintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     drucke_sonderintervalle(aufnahmen, zeilen, ausserhalb)
     n = sum(len(b) for b in BEOBACHTUNGEN.values())
-    arten = pd.Series([b["art"] for bs in BEOBACHTUNGEN.values() for b in bs]).value_counts()
-    print(f"\n   Beobachtungen am Verkehr (nicht ausgeschlossen): {n}  {arten.to_dict()}")
+    arten = pd.Series([f"{b['kategorie']}: {b['art']}"
+                       for bs in BEOBACHTUNGEN.values() for b in bs]).value_counts()
+    print(f"\n   Nicht ausgeschlossen, nur markiert: {n}  {arten.to_dict()}")
     return zeilen
 
 
@@ -426,7 +448,9 @@ def a_ankertabelle(aufnahmen: list[Aufnahme]) -> list[dict]:
         im_stoerintervall    der Anker liegt in einem Stoerintervall (S)
         stoerung_im_kontext  Arten der Stoerintervalle, die den Kontext
                              beruehren
-        beobachtung_im_kontext  ebenso fuer die Beobachtungen am Verkehr
+        beobachtung_im_kontext  ebenso fuer die Verkehrsbeobachtungen
+        nichtziel_im_kontext    ebenso fuer bekannte Nicht-Zielereignisse
+                                (Systemmeldungen)
         api_minus_zigbee_s   Zustellzeit der API minus Anker, nur wo es eine
                              API-Zeit gibt. Zweite Referenz, kein Anker
 
@@ -507,12 +531,18 @@ def a_ankertabelle(aufnahmen: list[Aufnahme]) -> list[dict]:
 
         # --- Nachbarn, Bereiche, Vermerke ---
         stoerungen = [(i["von_ns"], i["bis_ns"], i["art"]) for i in a.sonderintervalle]
-        beobachtungen = [(b["von_ns"], b["bis_ns"], b["art"]) for b in BEOBACHTUNGEN.get(a.name, [])]
+        beobachtungen = [(b["von_ns"], b["bis_ns"], b["art"])
+                         for b in BEOBACHTUNGEN.get(a.name, [])
+                         if b["kategorie"] == "verkehrsbeobachtung"]
+        nichtziele = [(b["von_ns"], b["bis_ns"], b["art"])
+                      for b in BEOBACHTUNGEN.get(a.name, [])
+                      if b["kategorie"] == "nicht_zielereignis"]
         for r in run_zeilen:
             leer = dict.fromkeys(
                 ["kontext_im_fenster", "n_abhaengig", "n_konkurrierend", "p_bis_s",
                  "episode_bis_s", "p_bis_ns", "episode_bis_ns", "voriges_ereignis_s", "voriger_konkurrent_s", "folgen",
-                 "im_stoerintervall", "stoerung_im_kontext", "beobachtung_im_kontext"], "")
+                 "im_stoerintervall", "stoerung_im_kontext", "beobachtung_im_kontext",
+                 "nichtziel_im_kontext"], "")
             if r["anker_ns"] == "":
                 r |= leer
                 continue
@@ -547,6 +577,8 @@ def a_ankertabelle(aufnahmen: list[Aufnahme]) -> list[dict]:
                                                         if v <= bis and b >= von})),
                 "beobachtung_im_kontext": "|".join(sorted({art for v, b, art in beobachtungen
                                                            if v <= bis and b >= von})),
+                "nichtziel_im_kontext": "|".join(sorted({art for v, b, art in nichtziele
+                                                         if v <= bis and b >= von})),
             }
         for r in run_zeilen:
             del r["_t"], r["_ev_t"]
@@ -562,7 +594,8 @@ def a_ankertabelle(aufnahmen: list[Aufnahme]) -> list[dict]:
         for b in BEOBACHTUNGEN.get(a.name, []):
             zeile = {
                 "condition": a.condition, "run": a.run, "konfiguration": a.konfiguration,
-                "art": b["art"], "von_ns": b["von_ns"], "bis_ns": b["bis_ns"],
+                "kategorie": b["kategorie"], "art": b["art"],
+                "von_ns": b["von_ns"], "bis_ns": b["bis_ns"],
                 "t_rel_von_s": round((b["von_ns"] - a.valid_from_ns) / 1e9, 3),
                 "dauer_s": round((b["bis_ns"] - b["von_ns"]) / 1e9, 3),
                 "hinweis": b["hinweis"],
@@ -622,8 +655,10 @@ def drucke_anker(zeilen: list[dict], beob_zeilen: list[dict]) -> None:
     print(f"      Anker in einem Stoerintervall:    "
           f"{int((mit['im_stoerintervall'] == True).sum())}")        # noqa: E712
     print(f"      Stoerung im Kontext:              {int((mit['stoerung_im_kontext'] != '').sum())}")
-    print(f"      Beobachtung im Kontext:           "
+    print(f"      Verkehrsbeobachtung im Kontext:   "
           f"{int((mit['beobachtung_im_kontext'] != '').sum())}")
+    print(f"      Nicht-Zielereignis im Kontext:    "
+          f"{int((mit['nichtziel_im_kontext'] != '').sum())}")
 
     primaer = mit[mit["ereignisart"] == "primaer"]
     print("\n   Primaerereignisse: Ende des Bereichs fuer P (naechstes Ereignis) und fuer "
@@ -638,9 +673,10 @@ def drucke_anker(zeilen: list[dict], beob_zeilen: list[dict]) -> None:
         b = pd.DataFrame(beob_zeilen)
         b["abstand"] = pd.to_numeric(b["naechster_anker_s"], errors="coerce")
         nah = b[(b["abstand"] > -KONTEXT_VOR_NS / 1e9) & (b["abstand"] < KONTEXT_NACH_NS / 1e9)]
-        print(f"\n   Beobachtungen am Verkehr: {len(b)}, davon {len(nah)} im Kontext eines "
-              f"Ankers. Je Art und Konfiguration:")
-        drucke(pd.crosstab(b["art"], b["konfiguration"], margins=True, margins_name="gesamt"))
+        print(f"\n   Nicht-Zielereignisse und Verkehrsbeobachtungen: {len(b)}, davon "
+              f"{len(nah)} im Kontext eines Ankers. Je Kategorie, Art und Konfiguration:")
+        drucke(pd.crosstab([b["kategorie"], b["art"]], b["konfiguration"],
+                           margins=True, margins_name="gesamt"))
         print(f"   {BEOBACHTUNGEN_CSV}")
 
 
@@ -695,9 +731,11 @@ def p_primaersignatur(aufnahmen: list[Aufnahme]) -> list[dict]:
     in den Ereignisaufnahmen insgesamt, wie viele davon sind Anker, wie
     viele die Wiederholung eines Frames, und was bleibt?
 
-    BESTAETIGUNG. Der ACK auf den Ankerframe (gleiche MAC-Sequenznummer,
-    hoechstens ACK_FRIST_NS spaeter) und sein Pending-Bit. Das Bit sagt dem
-    Knoten, ob der Koordinator Daten fuer ihn bereithaelt.
+    BESTAETIGUNG. Der ACK auf den Ankerframe und sein Pending-Bit: der ERSTE
+    nachfolgende ACK mit gleicher MAC-Sequenznummer, hoechstens ACK_FRIST_NS
+    spaeter. In der Frist koennen mehrere liegen (35 von 12 854 Frames, wenn
+    der Frame wiederholt wurde). Das Bit sagt dem Knoten, ob der Koordinator
+    Daten fuer ihn bereithaelt.
 
     SIGNATUR. Der Austausch aus Z3, in dem der Ankerframe liegt, in drei
     Fassungen:
@@ -1204,61 +1242,89 @@ def f_folgeverkehr(aufnahmen: list[Aufnahme]) -> list[dict]:
     """F: welcher eth0-Verkehr gehoert zum Zigbee-Anker, und mit welchem
     Versatz?
 
-    Eine Zeile je Anker. Je Sicht wird der naechste Kandidat aus KR gesucht,
-    davor oder danach, hoechstens F_SUCHE_NS entfernt:
+    Eine Zeile je Anker. Kandidaten sind die aus KR:
         A3  lp_zyklus     Verbindung auf tcp_8444, die vom Leerlaufzyklus
                           abweicht; verankert am ersten abweichenden Block
         A2  cloud_block   Block auf tcp_443 ausserhalb des wiederkehrenden
                           Hintergrunds
-    Was ein Kandidat ist, legt der eingefrorene Bezug der Baseline fest; die
-    Referenz der Ereignisse geht nicht ein.
+    Was ein Kandidat ist, legt der eingefrorene Bezug der Baseline fest.
 
-    Je Sicht (Spalten a3_..., a2_...):
-        versatz_s       Beginn des Blocks minus Anker, MIT VORZEICHEN. Die
-                        Uhren von Sniffer und eth0-Mitschnitt laufen
-                        auseinander; der Folgeverkehr kann deshalb scheinbar
-                        vor dem Funkframe liegen. Negativ heisst nicht, dass
-                        die Zentrale vor dem Sensor sendet
-        eigener         der Kandidat liegt diesem Anker naeher als jedem
-                        anderen. Wenn nicht, teilt sich der Anker den
-                        Kandidaten mit einem Nachbarereignis: zwei Meldungen
-                        naeher als die Blockpause stehen im selben Block
-        klasse          robuste Blockklasse (bei A3: des abweichenden Blocks)
-        nutzlast_vom,   TCP-Nutzlast des Blocks je Richtung in Byte. Der
-        nutzlast_zum    Inhalt ist verschluesselt; die Groesse ist das
-                        Einzige, was ein Beobachter von der Meldung sieht
-        folge           nur A3: die ganze Folge der Blockklassen der
-                        Verbindung
-        minus_api_s     nur A3: Beginn des Blocks minus Zustellzeit der API
-                        (zweite Referenz; beides auf der Seite des Clients)
+    ZWEI ZUORDNUNGEN, die auseinandergehalten werden muessen:
+
+    1. NAECHSTER KANDIDAT (beide Sichten, Spalten a3_..., a2_...). Der
+       zeitlich naechste Kandidat, davor oder danach, hoechstens F_SUCHE_NS
+       entfernt. Das ist, was ein Beobachter ohne Referenz tun kann.
+           versatz_s     Beginn des Blocks minus Anker, MIT VORZEICHEN. Die
+                         Uhren von Sniffer und eth0-Mitschnitt laufen
+                         auseinander; der Folgeverkehr kann deshalb scheinbar
+                         vor dem Funkframe liegen
+           eigener       der Kandidat liegt diesem Anker naeher als jedem
+                         anderen. Wenn nicht, teilt sich der Anker den
+                         Kandidaten mit einem Nachbarereignis
+           klasse, nutzlast_vom, nutzlast_zum   der Block
+       Bei dicht aufeinanderfolgenden Ereignissen irrt diese Regel: der
+       naechste Block kann zu einer anderen Meldung gehoeren.
+
+    2. REFERENZ (nur A3, Spalten a3_ref_...). In den Aufnahmen mit lokalem
+       Client ist jede Meldung auch in api_events.csv verzeichnet. Kandidaten
+       und API-Meldungen eines Runs werden ueber die Zeit gepaart. Ein Paar
+       gilt nur, wenn beide einander die zeitlich naechsten sind; Reihenfolge
+       und Anzahl gehen nicht ein. Der Schritt bricht ab, wenn nicht jeder
+       Kandidat und jede Meldung genau einen Partner hat. Ueber die
+       Referenzmeldung des Ankers (api_ns aus A) steht dann fest, welcher
+       Block zu welchem Anker gehoert.
+       Zwei Gegenproben, die der Schritt druckt:
+         - Abstand zur naechsten und zur zweitnaechsten API-Meldung je
+           Kandidat. Die Paarung ist eindeutig, wenn die zweitnaechste
+           deutlich weiter weg liegt als die naechste.
+         - Dienst und Zustand der gepaarten API-Meldung gegen die Nutzlast
+           des Blocks. Die beiden Angaben stammen aus unabhaengigen Quellen
+           (Mitschnitt des Clients, Paketgroesse auf eth0). Waeren Paare
+           vertauscht, staenden dieselben Groessen bei verschiedenen
+           Zustaenden.
+           a3_ref_versatz_s      Beginn dieses Blocks minus Anker
+           a3_ref_nutzlast_vom,  der Block
+           a3_ref_klasse,
+           a3_ref_folge
+           a3_ref_minus_api_s    Beginn des Blocks minus Zustellzeit der API
+           a3_naechster_richtig  die Regel 'naechster Kandidat' trifft den
+                                 Block der Referenz
+       Die API ist hier Pruefreferenz, kein Anker und kein Merkmal. Versatz,
+       Toleranz und Nutzlast je Meldung werden fuer A3 aus dieser Zuordnung
+       gelesen.
+    Fuer A2 gibt es keine solche Referenz; dort bleibt es beim naechsten
+    Kandidaten, und 'eigener' zeigt, wo die Zuordnung unsicher ist.
+
     Die Sicht A3 gibt es nur in Aufnahmen mit lokalem Client; ohne ihn
     bleiben die Spalten leer. A2 wird ueberall gesucht: dass sich ohne
     verbundene App nichts findet, ist ein Ergebnis.
 
-    AUS DEM VERSATZ FOLGT DIE TOLERANZ. Der Schritt druckt, welcher Anteil
-    der Anker einen Kandidaten in einem Bereich um den Anker hat, fuer
-    KOPPLUNG_TOLERANZEN_S einmal symmetrisch und einmal nur nach dem Anker.
-    Aus dieser Messung stammt die Festlegung KOPPLUNG_TOLERANZ_S (D6,
-    symmetrisch); die Zeilen 'nur nach dem Anker' bleiben als Beleg stehen,
-    warum eine einseitige Toleranz nicht taugt.
+    TOLERANZ. Der Schritt druckt, welcher Anteil der Anker seinen Block in
+    einem Bereich um den Anker hat, fuer KOPPLUNG_TOLERANZEN_S symmetrisch
+    und nur nach dem Anker, bei A2 zusaetzlich, wie viele davon eigene
+    Kandidaten sind. Daraus stammt die Festlegung KOPPLUNG_TOLERANZ_S (D6).
 
-    GEGENRICHTUNG. Kandidaten, in deren Umgebung (F_SUCHE_NS) kein Anker
-    liegt, sind in den Ereignisaufnahmen die Fehlkandidaten der Sicht.
+    KANDIDATEN OHNE ZIGBEE-ANKER. A3: Kandidaten, die zu keiner Meldung mit
+    Zigbee-Anker gehoeren, mit der API-Meldung, die sie erklaert. Das sind
+    keine Fehlkandidaten, solange eine Meldung sie erklaert; ungeklaert ist
+    nur, was keine hat. A2: Kandidaten ohne Anker in F_SUCHE_NS Umgebung;
+    eine Referenz zum Pruefen gibt es dort nicht.
 
     Zusammengefasst werden nur Anker mit Status ok; die mit zeit_unsicher
-    stehen einzeln darunter. Bei ihnen ist der Versatz nicht belastbar,
-    die Groesse des zugeordneten Blocks schon.
+    stehen einzeln darunter.
 
     Abnehmer: Merkmale A2 und A3, Cross-Layer-Toleranz (D6), Kandidaten-
     Recall und Latenz fuer Problem B, V.
     """
-    zeilen, frei_zeilen = [], []
+    api = pd.DataFrame(lies_tabelle(API_EVENTS_CSV))
+    api["t"] = api["received_epoch_ns"].astype("int64")
+    zeilen, frei_zeilen, paarung, paare = [], [], [], []
     for a in aufnahmen:
         if a.name not in ANKER or a.kandidaten is None or a.bloecke is None:
             raise ValueError(f"{a.name}: F braucht die Ankertabelle (A), Aufnahme.bloecke "
                              f"(E2) und Aufnahme.kandidaten (KR)")
-        anker = ANKER[a.name]
-        anker = anker[anker["anker_ns"] != ""]
+        alle = ANKER[a.name]
+        anker = alle[alle["anker_ns"] != ""]
         anker_zeiten = anker["anker_ns"].to_numpy(dtype="int64")
         hat_lp = bool((a.eth["dienst"] == "tcp_8444").any())
 
@@ -1267,15 +1333,55 @@ def f_folgeverkehr(aufnahmen: list[Aufnahme]) -> list[dict]:
             if sicht == "a3" and not hat_lp:
                 continue
             kand = a.kandidaten[a.kandidaten["generator"] == generator]
-            t = kand["von_ns"].to_numpy(dtype="int64")
             bloecke = a.bloecke[a.bloecke["dienst"] == dienst].drop_duplicates("von_ns")
-            je_sicht[sicht] = (t, kand["beschreibung"].to_numpy(),
-                               bloecke.set_index("von_ns"))
-            # Gegenrichtung: Kandidaten ohne Anker in ihrer Umgebung
-            for t_ns, beschreibung in zip(t, kand["beschreibung"]):
+            je_sicht[sicht] = (kand["von_ns"].to_numpy(dtype="int64"),
+                               kand["beschreibung"].to_numpy(), bloecke.set_index("von_ns"))
+
+        # --- Referenz: Kandidaten auf A3 und API-Meldungen paaren ---
+        block_zu_api: dict[int, int] = {}       # Zustellzeit der API -> Beginn des Blocks
+        if "a3" in je_sicht:
+            t, _, bloecke = je_sicht["a3"]
+            m = api[(api["condition"] == a.condition) & (api["run"] == a.run)
+                    & (api["t"] >= a.valid_from_ns) & (api["t"] <= a.valid_to_ns)]
+            t_api = m["t"].to_numpy()
+            erklaert = {}
+            for i, t_ns in enumerate(t):
+                j = int(np.abs(t_api - t_ns).argmin()) if len(t_api) else -1
+                if j >= 0 and int(np.abs(t - t_api[j]).argmin()) == i:
+                    block_zu_api[int(t_api[j])] = int(t_ns)
+                    erklaert[int(t_ns)] = f"{m['kind'].iloc[j]} {m['service'].iloc[j]}"
+                    abstaende = np.sort(np.abs(t_api - t_ns))
+                    paare.append({
+                        "service": m["service"].iloc[j],
+                        "zustand": (m["state_value"].iloc[j]
+                                    if m["kind"].iloc[j] == "sensor_report" else "(Systemmeldung)"),
+                        "nutzlast_vom": int(bloecke.loc[int(t_ns), "nutzlast_vom_controller"]),
+                        "naechste_s": abstaende[0] / 1e9,
+                        "zweitnaechste_s": abstaende[1] / 1e9 if len(abstaende) > 1 else np.nan})
+            paarung.append({"aufnahme": a.name, "kandidaten": len(t), "api": len(t_api),
+                            "gepaart": len(block_zu_api)})
+            if not (len(t) == len(t_api) == len(block_zu_api)):
+                raise ValueError(f"{a.name}: Kandidaten auf A3 ({len(t)}) und API-Meldungen "
+                                 f"({len(t_api)}) gehen nicht eindeutig auf "
+                                 f"({len(block_zu_api)} Paare)")
+            # Kandidaten, die zu keiner Meldung mit Zigbee-Anker gehoeren
+            mit_anker = {block_zu_api.get(int(x)) for x in anker["api_ns"] if x != ""}
+            for t_ns in t:
+                if int(t_ns) not in mit_anker:
+                    frei_zeilen.append({
+                        "aufnahme": a.name, "konfiguration": a.konfiguration, "sicht": "a3",
+                        "t_rel_s": round((int(t_ns) - a.valid_from_ns) / 1e9, 3),
+                        "nutzlast_vom": int(bloecke.loc[int(t_ns), "nutzlast_vom_controller"]),
+                        "erklaert_durch": erklaert.get(int(t_ns), "")})
+        if "a2" in je_sicht:
+            t, beschreibung, bloecke = je_sicht["a2"]
+            for t_ns in t:
                 if not len(anker_zeiten) or np.abs(anker_zeiten - t_ns).min() > F_SUCHE_NS:
-                    frei_zeilen.append({"aufnahme": a.name, "konfiguration": a.konfiguration,
-                                        "sicht": sicht, "beschreibung": beschreibung})
+                    frei_zeilen.append({
+                        "aufnahme": a.name, "konfiguration": a.konfiguration, "sicht": "a2",
+                        "t_rel_s": round((int(t_ns) - a.valid_from_ns) / 1e9, 3),
+                        "nutzlast_vom": int(bloecke.loc[int(t_ns), "nutzlast_vom_controller"]),
+                        "erklaert_durch": ""})
 
         for r in anker.itertuples(index=False):
             t0 = int(r.anker_ns)
@@ -1285,12 +1391,11 @@ def f_folgeverkehr(aufnahmen: list[Aufnahme]) -> list[dict]:
                 "event_role": r.event_role, "ereignisart": r.ereignisart,
                 "anchor_status": r.anchor_status,
             }
+            naechster_ns = None
             for sicht in F_SICHTEN:
                 felder = dict.fromkeys(
                     [f"{sicht}_{x}" for x in ("sicht_vorhanden", "versatz_s", "eigener",
                                               "klasse", "nutzlast_vom", "nutzlast_zum")], "")
-                if sicht == "a3":
-                    felder |= {"a3_folge": "", "a3_minus_api_s": ""}
                 felder[f"{sicht}_sicht_vorhanden"] = sicht in je_sicht
                 if sicht in je_sicht and len(je_sicht[sicht][0]):
                     t, beschreibung, bloecke = je_sicht[sicht]
@@ -1306,113 +1411,142 @@ def f_folgeverkehr(aufnahmen: list[Aufnahme]) -> list[dict]:
                             f"{sicht}_nutzlast_zum": int(block["nutzlast_zum_controller"]),
                         }
                         if sicht == "a3":
-                            felder["a3_folge"] = beschreibung[i]
-                            if r.api_ns != "":
-                                felder["a3_minus_api_s"] = round(
-                                    (int(t[i]) - int(r.api_ns)) / 1e9, 4)
+                            naechster_ns = int(t[i])
                 zeile |= felder
-            zeilen.append(zeile)
 
-    drucke_folgeverkehr(zeilen, frei_zeilen)
+            ref = dict.fromkeys(["a3_ref_versatz_s", "a3_ref_nutzlast_vom", "a3_ref_klasse",
+                                 "a3_ref_folge", "a3_ref_minus_api_s",
+                                 "a3_naechster_richtig"], "")
+            if "a3" in je_sicht and r.api_ns != "" and int(r.api_ns) in block_zu_api:
+                t, beschreibung, bloecke = je_sicht["a3"]
+                block_ns = block_zu_api[int(r.api_ns)]
+                block = bloecke.loc[block_ns]
+                ref |= {
+                    "a3_ref_versatz_s": round((block_ns - t0) / 1e9, 4),
+                    "a3_ref_nutzlast_vom": int(block["nutzlast_vom_controller"]),
+                    "a3_ref_klasse": block["klasse_robust"],
+                    "a3_ref_folge": beschreibung[int(np.where(t == block_ns)[0][0])],
+                    "a3_ref_minus_api_s": round((block_ns - int(r.api_ns)) / 1e9, 4),
+                    "a3_naechster_richtig": bool(naechster_ns == block_ns),
+                }
+            zeilen.append(zeile | ref)
+
+    drucke_folgeverkehr(zeilen, frei_zeilen, paarung, paare)
     return zeilen
 
 
-def drucke_folgeverkehr(zeilen: list[dict], frei_zeilen: list[dict]) -> None:
+def drucke_folgeverkehr(zeilen: list[dict], frei_zeilen: list[dict],
+                        paarung: list[dict], paare: list[dict]) -> None:
     def drucke(t: pd.DataFrame | pd.Series) -> None:
         print(t.to_string(na_rep="-").replace("\n", "\n   ").join(["   ", ""]))
 
     k = pd.DataFrame(zeilen)
     k["meldung"] = k["event_class"] + ":" + k["event_role"]
-    for sicht in F_SICHTEN:
-        for spalte in ("versatz_s", "nutzlast_vom", "nutzlast_zum"):
-            k[f"{sicht}_{spalte}"] = pd.to_numeric(k[f"{sicht}_{spalte}"], errors="coerce")
-    k["a3_minus_api_s"] = pd.to_numeric(k["a3_minus_api_s"], errors="coerce")
+    for spalte in ("a3_versatz_s", "a3_nutzlast_vom", "a2_versatz_s", "a2_nutzlast_vom",
+                   "a3_ref_versatz_s", "a3_ref_nutzlast_vom", "a3_ref_minus_api_s"):
+        k[spalte] = pd.to_numeric(k[spalte], errors="coerce")
     ok = k[k["anchor_status"] == "ok"]
+    a3 = ok[ok["a3_sicht_vorhanden"] == True]                               # noqa: E712
+    a2 = ok[ok["konfiguration"].isin(["C", "D"])]
     print("\n   F  Folgeverkehr auf eth0")
-    print(f"   {len(k)} Anker, davon {len(ok)} mit Status ok; gesucht wird bis "
-          f"{F_SUCHE_NS / 1e9:.0f} s vor und nach dem Anker")
+    print(f"   {len(k)} Anker, davon {len(ok)} mit Status ok")
+
+    p = pd.DataFrame(paarung)
+    print(f"\n   A3, Referenz: {int(p['kandidaten'].sum())} Kandidaten und "
+          f"{int(p['api'].sum())} API-Meldungen in {len(p)} Aufnahmen, "
+          f"{int(p['gepaart'].sum())} eindeutig gepaart")
+    v = k["a3_ref_minus_api_s"].dropna()
+    print(f"   Block minus Zustellzeit der API (Anker mit Referenz, n = {len(v)}): "
+          f"Median {v.median():.3f} s, Spanne {v.min():.3f} bis {v.max():.3f} s")
+    q = pd.DataFrame(paare)
+    print(f"   Gegenprobe 1, Abstand Kandidat zur API-Meldung: zur naechsten hoechstens "
+          f"{q['naechste_s'].max():.3f} s, zur zweitnaechsten mindestens "
+          f"{q['zweitnaechste_s'].min():.3f} s; kleinstes Verhaeltnis "
+          f"{(q['zweitnaechste_s'] / q['naechste_s']).min():.1f}")
+    print("   Gegenprobe 2, Dienst und Zustand der API-Meldung gegen die Nutzlast des "
+          "gepaarten Blocks in Byte")
+    drucke(pd.crosstab([q["service"], q["zustand"]], q["nutzlast_vom"]))
 
     print("\n   Anker mit Kandidat je Konfiguration (mit / Anker; '-' = Sicht nicht vorhanden)")
     teile = {}
-    for sicht in F_SICHTEN:
-        da = ok[ok[f"{sicht}_sicht_vorhanden"] == True]                    # noqa: E712
-        g = da.groupby("konfiguration")[f"{sicht}_versatz_s"]
-        teile[sicht.upper()] = g.count().astype(str) + " / " + g.size().astype(str)
+    for name, spalte, vorhanden in (("A3 Referenz", "a3_ref_versatz_s", "a3_sicht_vorhanden"),
+                                    ("A2 naechster", "a2_versatz_s", "a2_sicht_vorhanden")):
+        da = ok[ok[vorhanden] == True]                                      # noqa: E712
+        g = da.groupby("konfiguration")[spalte]
+        teile[name] = g.count().astype(str) + " / " + g.size().astype(str)
     drucke(pd.DataFrame(teile).T)
 
     quantile = [0.01, 0.05, 0.5, 0.95, 0.99]
-    print("\n   Versatz Kandidat minus Anker in s (Status ok, nur eigene Kandidaten)")
+    print("\n   Versatz Block minus Anker in s (Status ok)")
     tab = {}
-    for sicht in F_SICHTEN:
-        v = ok.loc[ok[f"{sicht}_eigener"] == True, f"{sicht}_versatz_s"]    # noqa: E712
-        tab[sicht.upper()] = {"n": len(v), "min": v.min(),
-                              **{f"q{int(q * 100):02d}": v.quantile(q) for q in quantile},
-                              "max": v.max(), "anteil_negativ": (v < 0).mean()}
-    v = ok["a3_minus_api_s"].dropna()
-    tab["A3 minus API"] = {"n": len(v), "min": v.min(),
-                           **{f"q{int(q * 100):02d}": v.quantile(q) for q in quantile},
-                           "max": v.max(), "anteil_negativ": (v < 0).mean()}
+    for name, werte in (("A3 Referenz", a3["a3_ref_versatz_s"].dropna()),
+                        ("A2 eigener Kandidat (C, D)",
+                         a2.loc[a2["a2_eigener"] == True, "a2_versatz_s"])):   # noqa: E712
+        tab[name] = {"n": len(werte), "min": werte.min(),
+                     **{f"q{int(q * 100):02d}": werte.quantile(q) for q in quantile},
+                     "max": werte.max(), "anteil_negativ": (werte < 0).mean()}
     drucke(pd.DataFrame(tab).T.round(3).assign(n=lambda x: x["n"].astype(int)))
 
-    print("\n   Median des Versatzes je Meldung (alle Kandidaten; in Klammern: Anker mit "
-          "Kandidat, davon geteilt)")
+    falsch = a3[a3["a3_naechster_richtig"] == False]                         # noqa: E712
+    verworfen = a3[(a3["a3_naechster_richtig"] == True) & (a3["a3_eigener"] == False)]  # noqa: E712
+    print(f"\n   A3, Regel 'naechster Kandidat' gegen die Referenz ({len(a3)} Anker): "
+          f"{len(falsch)} falscher Block, {len(verworfen)} richtiger Block, der einem "
+          f"Nachbarereignis naeher liegt")
+    if len(falsch) + len(verworfen):
+        drucke(pd.concat([falsch, verworfen])[
+            ["condition", "run", "meldung", "a3_versatz_s", "a3_nutzlast_vom", "a3_eigener",
+             "a3_ref_versatz_s", "a3_ref_nutzlast_vom"]].set_index(["condition", "run"]))
 
-    def zelle(g: pd.DataFrame, sicht: str) -> str:
-        v = g[f"{sicht}_versatz_s"].dropna()
-        if v.empty:
-            return "-"
-        geteilt = int((g[f"{sicht}_eigener"] == False).sum())               # noqa: E712
-        return f"{v.median():+.3f} ({len(v)}, {geteilt})"
-
-    drucke(ok.groupby("meldung").apply(lambda g: pd.Series({
-        "anker_A3": int((g["a3_sicht_vorhanden"] == True).sum()),           # noqa: E712
-        "A3": zelle(g, "a3"),
-        "anker_A2_C_D": int(g["konfiguration"].isin(["C", "D"]).sum()),
-        "A2": zelle(g, "a2")}), include_groups=False))
-
-    print("\n   Anteil der Anker mit Kandidat im Bereich um den Anker. A3: Aufnahmen mit "
-          "lokalem Client; A2: Konfiguration C und D")
-    grund = {"a3": ok[ok["a3_sicht_vorhanden"] == True],                    # noqa: E712
-             "a2": ok[ok["konfiguration"].isin(["C", "D"])]}
+    print("\n   Anteil der Anker mit ihrem Block im Bereich um den Anker (Anker / davon "
+          "eigener Kandidat bei A2)")
     tab = {}
     for tol in KOPPLUNG_TOLERANZEN_S:
         for name, unten in ((f"-{tol} bis +{tol} s", -tol), (f"0 bis +{tol} s", 0.0)):
-            tab[name] = {sicht.upper(): round(float(
-                ((g[f"{sicht}_versatz_s"] >= unten) & (g[f"{sicht}_versatz_s"] <= tol)).mean()), 3)
-                for sicht, g in grund.items()}
+            drin3 = (a3["a3_ref_versatz_s"] >= unten) & (a3["a3_ref_versatz_s"] <= tol)
+            drin2 = (a2["a2_versatz_s"] >= unten) & (a2["a2_versatz_s"] <= tol)
+            eigen2 = drin2 & (a2["a2_eigener"] == True)                      # noqa: E712
+            tab[name] = {
+                "A3 Referenz": f"{int(drin3.sum())}/{len(a3)} = {drin3.mean():.4f}",
+                "A2 naechster (C, D)": f"{int(drin2.sum())}/{len(a2)} = {drin2.mean():.3f}",
+                "A2 davon eigener": int(eigen2.sum())}
     drucke(pd.DataFrame(tab).T)
 
-    print("\n   A3: Nutzlast des abweichenden Blocks vom Controller in Byte, je Meldung "
-          "(eigene Kandidaten, Status ok)")
-    a3 = ok[ok["a3_eigener"] == True]                                       # noqa: E712
-    drucke(pd.crosstab(a3["a3_nutzlast_vom"].astype(int), a3["meldung"]))
-    print("   dieselben Anker nach Folge der Blockklassen: Zahl der Bloecke bis zur "
-          "Abweichung")
-    drucke(pd.crosstab(a3["a3_folge"].str.count(" > ").rename("bloecke_davor"),
-                       a3["a3_nutzlast_vom"].astype(int) > 1500)
-           .rename(columns={False: "bis 1500 B", True: "ueber 1500 B"}))
+    print("\n   A3: Nutzlast des Blocks vom Controller in Byte, je Meldung (Referenz, "
+          "Status ok)")
+    mit = a3[a3["a3_ref_nutzlast_vom"].notna()]
+    drucke(pd.crosstab(mit["a3_ref_nutzlast_vom"].astype(int), mit["meldung"]))
+    print("   dieselben Anker: Zahl der Bloecke der Verbindung vor der Abweichung")
+    drucke(pd.crosstab(mit["a3_ref_folge"].str.count(" > ").rename("bloecke_davor"),
+                       (mit["a3_ref_nutzlast_vom"].astype(int) > 1500)
+                       .map({False: "bis 1500 B", True: "ueber 1500 B"}).rename("nutzlast")))
 
     print("\n   A2: Nutzlast des Blocks vom Controller in Byte, je Meldung (eigene "
           "Kandidaten, Status ok, Konfiguration C und D)")
-    a2 = grund["a2"][grund["a2"]["a2_eigener"] == True]                     # noqa: E712
-    drucke(a2.groupby("meldung")["a2_nutzlast_vom"].agg(
+    eigen = a2[a2["a2_eigener"] == True]                                    # noqa: E712
+    drucke(eigen.groupby("meldung")["a2_nutzlast_vom"].agg(
         n="size", verschiedene="nunique", min="min", q25=lambda x: x.quantile(0.25),
         median="median", q75=lambda x: x.quantile(0.75), max="max").astype(int))
 
     f = pd.DataFrame(frei_zeilen)
-    print(f"\n   Gegenrichtung: Kandidaten ohne Anker in {F_SUCHE_NS / 1e9:.0f} s Umgebung")
-    if len(f):
-        drucke(pd.crosstab(f["sicht"].str.upper(), f["konfiguration"]))
-        for sicht in F_SICHTEN:
-            teil = f[f["sicht"] == sicht]
-            if len(teil):
-                print(f"   {sicht.upper()}, die haeufigsten: "
-                      f"{teil['beschreibung'].value_counts().head(6).to_dict()}")
+    print("\n   A3-Kandidaten, die zu keiner Meldung mit Zigbee-Anker gehoeren")
+    if len(f) and (f["sicht"] == "a3").any():
+        teil = f[f["sicht"] == "a3"]
+        drucke(teil[["aufnahme", "t_rel_s", "nutzlast_vom", "erklaert_durch"]]
+               .set_index("aufnahme"))
+        print(f"   davon ohne API-Meldung (ungeklaert): "
+              f"{int((teil['erklaert_durch'] == '').sum())}")
+    else:
+        print("   keine")
+    if len(f) and (f["sicht"] == "a2").any():
+        teil = f[f["sicht"] == "a2"]
+        print(f"\n   A2-Kandidaten ohne Anker in {F_SUCHE_NS / 1e9:.0f} s Umgebung, je "
+              f"Konfiguration (keine Referenz zum Pruefen): "
+              f"{teil['konfiguration'].value_counts().sort_index().to_dict()}")
 
     rest = k[k["anchor_status"] != "ok"]
     print(f"\n   Anker mit zeit_unsicher ({len(rest)}), Versatz nicht belastbar")
     drucke(rest[["condition", "run", "meldung", "a3_versatz_s", "a3_nutzlast_vom",
-                 "a3_minus_api_s", "a2_versatz_s", "a2_nutzlast_vom"]]
+                 "a3_ref_versatz_s", "a3_ref_nutzlast_vom", "a2_versatz_s"]]
            .set_index(["condition", "run"]))
 
 
@@ -1430,11 +1564,21 @@ def v_vergleich_baseline(aufnahmen: list[Aufnahme]) -> list[dict]:
                                   In der Baseline ist jeder ein
                                   Fehlkandidat
         A3 mit Ereignisnutzlast   A3-Kandidaten je Stunde, deren abweichender
-                                  Block eine Nutzlast hat, die F an einem
-                                  Anker gemessen hat. Die Menge dieser
-                                  Groessen stammt aus F und damit aus den
-                                  Ereignisaufnahmen: fuer ein Modell muesste
-                                  sie am Trainingsteil gelernt werden
+                                  Block eine Nutzlast hat, die F ueber die
+                                  Referenz einer Sensormeldung zugeordnet
+                                  hat. Die Menge dieser Groessen stammt aus
+                                  F und damit aus den Ereignisaufnahmen:
+                                  fuer ein Modell muesste sie am
+                                  Trainingsteil gelernt werden
+        kandidat bei anker/zufall Anteil der Zeitpunkte, um die innerhalb
+                                  von KOPPLUNG_TOLERANZ_S ein Kandidat der
+                                  Sicht liegt. Baseline = beliebiger
+                                  Zeitpunkt (Anker 'zufall' aus K1, Median
+                                  ueber die Runs, Umfang alles); Ereignis =
+                                  Zigbee-Anker mit Status ok (naechster
+                                  Kandidat aus F). Diese Zeile gibt es auch
+                                  dort, wo die Baseline keinen A1-Kandidaten
+                                  hat (C und D) und 'kopplung' leer bleibt
         kopplung A1>A3, A1>A2     Anteil der A1-Kandidaten (Frame der
                                   Kandidatenlaenge von einem Sensorknoten),
                                   zu denen ein Kandidat der anderen Sicht
@@ -1507,8 +1651,8 @@ def v_vergleich_baseline(aufnahmen: list[Aufnahme]) -> list[dict]:
         "nutzlast": pd.to_numeric(b["nutzlast_vom_controller"], errors="coerce")})
 
     f = pd.DataFrame(ERGEBNISSE["F"])
-    f = f[(f["anchor_status"] == "ok") & (f["a3_eigener"] == True)]          # noqa: E712
-    ereignis_nutzlast = sorted({int(x) for x in f["a3_nutzlast_vom"]})
+    f = f[f["anchor_status"] == "ok"]
+    ereignis_nutzlast = sorted({int(x) for x in f["a3_ref_nutzlast_vom"] if x != ""})
     for seite, k in kand.items():
         lp = k[k["generator"] == "lp_zyklus"]
         for konf, g in lp.groupby("konfiguration"):
@@ -1537,6 +1681,24 @@ def v_vergleich_baseline(aufnahmen: list[Aufnahme]) -> list[dict]:
                     n = int((g["abstand_s"] <= tol).sum())
                     merke(f"kopplung A1>{ziel} +-{tol} s", "Anteil", konf, seite,
                           round(n / len(g), 3), f"{n} von {len(g)} A1-Kandidaten")
+
+    # --- Kandidat bei Anker gegen Kandidat bei beliebigem Zeitpunkt ---
+    k1 = pd.DataFrame(lies_tabelle(BASELINE_KOINZIDENZ_CSV))
+    k1 = k1[(k1["anker"] == "zufall") & (k1["umfang"] == "alles") & (k1["rate"] != "")
+            & (k1["toleranz_s"].astype(float) == KOPPLUNG_TOLERANZ_S)]
+    for sicht, folge in (("A3", "a3_kandidat"), ("A2", "a2_kandidat")):
+        name_k = f"{sicht}-kandidat bei anker/zufall +-{KOPPLUNG_TOLERANZ_S} s"
+        teil = k1[k1["folge"] == folge]
+        for konf, g in teil.groupby("konfiguration"):
+            merke(name_k, "Anteil", konf, "baseline",
+                  round(float(g["rate"].astype(float).median()), 4),
+                  f"Zufall, {len(g)} Baselines")
+        da = f[f[f"{sicht.lower()}_sicht_vorhanden"] == True]                # noqa: E712
+        versatz = pd.to_numeric(da[f"{sicht.lower()}_versatz_s"], errors="coerce")
+        for konf, g in versatz.groupby(da["konfiguration"]):
+            n = int((g.abs() <= KOPPLUNG_TOLERANZ_S).sum())
+            merke(name_k, "Anteil", konf, "ereignis", round(n / len(g), 3),
+                  f"{n} von {len(g)} Ankern")
 
     # --- Pollfolge ---
     n_zeilen = pd.DataFrame(ERGEBNISSE["N"])
@@ -1582,6 +1744,7 @@ def drucke_vergleich(zeilen: list[dict], ereignis_nutzlast: list[int]) -> None:
 
     print("\n   Basis der Kopplung und der Kandidatenraten (Baseline | Ereignis)")
     auswahl = k[k["kenngroesse"].str.startswith(("kandidaten", "A3 mit"))
+                | k["kenngroesse"].str.contains("anker/zufall")
                 | k["kenngroesse"].str.endswith(f"+-{KOPPLUNG_TOLERANZEN_S[0]} s")].copy()
     auswahl["zelle"] = [f"{b or '-'} | {e or '-'}" for b, e in
                         zip(auswahl["baseline_basis"], auswahl["ereignis_basis"])]

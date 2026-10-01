@@ -21,6 +21,32 @@ Nachträge:
   rechnet seitdem symmetrisch; die K1-Zahlen in diesem Dokument sind
   nachgezogen. Einzelheiten und alle Zahlen:
   `docs/ereignis_analyse_uebersicht.md`.
+- 02.10.2026 (3): Audit der Ereignisanalyse. Die Zuordnung der
+  Long-Poll-Blöcke (Schritt F) läuft jetzt über die API als Prüfreferenz;
+  korrigiert: ±0,5 s deckt 225 von 228 Ankern (98,7 %, vorher 99,1 %), Spanne
+  des Versatzes bis +1,11 s, kein ungeklärter A3-Kandidat (vorher „2 ohne
+  Anker“). D6 bleibt bei ±0,5 s. Systemmeldungen sind bekanntes
+  Nicht-Zielereignis (Hard Negative) statt Störintervall.
+- 02.10.2026 (4): **Phase 3 entschieden:** D1 (Primärfenster −0,5 bis +4,5 s),
+  D2 (Verknüpfungsregel statt Episodenfenster), D8 (Live-Zustand nur in
+  Problem B), D9 (Merkmalsliste, Abschnitt 5.1 neu). Abschnitt 2.2 um die
+  Regel zur Kurzadresse als Gruppierungsschlüssel ergänzt.
+- 02.10.2026 (5): Folgemeldungen in Problem A entschieden (2.3),
+  `zweiter_52_abstand_s` als Ablationsmerkmal (5.1), Phase 4 ohne
+  Episodenfenster. `features/build_windows.py` umgesetzt und geprüft
+  (Phase 4).
+- 02.10.2026 (6): **D4 entschieden.** `build_windows` erzeugt den
+  vollständigen Fensterpool ohne Deckel; Auswahl und Ausgleich erst in
+  `make_feature_set` bzw. im Training. Die 60/150-s-Sperren bleiben als
+  „clean idle“ für Problem A. Auswahlfluss je Run und Herkunft als QC.
+- 02.10.2026 (7): **Fokus-Knoten-Regel entschieden** (5.1): eine
+  labelunabhängige Regel für alle Fenster statt des Oracle-Knotens.
+  Undefinierte Merkmale bleiben NaN; Imputation erst in den Falten.
+  Negative werden je Herkunft getrennt ausgewertet.
+- 02.10.2026 (8): `build_features` und `make_feature_set` umgesetzt (Phase 4).
+  Nachlauf-Merkmale aus dem A1-Kern genommen; A2- und Fusionsspalten mit
+  `requires_fold_fit`; kein globales Sampling, Ausgleich über Gewichte je
+  Falte.
 
 Kennzeichnung im Dokument:
 
@@ -132,6 +158,13 @@ Relative Rollen sind erlaubt, wenn sie aus dem Verkehr ableitbar sind:
 `candidate_node`, `coordinator` (0x0000 ist per Spezifikation fest),
 `other_node`, Controller ↔ extern, Controller ↔ lokaler Client (nur A3).
 
+**Kurzadresse als Gruppierungsschlüssel [entschieden 02.10.2026]:** Die
+beobachtbare Zigbee-Kurzadresse darf ausschließlich als ephemerer Schlüssel
+innerhalb eines Runs bzw. des aktuellen Zusammenhangs dienen, um Frames
+demselben Sender zuzuordnen (`same_node_as_candidate`). Der Adresswert selbst
+ist nie Merkmal und wird nicht über Runs hinweg als Geräteidentität verwendet.
+EUI-64 und jede absolute Geräte-ID bleiben verboten.
+
 Zwei Einschränkungen dazu:
 - ACKs tragen keine Adressen; ihre Richtung ist nicht beobachtbar.
 - Rollen auf MAC-Ebene gelten, weil das Testbed Single-Hop ist. Belegt: In
@@ -144,6 +177,13 @@ Zwei Einschränkungen dazu:
   eigenständig), `idle`.
 - **Induzierte Erschütterungen** gehören zur Fensteraktion. In Problem B
   werden sie der vorausgehenden Fensteraktion zugeordnet bzw. dedupliziert.
+- **Folgemeldungen in Problem A [entschieden 02.10.2026]:** Induzierte
+  Erschütterung, Rückstellung (auch die einer eigenständigen Erschütterung)
+  und der zweite Bewegungsaustausch bekommen kein eigenes Fenster und keine
+  Zielklasse. Sie dürfen auch nicht als `idle` gesampelt werden. Sie bleiben
+  als beobachtbarer Kontext im Primärfenster ihres Zielereignisses, wenn sie
+  hineinfallen. In Problem B dürfen sie als Low-Level-Kandidaten erkannt und
+  über die D2-Regel einem vorherigen Ereignis zugeordnet werden.
 - **Problem A:** Separierbarkeit auf vorsegmentierten Fenstern. Die Fenster
   werden aus der Referenz gebildet (**Oracle-Segmentierung**, siehe 4.1).
   Das Ergebnis heißt „Separierbarkeit bei bekanntem Ereigniszeitpunkt“.
@@ -350,9 +390,9 @@ liefert nur Metadaten. Alle Zahlen: `docs/ereignis_analyse_uebersicht.md`.
 | E-c | Motion: Paar 52 → 51 B, Abstand, Sequenz inkl. Data Requests, zweiter Austausch nach 3,8 s | [belegt] Signatur in 47 von 49 Fällen gleich, nie in der Baseline; zweiter 52-B-Austausch nach 3,77–3,89 s in 49 von 49 Fällen, ohne Referenzmeldung und ohne Long-Poll-Block |
 | E-d | OPEN/CLOSE: primärer Kontaktframe, induzierte Erschütterung, nächster Zustandswechsel getrennt | [belegt] induzierte Erschütterung nach OPEN 45/49 bei 1,72 s (1,47–2,12), nach CLOSE 23/49 bei 2,35 s (2,20–2,50), gemessen zwischen den Funkframes |
 | E-e | Erschütterung: Auslösung, Signatur, Rückstellung; Vergleich mit 52-B-Supervisionsberichten | [belegt] gleiche Signatur wie der Supervisionsbericht; Rückstellung 30,0 s nach der **letzten** Erschütterung: schließt das Fenster währenddessen, kommt keine neue Beginn-Meldung und die Rückstellung 32,2–32,5 s nach dem Schließen (26 Fälle, bis 59,8 s nach Beginn) |
-| E-f | eth0 je Config und Sicht (A2/A3): Folgeverkehr am Anker, 443 gegen Hard Negatives; 8444 als Längen-Seitenkanal | [belegt] Schritt F. A3: 228/228 Anker mit Kandidat, Nutzlast des abweichenden Blocks 1004/1006/1037/1054/1060 B je Meldung (in 26 Fällen +781 B); stimmt mit der Record-Tabelle unten überein. A2: nur mit App (C, D), Blockgröße streut, 509 Kandidaten ohne Anker. Fenstermerkmale und Teilfensterprofil: nicht gerechnet, gehört zu Phase 4 |
-| E-g | Cross-Layer: Kandidat der anderen Sicht innerhalb der Toleranz; Vergleich mit K1 | [belegt] Toleranz ±0,5 s symmetrisch (D6). Ereignis: A3 99,1 %, A2 (C, D) 85,0 % der Anker. Baseline-K1 bei ±0,5 s: irgendein A2-Block zufällig 21–32 %, A2-Kandidat 0 % in A/B und rund 5 % in C/D, irgendein 8444-Block 7 %, A3-Kandidat 0 %; 2-h-Berichte mit A3-Kandidat 0 von 12 |
-| E-h | Problem-B-Vorbereitung: Candidate Recall, Latenz, Mehrfachkandidaten je Generator; Gegenstück zu den Fehlkandidaten aus KR | [belegt] A1: Recall 388/388, 58 Kandidaten ohne Referenz (51 zweiter Bewegungsaustausch, 6 Wiederholungen, 1 Rückstellung ohne Referenz). A3: 2 Kandidaten ohne Anker. Versatz A3 minus Funkanker: Median −0,033 s |
+| E-f | eth0 je Config und Sicht (A2/A3): Folgeverkehr am Anker, 443 gegen Hard Negatives; 8444 als Längen-Seitenkanal | [belegt] Schritt F. A3: Zuordnung über die API-Referenz (235 Kandidaten, 235 API-Meldungen, alle eindeutig gepaart); 228/228 Anker mit Block; Nutzlast 1004/1006/1037/1054/1060 B je Meldung, in 28 Fällen +781 B (1785/1818/1835/1841); stimmt mit der Record-Tabelle unten überein. A2: nur mit App (C, D), Blockgröße streut, 509 Kandidaten ohne Anker in der Nähe. Fenstermerkmale und Teilfensterprofil: nicht gerechnet, gehört zu Phase 4 |
+| E-g | Cross-Layer: Kandidat der anderen Sicht innerhalb der Toleranz; Vergleich mit K1 | [belegt] Toleranz ±0,5 s symmetrisch (D6). Ereignis: A3 225/228 (98,7 %), A2 (C, D) 130/153 (85,0 %) der Anker. Baseline-K1 bei ±0,5 s: irgendein A2-Block zufällig 21–32 %, A2-Kandidat 0 % in A/B und rund 5 % in C/D, irgendein 8444-Block 7 %, A3-Kandidat 0 %; 2-h-Berichte mit A3-Kandidat 0 von 12. Bei A2 erhöht ±2 s die Abdeckung nur scheinbar (151, davon 136 eigene) |
+| E-h | Problem-B-Vorbereitung: Candidate Recall, Latenz, Mehrfachkandidaten je Generator; Gegenstück zu den Fehlkandidaten aus KR | [belegt] A1: Recall 388/388 (387 verschiedene Frames), 58 Kandidaten ohne Referenz (51 zweiter Bewegungsaustausch, 6 Wiederholungen, 1 Rückstellung ohne Referenz). A3: kein ungeklärter Kandidat; 3 ohne Zigbee-Anker, alle durch API-Meldungen erklärt (Batteriestand; Beginn und Rückstellung einer Erschütterung ohne Funkframe). Versatz A3 minus Funkanker: Median −0,033 s. Zuordnung nur über die Zeit: 1 von 228 falsch |
 | E-i | Merkmalseffekte je Run, Config und Datum; ist der Klasseneffekt größer als der Config-/Datumseffekt? | [teilweise] Schritt V stellt Baseline und Ereignis je Config nebeneinander; die Werte sind in A–D praktisch gleich. Datum zurückgestellt |
 
 **Versatz Meldung minus Label [belegt]** (Entwicklungssatz):
@@ -425,19 +465,19 @@ Alle übrigen Antworten auf 8444, über alle B-/D-Runs einschließlich Baselines
 Config und Run vorliegt und die Entscheidungen aus Phase 3 begründet werden
 können.
 
-### Phase 3 – Entscheidungen vor Stufe 5 [offen]
+### Phase 3 – Entscheidungen vor Stufe 5 [D1, D2, D4, D6, D8, D9 entschieden; D3, D5, D7 Vorschlag]
 
 | Nr. | Entscheidung | aktueller Vorschlag | Begründung |
 |---|---|---|---|
-| D1 | Anker und Länge des Primärfensters | am **Funk-/Referenzzeitpunkt** verankert, bis ca. **4,5 s** danach; als Oracle-Segmentierung deklariert | Label-Versatz bis +8,64 s; kürzester Abstand zweier unabhängiger Ereignisse 5,60 s (nach Meldungen; nach Labels 6,2 s); induzierte Erschütterung 1,25–3,25 s und Motion-Rückstellung 3,8 s liegen innerhalb. Aus dem Taktkatalog: Ein Fenster von 5 s enthält keinen Hintergrundmechanismus sicher (Poll Kontaktknoten 67 %, 443-Lebenszeichen 50 %, 8444-Zyklus 16 %); Zählmerkmale schwanken dann mit der Phasenlage |
-| D2 | Episodenfenster | länger, getrennt ausgewertet; darf den nächsten Zustandswechsel enthalten, dann aber nur in Episodenmerkmalen | Restore bis ~33,5 s; Pollfolge nach einem Datenframe: rund 7 s beim Kontaktknoten, rund 3 s beim Bewegungsmelder (Baseline). Ab 40 s liegt der Aufbau der Takt-Verbindung (12–15 kB) in 14 % der Fenster |
+| D1 | Anker und Länge des Primärfensters | **entschieden (02.10.2026):** am Zigbee-Anker verankert, **−0,5 s bis +4,5 s**; als Oracle-Segmentierung deklariert | Enthält die diskreten Primärfolgen: Primärsignatur (nach rund 0,5 s vollständig), induzierte Erschütterung (67 von 67 bis 2,5 s), zweiter Bewegungsaustausch (3,77–3,89 s). Die 0,5 s vor dem Anker entsprechen D6 (77 % der A3-Blöcke liegen wegen der zwei Uhren scheinbar vor dem Funkframe). **Gegen +6 s:** gewinnt nur Poll-Nachlauf des Kontaktknotens (5,51 s), erfasst den der Bewegung (6,9 s) trotzdem nicht und hat nur 0,17 s Reserve zum kürzesten Abstand Öffnen → Schließen (6,17 s). Poll-Nachlauf deshalb nur als im Fenster abgeschnittene (zensierte) Merkmale; vollständige Nachläufe gehören zu Problem B. Aus dem Taktkatalog: Ein Fenster von 5 s enthält keinen Hintergrundmechanismus sicher (Poll Kontaktknoten 67 %, 443-Lebenszeichen 50 %, 8444-Zyklus 16 %); Zählmerkmale schwanken dann mit der Phasenlage |
+| D2 | Episode | **entschieden (02.10.2026):** kein festes Episodenfenster, sondern eine **Verknüpfungsregel in Problem B**. Jeder Kandidat wird einzeln mit dem Primärfenster klassifiziert; danach werden Folgen zugeordnet (Rückstellung → letzte Erschütterung desselben Knotens, induzierte Erschütterung → Fensteraktion davor, zweiter Bewegungsaustausch → Bewegung davor). Die Online-Regel benutzt **ausschließlich beobachtbare Kandidaten und Klassifikatorausgaben**, nie Referenzfelder wie `event_role`. Zeitgrenzen aus Daten werden im Training gelernt bzw. vor dem Holdout eingefroren. Der Fall „vorheriges Ereignis verpasst“ ist zu behandeln: eine Folge ohne passenden Vorgänger darf nicht stillschweigend zum Primärereignis werden und nicht stillschweigend verschwinden | Rückstellung 30,0 s nach der **letzten** Erschütterung, also bis 62 s nach dem Anker: ein Fenster von 35 s enthält 92 von 117, eines von 40 s 102. Schon bei 35 s liegt in 56 von 197 Fenstern ein konkurrierendes Ereignis. Ab 40 s liegt zudem der Aufbau der Takt-Verbindung (12–15 kB) in 14 % der Fenster |
 | D3 | Anker in eth0-only unter A/C | Oracle-Anker aus der Referenz, ausdrücklich als Informationsvorsprung gegenüber A2 gekennzeichnet; realistische Zahl nur aus Problem B | auf 443 gibt es in A/C keinen eigenen Ereignisanker |
-| D4 | Negativklasse (IDLE) | gleiche Länge und **gleiche Verankerung** wie die Ereignisfenster, zusätzlich frame-verankerte Hard Negatives (52/51/50/53/57 B); Deckelung je Run; Sonderintervalle aus Phase 1 ausschließen und als eigene Hard Negatives führen; je Config und Run bilanziert | verhindert das Anker-Artefakt: Ereignisfenster beginnen immer an einem 52-B-Frame, zufällige IDLE-Fenster fast nie. Gemessen: Der 52-B-Bericht liegt selbst bei 60 s nur in 1 % der Zufallsfenster. Die Zeitpunkte liegen bereit (`baseline_kandidaten_zeitpunkte.csv`, `baseline_zigbee_austausch.csv`) |
+| D4 | Negativklasse (IDLE) | **entschieden (02.10.2026):** gleiche Länge und gleiche Verankerung wie die Ereignisfenster. `build_windows` erzeugt den **vollständigen Pool** gültiger Negativfenster in drei Herkünften (`hn_bericht_52b`, `hn_austausch`, `idle_raster`), ohne Deckel und ohne Ziehung. Deckelung und Ausgleich erst in `make_feature_set` bzw. im Training, reproduzierbar mit festem Seed oder zeitlich geschichtet. Sperren 60 s vor bis 150 s nach jeder Meldung bleiben als bewusst konservative Definition **„clean idle“ für Problem A**; in Problem B muss ereignisnaher Idle-Verkehr wieder enthalten sein, und aus Problem A wird keine Live-Fehlalarmrate abgeleitet. Sonderverkehr wird nur markiert und bleibt im Pool; ob er als gewöhnliches idle oder als eigenes Hard Negative dient, entscheidet `make_feature_set`. Funkwiederholungen sind nie Anker. QC: Auswahlfluss roh → busy → Rand → Überlappung → gültig je Run und Herkunft | verhindert das Anker-Artefakt: Ereignisfenster beginnen immer 0,5 s vor einem Datenframe eines Sensors, zufällige IDLE-Fenster fast nie. Gemessen: Der 52-B-Bericht liegt selbst bei 60 s nur in 1 % der Zufallsfenster. Ohne Deckel bleibt die Auswahl eine dokumentierte Entscheidung des Feature-Sets statt einer versteckten der Fensterbildung |
 | D5 | eth0-Merkmale je Sicht | A2: nur Verkehr, der das Gateway passiert; RST immer **je Pfad** berechnen. A3: keine zusätzlichen Modellmerkmale, sondern die Längentabelle der 8444-Antwort (Phase 2) | RST auf 8444 stammen ausnahmslos vom Client: 253–286 je Stunde in den kurzen Runs, 341 in B-LONG (2 bis 3 je Verbindung, abhängig vom Zeitverhalten). Auf 443 sind RST selten (0 bis 4 je Stunde). RST und Verbindungsaufbau auf 8444 sind Verhalten des eigenen Referenz-Clients; die Recordlänge bestimmt die Meldung bereits vollständig. Für A2 zusätzlich: absolute Bytes und TLS-Datenrecords verraten die Konfiguration (Faktor 2,5 bzw. 3,1 zwischen A/B und C/D); TCP-Wiederholungen hängen an der Laufzeit zur Cloud am Aufnahmetag und sind als Merkmal ungeeignet |
-| D6 | Cross-Layer-Merkmale | **festgelegt (02.10.2026):** Koinzidenz mit Toleranz **±0,5 s, symmetrisch um den Zigbee-Anker** (`KOPPLUNG_TOLERANZ_S` im Kern); gezählt werden nur Kandidaten der anderen Sicht, nicht irgendein Block; keine Latenzwerte als Merkmal | Gemessen (Schritt F): Versatz A3-Block minus Funkanker −0,36 bis +0,98 s, rund 80 % negativ (zwei Uhren). ±0,5 s: 99,1 % der Anker, ±1 s: 99,6 %, ±2 s: 100 %; nur nach dem Anker: 22 %. Weiter nicht, weil der Cloud-Hintergrund in C/D dann zufällig trifft. Der frühere Vorschlag ±1–2 s ist damit ersetzt. Aus K1 (symmetrisch): „irgendein eth0-Block“ ist wertlos (Zufall 21–32 % auf A2); „A3-Kandidat“ hat im Ruhezustand die Rate null (0 von 449 Austauschen, 0 von 12 2-h-Berichten) |
+| D6 | Cross-Layer-Merkmale | **festgelegt (02.10.2026):** Koinzidenz mit Toleranz **±0,5 s, symmetrisch um den Zigbee-Anker** (`KOPPLUNG_TOLERANZ_S` im Kern); gezählt werden nur Kandidaten der anderen Sicht, nicht irgendein Block; keine Latenzwerte als Merkmal | Gemessen (Schritt F, Zuordnung über die API-Referenz geprüft): Versatz A3-Block minus Funkanker −0,36 bis +1,11 s, 77 % negativ (zwei Uhren). ±0,5 s: 225/228 (98,7 %), ±1 s: 227, ±2 s: 228; nur nach dem Anker: rund 22 %. Weiter nicht: auf A2 steigt die Abdeckung ab ±2 s nur scheinbar (151 statt 130 von 153, aber nur 136 mit eigenem Block), und der Cloud-Hintergrund trifft dann zufällig (rund 5 % schon bei ±0,5 s). Die Fehlzuordnung bei dichten Ereignissen löst keine Toleranz. Der frühere Vorschlag ±1–2 s ist damit ersetzt. Aus K1 (symmetrisch): „irgendein eth0-Block“ ist wertlos (Zufall 21–32 % auf A2); „A3-Kandidat“ hat im Ruhezustand die Rate null (0 von 449 Austauschen, 0 von 12 2-h-Berichten) |
 | D7 | Regelbaseline je Sicht | Zigbee: 52 → 51 B = Motion usw.; A3: Nachschlagen der Länge des 2. Records (56/273/275/305/328/322 B), trifft alle 276 API-Meldungen; Problem B: Kandidatenregel. Je Trainingsfalte festgelegt, nie am Testteil nachjustiert | zeigt, was ML über offensichtliche Signaturen hinaus leistet |
-| D8 | Zustand in Problem B | ob der beobachtete Wechsel OPEN/CLOSE als Live-Zustand genutzt wird; dann Anfangszustand als Annahme deklarieren | wahrscheinlich wichtigster Hinweis für OPEN gegen CLOSE im kurzen Fenster |
-| D9 | endgültige Merkmalsliste | Familien vorab aus Mechanismus und Literatur (Tabelle in 5.2); datengetriebene Auswahl nur innerhalb der Falten | vermeidet Auswahl-Leakage |
+| D8 | Zustand OPEN/CLOSE | **entschieden (02.10.2026):** nur in **Problem B** als zustandsbehaftete Zusatzvariante, **nicht** als Merkmal von Problem A. Problem A klassifiziert OPEN/CLOSE allein aus dem aktuellen Fenster. In Problem B werden Varianten mit und ohne Live-Zustand verglichen. Anfangszustand `unknown`; bei Verlust, Rejoin oder unsicherer Kette wird der Zustand zurückgesetzt bzw. die Unsicherheit weitergegeben | Auf A1 haben Öffnen und Schließen dieselbe Primärsignatur (`K>C:52 C>K:43`, 98 von 98); im Fenster unterscheidet nur die Verzögerung der induzierten Erschütterung (1,72 gegen 2,35 s), und die gibt es nur, wenn eine folgt (45 bzw. 23 von 49). Der Zustand ist deshalb der wahrscheinlich wichtigste Hinweis, aber ein Live-Zustand und kein Fenstermerkmal |
+| D9 | endgültige Merkmalsliste | **entschieden (02.10.2026):** Liste in Abschnitt 5.1. Zielklassen unverändert (2.3). Historienmerkmale sind als State/History gekennzeichnet und werden per Ablation geprüft. A3 bleibt Regeltabelle/Seitenkanal, kein ML-Feature-Set. Fusion nutzt nur die beobachtbare Koinzidenz A1↔A2 bzw., getrennt berichtet, A1↔A3. Datengetriebene Auswahl nur innerhalb der Falten | Familien aus Mechanismus und Messung (Schritte P, N, F, V); vermeidet Auswahl-Leakage. Historienmerkmale könnten sonst Versuchsablauf und Trial-Abstände kodieren |
 
 **Neu zu berechnen, sobald D1–D4 feststehen:** IDLE-Zahlen je Config und Run.
 Die folgende Tabelle gilt **nur für die alten 40-s-Kacheln** und dient als
@@ -450,15 +490,110 @@ Orientierung; in B ist B-SESSION enthalten.
 | C | 22 | – | 27 | 6 |
 | D | 44 | – | 22 | 7 |
 
-### Phase 4 – Stufe 5 neu bauen [geplant]
+### Phase 4 – Stufe 5 neu bauen [build_windows, build_features, make_feature_set belegt; Training geplant]
 
 ```text
-build_windows   (Primär- und Episodenfenster, IDLE, Hard Negatives)
+build_windows   (Primärfenster −0,5 bis +4,5 s, IDLE, Hard Negatives)    erledigt
       ↓
-build_features  (eine gemeinsame Merkmalsmatrix, jedes Merkmal genau einmal definiert)
+build_features  (eine gemeinsame Merkmalsmatrix, jedes Merkmal genau einmal definiert)   erledigt
       ↓
-make_feature_set (Auswahl von Zeilen und Spalten, rechnet selbst nichts)
+make_feature_set (Auswahl von Zeilen und Spalten, rechnet selbst nichts)   erledigt
 ```
+
+Problem A erzeugt nur Primärfenster und dazu passende IDLE- und
+Hard-Negative-Fenster gleicher Länge. Es gibt keinen Episode-Datensatz für
+den Klassifikator; die längere zeitliche Verknüpfung gehört zu Problem B und
+wird dort zustandsbehaftet bzw. regelbasiert behandelt (D2).
+
+**`features/build_windows.py` [belegt, 02.10.2026].** Ausgabe
+`pipeline_output/features/_windows/windows.csv`, QC unter
+`pipeline_output/qc/windows/`. Nur Entwicklungssatz; GEN und COMBI werden
+nicht gelesen (0 Fenster, Abbruch bei Verstoß).
+
+| | A | B | C | D |
+|---|---:|---:|---:|---:|
+| window_open | 10 | 19 | 10 | 10 |
+| window_close | 10 | 19 | 10 | 9 |
+| motion | 10 | 19 | 10 | 8 |
+| shock | 10 | 20 | 10 | 10 |
+| idle (Pool) | 8987 | 18 004 | 419 | 554 |
+
+- **Ereignisfenster:** 194 von 200 Zielereignissen. Verworfen: 3 mit
+  zeitlich unsicherem Anker, 3 mit einer Counter-Lücke im Fenster. Kein
+  Ereignisfenster schneidet ein anderes oder enthält den Anker eines anderen
+  Zielereignisses.
+- **Folgemeldungen im Fenster:** bei `window_open` 45 von 49 (eigene
+  induzierte Erschütterung, 1,47–2,12 s), bei `window_close` 22 von 48
+  (2,20–2,50 s) und in einem Fenster eine fremde Rückstellung
+  (`clean_positive = False`, behalten und gekennzeichnet); bei `motion` und
+  `shock` keine.
+- **Negativfenster (idle), Pool von 27 964:** außerhalb aller Sperrintervalle
+  aus `busy_intervals.csv` (60 s vor bis 150 s nach jeder bekannten Meldung,
+  Ziel- wie Folgemeldung, und um jede Counter-Lücke) und einzeln gegen alle
+  bekannten Meldungen geprüft.
+
+| Herkunft | roh | busy | Rand | Überlappung | gültig |
+|---|---:|---:|---:|---:|---:|
+| `hn_bericht_52b` (52-B-Frame ohne Meldung; 2-h-Bericht) | 457 | 439 | 0 | 0 | 18 |
+| `hn_austausch` (erster Datenframe eines Knotens in einem Austausch) | 755 | 107 | 5 | 6 | 637 |
+| `idle_raster` (festes 5-s-Raster) | 33 979 | 5365 | 0 | 1305 | 27 309 |
+
+  Die 439 gesperrten 52-B-Kandidaten in den Ereignisaufnahmen sind die 445
+  52-B-Sensorframes ohne die 6 Funkwiederholungen; sie liegen alle in
+  Sperrintervallen. Davon sind 387 verschiedene Referenzanker und 52
+  weitere 52-B-Frames ohne Referenzanker (vor allem der zweite
+  Bewegungsaustausch). 90 % des
+  Pools stammen aus den beiden Langzeitaufnahmen; in C und D kommt rund die
+  Hälfte aus Ereignisaufnahmen.
+- **Sonderverkehr:** 224 Negativfenster berühren App-Sitzung, Cloud-Neuaufbau,
+  Verbindungsversuch, Update, Fehlerschleife des Clients oder eine
+  Systemmeldung. Sie bleiben im Pool und sind gekennzeichnet.
+- Die vier Fenstertests in `tests/test_invarianten.py` laufen und bestehen.
+
+**`features/build_features.py` [belegt, 02.10.2026].** Ausgabe
+`pipeline_output/features/_roh/merkmale_roh.csv` (28 158 Fenster, 23 Merkmale)
+und `merkmale_spalten.csv` (Gruppe je Spalte), QC unter
+`pipeline_output/qc/features/`. Kein Sampling, keine Imputation, kein
+Training. Gruppen: `a1_kern` (12), `a1_nur_qc` (2), `a1_ablation_abstand`
+(1), `a1_history` (2), `a2` (4), `fusion` (2); Metadaten, QC-Spalten und
+`a1_nur_qc` sind als nicht modellfähig gekennzeichnet. Die Gruppen `a2` und
+`fusion` tragen `requires_fold_fit`: ihre Kandidaten stammen hier aus dem an
+allen Baselines gelernten Bezug und müssen für eine Kreuzvalidierung je
+Trainingsfalte neu gebildet werden.
+
+- **Fokus:** In allen 849 frame-verankerten Fenstern ist das Fokusereignis
+  der Ankerframe. Rasterfenster: 21 589 mit Fokus aus einem Data Request,
+  5719 ohne Fokus, 1 mit Datenframe.
+- **A2 ohne Zigbee:** `a2_kandidat_in_toleranz` bezieht sich auf den
+  Fensteranker (Fensterbeginn + 0,5 s), nicht auf einen Funkframe; die
+  Koinzidenz am beobachteten Fokusereignis steht getrennt in
+  `fusion_a2_bei_fokus` und `fusion_a3_bei_fokus`.
+- **Beobachtungen aus der Matrix (beschreibend):** Der 2-h-Bericht
+  (`hn_bericht_52b`) ist im A1-Kern nicht von `shock` oder einem Schließen
+  ohne Erschütterung zu unterscheiden (je ein 52-B- und ein 43-B-Frame, rund
+  8 Polls, ein Pending-ACK); er unterscheidet sich nur in der Koinzidenz
+  (0 gegen rund 1). `nachlauf_zensiert` ist in allen Ereignis- und
+  `hn_*`-Fenstern 1: bei 4,5 s endet kein Nachlauf im Fenster. Deshalb sind
+  `nachlauf_ende_s` und `nachlauf_zensiert` nicht im Kern, sondern nur QC
+  (entschieden 02.10.2026).
+- **ACK-Zuordnung:** von 44 016 Data Requests der Sensorknoten haben 43 923
+  genau einen passenden ACK, 11 keinen und 82 mehrere; bei 10 davon
+  unterscheiden sich die Pending-Bits, und der gezählte erste ACK trägt dort
+  immer das Bit.
+
+**`features/make_feature_set.py` [belegt, 02.10.2026].** Reine Definition:
+18 Sets unter `pipeline_output/features/<name>/` mit `manifest.json`
+(Zeilenregel, Spaltenvarianten Kern / +Abstand / +History, Spalten mit
+`requires_fold_fit`) und `fenster.csv` (Zeilenpool). `features.csv` gibt es
+nur für die fünf A1-Sets; für A2 und Fusion bildet die Trainingspipeline die
+Werte je Falte. Keine Stichprobe: Ausgleich über Gewichte je Trainingsfalte,
+Testfalten vollständig, Aufteilen nach Run. Negative mit Sonderverkehr
+bilden eine eigene Auswertungsgruppe (224 Fenster); idle wird getrennt nach
+`hn_bericht_52b`, `hn_austausch`, `idle_raster` und `sonderverkehr`
+berichtet. Konfigurationsspezifische Sets enthalten nur Fenster ihrer
+Konfiguration.
+  `dt_voriger_52_s` ist bei 79 % der Schließ-Fenster definiert und bei den
+  Negativen fast nie; das bestätigt die Einstufung als State/History.
 
 Feature-Sets:
 
@@ -552,43 +687,97 @@ lokalen Client gibt.
 
 ## 5. Merkmalskandidaten (Kurzfassung)
 
-### 5.1 Je Sicht
+### 5.1 Merkmalsliste je Sicht [entschieden 02.10.2026, D9]
 
-**Zigbee (A1):**
-- Volumen, Längenhistogramm, beobachtbare Frame-Typen (ohne
-  `zbee_nwk_cmd_id`)
-- Rollen auf adressierbaren Frames
-- Data Requests und Poll-IAT, Fast-Poll-Episoden. Baseline: Eine Pollfolge
-  allein ist kein Ereigniszeichen, sie folgt auf jeden Datenframe des Knotens.
-  Tragfähig sind Abstand (0,50 s), Zahl der Polls und Dauer.
-- Austausch-Signatur am Anker (Folge aus Richtung und Länge der Datenframes);
-  aufeinanderfolgende gleiche Tokens zusammenfassen, sonst erzeugt jede
-  Wiederholung eine neue Klasse
-- Pending-Bit im ACK (noch nicht als Spalte aufgenommen)
-- Sequenzen aus Größe, Rolle und Data Requests (z. B. Motion:
-  `K>C:52 K>C:51 K>C:req10 C>K:43 …`, 40 von 50)
-- Bursts, Paar 52 → 51 B
-- Episode: Restore, Fast-Poll-Nachlauf
+Alle Merkmale beziehen sich auf das Primärfenster (D1: Anker −0,5 s bis
++4,5 s). Funkwiederholungen (`is_retransmission`) zählen nicht mit; gleiche
+Tokens hintereinander werden **nicht** zusammengefasst (beim Bewegungsmelder
+sind das verschiedene Frames).
+
+**Fokus-Knoten-Regel [entschieden 02.10.2026].** Die A1-Merkmale beziehen
+sich auf einen Knoten. Er wird für **alle** Fenster mit derselben Regel
+bestimmt, ohne Label, API oder Ground Truth:
+
+1. Sender des ersten nicht wiederholten Sensor-Datenframes im Fenster;
+2. sonst Sender des ersten Data Requests;
+3. sonst kein Fokus.
+
+Die Kurzadresse dient dabei nur intern zum Gruppieren (2.2) und wird nicht
+gespeichert. Gemessen: Stufe 1 trifft in allen 194 Ereignisfenstern und allen
+655 frame-verankerten Negativfenstern den Ankerknoten; ein Oracle-Knoten ist
+nicht nötig. Rasterfenster enthalten praktisch nie einen Sensor-Datenframe
+(1 von 27 309); bei ihnen greifen Stufe 2 oder 3.
+
+- **Fokusquelle ist nur QC:** `focus_source` und `focus_defined` stehen als
+  Metadaten in der Matrix und gelangen in kein Modell.
+- **Zeitmerkmale** beziehen sich auf das tatsächlich beobachtete
+  Fokusereignis, nicht auf den Fensteranker. Ist ein Merkmal nicht definiert
+  (kein Fokus, kein Folgeereignis), bleibt es in `build_features` **NaN**:
+  keine Imputation und kein Sentinelwert. Imputiert wird später innerhalb der
+  Trainingspipeline bzw. der Falten. Zählmerkmale sind 0, wenn nichts
+  beobachtet wurde. „Nicht vollständig im Fenster beobachtet“
+  (`nachlauf_zensiert`) und „nicht definiert“ sind verschiedene Fälle.
+- **Negative werden je Herkunft getrennt ausgewertet:** `hn_bericht_52b`,
+  `hn_austausch`, `idle_raster`. Für A1 ist die Leistung gegen die
+  frame-verankerten `hn_*` die wichtigere Aussage; `idle_raster` bildet
+  ruhigen Hintergrund ab und darf sie nicht dominieren.
+- **Keine Negative aus A/B in ein konfigurationsspezifisches C- oder
+  D-Modell.** Im gepoolten Modell dürfen alle Konfigurationen verwendet
+  werden. Das Sampling wird in `make_feature_set` entschieden.
+
+**Zigbee (A1), Kern:**
+
+| Merkmal | Inhalt | Beleg |
+|---|---|---|
+| `n_k2c_52`, `n_k2c_51`, `n_k2c_43`, `n_k2c_sonst` | Datenframes Knoten → Koordinator je Länge | P: Bewegung hat 52 + 51 + 2 × 43, Kontaktknoten nur 52 |
+| `n_c2k_43`, `n_c2k_48`, `n_c2k_sonst` | Datenframes Koordinator → Knoten je Länge | P: Bewegung 2 × 43 + 2 × 48, Kontaktknoten 1 × 43 |
+| `zweiter_52_vorhanden` | weiterer 52-B-Frame des Knotens im Fenster | N: induzierte Erschütterung, zweiter Bewegungsaustausch |
+| `n_polls` | Data Requests des Knotens im Fenster | N: Nachlauf im 0,5-s-Raster |
+| `erster_poll_s` | Abstand Anker → erster Data Request | N: Median 0,50 s |
+| `poll_abstand_median_s` | Median der Pollabstände im Fenster | N/Z2: 0,50 s im Nachlauf |
+| `nachlauf_ende_s`, `nachlauf_zensiert` | **nicht im Kern, nur QC (entschieden 02.10.2026):** letzter Data Request des Nachlaufs im Fenster; Kennzeichen, wenn er bis ans Fensterende reicht | in allen Ereignis- und `hn_*`-Fenstern praktisch konstant; würde vor allem Raster gegen frame-verankert kodieren |
+| `n_ack_pending` | ACKs auf Data Requests des Knotens mit Pending-Bit (Zuordnung über MAC-Sequenznummer und Zeit) | N: Kontaktknoten 1 je Ereignis |
+
+**Zigbee (A1), Ablation „Abstand“ – getrennt gekennzeichnet:**
+
+| Merkmal | Inhalt | Risiko |
+|---|---|---|
+| `zweiter_52_abstand_s` | Abstand Anker → zweiter 52-B-Frame des Knotens im Fenster | vollständig beobachtbar und im Fenster, aber der Unterschied OPEN/CLOSE (1,72 gegen 2,35 s) kann von Bedienung, Montage und Testaufbau abhängen. Es soll zeigbar sein, ob die Leistung daran hängt |
+
+**Zigbee (A1), State/History – getrennt gekennzeichnet, per Ablation zu prüfen:**
+
+| Merkmal | Inhalt | Risiko |
+|---|---|---|
+| `dt_voriger_52_s` (gedeckelt), `voriger_52_im_rueckblick` | Zeit seit dem vorigen 52-B-Frame desselben Knotens | kann Versuchsablauf und Trial-Abstände kodieren; Rückblick überschreitet das Fenster |
 
 **eth0 (A2):**
-- Pakete, Bytes, IAT, Bursts, Teilfensterprofil (Anzahl/Breite neu
-  festlegen)
-- 443 je Richtung, Gegenstellenzahl (Klassen, keine IPs)
-- RST und Flags nur auf WAN-Pfaden
-- Blöcke innerhalb der Verbindung, beschrieben über die Nutzlast je Richtung
-  (robust gegen einzelne ACKs und RST); Bezug ist die Grundlast des Runs,
-  nicht der absolute Wert
 
-**eth0 (A3):** nur die Länge des 2. Records der 8444-Antwort als Regeltabelle
-(Phase 2). Payload je Richtung, Transaktionsdauer, Abweichung vom
-Long-Poll-Zyklus und RST des 8444-Pfads entfallen: Die Länge bestimmt die
-Meldung bereits, und die übrigen Größen beschreiben den eigenen Referenz-Client.
-Fensterübergreifende Größen nur mit definiertem Rückblick (Problem A) oder als
-Live-Zustand (Problem B).
+| Merkmal | Inhalt | Beleg |
+|---|---|---|
+| `a2_kandidat_in_toleranz` | Cloud-Kandidat (Block außerhalb des eingefrorenen Hintergrunds) in ±0,5 s um den Anker | F/V: 85 % der Anker gegen rund 5 % Zufall, nur mit verbundener App |
+| `a2_n_kandidaten` | Zahl der Cloud-Kandidaten im Fenster | F: induzierte Erschütterung teilt sich meist den Block des Öffnens |
+| `a2_nutzlast_vom`, `a2_nutzlast_zum` | Nutzlast des Kandidaten in der Toleranz je Richtung | F: kleinste Werte je Meldung geordnet, aber stark gestreut |
 
-**Fusion:** Einzelkanalmerkmale plus Koinzidenz „Zigbee-Kandidat → eth0-Follow-up
-innerhalb einer Toleranz“, verglichen mit der Zufallsrate. Kein Follow-up-Merkmal
-dort, wo der Pfad unter der Sicht nicht existiert.
+Bezug für „Kandidat“ ist der an der Baseline eingefrorene Hintergrund
+(`baseline_bezug.json`); für ein Modell wird er je Trainingsfalte gebildet.
+
+**eth0 (A3):** kein ML-Feature-Set. Regeltabelle/Seitenkanal (D7): die
+Nutzlast des abweichenden Long-Poll-Blocks bestimmt den Zustand der Meldung
+(Schritt F), gelernt am Trainingsteil. Einschränkung: der Client ist das
+eigene Messinstrument (2.1).
+
+**Fusion:** A1-Kern plus die beobachtbare Koinzidenz
+`a2_kandidat_in_toleranz`. Getrennt berichtet: A1-Kern plus
+`a3_kandidat_in_toleranz`. Keine Nutzlast des A3-Blocks als Fusionsmerkmal:
+die Zuordnung Block → Funkframe allein über die Zeit ist bei dichten
+Ereignissen nicht sicher (1 von 228 falsch). Kein Koinzidenzmerkmal dort, wo
+der Pfad unter der Sicht nicht existiert.
+
+**Nicht als Merkmal:** absolute Bytes und Paketzahlen auf eth0 (verraten die
+Konfiguration), „irgendein eth0-Block in der Toleranz“ (Zufall 21–32 %),
+Latenz- und Versatzwerte zwischen den Kanälen (D6), Adresswerte, Zähler und
+Sequenznummern, alles aus der API, der Live-Zustand OPEN/CLOSE (D8, nur
+Problem B), vollständige Nachlaufdauer (nur Problem B).
 
 ### 5.2 Literaturbezug
 

@@ -342,18 +342,29 @@ KANDIDAT_LAENGEN_B = (52,)
 # Kanalkopplung (K1, Ereignisanalyse F und V): ein Block auf eth0 gehoert zu
 # einem Anker auf der Funkseite, wenn er hoechstens so weit VOR ODER NACH dem
 # Anker beginnt. Festgelegt am 02.10.2026 (D6) aus der Messung in der
-# Ereignisanalyse (Schritt F): der Versatz Long-Poll-Block minus Zigbee-Anker
-# liegt zwischen -0,36 und +0,98 s, zu rund 80 % im Negativen, weil die Uhren
-# von Sniffer und eth0-Mitschnitt auseinanderlaufen. Mit +-0,5 s haben 99,1 %
-# der Anker ihren Block; +-1 s bringt 99,6 %, +-2 s 100 %. Eine Toleranz nur
-# nach dem Anker faende 22 %. Weiter wird sie nicht gewaehlt, weil der
-# Cloud-Hintergrund in den Konfigurationen mit App dann zufaellig trifft.
+# Ereignisanalyse (Schritt F, Zuordnung ueber die API-Referenz geprueft): der
+# Versatz Long-Poll-Block minus Zigbee-Anker liegt zwischen -0,36 und +1,11 s,
+# zu rund 77 % im Negativen, weil die Uhren von Sniffer und eth0-Mitschnitt
+# auseinanderlaufen. Mit +-0,5 s haben 225 von 228 Ankern (98,7 %) ihren
+# Block; +-1 s bringt 99,6 %, +-2 s 100 %. Eine Toleranz nur nach dem Anker
+# faende rund 22 %. Weiter wird sie nicht gewaehlt: auf der Cloud-Seite
+# steigt die Abdeckung ab +-2 s nur scheinbar (151 statt 130 von 153 Ankern,
+# aber nur 136 mit eigenem Block; der Rest erbt den Block eines
+# Nachbarereignisses), und der Cloud-Hintergrund trifft dann zufaellig.
 # D6 im Arbeitsplan nannte 1 bis 2 s; die Messung spricht fuer den kleineren
 # Wert.
 KOPPLUNG_TOLERANZ_S = 0.5
 # Weitere Toleranzen, mit denen mitgerechnet wird, damit sichtbar bleibt, wie
 # empfindlich das Ergebnis ist. Alle symmetrisch um den Anker.
 KOPPLUNG_TOLERANZEN_S = (KOPPLUNG_TOLERANZ_S, 1, 2, 5)
+
+# Bestaetigung (Ereignisanalyse P und N, Merkmale): die Bestaetigung (ACK)
+# eines Frames traegt keine Adresse; sie wird ueber die
+# MAC-Sequenznummer und die Zeit zugeordnet. Gemessen an allen 12 854 Frames
+# des Entwicklungssatzes, die eine Bestaetigung anfordern: Median 0,543 ms,
+# 99,9 % unter 8,4 ms, groesster Wert 21,3 ms. Die Frist liegt deutlich
+# darueber und weit unter dem Abstand zum naechsten Frame mit derselben Nummer.
+ACK_FRIST_NS = 100 * 10**6
 
 # Robuste Blockklasse (E2): Nutzlast je Richtung in Byte. Zwei Bloecke gelten
 # als dieselbe Klasse, wenn sich ihre Nutzlast in jeder Richtung um hoechstens

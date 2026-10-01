@@ -1,0 +1,385 @@
+condition,run,konfiguration,rolle,sicht,kenngroesse,einheit,quelle,wert
+B-A,run01,A,kurz,A1,frames je h,1/h,U1,2224.922
+B-A,run01,A,kurz,A1,anteil ack,Anteil,U1,0.3956
+B-A,run01,A,kurz,A1,anteil data_request,Anteil,U1,0.3702
+B-A,run01,A,kurz,A1,poll-takt bewegung,s,Z2,15.02
+B-A,run01,A,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-A,run01,A,kurz,A1,pollfolgen bewegung je h,1/h,Z2,8.08
+B-A,run01,A,kurz,A1,pollfolgen kontakt je h,1/h,Z2,4.04
+B-A,run01,A,kurz,A1,mac-wiederholungen je h,1/h,Z4,0.0
+B-A,run01,A,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-A,run01,A,kurz,A2,bytes je h,B/h,U1,392583.8
+B-A,run01,A,kurz,A2,pakete je h,1/h,U1,3622.061
+B-A,run01,A,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.5201
+B-A,run01,A,kurz,A2,443 gegenstellen,Anzahl,U1,7.0
+B-A,run01,A,kurz,A2,dns pakete je h,1/h,U1,48.456
+B-A,run01,A,kurz,A2,443 aufbau je h,1/h,E3,12.11
+B-A,run01,A,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,6.0
+B-A,run01,A,kurz,A2,443 tls-datenrecords je h,1/h,E3,904.51
+B-A,run01,A,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-A,run01,A,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.342
+B-A,run01,A,kurz,A2,443 leere bestaetigungen je h,1/h,E2,706.645
+B-A,run01,A,kurz,A2,443 block 31|31 je h,1/h,E2,36.342
+B-A,run01,A,kurz,A2,kandidaten je h,1/h,KR,0.0
+B-A,run01,A,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.5066
+B-A,run01,A,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-A,run02,A,kurz,A1,frames je h,1/h,U1,2277.072
+B-A,run02,A,kurz,A1,anteil ack,Anteil,U1,0.3996
+B-A,run02,A,kurz,A1,anteil data_request,Anteil,U1,0.3695
+B-A,run02,A,kurz,A1,poll-takt bewegung,s,Z2,15.02
+B-A,run02,A,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-A,run02,A,kurz,A1,pollfolgen bewegung je h,1/h,Z2,16.18
+B-A,run02,A,kurz,A1,pollfolgen kontakt je h,1/h,Z2,0.0
+B-A,run02,A,kurz,A1,mac-wiederholungen je h,1/h,Z4,8.089
+B-A,run02,A,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-A,run02,A,kurz,A2,bytes je h,B/h,U1,350135.2
+B-A,run02,A,kurz,A2,pakete je h,1/h,U1,2968.686
+B-A,run02,A,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.5194
+B-A,run02,A,kurz,A2,443 gegenstellen,Anzahl,U1,5.0
+B-A,run02,A,kurz,A2,dns pakete je h,1/h,U1,48.534
+B-A,run02,A,kurz,A2,443 aufbau je h,1/h,E3,12.13
+B-A,run02,A,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,4.0
+B-A,run02,A,kurz,A2,443 tls-datenrecords je h,1/h,E3,918.11
+B-A,run02,A,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-A,run02,A,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.919
+B-A,run02,A,kurz,A2,443 leere bestaetigungen je h,1/h,E2,364.008
+B-A,run02,A,kurz,A2,443 block 31|31 je h,1/h,E2,40.445
+B-A,run02,A,kurz,A2,kandidaten je h,1/h,KR,0.0
+B-A,run02,A,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4183
+B-A,run02,A,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run01,B,kurz,A1,frames je h,1/h,U1,2636.373
+B-B,run01,B,kurz,A1,anteil ack,Anteil,U1,0.4107
+B-B,run01,B,kurz,A1,anteil data_request,Anteil,U1,0.3695
+B-B,run01,B,kurz,A1,poll-takt bewegung,s,Z2,15.021
+B-B,run01,B,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-B,run01,B,kurz,A1,pollfolgen bewegung je h,1/h,Z2,16.3
+B-B,run01,B,kurz,A1,pollfolgen kontakt je h,1/h,Z2,12.22
+B-B,run01,B,kurz,A1,mac-wiederholungen je h,1/h,Z4,16.299
+B-B,run01,B,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-B,run01,B,kurz,A2,bytes je h,B/h,U1,382350.5
+B-B,run01,B,kurz,A2,pakete je h,1/h,U1,3429.296
+B-B,run01,B,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.5199
+B-B,run01,B,kurz,A2,443 gegenstellen,Anzahl,U1,7.0
+B-B,run01,B,kurz,A2,dns pakete je h,1/h,U1,48.3
+B-B,run01,B,kurz,A2,443 aufbau je h,1/h,E3,8.15
+B-B,run01,B,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,6.0
+B-B,run01,B,kurz,A2,443 tls-datenrecords je h,1/h,E3,871.95
+B-B,run01,B,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-B,run01,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,358.557
+B-B,run01,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,713.039
+B-B,run01,B,kurz,A2,443 block 31|31 je h,1/h,E2,40.745
+B-B,run01,B,kurz,A2,kandidaten je h,1/h,KR,0.0
+B-B,run01,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4764
+B-B,run01,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run01,B,kurz,A3,bytes je h,B/h,U1,1660979.1
+B-B,run01,B,kurz,A3,8444 aufbau je h,1/h,E3,110.01
+B-B,run01,B,kurz,A3,8444 dauer verbindung,s,E3,31.157
+B-B,run01,B,kurz,A3,8444 rst je h,1/h,E3,252.62
+B-B,run01,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-B,run01,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,668.22
+B-B,run01,B,kurz,A3,kandidaten je h,1/h,KR,0.0
+B-B,run01,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1001
+B-B,run02,B,kurz,A1,frames je h,1/h,U1,2204.055
+B-B,run02,B,kurz,A1,anteil ack,Anteil,U1,0.3949
+B-B,run02,B,kurz,A1,anteil data_request,Anteil,U1,0.3693
+B-B,run02,B,kurz,A1,poll-takt bewegung,s,Z2,15.021
+B-B,run02,B,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-B,run02,B,kurz,A1,pollfolgen bewegung je h,1/h,Z2,12.42
+B-B,run02,B,kurz,A1,pollfolgen kontakt je h,1/h,Z2,0.0
+B-B,run02,B,kurz,A1,mac-wiederholungen je h,1/h,Z4,8.278
+B-B,run02,B,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-B,run02,B,kurz,A2,bytes je h,B/h,U1,520141.0
+B-B,run02,B,kurz,A2,pakete je h,1/h,U1,3481.36
+B-B,run02,B,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.4525
+B-B,run02,B,kurz,A2,443 gegenstellen,Anzahl,U1,6.0
+B-B,run02,B,kurz,A2,dns pakete je h,1/h,U1,80.588
+B-B,run02,B,kurz,A2,443 aufbau je h,1/h,E3,12.42
+B-B,run02,B,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,3.0
+B-B,run02,B,kurz,A2,443 tls-datenrecords je h,1/h,E3,1047.25
+B-B,run02,B,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-B,run02,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.982
+B-B,run02,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,360.121
+B-B,run02,B,kurz,A2,443 block 31|31 je h,1/h,E2,37.254
+B-B,run02,B,kurz,A2,kandidaten je h,1/h,KR,0.0
+B-B,run02,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3978
+B-B,run02,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run02,B,kurz,A3,bytes je h,B/h,U1,1830877.1
+B-B,run02,B,kurz,A3,8444 aufbau je h,1/h,E3,115.9
+B-B,run02,B,kurz,A3,8444 dauer verbindung,s,E3,31.157
+B-B,run02,B,kurz,A3,8444 rst je h,1/h,E3,252.5
+B-B,run02,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-B,run02,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,695.41
+B-B,run02,B,kurz,A3,kandidaten je h,1/h,KR,0.0
+B-B,run02,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1048
+B-B,run03,B,kurz,A1,frames je h,1/h,U1,2392.678
+B-B,run03,B,kurz,A1,anteil ack,Anteil,U1,0.4085
+B-B,run03,B,kurz,A1,anteil data_request,Anteil,U1,0.3695
+B-B,run03,B,kurz,A1,poll-takt bewegung,s,Z2,15.022
+B-B,run03,B,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-B,run03,B,kurz,A1,pollfolgen bewegung je h,1/h,Z2,16.22
+B-B,run03,B,kurz,A1,pollfolgen kontakt je h,1/h,Z2,4.06
+B-B,run03,B,kurz,A1,mac-wiederholungen je h,1/h,Z4,4.055
+B-B,run03,B,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-B,run03,B,kurz,A2,bytes je h,B/h,U1,341950.2
+B-B,run03,B,kurz,A2,pakete je h,1/h,U1,2810.381
+B-B,run03,B,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.5214
+B-B,run03,B,kurz,A2,443 gegenstellen,Anzahl,U1,6.0
+B-B,run03,B,kurz,A2,dns pakete je h,1/h,U1,48.664
+B-B,run03,B,kurz,A2,443 aufbau je h,1/h,E3,12.17
+B-B,run03,B,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,4.0
+B-B,run03,B,kurz,A2,443 tls-datenrecords je h,1/h,E3,912.46
+B-B,run03,B,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-B,run03,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,356.874
+B-B,run03,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,364.985
+B-B,run03,B,kurz,A2,443 block 31|31 je h,1/h,E2,40.554
+B-B,run03,B,kurz,A2,kandidaten je h,1/h,KR,0.0
+B-B,run03,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3878
+B-B,run03,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run03,B,kurz,A3,bytes je h,B/h,U1,1662663.9
+B-B,run03,B,kurz,A3,8444 aufbau je h,1/h,E3,117.61
+B-B,run03,B,kurz,A3,8444 dauer verbindung,s,E3,31.156
+B-B,run03,B,kurz,A3,8444 rst je h,1/h,E3,263.6
+B-B,run03,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-B,run03,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,705.64
+B-B,run03,B,kurz,A3,kandidaten je h,1/h,KR,0.0
+B-B,run03,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1058
+B-B,run04,B,kurz,A1,frames je h,1/h,U1,2417.172
+B-B,run04,B,kurz,A1,anteil ack,Anteil,U1,0.406
+B-B,run04,B,kurz,A1,anteil data_request,Anteil,U1,0.3641
+B-B,run04,B,kurz,A1,poll-takt bewegung,s,Z2,15.022
+B-B,run04,B,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-B,run04,B,kurz,A1,pollfolgen bewegung je h,1/h,Z2,16.23
+B-B,run04,B,kurz,A1,pollfolgen kontakt je h,1/h,Z2,4.06
+B-B,run04,B,kurz,A1,mac-wiederholungen je h,1/h,Z4,0.0
+B-B,run04,B,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-B,run04,B,kurz,A2,bytes je h,B/h,U1,346718.3
+B-B,run04,B,kurz,A2,pakete je h,1/h,U1,2903.852
+B-B,run04,B,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.5193
+B-B,run04,B,kurz,A2,443 gegenstellen,Anzahl,U1,6.0
+B-B,run04,B,kurz,A2,dns pakete je h,1/h,U1,48.668
+B-B,run04,B,kurz,A2,443 aufbau je h,1/h,E3,12.17
+B-B,run04,B,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,4.0
+B-B,run04,B,kurz,A2,443 tls-datenrecords je h,1/h,E3,913.02
+B-B,run04,B,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-B,run04,B,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,357.092
+B-B,run04,B,kurz,A2,443 leere bestaetigungen je h,1/h,E2,361.149
+B-B,run04,B,kurz,A2,443 block 31|31 je h,1/h,E2,40.579
+B-B,run04,B,kurz,A2,kandidaten je h,1/h,KR,0.0
+B-B,run04,B,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4005
+B-B,run04,B,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0
+B-B,run04,B,kurz,A3,bytes je h,B/h,U1,1622312.3
+B-B,run04,B,kurz,A3,8444 aufbau je h,1/h,E3,113.62
+B-B,run04,B,kurz,A3,8444 dauer verbindung,s,E3,31.157
+B-B,run04,B,kurz,A3,8444 rst je h,1/h,E3,259.7
+B-B,run04,B,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-B,run04,B,kurz,A3,8444 tls-datenrecords je h,1/h,E3,681.72
+B-B,run04,B,kurz,A3,kandidaten je h,1/h,KR,0.0
+B-B,run04,B,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1026
+B-C,run01,C,kurz,A1,frames je h,1/h,U1,2467.164
+B-C,run01,C,kurz,A1,anteil ack,Anteil,U1,0.4075
+B-C,run01,C,kurz,A1,anteil data_request,Anteil,U1,0.3633
+B-C,run01,C,kurz,A1,poll-takt bewegung,s,Z2,15.022
+B-C,run01,C,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-C,run01,C,kurz,A1,pollfolgen bewegung je h,1/h,Z2,20.19
+B-C,run01,C,kurz,A1,pollfolgen kontakt je h,1/h,Z2,4.04
+B-C,run01,C,kurz,A1,mac-wiederholungen je h,1/h,Z4,0.0
+B-C,run01,C,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-C,run01,C,kurz,A2,bytes je h,B/h,U1,949926.2
+B-C,run01,C,kurz,A2,pakete je h,1/h,U1,6186.074
+B-C,run01,C,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.588
+B-C,run01,C,kurz,A2,443 gegenstellen,Anzahl,U1,6.0
+B-C,run01,C,kurz,A2,dns pakete je h,1/h,U1,48.454
+B-C,run01,C,kurz,A2,443 aufbau je h,1/h,E3,12.11
+B-C,run01,C,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,6.0
+B-C,run01,C,kurz,A2,443 tls-datenrecords je h,1/h,E3,2947.67
+B-C,run01,C,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-C,run01,C,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,355.336
+B-C,run01,C,kurz,A2,443 leere bestaetigungen je h,1/h,E2,714.71
+B-C,run01,C,kurz,A2,443 block 31|31 je h,1/h,E2,
+B-C,run01,C,kurz,A2,kandidaten je h,1/h,KR,181.706
+B-C,run01,C,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.5427
+B-C,run01,C,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.1012
+B-D,run01,D,kurz,A1,frames je h,1/h,U1,2446.632
+B-D,run01,D,kurz,A1,anteil ack,Anteil,U1,0.402
+B-D,run01,D,kurz,A1,anteil data_request,Anteil,U1,0.3624
+B-D,run01,D,kurz,A1,poll-takt bewegung,s,Z2,15.022
+B-D,run01,D,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-D,run01,D,kurz,A1,pollfolgen bewegung je h,1/h,Z2,16.12
+B-D,run01,D,kurz,A1,pollfolgen kontakt je h,1/h,Z2,4.03
+B-D,run01,D,kurz,A1,mac-wiederholungen je h,1/h,Z4,12.092
+B-D,run01,D,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-D,run01,D,kurz,A2,bytes je h,B/h,U1,913532.9
+B-D,run01,D,kurz,A2,pakete je h,1/h,U1,5860.631
+B-D,run01,D,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.5886
+B-D,run01,D,kurz,A2,443 gegenstellen,Anzahl,U1,6.0
+B-D,run01,D,kurz,A2,dns pakete je h,1/h,U1,48.368
+B-D,run01,D,kurz,A2,443 aufbau je h,1/h,E3,12.09
+B-D,run01,D,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,6.0
+B-D,run01,D,kurz,A2,443 tls-datenrecords je h,1/h,E3,2785.21
+B-D,run01,D,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-D,run01,D,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,358.732
+B-D,run01,D,kurz,A2,443 leere bestaetigungen je h,1/h,E2,709.402
+B-D,run01,D,kurz,A2,443 block 31|31 je h,1/h,E2,
+B-D,run01,D,kurz,A2,kandidaten je h,1/h,KR,169.289
+B-D,run01,D,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.5248
+B-D,run01,D,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0943
+B-D,run01,D,kurz,A3,bytes je h,B/h,U1,2228139.9
+B-D,run01,D,kurz,A3,8444 aufbau je h,1/h,E3,116.89
+B-D,run01,D,kurz,A3,8444 dauer verbindung,s,E3,31.157
+B-D,run01,D,kurz,A3,8444 rst je h,1/h,E3,278.12
+B-D,run01,D,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-D,run01,D,kurz,A3,8444 tls-datenrecords je h,1/h,E3,701.34
+B-D,run01,D,kurz,A3,kandidaten je h,1/h,KR,0.0
+B-D,run01,D,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1055
+B-D,run02,D,kurz,A1,frames je h,1/h,U1,2201.109
+B-D,run02,D,kurz,A1,anteil ack,Anteil,U1,0.3912
+B-D,run02,D,kurz,A1,anteil data_request,Anteil,U1,0.3693
+B-D,run02,D,kurz,A1,poll-takt bewegung,s,Z2,15.023
+B-D,run02,D,kurz,A1,poll-takt kontakt,s,Z2,7.502
+B-D,run02,D,kurz,A1,pollfolgen bewegung je h,1/h,Z2,12.07
+B-D,run02,D,kurz,A1,pollfolgen kontakt je h,1/h,Z2,0.0
+B-D,run02,D,kurz,A1,mac-wiederholungen je h,1/h,Z4,12.072
+B-D,run02,D,kurz,A1,kandidaten je h,1/h,KR,0.0
+B-D,run02,D,kurz,A2,bytes je h,B/h,U1,877111.3
+B-D,run02,D,kurz,A2,pakete je h,1/h,U1,5202.985
+B-D,run02,D,kurz,A2,443 anteil bytes vom controller,Anteil,U1,0.592
+B-D,run02,D,kurz,A2,443 gegenstellen,Anzahl,U1,6.0
+B-D,run02,D,kurz,A2,dns pakete je h,1/h,U1,48.288
+B-D,run02,D,kurz,A2,443 aufbau je h,1/h,E3,12.07
+B-D,run02,D,kurz,A2,443 durchgehende verbindungen,Anzahl,E3,4.0
+B-D,run02,D,kurz,A2,443 tls-datenrecords je h,1/h,E3,2865.06
+B-D,run02,D,kurz,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-D,run02,D,kurz,A2,443 lebenszeichen 35|31 je h,1/h,E2,358.133
+B-D,run02,D,kurz,A2,443 leere bestaetigungen je h,1/h,E2,358.133
+B-D,run02,D,kurz,A2,443 block 31|31 je h,1/h,E2,
+B-D,run02,D,kurz,A2,kandidaten je h,1/h,KR,164.982
+B-D,run02,D,kurz,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4578
+B-D,run02,D,kurz,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0919
+B-D,run02,D,kurz,A3,bytes je h,B/h,U1,2178561.6
+B-D,run02,D,kurz,A3,8444 aufbau je h,1/h,E3,116.69
+B-D,run02,D,kurz,A3,8444 dauer verbindung,s,E3,31.157
+B-D,run02,D,kurz,A3,8444 rst je h,1/h,E3,285.7
+B-D,run02,D,kurz,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-D,run02,D,kurz,A3,8444 tls-datenrecords je h,1/h,E3,696.15
+B-D,run02,D,kurz,A3,kandidaten je h,1/h,KR,0.0
+B-D,run02,D,kurz,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1029
+B-LONG,run01,B,lang,A1,frames je h,1/h,U1,2338.22
+B-LONG,run01,B,lang,A1,anteil ack,Anteil,U1,0.4007
+B-LONG,run01,B,lang,A1,anteil data_request,Anteil,U1,0.3679
+B-LONG,run01,B,lang,A1,poll-takt bewegung,s,Z2,15.024
+B-LONG,run01,B,lang,A1,poll-takt kontakt,s,Z2,7.502
+B-LONG,run01,B,lang,A1,pollfolgen bewegung je h,1/h,Z2,13.43
+B-LONG,run01,B,lang,A1,pollfolgen kontakt je h,1/h,Z2,3.4
+B-LONG,run01,B,lang,A1,mac-wiederholungen je h,1/h,Z4,5.415
+B-LONG,run01,B,lang,A1,kandidaten je h,1/h,KR,0.504
+B-LONG,run01,B,lang,A2,bytes je h,B/h,U1,974649.3
+B-LONG,run01,B,lang,A2,pakete je h,1/h,U1,3965.381
+B-LONG,run01,B,lang,A2,443 anteil bytes vom controller,Anteil,U1,0.2095
+B-LONG,run01,B,lang,A2,443 gegenstellen,Anzahl,U1,13.0
+B-LONG,run01,B,lang,A2,dns pakete je h,1/h,U1,49.834
+B-LONG,run01,B,lang,A2,443 aufbau je h,1/h,E3,12.01
+B-LONG,run01,B,lang,A2,443 durchgehende verbindungen,Anzahl,E3,3.0
+B-LONG,run01,B,lang,A2,443 tls-datenrecords je h,1/h,E3,931.91
+B-LONG,run01,B,lang,A2,443 tcp-wiederholungen je h,1/h,E3,7.98
+B-LONG,run01,B,lang,A2,443 lebenszeichen 35|31 je h,1/h,E2,359.961
+B-LONG,run01,B,lang,A2,443 leere bestaetigungen je h,1/h,E2,700.655
+B-LONG,run01,B,lang,A2,443 block 31|31 je h,1/h,E2,39.669
+B-LONG,run01,B,lang,A2,kandidaten je h,1/h,KR,0.336
+B-LONG,run01,B,lang,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.4853
+B-LONG,run01,B,lang,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0002
+B-LONG,run01,B,lang,A3,bytes je h,B/h,U1,2309871.5
+B-LONG,run01,B,lang,A3,8444 aufbau je h,1/h,E3,114.94
+B-LONG,run01,B,lang,A3,8444 dauer verbindung,s,E3,31.153
+B-LONG,run01,B,lang,A3,8444 rst je h,1/h,E3,340.61
+B-LONG,run01,B,lang,A3,8444 rst je verbindung,Anzahl,E3,3.0
+B-LONG,run01,B,lang,A3,8444 tls-datenrecords je h,1/h,E3,689.82
+B-LONG,run01,B,lang,A3,kandidaten je h,1/h,KR,0.042
+B-LONG,run01,B,lang,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1034
+B-LONG-A,run01,A,lang,A1,frames je h,1/h,U1,2320.521
+B-LONG-A,run01,A,lang,A1,anteil ack,Anteil,U1,0.4
+B-LONG-A,run01,A,lang,A1,anteil data_request,Anteil,U1,0.3668
+B-LONG-A,run01,A,lang,A1,poll-takt bewegung,s,Z2,15.017
+B-LONG-A,run01,A,lang,A1,poll-takt kontakt,s,Z2,7.502
+B-LONG-A,run01,A,lang,A1,pollfolgen bewegung je h,1/h,Z2,13.4
+B-LONG-A,run01,A,lang,A1,pollfolgen kontakt je h,1/h,Z2,3.43
+B-LONG-A,run01,A,lang,A1,mac-wiederholungen je h,1/h,Z4,2.596
+B-LONG-A,run01,A,lang,A1,kandidaten je h,1/h,KR,0.502
+B-LONG-A,run01,A,lang,A2,bytes je h,B/h,U1,361783.8
+B-LONG-A,run01,A,lang,A2,pakete je h,1/h,U1,2968.619
+B-LONG-A,run01,A,lang,A2,443 anteil bytes vom controller,Anteil,U1,0.5217
+B-LONG-A,run01,A,lang,A2,443 gegenstellen,Anzahl,U1,12.0
+B-LONG-A,run01,A,lang,A2,dns pakete je h,1/h,U1,49.508
+B-LONG-A,run01,A,lang,A2,443 aufbau je h,1/h,E3,11.89
+B-LONG-A,run01,A,lang,A2,443 durchgehende verbindungen,Anzahl,E3,3.0
+B-LONG-A,run01,A,lang,A2,443 tls-datenrecords je h,1/h,E3,916.32
+B-LONG-A,run01,A,lang,A2,443 tcp-wiederholungen je h,1/h,E3,64.06
+B-LONG-A,run01,A,lang,A2,443 lebenszeichen 35|31 je h,1/h,E2,359.811
+B-LONG-A,run01,A,lang,A2,443 leere bestaetigungen je h,1/h,E2,290.897
+B-LONG-A,run01,A,lang,A2,443 block 31|31 je h,1/h,E2,38.602
+B-LONG-A,run01,A,lang,A2,kandidaten je h,1/h,KR,0.419
+B-LONG-A,run01,A,lang,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.39
+B-LONG-A,run01,A,lang,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0002
+B-SESSION,run01,B,session,A1,frames je h,1/h,U1,2409.011
+B-SESSION,run01,B,session,A1,anteil ack,Anteil,U1,0.406
+B-SESSION,run01,B,session,A1,anteil data_request,Anteil,U1,0.3658
+B-SESSION,run01,B,session,A1,poll-takt bewegung,s,Z2,15.019
+B-SESSION,run01,B,session,A1,poll-takt kontakt,s,Z2,7.502
+B-SESSION,run01,B,session,A1,pollfolgen bewegung je h,1/h,Z2,15.3
+B-SESSION,run01,B,session,A1,pollfolgen kontakt je h,1/h,Z2,0.0
+B-SESSION,run01,B,session,A1,mac-wiederholungen je h,1/h,Z4,0.0
+B-SESSION,run01,B,session,A1,kandidaten je h,1/h,KR,0.0
+B-SESSION,run01,B,session,A2,bytes je h,B/h,U1,773684.2
+B-SESSION,run01,B,session,A2,pakete je h,1/h,U1,4676.551
+B-SESSION,run01,B,session,A2,443 anteil bytes vom controller,Anteil,U1,0.6185
+B-SESSION,run01,B,session,A2,443 gegenstellen,Anzahl,U1,5.0
+B-SESSION,run01,B,session,A2,dns pakete je h,1/h,U1,32.336
+B-SESSION,run01,B,session,A2,443 aufbau je h,1/h,E3,10.2
+B-SESSION,run01,B,session,A2,443 durchgehende verbindungen,Anzahl,E3,4.0
+B-SESSION,run01,B,session,A2,443 tls-datenrecords je h,1/h,E3,969.23
+B-SESSION,run01,B,session,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-SESSION,run01,B,session,A2,443 lebenszeichen 35|31 je h,1/h,E2,351.983
+B-SESSION,run01,B,session,A2,443 leere bestaetigungen je h,1/h,E2,357.084
+B-SESSION,run01,B,session,A2,443 block 31|31 je h,1/h,E2,35.708
+B-SESSION,run01,B,session,A2,kandidaten je h,1/h,KR,10.202
+B-SESSION,run01,B,session,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3943
+B-SESSION,run01,B,session,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0052
+B-SESSION,run01,B,session,A3,bytes je h,B/h,U1,2093158.6
+B-SESSION,run01,B,session,A3,8444 aufbau je h,1/h,E3,117.33
+B-SESSION,run01,B,session,A3,8444 dauer verbindung,s,E3,31.157
+B-SESSION,run01,B,session,A3,8444 rst je h,1/h,E3,260.16
+B-SESSION,run01,B,session,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-SESSION,run01,B,session,A3,8444 tls-datenrecords je h,1/h,E3,703.97
+B-SESSION,run01,B,session,A3,kandidaten je h,1/h,KR,0.0
+B-SESSION,run01,B,session,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1058
+B-SESSION,run02,B,session,A1,frames je h,1/h,U1,2402.83
+B-SESSION,run02,B,session,A1,anteil ack,Anteil,U1,0.4017
+B-SESSION,run02,B,session,A1,anteil data_request,Anteil,U1,0.3664
+B-SESSION,run02,B,session,A1,poll-takt bewegung,s,Z2,15.022
+B-SESSION,run02,B,session,A1,poll-takt kontakt,s,Z2,7.502
+B-SESSION,run02,B,session,A1,pollfolgen bewegung je h,1/h,Z2,10.18
+B-SESSION,run02,B,session,A1,pollfolgen kontakt je h,1/h,Z2,5.09
+B-SESSION,run02,B,session,A1,mac-wiederholungen je h,1/h,Z4,5.091
+B-SESSION,run02,B,session,A1,kandidaten je h,1/h,KR,0.0
+B-SESSION,run02,B,session,A2,bytes je h,B/h,U1,834137.2
+B-SESSION,run02,B,session,A2,pakete je h,1/h,U1,4914.694
+B-SESSION,run02,B,session,A2,443 anteil bytes vom controller,Anteil,U1,0.6084
+B-SESSION,run02,B,session,A2,443 gegenstellen,Anzahl,U1,6.0
+B-SESSION,run02,B,session,A2,dns pakete je h,1/h,U1,48.46
+B-SESSION,run02,B,session,A2,443 aufbau je h,1/h,E3,15.27
+B-SESSION,run02,B,session,A2,443 durchgehende verbindungen,Anzahl,E3,4.0
+B-SESSION,run02,B,session,A2,443 tls-datenrecords je h,1/h,E3,1033.51
+B-SESSION,run02,B,session,A2,443 tcp-wiederholungen je h,1/h,E3,0.0
+B-SESSION,run02,B,session,A2,443 lebenszeichen 35|31 je h,1/h,E2,356.382
+B-SESSION,run02,B,session,A2,443 leere bestaetigungen je h,1/h,E2,356.382
+B-SESSION,run02,B,session,A2,443 block 31|31 je h,1/h,E2,40.729
+B-SESSION,run02,B,session,A2,kandidaten je h,1/h,KR,5.091
+B-SESSION,run02,B,session,A2,"zufallsfolge 2 s, jeder block",Anteil,K1,0.3841
+B-SESSION,run02,B,session,A2,"zufallsfolge 2 s, kandidat",Anteil,K1,0.0015
+B-SESSION,run02,B,session,A3,bytes je h,B/h,U1,2149793.5
+B-SESSION,run02,B,session,A3,8444 aufbau je h,1/h,E3,117.1
+B-SESSION,run02,B,session,A3,8444 dauer verbindung,s,E3,31.156
+B-SESSION,run02,B,session,A3,8444 rst je h,1/h,E3,264.74
+B-SESSION,run02,B,session,A3,8444 rst je verbindung,Anzahl,E3,2.0
+B-SESSION,run02,B,session,A3,8444 tls-datenrecords je h,1/h,E3,702.58
+B-SESSION,run02,B,session,A3,kandidaten je h,1/h,KR,0.0
+B-SESSION,run02,B,session,A3,"zufallsfolge 2 s, jeder block",Anteil,K1,0.1031

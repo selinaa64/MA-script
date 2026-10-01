@@ -72,12 +72,13 @@ REIHENFOLGE
     steht bei dem Schritt, der ihn braucht. Die frueheren Schritte V1 und V2
     (Einordnen) sind in U1 aufgegangen.
 
-STAND: Grundgeruest. Einlesen, Einordnen, Pruefen der Eingabe und Inventar
-sind fertig. Alle uebrigen Schritte sind Platzhalter mit festgelegter Aufgabe,
-Ausgabe und Reihenfolge; sie loesen NotImplementedError aus, und der Durchlauf
-meldet sie als "offen". features/ und models/ duerfen nach dieser Analyse
-angepasst werden - die Ergebnisse sind echte Entwurfsgrundlage, keine
-Nachbegruendung.
+STAND (01.10.2026): Alle Schritte in SCHRITTE sind umgesetzt. Z1, E1, V1
+und V2 sind in U1 aufgegangen. Zurueckgestellt und weiter Platzhalter sind
+S4 und F1. Ein Platzhalter loest NotImplementedError aus, und der Durchlauf
+meldet ihn als "offen". Eine Uebersicht ueber Vorgehen, Probleme und Folgen
+steht in docs/baseline_analyse_uebersicht.md. features/ und models/ duerfen
+nach dieser Analyse angepasst werden - die Ergebnisse sind echte
+Entwurfsgrundlage, keine Nachbegruendung.
 """
 
 from __future__ import annotations
@@ -122,10 +123,18 @@ ETH_INVENTAR_CSV = OUT_DIR / "eth_inventar.csv"
 ZEITVERLAUF_DIR = OUT_DIR / "zeitverlauf"
 ZEITVERLAUF_UEBERSICHT_CSV = ZEITVERLAUF_DIR / "zeitverlauf_uebersicht.csv"
 AUFFAELLIGKEITEN_CSV = OUT_DIR / "auffaelligkeiten.csv"
+KONFIGURATION_RUNS_CSV = OUT_DIR / "baseline_konfiguration_runs.csv"
+
+# Ergebnisse der Schritte dieses Laufs, damit F2 sie vergleichen kann, ohne die
+# eigenen Ausgabedateien wieder einzulesen (eine alte Datei eines frueheren
+# Laufs koennte sonst unbemerkt in den Vergleich geraten). Schluessel ist das
+# Kuerzel des Schritts bzw. der Name der Teiltabelle.
+ERGEBNISSE: dict[str, list[dict]] = {}
 POLLFOLGEN_CSV = OUT_DIR / "baseline_zigbee_pollfolgen.csv"
 AUSTAUSCH_CSV = OUT_DIR / "baseline_zigbee_austausch.csv"
 WIEDERHOLUNGEN_CSV = OUT_DIR / "baseline_zigbee_wiederholungen.csv"
 ETH_BLOECKE_CSV = OUT_DIR / "baseline_eth_bloecke.csv"
+KANDIDATEN_ZEITPUNKTE_CSV = OUT_DIR / "baseline_kandidaten_zeitpunkte.csv"
 
 # Konfiguration = Zustand von App und lokalem API-Client waehrend der Aufnahme
 # (Abschnitt Messreihen). B-LONG und B-SESSION tragen den Buchstaben nicht im
@@ -278,6 +287,51 @@ NWK_WDH_FENSTER_NS = 10 * 10**9
 TAL_KANTEN = 10.0 ** np.arange(-4, 3.01, 0.25)
 TAL_ANTEIL = 0.001
 
+# Taktkatalog (T). Suchparameter und Betrachtungsweise, keine Ergebnisse:
+#   FENSTERLAENGEN_S     fuer diese Fensterlaengen wird gemessen, wie oft ein
+#                        zufaellig gelegtes Fenster einen Mechanismus enthaelt.
+#                        Eine Liste, weil die Fensterlaenge noch nicht
+#                        entschieden ist (D1 im Arbeitsplan); sie soll die
+#                        diskutierten Laengen von wenigen Sekunden bis zu den
+#                        frueheren 40 s umfassen
+#   TAKT_MIN_EREIGNISSE  ab so vielen Ereignissen in einem Run kommt eine Reihe
+#                        in den Katalog (drei Ereignisse = zwei Abstaende)
+#   TAKT_STREUUNG_MAX    eine Reihe gilt als taktfest, wenn der Quartilsabstand
+#                        ihrer Abstaende hoechstens diesen Anteil des Medians
+#                        ausmacht
+#   TAKT_VERB_MIN_ANTEIL die Periode wird nur dann innerhalb der Verbindung
+#                        gemessen, wenn mindestens dieser Anteil der Ereignisse
+#                        einen Vorgaenger in derselben Verbindung hat. Sonst
+#                        truegen wenige Abstaende die Aussage fuer eine Reihe,
+#                        die ueberwiegend aus Einzelbloecken je Verbindung
+#                        besteht. Gemessen liegen echte Verbindungstakte bei
+#                        0,9 und hoeher, die Zweifelsfaelle bei 0,67 bis 0,75
+FENSTERLAENGEN_S = (2, 5, 10, 20, 40, 60)
+TAKT_MIN_EREIGNISSE = 3
+TAKT_STREUUNG_MAX = 0.05
+TAKT_VERB_MIN_ANTEIL = 0.8
+
+# Kandidatengenerator der Funkseite (KR): Laenge eines Ereignisframes in Byte.
+# Der Wert stammt nicht aus der Baseline, sondern aus der Referenz der
+# Ereignisaufnahmen: alle 388 Referenzframes des Entwicklungssatzes (ohne
+# E-W-B-GEN und E-COMBI) haben 52 B, fuer jede Meldungsart. Die Ereignis-
+# analyse muss ihn als Messung ausweisen; hier ist er Parameter.
+KANDIDAT_LAENGEN_B = (52,)
+
+# Kanalkopplung (K1): innerhalb dieser Zeit nach einem Anker auf der Funkseite
+# muss ein Block auf eth0 beginnen, damit er als Folgeverkehr zaehlt. Eine
+# Liste, weil die Toleranz noch nicht entschieden ist (D6 im Arbeitsplan nennt
+# 1 bis 2 s). Die kleinste liegt ueber der Abweichung der beiden Uhren, die
+# sich ueber einen Run auf 0,1 bis 0,3 s aufsummiert.
+KOPPLUNG_TOLERANZEN_S = (0.5, 1, 2, 5)
+
+# Konfigurationstest (F2): eine Kenngroesse gilt nur dann als trennend, wenn
+# sich die Mediane beider Seiten um mindestens diesen Anteil unterscheiden.
+# Ohne diese Grenze meldet der Vergleich der Wertebereiche auch Unterschiede,
+# die nur aus dem Zaehlen entstehen: ein Block mehr oder weniger in einem
+# 15-Minuten-Run aendert eine Rate von 89 Bloecken schon um 1,1 %.
+F2_MIN_UNTERSCHIED = 0.05
+
 # Robuste Blockklasse (E2): Nutzlast je Richtung in Byte. Zwei Bloecke gelten
 # als dieselbe Klasse, wenn sich ihre Nutzlast in jeder Richtung um hoechstens
 # so viele Byte unterscheidet. Gemessen schwankt derselbe Vorgang um 1 B
@@ -347,6 +401,13 @@ class Aufnahme:
     austausch: pd.DataFrame | None = None
     # Von E2 gefuellt: eine Zeile je Block auf eth0.
     bloecke: pd.DataFrame | None = None
+    # Von T gefuellt: die Zeilen des Taktkatalogs dieser Aufnahme.
+    takte: pd.DataFrame | None = None
+    # Von KR gefuellt: eine Zeile je Kandidat.
+    kandidaten: pd.DataFrame | None = None
+    # Von S3 gefuellt: Nummern (tcp_stream) der Verbindungen des 300-s-Takts
+    # auf tcp_443, erkannt am DNS-Namen (verbindungen_ausser_takt).
+    takt_verbindungen: set = field(default_factory=set)
 
     @property
     def rasterbreite_ns(self) -> int:
@@ -567,6 +628,7 @@ def u1_ueberblick(aufnahmen: list[Aufnahme]) -> list[dict]:
         if datei and zeilen:
             schreibe_csv(datei, zeilen)
             print(f"\n   {datei}")
+            ERGEBNISSE[datei.stem] = zeilen
     if offen:
         raise NotImplementedError(", ".join(offen))
     return []
@@ -1572,6 +1634,21 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
     Die Uebernahme in die Pipeline (Sperre oder Sampling-Regel) ist ein
     eigener Schritt in prepare/. Dieses Skript schreibt nur nach analysis_new/.
 
+    SONDERINTERVALLE GELTEN FUER BEIDE KANAELE (Entscheidung 01.10.2026).
+    Jedes Intervall nimmt im Umfang ohne_sonderintervalle den Verkehr beider
+    Kanaele heraus, auch wenn es der Sache nach nur einen betrifft: eine
+    Luecke des Funk-Sniffers blendet auch eth0 aus, ein Verbindungsversuch
+    auf tcp_443 auch den Funkverkehr. Das ist bewusst so gelassen:
+        - Es gibt nur einen Umfang und eine Bezugsdauer je Aufnahme; Zahlen
+          beider Kanaele bleiben nebeneinander vergleichbar, und die
+          Kanalkopplung (K1) braucht ohnehin denselben Zeitraum fuer beide.
+        - Die Wirkung ist klein: markiert ist unter 1 % der Baseline-Zeit.
+    Sichtbar wird es bei Zaehlungen seltener Vorgaenge. Beispiel: In B-B
+    run01 faellt eine der drei Takt-Verbindungen auf tcp_443 in das 11-s-
+    Intervall der Zigbee-Luecke; E3 zaehlt dort im Umfang
+    ohne_sonderintervalle zwei statt drei Verbindungsaufbauten (8,2 statt
+    12,1 je Stunde). Der Umfang alles ist davon nicht betroffen.
+
     ABWEICHUNG VON DER PIPELINE (Entscheidung 01.10.2026). Bei sniffer_loss
     grenzt die Analyse die Luecke auf die Stelle ein, an der der Frame fehlt
     (grenze_luecke). prepare/build_busy_intervals.py sperrt dagegen
@@ -1800,7 +1877,7 @@ def verbindungen_ausser_takt(a: Aufnahme) -> list[tuple[str, int, int, str]]:
             if i >= 0 and zeiten[0] - dns_zeit[i] <= DNS_VORLAUF_NS:
                 name = dns_name[i]
         verbindungen.append({
-            "zeiten": zeiten, "name": name,
+            "nummer": nummer, "zeiten": zeiten, "name": name,
             "syn": bool(syn[g.index].any()), "synack": bool(synack[g.index].any()),
             "abbau_ab": int(g.loc[abbau[g.index], "epoch_ns"].min())
             if abbau[g.index].any() else None,
@@ -1808,6 +1885,7 @@ def verbindungen_ausser_takt(a: Aufnahme) -> list[tuple[str, int, int, str]]:
     ist_takt = [v["syn"] and taktname is not None and v["name"] == taktname
                 for v in verbindungen]
     takt_beginne = [int(v["zeiten"][0]) for v, t in zip(verbindungen, ist_takt) if t]
+    a.takt_verbindungen = {v["nummer"] for v, t in zip(verbindungen, ist_takt) if t}
 
     ergebnis, ereignisse = [], []            # ereignisse: (von, bis, typ, name)
     for v, takt in zip(verbindungen, ist_takt):
@@ -2665,6 +2743,7 @@ def z4_zaehlerkontinuitaet(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     if wdh_zeilen:
         schreibe_csv(WIEDERHOLUNGEN_CSV, wdh_zeilen)
+        ERGEBNISSE["Z4 wiederholungen"] = wdh_zeilen
     drucke_zaehler(aufnahmen, zeilen, wdh_zeilen)
     return zeilen
 
@@ -2738,17 +2817,32 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
                              unbeantworteten SYN oder FIN (1, 2, 4, 8, 16,
                              32 s): jede liegt weiter weg als die Blockpause
                              und bildet deshalb einen eigenen Block
+        mit_handshake        der Block enthaelt einen TLS-Handshake-Record
+        takt_verbindung      der Block gehoert zu einer Verbindung des
+                             300-s-Takts auf tcp_443 (am DNS-Namen erkannt,
+                             siehe verbindungen_ausser_takt). Daran haengt
+                             der Vorgang, nicht an der Groesse: der Transfer
+                             hat mehrere Groessenformen
         angeschnitten        der Block liegt naeher am Rand des
                              Gueltigkeitsfensters als die Blockpause; sein
-                             Rest kann ausserhalb liegen
+                             Rest kann ausserhalb liegen. Die Regel ist
+                             vorsichtig: sie trifft auch Bloecke, die
+                             vollstaendig im Fenster liegen und nur zufaellig
+                             nah am Rand sind. Ob ein Block vollstaendig ist,
+                             laesst sich am Rand nicht entscheiden
         tls23_bytes          Summe der Laengen aller TLS-Records mit
                              Inhaltstyp 23, wie sie im Record-Kopf stehen
         tls_ohne_record      Nutzlast nach dem letzten Handshake-Record des
                              Blocks, die tshark keinem Record zuordnet. Die
                              Extraktion setzt TCP-Segmente nicht zusammen;
                              ein Record, der ueber mehrere Pakete reicht, ist
-                             dann nicht sichtbar. tls23_bytes ist um bis zu
-                             diesen Betrag zu klein
+                             dann nicht sichtbar. Das ist eine grobe
+                             Obergrenze dafuer, wie viel tls23_bytes zu klein
+                             sein kann, und nur ausserhalb des Handshakes so
+                             zu lesen: in einem Block mit Handshake stehen
+                             hier vor allem die grossen Handshake-Nachrichten
+                             selbst (Deutung: Zertifikate), also sicher keine
+                             Anwendungsdaten. Deshalb mit_handshake beachten
 
     TEIL 2, BLOCKKLASSEN (Rueckgabe). Zwei Arten von Klasse (Spalte
     klassenart):
@@ -2759,7 +2853,11 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
                  ohne Nutzlast fallen heraus, und Klassen, die sich um
                  hoechstens NUTZLAST_TOLERANZ_B unterscheiden, werden
                  zusammengelegt (zur haeufigeren). Fuer Dienste ohne TCP
-                 gleich der exakten Klasse
+                 gleich der exakten Klasse. Ein Block ganz ohne Nutzlast
+                 haette die Klasse 0|0, in der alles Verschiedene
+                 zusammenfiele (leere Bestaetigungen, einzelne SYN, FIN,
+                 RST); er behaelt deshalb seine exakte Klasse mit dem
+                 Vorsatz 'leer'
     Je Run, Umfang, Dienst, Klassenart und Klasse: Anzahl, Rate, Anteile,
     Dauer und zwei Abstaende. abstand_* misst von Block zu Block der Klasse,
     gleich in welcher Verbindung: das ist die Rate, mit der die Klasse im
@@ -2837,6 +2935,7 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
                 "syn": (flags[x.index] & 0x12) == 0x02,
                 "ende": (flags[x.index] & 0x05) != 0,
                 "wdh": wdh[x.index],
+                "hs": hat_handshake[x.index],
                 "tls23": tls23[x.index],
                 "ohne_record": (nutzlast[x.index].where(gilt, 0) - record_bytes[x.index])
                 .where(danach, 0),
@@ -2849,6 +2948,7 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
                 "nutzlast_zum_controller": g["nzum"].sum(),
                 "mit_syn": g["syn"].any(), "mit_ende": g["ende"].any(),
                 "wiederholungen": g["wdh"].sum(), "nur_wiederholung": g["wdh"].all(),
+                "mit_handshake": g["hs"].any(),
                 "tls23_bytes": g["tls23"].sum(), "tls_ohne_record": g["ohne_record"].sum(),
             }).reset_index()
             t.insert(0, "dienst", dienst)
@@ -2864,6 +2964,8 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
         for von, bis in sperren:
             beruehrt |= (bl["von_ns"] <= bis) & (bl["bis_ns"] >= von)
         bl["im_sonderintervall"] = beruehrt
+        bl["takt_verbindung"] = ((bl["dienst"] == "tcp_443")
+                                 & bl["verbindung"].isin(a.takt_verbindungen))
         a.bloecke = bl
 
     # --- robuste Klasse: Nutzlast je Richtung, mit Toleranz, ueber alle Aufnahmen ---
@@ -2894,6 +2996,8 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
             robust[m] = [f"{v[0]}|{v[1]}" for v in (
                 zuordnung[paar] for paar in zip(bl.loc[m, "nutzlast_vom_controller"],
                                                 bl.loc[m, "nutzlast_zum_controller"]))]
+            leer = m & (bl["nutzlast_vom_controller"] == 0) & (bl["nutzlast_zum_controller"] == 0)
+            robust[leer] = "leer " + bl.loc[leer, "klasse"]
         bl["klasse_robust"] = robust
 
         alle_sperren = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
@@ -2913,6 +3017,7 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
                 "nutzlast_vom_controller": r.nutzlast_vom_controller if tcp else "",
                 "nutzlast_zum_controller": r.nutzlast_zum_controller if tcp else "",
                 "mit_syn": r.mit_syn, "mit_ende": r.mit_ende,
+                "mit_handshake": r.mit_handshake, "takt_verbindung": r.takt_verbindung,
                 "wiederholungen": r.wiederholungen, "nur_wiederholung": r.nur_wiederholung,
                 "angeschnitten": r.angeschnitten,
                 "tls23_bytes": r.tls23_bytes if tcp else "",
@@ -3003,16 +3108,21 @@ def drucke_bloecke(aufnahmen: list[Aufnahme], zeilen: list[dict],
         print(f"      {dienst:<10}{'-' if schwelle is None else f'{schwelle:.2f} s':>9}   "
               f"{tal}, gemessen {wo}")
 
-    print("\n   Bloecke, die nicht in die Klassen zaehlen (tcp_443 / tcp_8444 / uebrige)")
-    print(f"   {'Aufnahme':<17}{'Bloecke':>9}{'angeschnitten':>24}{'nur Wiederholung':>24}"
-          f"{'mit Wiederholung':>20}")
+    print("\n   Bloecke, die nicht in die Klassen zaehlen (tcp_443 / tcp_8444 / uebrige);")
+    print("   'Klasse auch sonst' = angeschnittene Bloecke, deren exakte Klasse im Run auch "
+          "abseits des Rands vorkommt, die also vermutlich vollstaendig sind")
+    print(f"   {'Aufnahme':<17}{'Bloecke':>9}{'angeschnitten':>24}{'Klasse auch sonst':>19}"
+          f"{'nur Wiederholung':>24}{'mit Wiederholung':>20}")
     for a in aufnahmen:
         bl = a.bloecke
         teil = [bl[bl["dienst"] == "tcp_443"], bl[bl["dienst"] == "tcp_8444"],
                 bl[~bl["dienst"].isin(["tcp_443", "tcp_8444"])]]
         def drei(spalte):
             return " / ".join(str(int(t[spalte].sum())) for t in teil)
-        print(f"   {a.name:<17}{len(bl):>9}{drei('angeschnitten'):>24}"
+        rand, rest = bl[bl["angeschnitten"]], bl[~bl["angeschnitten"]]
+        bekannt = set(zip(rest["dienst"], rest["klasse"]))
+        auch_sonst = sum((d, k) in bekannt for d, k in zip(rand["dienst"], rand["klasse"]))
+        print(f"   {a.name:<17}{len(bl):>9}{drei('angeschnitten'):>24}{auch_sonst:>19}"
               f"{drei('nur_wiederholung'):>24}"
               f"{' / '.join(str(int((t['wiederholungen'] > 0).sum())) for t in teil):>20}")
 
@@ -3076,7 +3186,8 @@ def drucke_bloecke(aufnahmen: list[Aufnahme], zeilen: list[dict],
         teile.append(m.assign(aufnahme=a.name))
     m = pd.concat(teile)
     t = m.groupby(["aufnahme", "klasse_robust"], sort=False).agg(
-        bloecke=("bytes", "size"), bytes=("bytes", "median"), tls23=("tls23_bytes", "median"),
+        bloecke=("bytes", "size"), takt=("takt_verbindung", "sum"),
+        bytes=("bytes", "median"), tls23=("tls23_bytes", "median"),
         ohne_record=("tls_ohne_record", "median"))
     t["tls23 %"] = t["tls23"] / t["bytes"] * 100
     t["mit ohne_record %"] = (t["tls23"] + t["ohne_record"]) / t["bytes"] * 100
@@ -3103,16 +3214,43 @@ def e3_verbindungsverhalten(aufnahmen: list[Aufnahme]) -> list[dict]:
                            Verbindung bestand vorher und danach
         vollstaendig       Aufbau und Abbau im Mitschnitt; nur fuer diese gibt
                            es eine Dauer (dauer_*_s)
+        nur_aufbau         Aufbau im Mitschnitt, Abbau nicht (laeuft am Ende
+                           der Aufnahme noch)
+        nur_abbau          Abbau im Mitschnitt, Aufbau nicht (bestand schon
+                           am Anfang)
+                           Die vier Sorten zusammen ergeben verbindungen;
+                           das wird geprueft
         ende_<art>_<wer>   wie der Abbau beginnt: mit FIN oder RST, vom
                            Controller oder von der Gegenstelle. Das erste
                            FIN- oder RST-Paket der Verbindung entscheidet
+        mit_rst,           Verbindungen mit mindestens einem RST und die Zahl
+        rst_je_verbindung  der RST je solcher Verbindung (Median, kleinste,
+                           groesste). Auf tcp_8444 beginnt der Abbau mit
+                           einem FIN des Clients; die RST folgen darauf, und
+                           ihre Zahl haengt davon ab, wie viele Pakete der
+                           Zentrale noch eintreffen, nachdem der Client
+                           geschlossen hat. RST je Stunde misst deshalb zum
+                           Teil Zeitverhalten; die Zahl der Verbindungen mit
+                           RST ist die stabilere Groesse
 
     Pakete (ein Paket zaehlt zum Umfang, wenn es selbst ausserhalb liegt):
         syn_pakete, syn_wiederholt    SYN und davon Wiederholungen
         fin_*, rst_*                  je Absender
         tcp_wiederholungen            von tshark als Wiederholung erkannt
         tls_*                         Records je Inhaltstyp (TLS_TYPEN); ein
-                                      Paket kann mehrere Records tragen
+                                      Paket kann mehrere Records tragen.
+                                      Die Zaehlung ist eine UNTERGRENZE: die
+                                      Extraktion setzt TCP-Segmente nicht
+                                      zusammen, und ein Record, der ueber
+                                      mehrere Pakete reicht oder mitten in
+                                      einem Paket beginnt, wird nicht
+                                      gezaehlt (z. B. grosse Handshake-
+                                      Nachrichten). Selten liest tshark ein
+                                      Folgepaket als Record mit sinnlosem Typ
+                                      (tls_sonstige)
+        nutzlast_pakete,              Pakete mit TCP-Nutzlast und davon die
+        ohne_record_kopf              ohne erkennbaren Record-Kopf: das Mass
+                                      dafuer, wie viel der TLS-Zaehlung fehlt
 
     Zu den wichtigsten Groessen steht die Rate je Stunde dabei; alle anderen
     lassen sich mit dauer_s umrechnen.
@@ -3160,6 +3298,8 @@ def e3_verbindungsverhalten(aufnahmen: list[Aufnahme]) -> list[dict]:
             v["ende"] = (art + "_" + wer).reindex(v.index).fillna("")
             v["im_sonderintervall"] = ~ausserhalb_sonderintervalle(
                 a, v.rename(columns={"von_ns": "epoch_ns"})).to_numpy()
+            v["rst"] = ist_rst.groupby(x["tcp_stream"], sort=False).sum()
+            hat_nutzlast = pd.to_numeric(x["tcp_len"], errors="coerce").fillna(0) > 0
 
             for umfang in UMFAENGE:
                 sperren = alle_sperren if umfang == "ohne_sonderintervalle" else []
@@ -3184,14 +3324,26 @@ def e3_verbindungsverhalten(aufnahmen: list[Aufnahme]) -> list[dict]:
                     "ohne_antwort": int((vv["syn"] & ~vv["synack"]).sum()),
                     "durchgehend": int((~vv["syn"] & (vv["ende"] == "")).sum()),
                     "vollstaendig": len(voll),
+                    "nur_aufbau": int((vv["syn"] & (vv["ende"] == "")).sum()),
+                    "nur_abbau": int((~vv["syn"] & (vv["ende"] != "")).sum()),
                     "dauer_median_s": round(float(dauer.median()), 3) if len(voll) else "",
                     "dauer_q25_s": round(float(dauer.quantile(0.25)), 3) if len(voll) else "",
                     "dauer_q75_s": round(float(dauer.quantile(0.75)), 3) if len(voll) else "",
                     "dauer_max_s": round(float(dauer.max()), 3) if len(voll) else "",
                 }
+                if (zeile["durchgehend"] + zeile["vollstaendig"] + zeile["nur_aufbau"]
+                        + zeile["nur_abbau"]) != zeile["verbindungen"]:
+                    raise ValueError(f"{a.name} {dienst}: Sorten der Verbindungen gehen nicht auf")
                 for art in ("fin_controller", "fin_gegenstelle", "rst_controller",
                             "rst_gegenstelle"):
                     zeile[f"ende_{art}"] = int((vv["ende"] == art).sum())
+                mit_rst = vv.loc[vv["rst"] > 0, "rst"]
+                zeile |= {
+                    "mit_rst": len(mit_rst),
+                    "rst_je_verbindung_median": float(mit_rst.median()) if len(mit_rst) else "",
+                    "rst_je_verbindung_min": int(mit_rst.min()) if len(mit_rst) else "",
+                    "rst_je_verbindung_max": int(mit_rst.max()) if len(mit_rst) else "",
+                }
 
                 syn_pakete = int(ist_syn[frei].sum())
                 zeile |= {
@@ -3217,6 +3369,12 @@ def e3_verbindungsverhalten(aufnahmen: list[Aufnahme]) -> list[dict]:
                 for typ, name in TLS_TYPEN.items():
                     zeile[name] = int(zaehlung.get(typ, 0))
                 zeile["tls_sonstige"] = int(len(records) - sum(zeile[n] for n in TLS_TYPEN.values()))
+                zeile["nutzlast_pakete"] = int(hat_nutzlast[frei].sum())
+                zeile["ohne_record_kopf"] = int((hat_nutzlast[frei]
+                                                 & (xx["tls_record_content_type"] == "")).sum())
+                zeile["anteil_ohne_record_kopf"] = round(
+                    zeile["ohne_record_kopf"] / zeile["nutzlast_pakete"], 4) \
+                    if zeile["nutzlast_pakete"] else ""
                 zeile["tls_alert_pro_h"] = round(zeile["tls_alert"] * je_h, 2)
                 zeile["tls_application_data_pro_h"] = round(zeile["tls_application_data"] * je_h, 2)
                 zeilen.append(zeile)
@@ -3247,16 +3405,22 @@ def drucke_verbindungen(aufnahmen: list[Aufnahme], zeilen: list[dict]) -> None:
             "durch C": d["aufbau_durch_controller"],
             "durch G": d["aufbau_durch_gegenstelle"],
             "ohne Antw.": d["ohne_antwort"],
+            "nur Auf": d["nur_aufbau"],
+            "nur Ab": d["nur_abbau"],
             "Dauer med s": d["dauer_median_s"],
             "Ende FIN C": d["ende_fin_controller"],
             "FIN G": d["ende_fin_gegenstelle"],
             "RST C": d["ende_rst_controller"],
             "RST G": d["ende_rst_gegenstelle"],
-            "RST/h C": d["rst_controller_pro_h"],
             "RST/h G": d["rst_gegenstelle_pro_h"],
+            "mit RST": d["mit_rst"],
+            "RST/Verb.": d["rst_je_verbindung_median"].astype(str) + " (" + d[
+                "rst_je_verbindung_min"].astype(str) + "-" + d[
+                "rst_je_verbindung_max"].astype(str) + ")",
             "TCP-Wdh/h": d["tcp_wiederholungen_pro_h"],
             "TLS-Alert/h": d["tls_alert_pro_h"],
             "TLS-Daten/h": d["tls_application_data_pro_h"],
+            "ohne Kopf": d["anteil_ohne_record_kopf"],
         })
         print(f"\n   {dienst}   (C = Controller, G = Gegenstelle; 'Ende' = womit der Abbau "
               f"einer Verbindung beginnt)")
@@ -3267,56 +3431,624 @@ def drucke_verbindungen(aufnahmen: list[Aufnahme], zeilen: list[dict]) -> None:
 # Schritt 5 bis 8: Takte, Kandidaten, Koinzidenz, Konfiguration
 # -----------------------------------------------------------------------------
 
+def schneide(erste: list[tuple[int, int]], zweite: list[tuple[int, int]]
+             ) -> list[tuple[int, int]]:
+    """Schnittmenge zweier Listen von Intervallen. Beide muessen sortiert und
+    in sich ueberlappungsfrei sein (siehe vereinige)."""
+    ergebnis, i, j = [], 0, 0
+    while i < len(erste) and j < len(zweite):
+        von, bis = max(erste[i][0], zweite[j][0]), min(erste[i][1], zweite[j][1])
+        if von < bis:
+            ergebnis.append((von, bis))
+        if erste[i][1] < zweite[j][1]:
+            i += 1
+        else:
+            j += 1
+    return ergebnis
+
+
+def fenster_anteil(zeiten: np.ndarray, frei: list[tuple[int, int]], laenge_ns: int
+                   ) -> float | str:
+    """Anteil der zufaellig gelegten Fenster einer Laenge, die mindestens ein
+    Ereignis enthalten.
+
+    Gemessen, nicht aus der Periode gerechnet: ein Fenster, das bei s beginnt,
+    enthaelt das Ereignis t genau dann, wenn s zwischen t - Laenge und t
+    liegt. Der Anteil ist also die Laenge aller dieser Bereiche zusammen,
+    geteilt durch die Laenge aller erlaubten Anfangszeitpunkte. Erlaubt ist
+    ein Anfang, wenn das ganze Fenster in einem freien Abschnitt liegt (frei
+    = Gueltigkeitsfenster ohne Sonderintervalle, je nach Umfang).
+
+    Leer, wenn kein freier Abschnitt so lang ist wie das Fenster.
+    """
+    erlaubt = [(von, bis - laenge_ns) for von, bis in frei if bis - von > laenge_ns]
+    if not erlaubt:
+        return ""
+    treffer = vereinige([(int(t) - laenge_ns, int(t)) for t in zeiten])
+    return round(sum(b - v for v, b in schneide(erlaubt, treffer))
+                 / sum(b - v for v, b in erlaubt), 4)
+
+
 def t_taktkatalog(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """T: alle periodischen Mechanismen beider Kanaele in einer Tabelle.
+    """T: alle wiederkehrenden Mechanismen beider Kanaele in einer Tabelle.
 
-    Fuehrt die Takte aus Z2, Z3 und E2 zusammen. Je Mechanismus: Kanal, Dienst
-    oder Knoten, Periode, Streuung, Zahl der Intervalle, Runs mit Beleg.
+    Fuehrt die Reihen aus Z2, Z3 und E2 zusammen. Eine Reihe ist eine Folge
+    von Zeitpunkten gleicher Art in einem Run:
 
-    Dazu die Wahrscheinlichkeit, dass ein zufaellig gelegtes Fenster den
-    Mechanismus enthaelt - fuer eine Liste von Fensterlaengen als Parameter,
-    nicht fuer eine feste Laenge. Das ist Entscheidungsgrundlage fuer die
-    Fensterlaenge, nicht deren Folge.
+        zigbee  poll <knoten>          Data Requests eines Knotens
+        zigbee  austausch <signatur>   Austausch zwischen Knoten und
+                                       Koordinator (Aufnahme.austausch, Z3)
+        zigbee  rundruf <laenge>       Rundrufe des Koordinators, nur
+                                       Erstsendungen (ohne die Wiederholungen
+                                       der Netzwerkschicht, siehe Z4)
+        eth0    block <klasse>         Bloecke einer robusten Klasse
+                                       (Aufnahme.bloecke, E2), ohne
+                                       angeschnittene und reine
+                                       Wiederholungsbloecke
+        eth0    aufbau takt-verbindung der Verbindungsaufbau des 300-s-Takts
+                                       auf tcp_443, am Mechanismus
+                                       festgemacht (DNS-Name vor dem SYN) und
+                                       nicht an der Groesse
 
-    Langsame Takte sind nur in den Langzeitaufnahmen belegbar.
+    EIN VORGANG, MEHRERE ZEILEN. Der Aufbau der Takt-Verbindung hat mehrere
+    Groessenformen (in B-LONG drei robuste Klassen, die nach dem Update-
+    Download wechseln). Jede Klasse fuer sich unterschaetzt, wie oft der
+    Vorgang in einem Fenster liegt; die Reihe aufbau takt-verbindung zaehlt
+    ihn einmal. Die Spalte anteil_takt_aufbau sagt je Blockklasse, welcher
+    Anteil ihrer Bloecke ein solcher Aufbau ist. Fuer KR heisst das: was zu
+    einer Takt-Verbindung gehoert, ist Hintergrund, gleich wie gross es ist.
+
+    MEHRERE VERBINDUNGEN, EIN TAKT. Laeuft derselbe Takt auf mehreren
+    Verbindungen (Spalte verbindungen), dann haengt der Fensteranteil davon
+    ab, wie die Verbindungen gegeneinander versetzt sind, und das ist Zufall
+    des Verbindungsaufbaus. Die Periode gilt je Verbindung, der Fensteranteil
+    nur fuer diese Aufnahme. Das betrifft vor allem die leeren Bestaetigungen
+    (leer 2|66|66) auf tcp_443.
+
+    In den Katalog kommt jede Reihe mit mindestens TAKT_MIN_EREIGNISSE
+    Ereignissen im Run. Je Reihe und Umfang:
+
+        periode_s, q25, q75   Median und Quartile der Abstaende
+        streuung_rel          Quartilsabstand geteilt durch Median
+        taktfest              streuung_rel hoechstens TAKT_STREUUNG_MAX
+        bezug                 worauf sich die Periode bezieht:
+                              'reihe'      von Ereignis zu Ereignis
+                              'verbindung' nur innerhalb derselben TCP-
+                                           Verbindung. Das ist der Takt des
+                                           Mechanismus, wenn mehrere
+                                           Verbindungen nebeneinander laufen;
+                                           er wird genommen, wenn genug
+                                           Ereignisse einen Vorgaenger in
+                                           derselben Verbindung haben
+                                           (TAKT_VERB_MIN_ANTEIL)
+                              'regulaer'   beim Poll nur die Abstaende im
+                                           Takt, ohne die schnellen Folgen
+                                           (wie in Z2)
+        p_fenster_<n>s        Anteil der zufaellig gelegten Fenster von n s,
+                              die die Reihe enthalten (fenster_anteil)
+
+    Die Fensterspalten sind Entscheidungsgrundlage fuer die Fensterlaenge,
+    nicht deren Folge: sie zeigen, welcher Hintergrund in einem Fenster
+    praktisch immer, manchmal oder fast nie vorkommt.
+
+    WELCHER UMFANG FUER DIE PERIODE GILT. Im Umfang ohne_sonderintervalle
+    zaehlt ein Abstand nicht, wenn ein Sonderintervall zwischen den beiden
+    Ereignissen liegt. Fuer schnelle Reihen ist das richtig, fuer langsame zu
+    streng: liegt die Periode ueber dem typischen Abstand zwischen zwei
+    Sonderintervallen, bleibt kaum ein Abstand uebrig, und Periode wie
+    Taktfestigkeit fehlen oder stuetzen sich auf sehr wenige Werte. Fuer
+    solche Reihen gilt die Periode aus dem Umfang alles. Die Fensteranteile
+    sind in beiden Umfaengen gueltig, weil sie an den Zeitpunkten gemessen
+    werden und nicht an den Abstaenden. (Eine genauere Regel - Abstand nur
+    dann ungueltig, wenn in der Sperre dazwischen ein Ereignis derselben
+    Reihe liegt - ist zurueckgestellt.)
+
+    Langsame Takte sind nur in den Langzeitaufnahmen belegbar; in einem
+    15-Minuten-Run kommt ein 27-Minuten-Takt hoechstens einmal vor und fehlt
+    deshalb im Katalog dieses Runs.
     Abnehmer: Hard Negatives, IDS-Regeln, Fensterentscheidung.
     """
-    raise NotImplementedError
+    zeilen = []
+    for a in aufnahmen:
+        if a.austausch is None or a.bloecke is None:
+            raise ValueError(f"{a.name}: T braucht Aufnahme.austausch (Z3) und "
+                             f"Aufnahme.bloecke (E2)")
+        z = a.zigbee
+
+        # --- Reihen sammeln: (kanal, traeger, mechanismus, zeiten, gruppe, bezug,
+        #     anteil_takt_aufbau) ---
+        reihen = []
+        for knoten in ("bewegung", "kontakt", "unbekannt"):
+            polls = z.loc[(z["sender_rolle"] == knoten) & (z["rahmenart"] == "data_request"),
+                          "epoch_ns"].to_numpy()
+            if len(polls):
+                reihen.append(("zigbee", knoten, "poll", polls, None, "regulaer", ""))
+        for (knoten, signatur), g in a.austausch.groupby(["knoten", "signatur"], sort=False):
+            reihen.append(("zigbee", knoten, f"austausch {signatur}",
+                           g["von_ns"].to_numpy(), None, "reihe", ""))
+        rund = z[(z["sender_rolle"] == "koordinator") & (z["wpan_dst16"] == "0xffff")
+                 & (z["zbee_nwk_seqno"] != "")]
+        erst = ~(rund.groupby("zbee_nwk_seqno")["epoch_ns"].diff() <= NWK_WDH_FENSTER_NS)
+        for laenge, g in rund[erst].groupby("frame_len", sort=True):
+            reihen.append(("zigbee", "koordinator", f"rundruf {laenge} B",
+                           g["epoch_ns"].to_numpy(), None, "reihe", ""))
+        bl = a.bloecke[~a.bloecke["angeschnitten"] & ~a.bloecke["nur_wiederholung"]]
+        for (dienst, klasse), g in bl.groupby(["dienst", "klasse_robust"], sort=False):
+            reihen.append(("eth0", dienst, f"block {klasse}", g["von_ns"].to_numpy(),
+                           g["verbindung"].to_numpy() if dienst.startswith("tcp_") else None,
+                           "reihe",
+                           round(float((g["mit_syn"] & g["takt_verbindung"]).mean()), 4)))
+        aufbau = bl[bl["mit_syn"] & bl["takt_verbindung"]]
+        if len(aufbau):
+            reihen.append(("eth0", "tcp_443", "aufbau takt-verbindung",
+                           aufbau["von_ns"].to_numpy(), None, "reihe", 1.0))
+
+        alle_sperren = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
+        for umfang in UMFAENGE:
+            sperren = alle_sperren if umfang == "ohne_sonderintervalle" else []
+            # freie Abschnitte = Gueltigkeitsfenster ohne Sperren
+            frei, beginn = [], a.valid_from_ns
+            for von, bis in sperren:
+                if von > beginn:
+                    frei.append((beginn, von))
+                beginn = max(beginn, bis)
+            if beginn < a.valid_to_ns:
+                frei.append((beginn, a.valid_to_ns))
+            dauer_s = sum(b - v for v, b in frei) / 1e9
+
+            for kanal, traeger, mechanismus, zeiten, gruppe, bezug, takt_aufbau in reihen:
+                t, d, ok = abstaende_ns(zeiten, sperren)
+                if len(t) < TAKT_MIN_EREIGNISSE:
+                    continue
+                d_s = d[ok] / 1e9
+                if bezug == "regulaer" and len(d_s):
+                    d_s = d_s[d_s >= POLL_SCHNELL_ANTEIL * np.quantile(d_s, 0.75)]
+                if gruppe is not None:
+                    # Abstaende innerhalb derselben Verbindung, wo es sie gibt
+                    in_verb = [dv[okv] / 1e9 for _, dv, okv in (
+                        abstaende_ns(zeiten[gruppe == v], sperren)
+                        for v in pd.unique(gruppe))]
+                    in_verb = np.concatenate(in_verb) if in_verb else np.array([])
+                    if (len(in_verb) >= TAKT_MIN_EREIGNISSE - 1
+                            and len(in_verb) >= TAKT_VERB_MIN_ANTEIL * len(t)):
+                        d_s, bezug_hier = in_verb, "verbindung"
+                    else:
+                        bezug_hier = bezug
+                else:
+                    bezug_hier = bezug
+                zeile = {
+                    "condition": a.condition, "run": a.run,
+                    "konfiguration": a.konfiguration, "rolle": a.rolle,
+                    "umfang": umfang, "kanal": kanal, "traeger": traeger,
+                    "mechanismus": mechanismus, "ereignisse": len(t),
+                    "verbindungen": len(pd.unique(gruppe)) if gruppe is not None else "",
+                    "anteil_takt_aufbau": takt_aufbau,
+                    "rate_pro_h": round(len(t) / dauer_s * 3600, 3),
+                    "bezug": bezug_hier, "abstaende": len(d_s),
+                }
+                if len(d_s):
+                    median = float(np.median(d_s))
+                    q25, q75 = (float(np.quantile(d_s, q)) for q in (0.25, 0.75))
+                    streuung = (q75 - q25) / median if median > 0 else float("nan")
+                    zeile |= {"periode_s": round(median, 3), "periode_q25_s": round(q25, 3),
+                              "periode_q75_s": round(q75, 3),
+                              "streuung_rel": round(streuung, 4),
+                              "taktfest": bool(streuung <= TAKT_STREUUNG_MAX)}
+                else:
+                    zeile |= dict.fromkeys(["periode_s", "periode_q25_s", "periode_q75_s",
+                                            "streuung_rel"], "") | {"taktfest": False}
+                for n in FENSTERLAENGEN_S:
+                    zeile[f"p_fenster_{n}s"] = fenster_anteil(t, frei, n * 10**9)
+                zeilen.append(zeile)
+
+    katalog = pd.DataFrame(zeilen)
+    for a in aufnahmen:
+        a.takte = katalog[(katalog["condition"] == a.condition) & (katalog["run"] == a.run)]
+    drucke_takte(aufnahmen, zeilen)
+    return zeilen
+
+
+def drucke_takte(aufnahmen: list[Aufnahme], zeilen: list[dict]) -> None:
+    """Zusammenfassung von T: je Mechanismus eine Zeile ueber alle Runs.
+    Periode und Fensteranteile als Median ueber die Runs mit Beleg; die
+    Langzeitaufnahmen bestimmen das nicht allein, weil jede Aufnahme eine
+    Stimme hat."""
+    def drucke(t: pd.DataFrame) -> None:
+        print(t.to_string(float_format=lambda x: f"{x:.2f}", na_rep="-")
+              .replace("\n", "\n   ").join(["   ", ""]))
+
+    tk = pd.DataFrame(zeilen)
+    tk = tk[tk["umfang"] == "ohne_sonderintervalle"].copy()
+    fenster = [f"p_fenster_{n}s" for n in FENSTERLAENGEN_S]
+    for spalte in ["periode_s", "streuung_rel"] + fenster:
+        tk[spalte] = pd.to_numeric(tk[spalte], errors="coerce")
+    n_runs = len(aufnahmen)
+    t = tk.groupby(["kanal", "traeger", "mechanismus"], sort=False).agg(
+        runs=("run", "size"), taktfest=("taktfest", "sum"),
+        bezug=("bezug", lambda x: x.mode().iloc[0]),
+        verb=("verbindungen", lambda x: pd.to_numeric(x, errors="coerce").median()),
+        periode_s=("periode_s", "median"), streuung=("streuung_rel", "median"),
+        **{f"P{n}s": (f"p_fenster_{n}s", "median") for n in FENSTERLAENGEN_S})
+    t["runs"] = t["runs"].astype(str) + f"/{n_runs}"
+
+    print("\n   T  Taktkatalog (Umfang ohne_sonderintervalle)")
+    print(f"   {len(t)} Reihen in mindestens einem Run; taktfest = Zahl der Runs mit "
+          f"Streuung bis {TAKT_STREUUNG_MAX:.0%};")
+    print("   Periode, Streuung und Fensteranteile als Median ueber die Runs mit Beleg.")
+    fest = t[t["taktfest"] > 0].sort_values(["kanal", "periode_s"], ascending=[False, True])
+    print(f"\n   Taktfeste Mechanismen ({len(fest)}), nach Periode sortiert; "
+          f"P<n>s = Anteil der Fenster von n s, die den Mechanismus enthalten")
+    drucke(fest)
+    rest = t[t["taktfest"] == 0]
+    print(f"\n   Nicht taktfest in irgendeinem Run: {len(rest)} Reihen. Die haeufigsten "
+          f"(nach Fensteranteil bei {FENSTERLAENGEN_S[-1]} s):")
+    drucke(rest.sort_values(f"P{FENSTERLAENGEN_S[-1]}s", ascending=False).head(12))
+
+
+def wiederkehrende_klassen(aufnahmen: list[Aufnahme]) -> tuple[set[tuple[str, str]], str]:
+    """Bezugsliste fuer KR: welche Blockklassen auf eth0 gehoeren zum
+    wiederkehrenden Hintergrund?
+
+    Eine Klasse (Dienst, robuste Klasse) steht auf der Liste, wenn sie in
+    mindestens einer Aufnahme taktfest ist. Mindestens eine und nicht jede,
+    weil ein kurzer Run einen langsamen Takt gar nicht belegen kann.
+
+    Aus welchem Umfang taktfest gelesen wird, haengt von der Reihe ab (siehe
+    t_taktkatalog): fuer schnelle Reihen aus ohne_sonderintervalle, damit ein
+    Sonderfall wie die Fehlerschleife des Clients (taktfest mit 1,25 s, aber
+    nur innerhalb ihres Sonderintervalls) nicht zum Hintergrund wird. Fuer
+    langsame Reihen aus alles: langsam ist eine Reihe, deren Periode im
+    Umfang alles laenger ist als der typische Abstand zwischen zwei
+    Sonderintervallen der Aufnahme (Median der freien Abschnitte; ohne
+    Sonderintervalle die ganze Aufnahme).
+
+    Rueckgabe: die Liste und ein Satz dazu fuer die Ausgabe.
+    """
+    liste, langsam = set(), 0
+    for a in aufnahmen:
+        if a.takte is None:
+            raise ValueError(f"{a.name}: KR braucht den Taktkatalog (T)")
+        sperren = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
+        frei, beginn = [], a.valid_from_ns
+        for von, bis in sperren:
+            if von > beginn:
+                frei.append(von - beginn)
+            beginn = max(beginn, bis)
+        frei.append(a.valid_to_ns - beginn)
+        typisch_s = float(np.median(frei)) / 1e9
+
+        t = a.takte[(a.takte["kanal"] == "eth0")
+                    & a.takte["mechanismus"].str.startswith("block ")]
+        alles = t[t["umfang"] == "alles"].set_index(["traeger", "mechanismus"])
+        ohne = t[t["umfang"] == "ohne_sonderintervalle"].set_index(["traeger", "mechanismus"])
+        for schluessel, zeile in alles.iterrows():
+            periode = pd.to_numeric(zeile["periode_s"], errors="coerce")
+            ist_langsam = bool(periode > typisch_s)
+            quelle = zeile if ist_langsam else (ohne.loc[schluessel]
+                                                if schluessel in ohne.index else None)
+            if quelle is not None and bool(quelle["taktfest"]):
+                liste.add((schluessel[0], schluessel[1].removeprefix("block ")))
+                langsam += ist_langsam
+    return liste, (f"{len(liste)} Blockklassen, taktfest in mindestens einer Aufnahme; "
+                   f"{langsam} Eintraege je Aufnahme aus dem Umfang alles, weil ihre Periode "
+                   f"ueber dem typischen Abstand der Sonderintervalle liegt")
 
 
 def kr_kandidatenrate(aufnahmen: list[Aufnahme]) -> list[dict]:
     """KR: wie oft schlaegt ein Kandidatengenerator ohne Ereignis an?
 
     In der Baseline ist jeder Kandidat ein Fehlkandidat. Je Generator, Run
-    und Konfiguration: Kandidaten je Stunde.
+    und Umfang: Kandidaten und Kandidaten je Stunde.
 
     Generatoren je Sicht:
-        A1  Frame eines Sensorknotens mit der Laenge eines Ereignisframes
-        A3  Transaktion auf tcp_8444 ausserhalb des Leerlaufmusters
-        A2  Block auf tcp_443 ausserhalb der wiederkehrenden Bloecke;
-            findet sich keiner, ist das selbst ein Ergebnis
+        A1  zigbee_laenge   Datenframe eines Sensorknotens (jeder Sender
+                            ausser dem Koordinator) mit der Laenge eines
+                            Ereignisframes (KANDIDAT_LAENGEN_B)
+        A3  lp_zyklus       Verbindung auf tcp_8444, deren Folge der robusten
+                            Blockklassen nicht der Leerlaufzyklus ist. Der
+                            Leerlaufzyklus ist die haeufigste Folge ueber alle
+                            Aufnahmen; angeschnittene Verbindungen zaehlen
+                            nicht. Verankert wird am ersten Block, der vom
+                            Leerlaufzyklus abweicht, nicht am Beginn der
+                            Verbindung: die Abweichung ist das, was ein
+                            Beobachter als Erstes sieht, und bei einer
+                            Meldung liegt sie rund 30 s nach dem Aufbau
+        A2  cloud_block     Block auf tcp_443 ausserhalb des wiederkehrenden
+                            Hintergrunds; findet sich keiner, ist das selbst
+                            ein Ergebnis. Hintergrund ist
+                              - jeder Block einer Takt-Verbindung (Spalte
+                                takt_verbindung), gleich welcher Groesse: der
+                                Aufbau der Takt-Verbindung hat mehrere
+                                Formen, und keine davon ist ein Kandidat
+                              - jeder Block, dessen robuste Klasse auf der
+                                Bezugsliste steht (wiederkehrende_klassen)
+                              - Bloecke ohne Nutzlast, angeschnittene und
+                                reine Wiederholungsbloecke
 
-    Die Zeitpunkte der Kandidaten sind die an Frames verankerten Hard
-    Negatives: gleiche Verankerung wie die Ereignisfenster.
+    BEZUGSLISTE. Sie stammt aus dem Taktkatalog aller geladenen Aufnahmen.
+    taktfest wird fuer schnelle Reihen aus dem Umfang ohne_sonderintervalle
+    gelesen, fuer langsame aus dem Umfang alles; die Grenze und der Grund
+    stehen in wiederkehrende_klassen.
+
+    Die Zeitpunkte der Kandidaten sind die an Frames bzw. Bloecken
+    verankerten Hard Negatives: gleiche Verankerung wie die Ereignisfenster.
+    Sie stehen mit einer Beschreibung in KANDIDATEN_ZEITPUNKTE_CSV und an
+    Aufnahme.kandidaten. Bei A1 ist die Beschreibung die Signatur des
+    Austauschs, zu dem der Frame gehoert (Z3).
+
+    Kandidaten in Sonderintervallen zaehlen im Umfang alles mit und sind in
+    der Zeitpunkt-Datei gekennzeichnet.
     Abnehmer: Problem B, Negativklasse.
     """
-    raise NotImplementedError
+    bezug, bezug_text = wiederkehrende_klassen(aufnahmen)
+    zyklen_alle = []
+    for a in aufnahmen:
+        if a.bloecke is None or a.austausch is None:
+            raise ValueError(f"{a.name}: KR braucht Aufnahme.bloecke (E2) und "
+                             f"Aufnahme.austausch (Z3)")
+        lp = a.bloecke[a.bloecke["dienst"] == "tcp_8444"]
+        z = lp.groupby("verbindung", sort=False).agg(
+            von_ns=("von_ns", "min"), folge=("klasse_robust", " > ".join),
+            klassen=("klasse_robust", list), beginne=("von_ns", list),
+            mit_syn=("mit_syn", "any"), mit_ende=("mit_ende", "any"),
+            im_sonderintervall=("im_sonderintervall", "any"))
+        zyklen_alle.append(z[z["mit_syn"] & z["mit_ende"]])
+    alle = pd.concat(zyklen_alle)
+    leerlauf = alle["folge"].value_counts().idxmax() if len(alle) else None
+
+    zeilen, zeitpunkte = [], []
+    for a, zyklen in zip(aufnahmen, zyklen_alle):
+        z = a.zigbee
+        arten = {}                      # Sonderintervall-Arten je Zeitpunkt, fuer die Ausgabe
+
+        def art_bei(t_ns: int) -> str:
+            return "|".join(sorted({i["art"] for i in a.sonderintervalle
+                                    if i["von_ns"] <= t_ns <= i["bis_ns"]}))
+
+        teile = []
+        # --- A1 ---
+        f = z[(z["rahmenart"] == "daten") & (z["sender_rolle"] != "koordinator")
+              & z["frame_len"].isin(KANDIDAT_LAENGEN_B)]
+        signatur = []
+        for t_ns, rolle in zip(f["epoch_ns"], f["sender_rolle"]):
+            treffer = a.austausch[(a.austausch["knoten"] == rolle)
+                                  & (a.austausch["von_ns"] <= t_ns)
+                                  & (a.austausch["bis_ns"] >= t_ns)]
+            signatur.append(treffer["signatur"].iloc[0] if len(treffer) else "")
+        teile.append(pd.DataFrame({
+            "generator": "zigbee_laenge", "sicht": "A1", "von_ns": f["epoch_ns"].to_numpy(),
+            "beschreibung": [f"{l} B, {s}" for l, s in zip(f["frame_len"], signatur)]}))
+        # --- A3 ---
+        ab = zyklen[zyklen["folge"] != leerlauf]
+        soll = leerlauf.split(" > ") if leerlauf else []
+        anker = []
+        for klassen, beginne in zip(ab["klassen"], ab["beginne"]):
+            stelle = next((i for i, k in enumerate(klassen)
+                           if i >= len(soll) or k != soll[i]), len(klassen) - 1)
+            anker.append(int(beginne[stelle]))
+        teile.append(pd.DataFrame({
+            "generator": "lp_zyklus", "sicht": "A3", "von_ns": np.array(anker, dtype="int64"),
+            "beschreibung": ab["folge"].to_numpy()}))
+        # --- A2 ---
+        bl = a.bloecke
+        c = bl[(bl["dienst"] == "tcp_443") & ~bl["takt_verbindung"] & ~bl["angeschnitten"]
+               & ~bl["nur_wiederholung"]
+               & ((bl["nutzlast_vom_controller"] + bl["nutzlast_zum_controller"]) > 0)]
+        c = c[[("tcp_443", k) not in bezug for k in c["klasse_robust"]]]
+        teile.append(pd.DataFrame({
+            "generator": "cloud_block", "sicht": "A2", "von_ns": c["von_ns"].to_numpy(),
+            "beschreibung": c["klasse_robust"].to_numpy()}))
+
+        kand = pd.concat(teile, ignore_index=True).sort_values("von_ns", ignore_index=True)
+        kand["sonderintervall"] = [art_bei(int(t)) for t in kand["von_ns"]]
+        a.kandidaten = kand
+        for r in kand.itertuples(index=False):
+            zeitpunkte.append({
+                "condition": a.condition, "run": a.run, "konfiguration": a.konfiguration,
+                "generator": r.generator, "sicht": r.sicht, "von_ns": int(r.von_ns),
+                "t_rel_s": round((int(r.von_ns) - a.valid_from_ns) / 1e9, 3),
+                "utc": utc(r.von_ns), "beschreibung": r.beschreibung,
+                "sonderintervall": r.sonderintervall,
+            })
+
+        alle_sperren = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
+        fenster_ns = a.valid_to_ns - a.valid_from_ns
+        hat_lp = bool((a.eth["dienst"] == "tcp_8444").any())
+        for umfang in UMFAENGE:
+            sperren = alle_sperren if umfang == "ohne_sonderintervalle" else []
+            dauer_s = (fenster_ns - sum(b - v for v, b in sperren)) / 1e9
+            k = kand[kand["sonderintervall"] == ""] if sperren else kand
+            for generator, sicht in (("zigbee_laenge", "A1"), ("cloud_block", "A2"),
+                                     ("lp_zyklus", "A3")):
+                if generator == "lp_zyklus" and not hat_lp:
+                    continue                 # Sicht A3 gibt es ohne lokalen Client nicht
+                n = int((k["generator"] == generator).sum())
+                zeilen.append({
+                    "condition": a.condition, "run": a.run,
+                    "konfiguration": a.konfiguration, "rolle": a.rolle,
+                    "umfang": umfang, "generator": generator, "sicht": sicht,
+                    "dauer_s": round(dauer_s, 3), "kandidaten": n,
+                    "kandidaten_pro_h": round(n / dauer_s * 3600, 3),
+                })
+
+    if zeitpunkte:
+        schreibe_csv(KANDIDATEN_ZEITPUNKTE_CSV, zeitpunkte)
+    drucke_kandidaten(aufnahmen, zeilen, zeitpunkte, bezug, bezug_text, leerlauf)
+    return zeilen
+
+
+def drucke_kandidaten(aufnahmen: list[Aufnahme], zeilen: list[dict], zeitpunkte: list[dict],
+                      bezug: set[tuple[str, str]], bezug_text: str, leerlauf: str | None
+                      ) -> None:
+    def drucke(t: pd.DataFrame) -> None:
+        print(t.to_string(float_format=lambda x: f"{x:.2f}", na_rep="-")
+              .replace("\n", "\n   ").join(["   ", ""]))
+
+    print("\n   KR  Kandidatenrate")
+    print(f"   A1: Laenge {', '.join(str(l) for l in KANDIDAT_LAENGEN_B)} B von einem "
+          f"Sensorknoten")
+    print(f"   A3: Leerlaufzyklus auf tcp_8444 = {leerlauf}")
+    print(f"   A2: Bezugsliste aus dem Taktkatalog: {bezug_text}")
+    print("       auf tcp_443: " + ", ".join(sorted(k for d, k in bezug if d == "tcp_443")))
+
+    kr = pd.DataFrame(zeilen)
+    kr["aufnahme"] = kr["condition"] + "/" + kr["run"]
+    reihenfolge = [a.name for a in aufnahmen]
+    kr["zelle"] = (kr["kandidaten"].astype(str) + " ("
+                   + kr["kandidaten_pro_h"].map(lambda x: f"{x:.2f}") + ")")
+    kr["spalte"] = kr["sicht"] + " " + kr["generator"] + ", " + kr["umfang"].str.replace(
+        "ohne_sonderintervalle", "ohne S.")
+    t = (kr.pivot(index="aufnahme", columns="spalte", values="zelle")
+         .reindex(reihenfolge).fillna("-"))
+    t.insert(0, "Konf.", [a.konfiguration for a in aufnahmen])
+    print("\n   Kandidaten (je Stunde), je Generator und Umfang; '-' = die Sicht gibt es "
+          "in der Konfiguration nicht")
+    drucke(t)
+
+    zp = pd.DataFrame(zeitpunkte)
+    if len(zp):
+        zp["aufnahme"] = zp["condition"] + "/" + zp["run"]
+        zp["wo"] = np.where(zp["sonderintervall"] == "", "frei", zp["sonderintervall"])
+        for generator, g in zp.groupby("generator", sort=False):
+            print(f"\n   {generator}: was die Kandidaten sind (Beschreibung, Lage, Anzahl je "
+                  f"Konfiguration); die 12 haeufigsten")
+            drucke(pd.crosstab([g["beschreibung"], g["wo"]], g["konfiguration"])
+                   .assign(gesamt=lambda x: x.sum(axis=1))
+                   .sort_values("gesamt", ascending=False).head(12))
+    print(f"\n   {len(zp)} Kandidaten in {KANDIDATEN_ZEITPUNKTE_CSV}")
 
 
 def k1_kanalkopplung(aufnahmen: list[Aufnahme]) -> list[dict]:
     """K1: wie oft folgt auf einen Zigbee-Zeitpunkt zufaellig eth0-Verkehr?
 
-    Anker sind Zufallszeitpunkte und die Zigbee-Kandidaten aus KR. Gezaehlt
-    wird, ob innerhalb einer Toleranz ein Folgeblock auf eth0 beginnt, je
-    Sicht und fuer eine Liste von Toleranzen.
+    In der Baseline gibt es kein Ereignis. Folgt auf einen Funkframe trotzdem
+    Verkehr auf eth0, ist das Zufall oder ein Mechanismus des Ruhezustands.
+    Beides muss bekannt sein, bevor "Funkframe mit Folgeverkehr" als Merkmal
+    oder "Funkframe ohne Folgeverkehr" als IDS-Regel etwas bedeutet.
+
+    ANKER auf der Funkseite:
+        zufall            ein beliebiger Zeitpunkt. Wird nicht ausgewuerfelt,
+                          sondern exakt gerechnet (fenster_anteil): der
+                          Anteil aller Zeitpunkte, auf die innerhalb der
+                          Toleranz ein Block folgt
+        kandidat          die Zigbee-Kandidaten aus KR (Laenge eines
+                          Ereignisframes)
+        austausch_<knoten> jeder Austausch eines Sensorknotens mit dem
+                          Koordinator (Z3), verankert an seinem ersten Frame.
+                          Das sind die Hard Negatives der Funkseite; sie
+                          kommen oft genug vor, um eine Rate zu tragen
+
+    FOLGE auf eth0, je Sicht (gezaehlt wird der Beginn eines Blocks aus E2):
+        a2_jeder          irgendein Block eines unter A2 sichtbaren Dienstes
+        a2_kandidat       ein Kandidat des Generators cloud_block aus KR
+        a3_jeder          irgendein Block auf tcp_8444
+        a3_kandidat       ein Kandidat des Generators lp_zyklus aus KR
+    Die Sicht A3 gibt es nur in Aufnahmen mit lokalem Client.
+
+    Je Run, Umfang, Anker, Folge und Toleranz (KOPPLUNG_TOLERANZEN_S): Zahl
+    der Anker, Zahl der Anker mit Folge, Rate. Die Rate des Ankers zufall ist
+    der Vergleichswert: liegt ein anderer Anker deutlich darueber, koppeln die
+    Kanaele schon im Ruhezustand.
 
     Verglichen wird nur innerhalb einer Aufnahme und nahe am Anker: die Uhren
-    beider Kanaele laufen auseinander. Ausgegeben wird eine Rate, kein
-    Latenzwert.
+    beider Kanaele laufen auseinander. Gezaehlt wird nur Verkehr NACH dem
+    Anker. Ausgegeben wird eine Rate, kein Latenzwert.
     Abnehmer: Cross-Layer-Merkmale (Vergleichswert fuer die Ereignisanalyse),
     IDS-Regel zum fehlenden Folgeverkehr.
     """
-    raise NotImplementedError
+    zeilen = []
+    for a in aufnahmen:
+        if a.kandidaten is None or a.bloecke is None or a.austausch is None:
+            raise ValueError(f"{a.name}: K1 braucht Aufnahme.kandidaten (KR), "
+                             f"Aufnahme.bloecke (E2) und Aufnahme.austausch (Z3)")
+        bl, kand = a.bloecke, a.kandidaten
+        folgen = {
+            "a2_jeder": bl.loc[bl["dienst"].map(DIENSTE_A2).fillna(False).astype(bool),
+                               "von_ns"],
+            "a2_kandidat": kand.loc[kand["generator"] == "cloud_block", "von_ns"],
+        }
+        if (bl["dienst"] == "tcp_8444").any():
+            folgen["a3_jeder"] = bl.loc[bl["dienst"] == "tcp_8444", "von_ns"]
+            folgen["a3_kandidat"] = kand.loc[kand["generator"] == "lp_zyklus", "von_ns"]
+        folgen = {name: np.sort(z.to_numpy(dtype="int64")) for name, z in folgen.items()}
+
+        anker = {"kandidat": kand.loc[kand["generator"] == "zigbee_laenge", "von_ns"]}
+        for knoten, g in a.austausch.groupby("knoten", sort=False):
+            anker[f"austausch_{knoten}"] = g["von_ns"]
+        anker = {name: z.to_numpy(dtype="int64") for name, z in anker.items()}
+
+        alle_sperren = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
+        for umfang in UMFAENGE:
+            sperren = alle_sperren if umfang == "ohne_sonderintervalle" else []
+            frei, beginn = [], a.valid_from_ns
+            for von, bis in sperren:
+                if von > beginn:
+                    frei.append((beginn, von))
+                beginn = max(beginn, bis)
+            if beginn < a.valid_to_ns:
+                frei.append((beginn, a.valid_to_ns))
+
+            def im_umfang(zeiten: np.ndarray) -> np.ndarray:
+                if not sperren or not len(zeiten):
+                    return zeiten
+                return zeiten[ausserhalb_sonderintervalle(
+                    a, pd.DataFrame({"epoch_ns": zeiten})).to_numpy()]
+
+            for folge, b_zeiten in folgen.items():
+                b_frei = im_umfang(b_zeiten)
+                for toleranz in KOPPLUNG_TOLERANZEN_S:
+                    tol_ns = int(toleranz * 1e9)
+                    basis = {"condition": a.condition, "run": a.run,
+                             "konfiguration": a.konfiguration, "rolle": a.rolle,
+                             "umfang": umfang, "folge": folge, "toleranz_s": toleranz}
+                    zeilen.append(basis | {
+                        "anker": "zufall", "anker_n": "", "mit_folge": "",
+                        "rate": fenster_anteil(b_frei, frei, tol_ns)})
+                    for name, zeiten in anker.items():
+                        t = im_umfang(zeiten)
+                        # Folge, wenn ein Block in (t, t + Toleranz] beginnt
+                        treffer = (np.searchsorted(b_frei, t + tol_ns, side="right")
+                                   > np.searchsorted(b_frei, t, side="right"))
+                        zeilen.append(basis | {
+                            "anker": name, "anker_n": len(t), "mit_folge": int(treffer.sum()),
+                            "rate": round(float(treffer.mean()), 4) if len(t) else ""})
+
+    drucke_kopplung(aufnahmen, zeilen)
+    return zeilen
+
+
+def drucke_kopplung(aufnahmen: list[Aufnahme], zeilen: list[dict]) -> None:
+    """Zusammenfassung von K1 je Konfiguration. Zufall: Median der Raten ueber
+    die Runs. Andere Anker: Treffer und Anker ueber die Runs der Konfiguration
+    addiert, weil ein kurzer Run nur eine Handvoll Anker hat; die Rate eines
+    einzelnen Runs waere dort 0 oder 1."""
+    def drucke(t: pd.DataFrame) -> None:
+        print(t.to_string(float_format=lambda x: f"{x:.3f}", na_rep="-")
+              .replace("\n", "\n   ").join(["   ", ""]))
+
+    k = pd.DataFrame(zeilen)
+    k = k[k["umfang"] == "ohne_sonderintervalle"].copy()
+    k["rate"] = pd.to_numeric(k["rate"], errors="coerce")
+    for spalte in ("anker_n", "mit_folge"):
+        k[spalte] = pd.to_numeric(k[spalte], errors="coerce")
+    print("\n   K1  Kanalkopplung (Umfang ohne_sonderintervalle)")
+    print("   Anteil der Anker, auf die innerhalb der Toleranz ein Block auf eth0 folgt. "
+          "zufall = Vergleichswert.")
+    for folge, f in k.groupby("folge", sort=False):
+        zufall = (f[f["anker"] == "zufall"]
+                  .pivot_table(index="toleranz_s", columns="konfiguration", values="rate",
+                               aggfunc="median"))
+        zufall.columns = [f"zufall {c}" for c in zufall.columns]
+        rest = f[f["anker"] != "zufall"].groupby(["toleranz_s", "anker"])[
+            ["mit_folge", "anker_n"]].sum()
+        rest["rate"] = rest["mit_folge"] / rest["anker_n"]
+        rest["zelle"] = (rest["rate"].map(lambda x: f"{x:.3f}") + " ("
+                         + rest["mit_folge"].astype(int).astype(str) + "/"
+                         + rest["anker_n"].astype(int).astype(str) + ")")
+        tabelle = zufall.join(rest["zelle"].unstack("anker"))
+        print(f"\n   Folge {folge}: Zufall je Konfiguration (Median ueber die Runs); "
+              f"Anker ueber alle Runs (Treffer/Anker)")
+        drucke(tabelle)
 
 
 # -----------------------------------------------------------------------------
@@ -3343,19 +4075,248 @@ def f1_fensterprofil(aufnahmen: list[Aufnahme]) -> list[dict]:
 def f2_konfigurationstest(aufnahmen: list[Aufnahme]) -> list[dict]:
     """F2: welche Groessen verraten die Konfiguration statt des Ereignisses?
 
-    Vergleicht die Kennzahlen je Run aus U1, Z2 bis Z4, E2, E3, T und KR
-    zwischen den Konfigurationen A bis D, je Sicht. B-SESSION wird getrennt
-    gefuehrt.
+    Ein Merkmal, das im Ruhezustand schon zwischen den Konfigurationen
+    unterscheidet, traegt diese Unterscheidung in jedes Modell, das ueber
+    mehrere Konfigurationen lernt. F2 sagt je Kenngroesse, ob das der Fall
+    ist. Gerechnet wird nichts Neues: F2 nimmt Kenngroessen je Run aus den
+    Ergebnissen dieses Laufs (ERGEBNISSE: U1, Z2, Z4, E2, E3, KR, K1) und
+    stellt sie nach Konfiguration nebeneinander. Wo es beide Umfaenge gibt,
+    gilt ohne_sonderintervalle.
 
-    Zu pruefen: unter A2 sollte B wie A und D wie C aussehen, weil der lokale
-    Client dort nicht sichtbar ist; der Zigbee-Verkehr sollte von der
-    Konfiguration unabhaengig sein.
+    Die Konfigurationen unterscheiden sich in zwei Dingen:
+        App-Achse      App verbunden: nein in A und B, ja in C und D
+        Client-Achse   lokaler API-Client: nein in A und C, ja in B und D
+
+    Verglichen werden nur die kurzen Runs (A 2, B 4, C 1, D 2): gleiche
+    Dauer, gleiche Nacht, kein gezielter Eingriff. B-SESSION und die beiden
+    Langzeitaufnahmen stehen daneben, zaehlen aber nicht mit.
+
+    Je Kenngroesse und Achse:
+        unterschied_<achse> Unterschied der Mediane beider Seiten, bezogen
+                            auf den groesseren
+        trennt_<achse>      True, wenn sich die Wertebereiche der beiden
+                            Seiten nicht ueberlappen UND der Unterschied
+                            mindestens F2_MIN_UNTERSCHIED betraegt. Die
+                            Wertebereiche sind die vorsichtigste Aussage, die
+                            neun Runs erlauben: sie setzen keine Verteilung
+                            voraus. Die Mindestgroesse verhindert, dass eine
+                            praktisch konstante Groesse als trennend gilt
+        abstand_<achse>     Abstand der Mediane beider Seiten, geteilt durch
+                            die groesste Spanne innerhalb einer Konfiguration
+                            (nur Konfigurationen mit mindestens zwei Runs).
+                            Ueber 1 heisst: die Seiten liegen weiter
+                            auseinander, als Runs derselben Konfiguration
+                            streuen. Leer, wenn die Spanne null ist
+
+    Zu pruefen: unter A2 sollte keine Kenngroesse auf der Client-Achse
+    trennen, weil der lokale Client dort nicht sichtbar ist (B wie A, D wie
+    C); der Funkverkehr sollte auf keiner Achse trennen. Fuer A3 gibt es nur
+    B und D, also nur die App-Achse.
 
     Die Aussage ist beschreibend: je Konfiguration liegen ein bis vier kurze
-    Aufnahmen vor. Der Vergleich auf Fensterebene folgt mit F1.
+    Aufnahmen vor, C hat nur eine. Eine Trennung mit so wenigen Runs kann
+    Zufall sein; keine Trennung heisst nicht, dass es keinen Unterschied gibt.
+    Der Vergleich auf Fensterebene folgt mit F1.
+
+    Geschrieben werden zwei Dateien: die Kenngroessen je Run
+    (KONFIGURATION_RUNS_CSV) und der Vergleich (Rueckgabe).
     Abnehmer: Merkmalsauswahl, Thesis (Leckage der Aufnahmebedingung).
     """
-    raise NotImplementedError
+    noetig = ["zigbee_inventar", "eth_inventar", "Z2", "Z4 wiederholungen", "E2", "E3",
+              "KR", "K1"]
+    fehlend = [k for k in noetig if not ERGEBNISSE.get(k)]
+    if fehlend:
+        raise ValueError(f"F2 braucht die Ergebnisse dieses Laufs von: {', '.join(fehlend)}")
+    tab = {k: pd.DataFrame(ERGEBNISSE[k]) for k in noetig}
+    for k, df in tab.items():
+        if "umfang" in df:
+            tab[k] = df[df["umfang"] == "ohne_sonderintervalle"]
+    zi, ei, z2, z4, e2, e3, kr, k1 = (tab[k] for k in noetig)
+    e2 = e2[(e2["einheit"] == "block") & ((e2["klassenart"] == "robust")
+                                         | ~e2["dienst"].str.startswith("tcp_"))]
+
+    def zahl(reihe: pd.Series, wie: str = "sum") -> float:
+        werte = pd.to_numeric(reihe, errors="coerce").dropna()
+        if werte.empty:
+            return float("nan")
+        return float(werte.sum() if wie == "sum" else werte.max() if wie == "max"
+                     else werte.iloc[0])
+
+    # (Sicht, Kenngroesse, Einheit, Quelle, Funktion je Run)
+    def knoten(spalte: str, rolle: str):
+        return lambda r: zahl(r["Z2"].loc[r["Z2"]["sender_rolle"] == rolle, spalte], "erst")
+
+    def verbindung(dienst: str, spalte: str):
+        return lambda r: zahl(r["E3"].loc[r["E3"]["dienst"] == dienst, spalte], "erst")
+
+    def block(dienst: str, klasse: str):
+        return lambda r: zahl(r["E2"].loc[(r["E2"]["dienst"] == dienst)
+                                          & (r["E2"]["klasse"] == klasse), "rate_pro_h"])
+
+    def kandidat(generator: str):
+        return lambda r: zahl(r["KR"].loc[r["KR"]["generator"] == generator,
+                                          "kandidaten_pro_h"], "erst")
+
+    def zufall(folge: str, toleranz: float):
+        return lambda r: zahl(r["K1"].loc[(r["K1"]["folge"] == folge)
+                                          & (r["K1"]["anker"] == "zufall")
+                                          & (r["K1"]["toleranz_s"] == toleranz), "rate"], "erst")
+
+    def anteil_vom(r) -> float:
+        x = r["ei"][r["ei"]["dienst"] == "tcp_443"]
+        return float(x.loc[x["richtung"] == "vom_controller", "bytes"].sum() / x["bytes"].sum()) \
+            if x["bytes"].sum() else float("nan")
+
+    groessen = [
+        ("A1", "frames je h", "1/h", "U1", lambda r: zahl(r["zi"]["rate_pro_h"])),
+        ("A1", "anteil ack", "Anteil", "U1",
+         lambda r: zahl(r["zi"].loc[r["zi"]["sender_rolle"] == "ack", "anteil"])),
+        ("A1", "anteil data_request", "Anteil", "U1",
+         lambda r: zahl(r["zi"].loc[r["zi"]["rahmenart"] == "data_request", "anteil"])),
+        ("A1", "poll-takt bewegung", "s", "Z2", knoten("takt_s", "bewegung")),
+        ("A1", "poll-takt kontakt", "s", "Z2", knoten("takt_s", "kontakt")),
+        ("A1", "pollfolgen bewegung je h", "1/h", "Z2", knoten("folgen_pro_h", "bewegung")),
+        ("A1", "pollfolgen kontakt je h", "1/h", "Z2", knoten("folgen_pro_h", "kontakt")),
+        ("A1", "mac-wiederholungen je h", "1/h", "Z4",
+         lambda r: zahl(r["Z4"].loc[r["Z4"]["art"] == "mac_wiederholung", "rate_pro_h"])),
+        ("A1", "kandidaten je h", "1/h", "KR", kandidat("zigbee_laenge")),
+
+        ("A2", "bytes je h", "B/h", "U1",
+         lambda r: zahl(r["ei"].loc[r["ei"]["sicht_a2"], "bytes_pro_h"])),
+        ("A2", "pakete je h", "1/h", "U1",
+         lambda r: zahl(r["ei"].loc[r["ei"]["sicht_a2"], "pakete_pro_h"])),
+        ("A2", "443 anteil bytes vom controller", "Anteil", "U1", anteil_vom),
+        ("A2", "443 gegenstellen", "Anzahl", "U1",
+         lambda r: zahl(r["ei"].loc[r["ei"]["dienst"] == "tcp_443", "gegenstellen_dienst"],
+                        "max")),
+        ("A2", "dns pakete je h", "1/h", "U1",
+         lambda r: zahl(r["ei"].loc[r["ei"]["dienst"] == "dns_53", "pakete_pro_h"])),
+        ("A2", "443 aufbau je h", "1/h", "E3", verbindung("tcp_443", "aufbau_pro_h")),
+        ("A2", "443 durchgehende verbindungen", "Anzahl", "E3",
+         verbindung("tcp_443", "durchgehend")),
+        ("A2", "443 tls-datenrecords je h", "1/h", "E3",
+         verbindung("tcp_443", "tls_application_data_pro_h")),
+        ("A2", "443 tcp-wiederholungen je h", "1/h", "E3",
+         verbindung("tcp_443", "tcp_wiederholungen_pro_h")),
+        ("A2", "443 lebenszeichen 35|31 je h", "1/h", "E2", block("tcp_443", "35|31")),
+        ("A2", "443 leere bestaetigungen je h", "1/h", "E2", block("tcp_443", "leer 2|66|66")),
+        ("A2", "443 block 31|31 je h", "1/h", "E2", block("tcp_443", "31|31")),
+        ("A2", "kandidaten je h", "1/h", "KR", kandidat("cloud_block")),
+        ("A2", "zufallsfolge 2 s, jeder block", "Anteil", "K1", zufall("a2_jeder", 2)),
+        ("A2", "zufallsfolge 2 s, kandidat", "Anteil", "K1", zufall("a2_kandidat", 2)),
+
+        ("A3", "bytes je h", "B/h", "U1",
+         lambda r: zahl(r["ei"].loc[r["ei"]["sicht_a3"], "bytes_pro_h"])),
+        ("A3", "8444 aufbau je h", "1/h", "E3", verbindung("tcp_8444", "aufbau_pro_h")),
+        ("A3", "8444 dauer verbindung", "s", "E3", verbindung("tcp_8444", "dauer_median_s")),
+        ("A3", "8444 rst je h", "1/h", "E3", verbindung("tcp_8444", "rst_gegenstelle_pro_h")),
+        ("A3", "8444 rst je verbindung", "Anzahl", "E3",
+         verbindung("tcp_8444", "rst_je_verbindung_median")),
+        ("A3", "8444 tls-datenrecords je h", "1/h", "E3",
+         verbindung("tcp_8444", "tls_application_data_pro_h")),
+        ("A3", "kandidaten je h", "1/h", "KR", kandidat("lp_zyklus")),
+        ("A3", "zufallsfolge 2 s, jeder block", "Anteil", "K1", zufall("a3_jeder", 2)),
+    ]
+
+    # --- Kenngroessen je Run ---
+    je_run = []
+    for a in aufnahmen:
+        r = {name: df[(df["condition"] == a.condition) & (df["run"] == a.run)]
+             for name, df in (("zi", zi), ("ei", ei), ("Z2", z2), ("Z4", z4), ("E2", e2),
+                              ("E3", e3), ("KR", kr), ("K1", k1))}
+        hat_client = bool((r["ei"]["dienst"] == "tcp_8444").any())
+        for sicht, name, einheit, quelle, funktion in groessen:
+            if sicht == "A3" and not hat_client:
+                continue                         # die Sicht gibt es hier nicht
+            wert = funktion(r)
+            je_run.append({
+                "condition": a.condition, "run": a.run, "konfiguration": a.konfiguration,
+                "rolle": a.rolle, "sicht": sicht, "kenngroesse": name, "einheit": einheit,
+                "quelle": quelle, "wert": "" if np.isnan(wert) else round(wert, 4),
+            })
+    schreibe_csv(KONFIGURATION_RUNS_CSV, je_run)
+
+    # --- Vergleich ---
+    runs = pd.DataFrame(je_run)
+    runs["wert"] = pd.to_numeric(runs["wert"], errors="coerce")
+    achsen = {"app": ({"A", "B"}, {"C", "D"}), "client": ({"A", "C"}, {"B", "D"})}
+    zeilen = []
+    for (sicht, name), g in runs.groupby(["sicht", "kenngroesse"], sort=False):
+        kurz = g[g["rolle"] == "kurz"].dropna(subset=["wert"])
+        zeile = {"sicht": sicht, "kenngroesse": name, "einheit": g["einheit"].iloc[0],
+                 "quelle": g["quelle"].iloc[0]}
+        for konf in "ABCD":
+            w = kurz.loc[kurz["konfiguration"] == konf, "wert"]
+            zeile |= {f"{konf}_n": len(w),
+                      f"{konf}_median": round(float(w.median()), 4) if len(w) else "",
+                      f"{konf}_min": round(float(w.min()), 4) if len(w) else "",
+                      f"{konf}_max": round(float(w.max()), 4) if len(w) else ""}
+        session = g.loc[g["rolle"] == "session", "wert"].dropna()
+        zeile["session_median"] = round(float(session.median()), 4) if len(session) else ""
+        for a in aufnahmen:
+            if a.rolle == "lang":
+                w = g.loc[(g["condition"] == a.condition) & (g["run"] == a.run), "wert"]
+                zeile[f"lang_{a.konfiguration}"] = (round(float(w.iloc[0]), 4)
+                                                    if len(w) and not np.isnan(w.iloc[0])
+                                                    else "")
+        spannen = [w.max() - w.min() for _, w in kurz.groupby("konfiguration")["wert"]
+                   if len(w) >= 2]
+        spanne = max(spannen) if spannen else float("nan")
+        for achse, (links, rechts) in achsen.items():
+            x = kurz.loc[kurz["konfiguration"].isin(links), "wert"]
+            y = kurz.loc[kurz["konfiguration"].isin(rechts), "wert"]
+            if len(x) and len(y):
+                groesser = max(abs(x.median()), abs(y.median()))
+                unterschied = abs(x.median() - y.median()) / groesser if groesser else 0.0
+                zeile[f"unterschied_{achse}"] = round(float(unterschied), 4)
+                zeile[f"trennt_{achse}"] = bool((x.max() < y.min() or y.max() < x.min())
+                                                and unterschied >= F2_MIN_UNTERSCHIED)
+                zeile[f"abstand_{achse}"] = (round(float(abs(x.median() - y.median()) / spanne), 2)
+                                             if spanne and spanne > 0 else "")
+            else:
+                zeile[f"unterschied_{achse}"] = ""
+                zeile[f"trennt_{achse}"] = ""
+                zeile[f"abstand_{achse}"] = ""
+        zeilen.append(zeile)
+
+    drucke_konfiguration(zeilen)
+    return zeilen
+
+
+def drucke_konfiguration(zeilen: list[dict]) -> None:
+    def drucke(t: pd.DataFrame) -> None:
+        print(t.to_string(float_format=lambda x: f"{x:.3g}", na_rep="-")
+              .replace("\n", "\n   ").join(["   ", ""]))
+
+    k = pd.DataFrame(zeilen)
+    print("\n   F2  Konfigurationstest (kurze Runs; Umfang ohne_sonderintervalle, wo es ihn "
+          "gibt)")
+    print(f"   Median je Konfiguration; trennt = Wertebereiche ueberlappen nicht und "
+          f"Unterschied der Mediane mindestens {F2_MIN_UNTERSCHIED:.0%};")
+    print("   Unt. = Unterschied der Mediane, Abst. = Median-Abstand / groesste Spanne in "
+          "einer Konfiguration")
+    print("   App-Achse: A, B gegen C, D.  Client-Achse: A, C gegen B, D.")
+    for sicht, g in k.groupby("sicht", sort=False):
+        t = g.set_index("kenngroesse")[
+            ["A_median", "B_median", "C_median", "D_median", "session_median"]
+            + [c for c in g.columns if c.startswith("lang_")]
+            + ["trennt_app", "unterschied_app", "abstand_app",
+               "trennt_client", "unterschied_client", "abstand_client"]].copy()
+        t.columns = [c.replace("_median", "").replace("trennt_", "trennt ")
+                     .replace("abstand_", "Abst. ").replace("unterschied_", "Unt. ")
+                     for c in t.columns]
+        zahlen = [c for c in t.columns if not c.startswith("trennt")]
+        t[zahlen] = t[zahlen].apply(pd.to_numeric, errors="coerce")
+        t = t.replace({True: "ja", False: "nein", "": "-"})
+        print(f"\n   Sicht {sicht}")
+        drucke(t)
+        for achse in ("app", "client"):
+            ja = g[g[f"trennt_{achse}"] == True]["kenngroesse"].tolist()   # noqa: E712
+            moeglich = int((g[f"trennt_{achse}"] != "").sum())
+            if moeglich:
+                print(f"   {achse}-Achse: {len(ja)} von {moeglich} trennen"
+                      + (": " + ", ".join(ja) if ja else ""))
+    print(f"\n   {KONFIGURATION_RUNS_CSV}")
 
 
 # =============================================================================
@@ -3430,6 +4391,7 @@ def main() -> None:
         except NotImplementedError:
             print(f"   {kuerzel:<4}{schritt.__name__:<30}offen")
             continue
+        ERGEBNISSE[kuerzel] = ergebnis
         if datei and ergebnis:
             schreibe_csv(OUT_DIR / datei, ergebnis)
             print(f"   {kuerzel:<4}{schritt.__name__:<30}{OUT_DIR / datei}")

@@ -27,16 +27,12 @@
   "varianten": {
     "kern": [
       "a2_n_kandidaten",
-      "a2_kandidat_in_toleranz",
-      "a2_nutzlast_vom",
-      "a2_nutzlast_zum"
+      "a2_kandidat_in_toleranz"
     ]
   },
   "requires_fold_fit": [
     "a2_kandidat_in_toleranz",
-    "a2_n_kandidaten",
-    "a2_nutzlast_vom",
-    "a2_nutzlast_zum"
+    "a2_n_kandidaten"
   ],
   "features_csv": false,
   "hinweise": [

@@ -37,7 +37,12 @@ MODELLE (fest, keine Suche, keine Auswahl an den Testfalten)
            groeberes Blatt -> idle). Je Sicht:
              a1           Blaetter nach 52-B- und 51-B-Frames des Fokus-Knotens
              a2           eindimensionale Signaturbaseline: ohne Kandidat ein
-                          Blatt, mit Kandidat 1-NN auf a2_nutzlast_vom
+                          Blatt, mit Kandidat 1-NN auf a2_nutzlast_vom. Die
+                          Spalte gehoert zur Gruppe a2_signatur und ist fuer
+                          lr und rf nicht freigegeben; die Regel liest sie
+                          aus der Matrix der Falte, nicht aus den Spalten
+                          des Sets. Sie belegt nicht, dass die absolute
+                          Nutzlast ein robustes Merkmal waere
              fusion       jedes A1-Blatt geteilt nach der Koinzidenz
            Fuer fusion_a1a3 zusaetzlich d7_a3: Nachschlagen von
            a3_nutzlast_bei_fokus (Seitenkanal, getrennt berichtet).
@@ -111,6 +116,10 @@ from build_folds import FOLDS_CSV, GEWICHTE_CSV, KLASSEN, SCHEMATA_JSON
 from fold_bezug import MATRIX_DIR, ZUORDNUNG_CSV
 
 AUS_DIR = EVALUATION_DIR / "problem_a"
+
+# Spalten, die lr und rf sehen duerfen (Spaltenverzeichnis aus build_features).
+ERLAUBT = {z["spalte"] for z in lies_tabelle(FEATURES_DIR / "_roh" / "merkmale_spalten.csv")
+           if z["im_modell_erlaubt"] == "True"}
 
 RF_SEED = 20261002
 RF_PARAMETER = {"n_estimators": 500, "min_samples_leaf": 2, "max_features": "sqrt",
@@ -316,6 +325,10 @@ def main() -> None:
                         or VARIANTE not in manifest["varianten"]):
                     continue
                 spalten = manifest["varianten"][VARIANTE]
+                nicht_erlaubt = set(spalten) - ERLAUBT
+                if nicht_erlaubt:
+                    raise ValueError(f"{setname}: fuer lr und rf nicht freigegebene "
+                                     f"Spalte {sorted(nicht_erlaubt)}")
                 pool = set(pd.read_csv(FEATURES_DIR / setname / "fenster.csv",
                                        usecols=["window_id"])["window_id"])
                 teil = m[m["window_id"].isin(pool)]

@@ -13,8 +13,5 @@
   },
   "gewichtung": "klassenbalanciert, 1/(5*n_klasse), als sample_weight * n_train",
   "imputation": "Median der Trainingsfalte, leere Spalte -> 0",
-  "hinweise": [
-    "a2_A Falte 1: im Training nur NaN in ['a2_nutzlast_vom', 'a2_nutzlast_zum'] -> 0",
-    "a2_A Falte 2: im Training nur NaN in ['a2_nutzlast_vom', 'a2_nutzlast_zum'] -> 0"
-  ]
+  "hinweise": []
 }

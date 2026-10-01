@@ -52,9 +52,9 @@ a2_B,a2,d7,hn_austausch,402,402,1.0,
 a2_B,a2,d7,idle_raster,17408,17408,1.0,
 a2_B,a2,d7,sonderverkehr,182,182,1.0,
 a2_B,a2,lr,hn_bericht_52b,12,0,0.0,window_open 12
-a2_B,a2,lr,hn_austausch,402,1,0.0025,window_open 382; window_close 10; motion 9
-a2_B,a2,lr,idle_raster,17408,21,0.0012,window_open 16312; window_close 659; motion 416
-a2_B,a2,lr,sonderverkehr,182,30,0.1648,window_open 92; window_close 32; motion 28
+a2_B,a2,lr,hn_austausch,402,1,0.0025,window_open 382; shock 9; motion 7; window_close 3
+a2_B,a2,lr,idle_raster,17408,21,0.0012,window_open 16312; motion 420; shock 416; window_close 239
+a2_B,a2,lr,sonderverkehr,182,32,0.1758,window_open 90; motion 32; shock 28
 a2_B,a2,rf,hn_bericht_52b,12,0,0.0,window_open 12
 a2_B,a2,rf,hn_austausch,402,1,0.0025,window_open 382; shock 19
 a2_B,a2,rf,idle_raster,17408,21,0.0012,window_open 16312; shock 1075
@@ -95,10 +95,10 @@ a1_C,a1,rf,hn_austausch,11,2,0.1818,shock 6; window_open 3
 a1_C,a1,rf,idle_raster,408,408,1.0,
 a2_C,a2,d7,hn_austausch,11,11,1.0,
 a2_C,a2,d7,idle_raster,408,408,1.0,
-a2_C,a2,lr,hn_austausch,11,8,0.7273,motion 2; shock 1
-a2_C,a2,lr,idle_raster,408,325,0.7966,motion 63; shock 17; window_close 3
-a2_C,a2,rf,hn_austausch,11,9,0.8182,motion 2
-a2_C,a2,rf,idle_raster,408,343,0.8407,motion 57; shock 5; window_close 3
+a2_C,a2,lr,hn_austausch,11,8,0.7273,shock 2; motion 1
+a2_C,a2,lr,idle_raster,408,325,0.7966,motion 54; shock 29
+a2_C,a2,rf,hn_austausch,11,8,0.7273,window_open 2; motion 1
+a2_C,a2,rf,idle_raster,408,325,0.7966,motion 54; window_open 15; shock 14
 fusion_a1a2_C,fusion_a1a2,d7,hn_austausch,11,11,1.0,
 fusion_a1a2_C,fusion_a1a2,d7,idle_raster,408,408,1.0,
 fusion_a1a2_C,fusion_a1a2,lr,hn_austausch,11,9,0.8182,shock 2
@@ -114,9 +114,9 @@ a1_D,a1,rf,idle_raster,542,542,1.0,
 a2_D,a2,d7,hn_austausch,12,12,1.0,
 a2_D,a2,d7,idle_raster,542,538,0.9926,window_close 3; shock 1
 a2_D,a2,lr,hn_austausch,12,12,1.0,
-a2_D,a2,lr,idle_raster,542,523,0.9649,window_open 10; window_close 5; motion 2; shock 2
+a2_D,a2,lr,idle_raster,542,523,0.9649,motion 11; shock 8
 a2_D,a2,rf,hn_austausch,12,12,1.0,
-a2_D,a2,rf,idle_raster,542,523,0.9649,window_open 9; shock 7; window_close 3
+a2_D,a2,rf,idle_raster,542,523,0.9649,motion 11; window_open 8
 fusion_a1a2_D,fusion_a1a2,d7,hn_austausch,12,12,1.0,
 fusion_a1a2_D,fusion_a1a2,d7,idle_raster,542,542,1.0,
 fusion_a1a2_D,fusion_a1a2,lr,hn_austausch,12,12,1.0,
@@ -149,12 +149,12 @@ a2_pooled,a2,d7,idle_raster,27092,27076,0.9994,window_close 13; window_open 3
 a2_pooled,a2,d7,sonderverkehr,224,219,0.9777,window_close 4; window_open 1
 a2_pooled,a2,lr,hn_bericht_52b,18,18,1.0,
 a2_pooled,a2,lr,hn_austausch,630,626,0.9937,window_open 2; shock 2
-a2_pooled,a2,lr,idle_raster,27092,26923,0.9938,window_open 117; shock 27; motion 24; window_close 1
-a2_pooled,a2,lr,sonderverkehr,224,205,0.9152,window_open 11; motion 7; window_close 1
+a2_pooled,a2,lr,idle_raster,27092,26923,0.9938,window_open 117; shock 52
+a2_pooled,a2,lr,sonderverkehr,224,205,0.9152,window_open 11; shock 7; window_close 1
 a2_pooled,a2,rf,hn_bericht_52b,18,18,1.0,
-a2_pooled,a2,rf,hn_austausch,630,627,0.9952,motion 3
-a2_pooled,a2,rf,idle_raster,27092,26954,0.9949,motion 121; window_close 15; window_open 1; shock 1
-a2_pooled,a2,rf,sonderverkehr,224,207,0.9241,motion 11; window_close 4; window_open 2
+a2_pooled,a2,rf,hn_austausch,630,626,0.9937,motion 2; shock 2
+a2_pooled,a2,rf,idle_raster,27092,26923,0.9938,motion 117; shock 52
+a2_pooled,a2,rf,sonderverkehr,224,205,0.9152,motion 10; shock 7; window_close 2
 fusion_a1a2_pooled,fusion_a1a2,d7,hn_bericht_52b,18,0,0.0,shock 18
 fusion_a1a2_pooled,fusion_a1a2,d7,hn_austausch,630,630,1.0,
 fusion_a1a2_pooled,fusion_a1a2,d7,idle_raster,27092,27092,1.0,

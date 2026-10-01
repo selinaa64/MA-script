@@ -21,7 +21,10 @@ WAS DIE TRAININGSPIPELINE TUT, NICHT DIESER SCHRITT (entschieden 02.10.2026)
 SETS
     Sicht        Spalten                               Konfigurationen
     a1           Zigbee                                A, B, C, D, pooled
-    a2           eth0 am Netzuebergang                 A, B, C, D, pooled
+    a2           eth0 am Netzuebergang (nur die zwei   A, B, C, D, pooled
+                 Kandidatenmerkmale; die absolute
+                 Nutzlast ist Gruppe a2_signatur und
+                 kein ML-Merkmal)
     fusion_a1a2  Zigbee + Koinzidenz mit der Cloud     A, B, C, D, pooled
     fusion_a1a3  Zigbee + Koinzidenz mit dem Long-Poll B, D, pooled_BD
                  (wird getrennt berichtet; nur Aufnahmen mit lokalem Client)

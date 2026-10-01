@@ -33,8 +33,8 @@ dt_voriger_52_s,a1_history,True,False,offline_and_live,,zeit_s
 voriger_52_im_rueckblick,a1_history,True,False,offline_and_live,,merkmal
 a2_n_kandidaten,a2,True,True,offline_oracle_only,,zaehler
 a2_kandidat_in_toleranz,a2,True,True,offline_oracle_only,,zaehler
-a2_nutzlast_vom,a2,True,True,offline_oracle_only,,merkmal
-a2_nutzlast_zum,a2,True,True,offline_oracle_only,,merkmal
+a2_nutzlast_vom,a2_signatur,False,True,offline_oracle_only,"nur QC und Signaturbaseline D7 (1-NN); absolute Groesse, konfigurationsabhaengig (D5), kein ML-Merkmal",merkmal
+a2_nutzlast_zum,a2_signatur,False,True,offline_oracle_only,"nur QC; absolute Groesse, konfigurationsabhaengig (D5), kein ML-Merkmal",merkmal
 fusion_a2_bei_fokus,fusion,True,True,offline_and_live,,merkmal
 fusion_a3_bei_fokus,fusion,True,True,offline_and_live,,merkmal
 a3_nutzlast_bei_fokus,a3_regel,False,True,offline_and_live,live nur in der Fusion A1+A3 (Fokus vom Zigbee-Kandidaten); fuer A3 allein in Problem B am 8444-Kandidaten verankern,merkmal

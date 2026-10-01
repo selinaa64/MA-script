@@ -74,7 +74,8 @@ ZUORDNUNG_CSV = FOLDS_DIR / "bezug_zuordnung.csv"
 QC_BEZUG_CSV = QC_DIR / "folds" / "folds_bezug.csv"
 GLOBALER_BEZUG_JSON = OUTPUT_ROOT / "analysis_new" / "baseline" / "baseline_bezug.json"
 
-FOLD_FIT_SPALTEN = [s for g in ("a2", "fusion", "a3_regel") for s in bf.MERKMALE[g]]
+FOLD_FIT_SPALTEN = [s for g in sorted(bf.REQUIRES_FOLD_FIT, key=list(bf.MERKMALE).index)
+                    for s in bf.MERKMALE[g]]
 
 
 @contextlib.contextmanager

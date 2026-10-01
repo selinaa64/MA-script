@@ -44,6 +44,11 @@ Nachträge:
   Undefinierte Merkmale bleiben NaN; Imputation erst in den Falten.
   Negative werden je Herkunft getrennt ausgewertet.
 - 02.10.2026 (8): `build_features` und `make_feature_set` umgesetzt (Phase 4).
+- 02.10.2026 (10): Hauptlauf, Ablationen und Robustheit gelaufen;
+  A1-Hauptkonfiguration freigegeben (logistische Regression, Kern + Abstand,
+  C = 1). **A2 bereinigt:** `a2_nutzlast_vom/zum` sind nicht mehr Merkmal für
+  LR/RF (Gruppe `a2_signatur`), wie D5 es verlangt. Stand und Zahlen:
+  `docs/problem_a_freeze.md`.
 - 02.10.2026 (9): Faltenschema, Gewichtung, Modelle des Hauptlaufs,
   Hyperparameterstrategie und Regelbaseline D7 festgelegt (Phase 5).
   Merkmale als `offline_and_live` bzw. `offline_oracle_only` gekennzeichnet
@@ -868,7 +873,13 @@ nicht nötig. Rasterfenster enthalten praktisch nie einen Sensor-Datenframe
 |---|---|---|
 | `a2_kandidat_in_toleranz` | Cloud-Kandidat (Block außerhalb des eingefrorenen Hintergrunds) in ±0,5 s um den Anker | F/V: 85 % der Anker gegen rund 5 % Zufall, nur mit verbundener App |
 | `a2_n_kandidaten` | Zahl der Cloud-Kandidaten im Fenster | F: induzierte Erschütterung teilt sich meist den Block des Öffnens |
-| `a2_nutzlast_vom`, `a2_nutzlast_zum` | Nutzlast des Kandidaten in der Toleranz je Richtung | F: kleinste Werte je Meldung geordnet, aber stark gestreut |
+
+
+**eth0 (A2), Signatur – nicht für LR/RF freigegeben (Gruppe `a2_signatur`):**
+
+| Spalte | Inhalt | Verwendung |
+|---|---|---|
+| `a2_nutzlast_vom`, `a2_nutzlast_zum` | Nutzlast des Kandidaten in der Toleranz je Richtung, absolut in Byte | nur QC und die eindimensionale Signaturbaseline D7 (1-NN auf `a2_nutzlast_vom`). Absolute Größen auf A2 sind konfigurationsabhängig (D5) und kein robustes Hauptmerkmal |
 
 Bezug für „Kandidat“ ist der an der Baseline eingefrorene Hintergrund
 (`baseline_bezug.json`); für ein Modell wird er je Trainingsfalte gebildet.
@@ -892,7 +903,8 @@ der Pfad unter der Sicht nicht existiert.
 |---|---|---|
 | `a1_kern`, `a1_ablation_abstand`, `a1_history` | `offline_and_live` | ja |
 | `a1_nur_qc` | `offline_and_live` | nein |
-| `a2` (alle vier) | `offline_oracle_only` | ja |
+| `a2` (`a2_n_kandidaten`, `a2_kandidat_in_toleranz`) | `offline_oracle_only` | ja |
+| `a2_signatur` (`a2_nutzlast_vom`, `a2_nutzlast_zum`) | `offline_oracle_only` | nein, nur QC und Signaturbaseline D7 |
 | `fusion_a2_bei_fokus`, `fusion_a3_bei_fokus` | `offline_and_live` | ja |
 | `a3_nutzlast_bei_fokus` (A3-Längentabelle) | `offline_and_live` **nur für die Fusion A1+A3** | nein, nur Regel/Seitenkanal |
 

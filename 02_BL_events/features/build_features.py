@@ -79,8 +79,17 @@ MERKMALE (Gruppe in Klammern; Spaltenverzeichnis in merkmale_spalten.csv)
                               Fensteranker (Fensterbeginn + 0,5 s). In der
                               Sicht A2 gibt es keinen Funkframe; der Anker
                               ist dort die Oracle-Segmentierung (D3)
-        a2_nutzlast_vom, a2_nutzlast_zum   Nutzlast dieses Kandidaten je
-                              Richtung (der dem Anker naechste)
+    a2_signatur   (in der Matrix, aber fuer LR und RF NICHT freigegeben)
+        a2_nutzlast_vom, a2_nutzlast_zum   Nutzlast des Kandidaten in der
+                              Toleranz je Richtung (der dem Anker naechste),
+                              in Byte. Absolute Groessen auf eth0 haengen
+                              stark von der Konfiguration ab (D5 im
+                              Arbeitsplan) und sind deshalb kein Merkmal des
+                              ML-Hauptsets. Sie bleiben fuer die QC und fuer
+                              die eindimensionale Signaturbaseline D7 der
+                              Sicht A2 (1-NN auf a2_nutzlast_vom), die
+                              ausdruecklich NICHT belegt, dass die absolute
+                              Nutzlast ein robustes Merkmal waere
     fusion   (Koinzidenz zwischen den Kanaelen, am Fokusereignis)
         fusion_a2_bei_fokus   Cloud-Kandidat hoechstens KOPPLUNG_TOLERANZ_S
                               vor oder nach dem Fokusereignis
@@ -210,23 +219,29 @@ MERKMALE = {
     "a1_nur_qc": ["nachlauf_ende_s", "nachlauf_zensiert"],
     "a1_ablation_abstand": ["zweiter_52_abstand_s"],
     "a1_history": ["dt_voriger_52_s", "voriger_52_im_rueckblick"],
-    "a2": ["a2_n_kandidaten", "a2_kandidat_in_toleranz", "a2_nutzlast_vom", "a2_nutzlast_zum"],
+    "a2": ["a2_n_kandidaten", "a2_kandidat_in_toleranz"],
+    "a2_signatur": ["a2_nutzlast_vom", "a2_nutzlast_zum"],
     "fusion": ["fusion_a2_bei_fokus", "fusion_a3_bei_fokus"],
     "a3_regel": ["a3_nutzlast_bei_fokus"],
 }
 # Verfuegbarkeit je Gruppe (entschieden 02.10.2026), siehe Kopf.
 VERFUEGBARKEIT = {"a1_kern": "offline_and_live", "a1_nur_qc": "offline_and_live",
                   "a1_ablation_abstand": "offline_and_live", "a1_history": "offline_and_live",
-                  "a2": "offline_oracle_only", "fusion": "offline_and_live",
+                  "a2": "offline_oracle_only", "a2_signatur": "offline_oracle_only",
+                  "fusion": "offline_and_live",
                   "a3_regel": "offline_and_live"}
 # Einschraenkungen zur Verfuegbarkeit, je Spalte (stehen im Spaltenverzeichnis).
-HINWEIS = {"a3_nutzlast_bei_fokus":
+HINWEIS = {"a2_nutzlast_vom": "nur QC und Signaturbaseline D7 (1-NN); absolute Groesse, "
+                              "konfigurationsabhaengig (D5), kein ML-Merkmal",
+           "a2_nutzlast_zum": "nur QC; absolute Groesse, konfigurationsabhaengig (D5), "
+                              "kein ML-Merkmal",
+           "a3_nutzlast_bei_fokus":
            "live nur in der Fusion A1+A3 (Fokus vom Zigbee-Kandidaten); fuer A3 allein "
            "in Problem B am 8444-Kandidaten verankern"}
 # Gruppen, deren Spalten in kein Modell gelangen, und Gruppen, deren Werte von
 # einem gelernten Bezug abhaengen (siehe REQUIRES_FOLD_FIT im Kopf).
-NICHT_IM_MODELL = {"meta", "qc", "a1_nur_qc", "a3_regel"}
-REQUIRES_FOLD_FIT = {"a2", "fusion", "a3_regel"}
+NICHT_IM_MODELL = {"meta", "qc", "a1_nur_qc", "a2_signatur", "a3_regel"}
+REQUIRES_FOLD_FIT = {"a2", "a2_signatur", "fusion", "a3_regel"}
 
 ZAEHLER = ["n_k2c_52", "n_k2c_51", "n_k2c_43", "n_k2c_sonst", "n_c2k_43", "n_c2k_48",
            "n_c2k_sonst", "zweiter_52_vorhanden", "n_polls", "n_ack_pending", "a2_n_kandidaten",

@@ -83,6 +83,7 @@ Nachbegruendung.
 from __future__ import annotations
 
 import csv
+import json
 import sys
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -111,6 +112,7 @@ ZIGBEE_GAPS_CSV = GT_DIR / "zigbee_counter_gaps.csv"
 ZIGBEE_RUN_GT_CSV = GT_DIR / "zigbee_run_gt.csv"
 RUN_GT_CSV = GT_DIR / "run_gt.csv"
 BASELINE_ROHDATEN = DATASET_ROOT / "baselines"
+LONGPOLL_DATEI = "longpoll_events_baseline.jsonl"
 
 OUT_DIR = OUTPUT_ROOT / "analysis_new" / "baseline"
 BASELINE_RUNS_CSV = OUT_DIR / "baseline_runs.csv"
@@ -118,26 +120,7 @@ ZIGBEE_INVENTAR_CSV = OUT_DIR / "zigbee_inventar.csv"
 ETH_INVENTAR_CSV = OUT_DIR / "eth_inventar.csv"
 ZEITVERLAUF_DIR = OUT_DIR / "zeitverlauf"
 ZEITVERLAUF_UEBERSICHT_CSV = ZEITVERLAUF_DIR / "zeitverlauf_uebersicht.csv"
-
-# Zeitraster des Zeitverlaufs (U1 Teil 3), ganzzahlig in ns. Kurze Runs
-# (15 min) in 10-s-Abschnitten, Langzeitaufnahmen in 60-s-Abschnitten: bei
-# 24 h ergaeben 10 s ueber 8600 Punkte je Reihe, die kein Bild mehr aufloest.
-BIN_KURZ_NS = 10 * 10**9
-BIN_LANG_NS = 60 * 10**9
-
-# Feste Reihenfolge und Farben der Reihen in Tabellen und Bildern, damit
-# dieselbe Rolle bzw. derselbe Dienst in jedem Bild gleich aussieht. Farben
-# nach Okabe und Ito (2008), fuer Farbfehlsichtigkeit unterscheidbar.
-ZIGBEE_ROLLEN = ["koordinator", "bewegung", "kontakt", "unbekannt", "ack"]
-DIENSTE = ["tcp_443", "dns_53", "ntp_123", "nicht_ip", "sonstige", "tcp_8444",
-           "messrechner"]   # = DIENSTE_A2 (steht weiter unten) plus messrechner
-FARBEN = {
-    "koordinator": "#0072B2", "bewegung": "#E69F00", "kontakt": "#009E73",
-    "unbekannt": "#CC79A7", "ack": "#999999",
-    "tcp_443": "#0072B2", "tcp_8444": "#D55E00", "dns_53": "#009E73",
-    "ntp_123": "#CC79A7", "nicht_ip": "#E69F00", "sonstige": "#56B4E9",
-    "messrechner": "#999999",
-}
+AUFFAELLIGKEITEN_CSV = OUT_DIR / "auffaelligkeiten.csv"
 
 # Konfiguration = Zustand von App und lokalem API-Client waehrend der Aufnahme
 # (Abschnitt Messreihen). B-LONG und B-SESSION tragen den Buchstaben nicht im
@@ -186,35 +169,69 @@ RAHMENART = {"0x0000": "beacon", "0x0001": "daten", "0x0002": "ack",
              "0x0003": "mac_kommando"}
 MAC_DATA_REQUEST = "0x04"
 
-# Pfadklassen des eth0-Verkehrs mit Beteiligung des Controllers und ihre
-# Sichtbarkeit (Entscheidung A2/A3). True = in Sicht A2 enthalten; A3 enthaelt
-# alle Klassen dieser Tabelle.
-PFADKLASSEN = {
-    "cloud_443":      True,     # TCP 443, Controller <-> externe Gegenstelle
-    "dns_gateway":    True,     # UDP 53, Controller <-> Gateway
-    "ntp":            True,     # UDP 123, Controller <-> externe Gegenstelle
-    "lokalnetz":      True,     # ARP, DHCP, mDNS, IGMP, IPv6 des Controllers
-    "lokal_api_8444": False,    # TCP 8444, Controller <-> lokaler Client
-}
-# Keiner Sicht zugeordnet und getrennt berichtet:
-#   messrechner      Pakete ohne Beteiligung des Controllers. Der Pi sendet auf
-#                    eth0 auch eigenen Verkehr (mDNS, IPv6-Router-Anfragen);
-#                    das ist eine Eigenschaft des Testbeds, kein Verkehr des
-#                    Smart-Home-Systems.
-#   unklassifiziert  alles Uebrige. Darf nicht still in einer Klasse landen.
-
-# Dienste des eth0-Inventars (U1) und ihre Sichtbarkeit unter A2. Feiner als
+# Dienste des eth0-Verkehrs und ihre Sichtbarkeit (Entscheidung A2/A3).
+# True = unter A2 sichtbar; A3 sieht alle Dienste dieser Tabelle. Feiner als
 # noetig wird hier nicht getrennt; was genau in nicht_ip und sonstige steckt,
 # steht in der Spalte protokoll.
+#   tcp_443      Zentrale <-> externe Gegenstelle (Cloud)
+#   dns_53       Zentrale <-> Gateway
+#   ntp_123      Zentrale <-> externe Gegenstelle
 #   nicht_ip     kein IPv4: ARP und IPv6. Die Extraktion liest nur IPv4-Felder,
 #                deshalb hat auch IPv6 hier keine Adresse
 #   sonstige     IPv4 der Zentrale ausserhalb der vier Dienste (mDNS, DHCP,
-#                IGMP, ICMP, weitere Ports)
-#   messrechner  ohne Beteiligung der Zentrale, keiner Sicht zugeordnet
+#                IGMP, ICMP, weitere Ports). Wird je Protokoll gemeldet und
+#                darf nicht still in einem der vier Dienste landen
+#   tcp_8444     Zentrale <-> lokaler Client, nur unter A3 sichtbar
 DIENSTE_A2 = {
     "tcp_443": True, "dns_53": True, "ntp_123": True,
     "nicht_ip": True, "sonstige": True,
     "tcp_8444": False,
+}
+# Keiner Sicht zugeordnet und getrennt berichtet:
+#   messrechner  Pakete ohne Beteiligung der Zentrale. Der Pi sendet auf eth0
+#                auch eigenen Verkehr (mDNS, IPv6-Router-Anfragen); das ist
+#                eine Eigenschaft des Testbeds, kein Verkehr des
+#                Smart-Home-Systems.
+
+# Zeitraster des Zeitverlaufs (U1 Teil 3), ganzzahlig in ns. Kurze Runs
+# (15 min) in 10-s-Abschnitten, Langzeitaufnahmen in 60-s-Abschnitten: bei
+# 24 h ergaeben 10 s ueber 8600 Punkte je Reihe, die kein Bild mehr aufloest.
+BIN_KURZ_NS = 10 * 10**9
+BIN_LANG_NS = 60 * 10**9
+
+# Schwellen der Auffaelligkeitsliste (U1 Teil 4). Es sind Suchparameter, keine
+# Ergebnisse: sie entscheiden nur, was aufgelistet wird, und stehen in der
+# Spalte bezug jeder Zeile.
+SPITZE_QUANTIL = 0.99           # Abschnitt liegt ueber diesem Quantil seiner Reihe
+
+## warum 1h?:  der Wert liegt in der Lücke zwischen 0,5 und 2,25
+SELTEN_PRO_H = 1.0              # Rahmenlaenge seltener als so oft je Stunde
+STUNDE_NS = 3600 * 10**9
+
+# Gegenprobe der Sonderintervalle am Verkehr (S3): je Art die Reihe, an der
+# das Intervall sichtbar sein sollte, und die Breite des Rands davor und
+# danach, in dem dieselbe Reihe gemessen wird. Der Rand ist ein Messfenster,
+# keine Grenze: er verschiebt kein Intervall.
+PRUEF_REIHE = {
+    "update_download":       ("eth", "tcp_443"),
+    "client_fehlerschleife": ("eth", "tcp_8444"),
+    "app_sitzung":           ("eth", "tcp_443"),
+    "systemmeldung":         ("eth", "tcp_8444"),
+    "sniffer_loss":          ("zigbee", ""),
+}
+PRUEF_RAND_NS = 60 * 10**9
+
+# Feste Reihenfolge und Farben der Reihen in Tabellen und Bildern, damit
+# dieselbe Rolle bzw. derselbe Dienst in jedem Bild gleich aussieht. Farben
+# nach Okabe und Ito (2008), fuer Farbfehlsichtigkeit unterscheidbar.
+ZIGBEE_ROLLEN = ["koordinator", "bewegung", "kontakt", "unbekannt", "ack"]
+DIENSTE = list(DIENSTE_A2) + ["messrechner"]
+FARBEN = {
+    "koordinator": "#0072B2", "bewegung": "#E69F00", "kontakt": "#009E73",
+    "unbekannt": "#CC79A7", "ack": "#999999",
+    "tcp_443": "#0072B2", "tcp_8444": "#D55E00", "dns_53": "#009E73",
+    "ntp_123": "#CC79A7", "nicht_ip": "#E69F00", "sonstige": "#56B4E9",
+    "messrechner": "#999999",
 }
 
 
@@ -236,6 +253,13 @@ class Aufnahme:
     eth: pd.DataFrame
     # Von S3 gefuellt; eine Zeile je Sonderintervall dieser Aufnahme.
     sonderintervalle: list[dict] = field(default_factory=list)
+    # Von U1 gefuellt: Befunde beim Einordnen und die Tabelle des Zeitverlaufs.
+    befunde: list[str] = field(default_factory=list)
+    zeitverlauf: pd.DataFrame | None = None
+
+    @property
+    def rasterbreite_ns(self) -> int:
+        return BIN_LANG_NS if self.rolle == "lang" else BIN_KURZ_NS
 
     @property
     def dauer_s(self) -> float:
@@ -439,7 +463,7 @@ def u1_ueberblick(aufnahmen: list[Aufnahme]) -> list[dict]:
         ("Teil 1  Zigbee-Inventar", u1_zigbee_inventar, ZIGBEE_INVENTAR_CSV),
         ("Teil 2  eth0-Inventar", u1_eth_inventar, ETH_INVENTAR_CSV),
         ("Teil 3  Zeitverlauf", u1_zeitverlauf, None),
-        ("Teil 4  Auffaelligkeiten", u1_auffaelligkeiten, None),
+        ("Teil 4  Auffaelligkeiten", u1_auffaelligkeiten, AUFFAELLIGKEITEN_CSV),
     ]
     offen = []
     for titel, teil, datei in teile:
@@ -593,7 +617,8 @@ def u1_zigbee_inventar(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     zeilen, befunde = [], []
     for a in aufnahmen:
-        befunde += u1_zigbee_einordnen(a, rueckfall)
+        a.befunde += (neu := u1_zigbee_einordnen(a, rueckfall))
+        befunde += neu
         z = a.zigbee
         spalten = ["sender_rolle", "rahmenart", "wpan_frame_type", "wpan_cmd",
                    "frame_len"]
@@ -802,7 +827,8 @@ def u1_eth_inventar(aufnahmen: list[Aufnahme]) -> list[dict]:
     """
     zeilen, befunde = [], []
     for a in aufnahmen:
-        befunde += u1_eth_einordnen(a)
+        a.befunde += (neu := u1_eth_einordnen(a))
+        befunde += neu
         e = a.eth
         je_dienst = e.groupby("dienst")["gegenstelle"].nunique()
         gruppen = e.groupby(["dienst", "protokoll", "richtung"], sort=True).agg(
@@ -915,8 +941,8 @@ def u1_zeitverlauf(aufnahmen: list[Aufnahme]) -> list[dict]:
     ZEITVERLAUF_DIR.mkdir(parents=True, exist_ok=True)
     uebersicht = []
     for a in aufnahmen:
-        breite_ns = BIN_LANG_NS if a.rolle == "lang" else BIN_KURZ_NS
-        tab = zeitverlauf_tabelle(a, breite_ns)
+        breite_ns = a.rasterbreite_ns
+        tab = a.zeitverlauf = zeitverlauf_tabelle(a, breite_ns)
         pfad = ZEITVERLAUF_DIR / f"{a.condition}_{a.run}_zeitverlauf"
         tab.to_csv(pfad.with_suffix(".csv"), index=False, lineterminator="\n")
         zeichne_zeitverlauf(a, tab, breite_ns, pfad.with_suffix(".png"))
@@ -1015,9 +1041,269 @@ def drucke_zeitverlauf(uebersicht: list[dict]) -> None:
     print(f"\n   {ZEITVERLAUF_DIR}")
 
 
+def utc(ns: int) -> str:
+    """Zeitpunkt in ns als lesbare UTC-Zeit, nur fuer die Ausgabe."""
+    return pd.Timestamp(int(ns), unit="ns", tz="UTC").isoformat(timespec="milliseconds")
+
+
 def u1_auffaelligkeiten(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """U1 Teil 4: Auffaelligkeiten sammeln. Platzhalter."""
-    raise NotImplementedError
+    """U1 Teil 4: alles auflisten, was aus dem Rahmen faellt.
+
+    Nichts wird gefiltert oder gedeutet. Die Liste sagt, wo man nachsehen
+    muss; ob eine Zeile ein Sonderintervall, ein Hard Negative oder schlicht
+    Normalverkehr ist, entscheiden S3 und die folgenden Schritte.
+
+    Arten (Spalte art):
+        einordnen              Befunde aus u1_zigbee_einordnen und
+                               u1_eth_einordnen
+        unbekannter_sender     Zigbee-Frames, deren Absender keine Rolle hat
+        unbekannte_rahmenart   Zigbee-Frames ausser ACK, Data Request, Daten
+        unbekannte_laenge      Kombination Rolle x Rahmenart x Laenge, die in
+                               keiner Langzeitaufnahme vorkommt; je Frame
+        seltene_laenge         Kombination, die in jeder Langzeitaufnahme
+                               seltener als SELTEN_PRO_H vorkommt; je Frame
+        sonstiger_verkehr      eth0-Pakete der Zentrale ausserhalb der vier
+                               Dienste, je Protokoll und Portpaar
+        gegenstelle_nur_hier   Gegenstelle, die in keiner anderen geladenen
+                               Aufnahme vorkommt; gezaehlt, nicht benannt
+        spitze                 Abschnitt des Zeitverlaufs ueber dem
+                               SPITZE_QUANTIL seiner Reihe
+        stunde_ohne_frames     volle Stunde ohne einen Frame eines Knotens
+
+    Was "selten" und "unbekannt" heisst, wird an den Langzeitaufnahmen
+    gemessen, nicht vorgegeben: nur sie sind lang genug, um langsame Takte zu
+    enthalten. Ohne Langzeitaufnahme entfallen diese beiden Arten.
+
+    Zur Quantilregel: sie meldet per Bauart rund 1 % der Abschnitte jeder
+    Reihe, also auch in einer voellig unauffaelligen Aufnahme den groessten.
+    In einem kurzen Run (90 Abschnitte) ist das hoechstens einer je Reihe;
+    eine Phase von mehreren Minuten zeigt sie dort nur an ihrer Spitze.
+
+    Zusaetzlich zu den Reihen des Zeitverlaufs wird die Zahl der
+    Verbindungsaufbauten auf tcp_443 je Abschnitt geprueft (SYN der Zentrale):
+    ein Neuaufbau der Cloud-Verbindung faellt dort auf, auch wenn er wenig
+    Bytes traegt.
+
+    Ausgabe je Zeile: condition, run, art, kanal, reihe, t_von_s, t_bis_s,
+    utc_von, wert, einheit, bezug, hinweis.
+    Abnehmer: S3, Z3 und KR (Zeitpunkte seltener Laengen), E3.
+    """
+    for a in aufnahmen:
+        if "sender_rolle" not in a.zigbee or "dienst" not in a.eth:
+            raise ValueError(f"{a.name}: Teil 4 braucht die Spalten aus Teil 1 und 2")
+        if a.zeitverlauf is None:
+            a.zeitverlauf = zeitverlauf_tabelle(a, a.rasterbreite_ns)
+
+    zeilen = []
+
+    def melde(a: Aufnahme, art: str, kanal: str, reihe: str, von_ns, bis_ns,
+              wert, einheit: str, bezug: str = "", hinweis: str = "") -> None:
+        zeilen.append({
+            "condition": a.condition, "run": a.run, "art": art, "kanal": kanal,
+            "reihe": reihe,
+            "t_von_s": "" if von_ns is None else round((int(von_ns) - a.valid_from_ns) / 1e9, 3),
+            "t_bis_s": "" if bis_ns is None else round((int(bis_ns) - a.valid_from_ns) / 1e9, 3),
+            "utc_von": "" if von_ns is None else utc(von_ns),
+            "wert": wert, "einheit": einheit, "bezug": bezug, "hinweis": hinweis,
+        })
+
+    # Bezug fuer seltene und unbekannte Laengen: Rate je Stunde in den
+    # Langzeitaufnahmen, je Kombination das Maximum ueber diese Aufnahmen.
+
+    ##was als „eine Sorte Frame" gilt
+    kombi = ["sender_rolle", "rahmenart", "frame_len"]
+    lange = [a for a in aufnahmen if a.rolle == "lang"]
+    ##rate_lang merkt sich je Sorte die höhere der beiden Raten
+    rate_lang: dict[tuple, float] = {}
+    ##Die Schleife zählt je Langzeitaufnahme, wie oft jede Sorte vorkommt, 
+    ## und rechnet das in eine Rate pro Stunde um.
+    
+    for a in lange:
+        for schluessel, n in a.zigbee.groupby(kombi).size().items():
+            rate = n / a.dauer_s * 3600
+            rate_lang[schluessel] = max(rate, rate_lang.get(schluessel, 0.0))
+
+    # In wie vielen Aufnahmen kommt eine Gegenstelle vor?
+    gegen_runs: dict[tuple, int] = {}
+    for a in aufnahmen:
+        ##nur die Pakete mit Beteiligung der Zentrale
+        e = a.eth[a.eth["sicht_a3"]]
+        for paar in set(zip(e["dienst"], e["gegenstelle"])):
+            gegen_runs[paar] = gegen_runs.get(paar, 0) + 1
+
+    for a in aufnahmen:
+        z, e = a.zigbee, a.eth
+
+        for text in a.befunde:
+            melde(a, "einordnen", "", "", None, None, "", "",
+                  hinweis=text.split(": ", 1)[-1])
+
+        # --- Zigbee: unbekannte Sender und Rahmenarten ---
+        ## nimmt alle Zigbee-Frames, denen Teil 1 keine Rolle zuordnen konnte
+        for kurz, g in z[z["sender_rolle"] == "unbekannt"].groupby("wpan_src16"):
+            melde(a, "unbekannter_sender", "zigbee", "sender", g["epoch_ns"].min(),
+                  g["epoch_ns"].max(), len(g), "frames",
+                  hinweis=f"Kurzadresse {kurz or '(keine)'}")
+        ## bekannt sind die drei Rahmenarten, aus denen der Ruhezustand besteht: ACK, Data Request, Daten
+        bekannt = {"ack", "data_request", "daten"}
+        for art, g in z[~z["rahmenart"].isin(bekannt)].groupby("rahmenart"):
+            melde(a, "unbekannte_rahmenart", "zigbee", art, g["epoch_ns"].min(),
+                  g["epoch_ns"].max(), len(g), "frames")
+
+        # --- Zigbee: seltene und unbekannte Laengen, je Frame ---
+        if lange:
+            ##Für jeden Frame wird seine Sorte gebildet
+            schluessel = list(zip(z["sender_rolle"], z["rahmenart"], z["frame_len"]))
+            
+            ##Für jeden Frame wird die Rate seiner Sorte aus der Vergleichstabelle geholt. Steht die Sorte dort nicht, 
+            ## liefert .get nichts, und in der Reihe steht NaN („keine Zahl").
+            rate = pd.Series([rate_lang.get(k) for k in schluessel], index=z.index,
+                             dtype="float64")
+            ##Auswahl der Frames, die gemeldet werden: Rate fehlt (isna) oder Rate unter 1 pro Stunde. 
+            ##Alle anderen Frames werden übersprungen.
+            for i in z.index[rate.isna() | (rate < SELTEN_PRO_H)]:
+                rolle, rahmenart, laenge = schluessel[z.index.get_loc(i)]
+                unbekannt = pd.isna(rate[i])
+                ##zb BB 1 weil der 3 frames hat, die in langzeit aufnahmen selten sind, 
+                ### selten: kleiner als SELTEN_PRO_H (ist hier 1x pro stunde)
+                melde(a, "unbekannte_laenge" if unbekannt else "seltene_laenge",
+                      "zigbee", f"{rolle} {rahmenart} {laenge} B",
+                      z.at[i, "epoch_ns"], z.at[i, "epoch_ns"], int(laenge), "B",
+                      bezug=("in keiner Langzeitaufnahme" if unbekannt else
+                             f"{rate[i]:.2f}/h in Langzeitaufnahmen, Schwelle {SELTEN_PRO_H}/h"),
+                      hinweis="Wiederholung" if z.at[i, "is_retransmission"] == "True" else "")
+
+        # --- eth0: Verkehr der Zentrale ausserhalb der vier Dienste ---
+        ##Hier werden alle Pakete der Zentrale aufgelistet, die zu keinem der vier bekannten 
+        ##Dienste gehören (443, 8444, DNS, NTP), gruppiert nach Protokoll und Portpaar.
+        rest = e[e["dienst"] == "sonstige"]
+        ports = (rest["tcp_srcport"].where(rest["tcp_srcport"] != "", rest["udp_srcport"])
+                 + ">" + rest["tcp_dstport"].where(rest["tcp_dstport"] != "", rest["udp_dstport"]))
+        for (protokoll, port), g in rest.groupby([rest["protokoll"], ports]):
+            melde(a, "sonstiger_verkehr", "eth0", protokoll, g["epoch_ns"].min(),
+                  g["epoch_ns"].max(), len(g), "pakete",
+                  hinweis=f"Ports {port}, {int(g['frame_len'].sum())} B"
+                  if port != ">" else f"{int(g['frame_len'].sum())} B")
+
+        # --- eth0: Gegenstellen, die nur diese Aufnahme kennt ---
+        ##Hier wird für die aktuelle Aufnahme jede Gegenstelle gemeldet, 
+        ## die in keiner anderen Aufnahme vorkommt.
+        ## ob je aufnahme die ip nur einmal angerufen wird 
+        eigene = e[e["sicht_a3"]]
+        for (dienst, gegen), g in eigene.groupby(["dienst", "gegenstelle"]):
+            ###Schlägt in der Tabelle von vorhin nach, in wie vielen Aufnahmen das Paar vorkommt.
+            ##Steht dort 1, kennt nur diese Aufnahme die Gegenstelle → melden.
+            if gegen_runs[(dienst, gegen)] == 1 and len(aufnahmen) > 1:
+                melde(a, "gegenstelle_nur_hier", "eth0", dienst, g["epoch_ns"].min(),
+                      g["epoch_ns"].max(), len(g), "pakete",
+                      bezug=f"in 1 von {len(aufnahmen)} Aufnahmen",
+                      hinweis=f"{int(g['frame_len'].sum())} B")
+
+        # --- Spitzen im Zeitverlauf ---
+        tab = a.zeitverlauf.copy()
+        ##10 s bei kurzen Runs, 60 s bei langen.
+        breite_ns = a.rasterbreite_ns
+        ##Sucht die Pakete heraus, mit denen die Zentrale eine neue Verbindung 
+        # zur Cloud beginnt. Drei Bedingungen zusammen, 
+        # dienst tcp 443, syn, und zentrale ist absender :
+        syn = e[(e["dienst"] == "tcp_443") & (e["tcp_flags"] == "0x0002")
+                & (e["richtung"] == "vom_controller")]
+        ###Zählt, wie viele solcher SYN-Pakete in jeden Abschnitt fallen, und hängt das als neue Spalte an.
+        tab["eth_syn_tcp_443"] = ((syn["epoch_ns"] - a.valid_from_ns) // breite_ns
+                                  ).value_counts().reindex(tab["bin"], fill_value=0).to_numpy()
+        reihen = ([(f"zb_{r}", "zigbee", "frames") for r in ZIGBEE_ROLLEN + ["gesamt"]]
+                  + [(f"eth_bytes_{d}", "eth0", "bytes") for d in DIENSTE + ["gesamt"]]
+                  + [("eth_syn_tcp_443", "eth0", "syn")])
+        
+        ##Geht die 15 Spalten nacheinander durch, zum Beispiel erst „Zigbee-Frames des Bewegungsmelders", 
+        # dann „Bytes auf 443" und so weiter.
+        for spalte, kanal, einheit in reihen:
+            ##Rechnet für diese Spalte die Grenze aus: den Wert, unter dem 99 % aller Abschnitte liegen. 
+            # Nur das oberste 1 % liegt darüber.
+            ##Ab wie vielen Punkten gehört man zum besten 1 %?" Das ist die Schwelle.
+            schwelle = float(tab[spalte].quantile(SPITZE_QUANTIL))
+            ## Nimmt alle Abschnitte, deren Wert über dieser Grenze liegt. 
+            # r ist jeweils ein solcher Abschnitt.
+            ##Übertragen: Die Schüler sind die Zeitabschnitte, die Fächer sind die Spalten, 
+            # die Punkte sind Frames oder Bytes.
+            for r in tab[tab[spalte] > schwelle].itertuples(index=False):
+                ## bsp: 
+                #Ein echtes Beispiel
+                #B-B run02, Spalte „Bytes auf 443", 90 Abschnitte zu je 10 s:
+                #    Wert
+                #typischer Abschnitt (Median)	594 Bytes
+                #Grenze (99 %)	15 168 Bytes
+                #gemeldeter Abschnitt bei Minute 11,5	30 544 Bytes
+                melde(a, "spitze", kanal, spalte,
+                      a.valid_from_ns + r.bin * breite_ns,
+                      a.valid_from_ns + int(round(r.t_bis_s * 1e9)),
+                      int(getattr(r, spalte)), einheit,
+                      bezug=f"q{SPITZE_QUANTIL:.2f} = {schwelle:g}, "
+                            f"Median = {float(tab[spalte].median()):g}, "
+                            f"Abschnitt {breite_ns // 10**9} s")
+
+        # --- volle Stunden ohne Frame eines Knotens ---
+        stunden = (a.valid_to_ns - a.valid_from_ns) // STUNDE_NS
+        for rolle in ("koordinator", "bewegung", "kontakt"):
+            belegt = set(((z.loc[z["sender_rolle"] == rolle, "epoch_ns"]
+                           - a.valid_from_ns) // STUNDE_NS).unique())
+            for h in range(int(stunden)):
+                if h not in belegt:
+                    melde(a, "stunde_ohne_frames", "zigbee", rolle,
+                          a.valid_from_ns + h * STUNDE_NS,
+                          a.valid_from_ns + (h + 1) * STUNDE_NS, 0, "frames")
+
+    drucke_auffaelligkeiten(aufnahmen, zeilen)
+    return zeilen
+
+
+def drucke_auffaelligkeiten(aufnahmen: list[Aufnahme], zeilen: list[dict]) -> None:
+    """Zusammenfassung von Teil 4 auf der Konsole: erst die Zahl der Zeilen je
+    Art und Aufnahme, dann je Art das Wesentliche."""
+    auf = pd.DataFrame(zeilen)
+    auf["aufnahme"] = auf["condition"] + "/" + auf["run"]
+    reihenfolge = [a.name for a in aufnahmen]
+
+    def drucke(t: pd.DataFrame | pd.Series, **kw) -> None:
+        print(t.to_string(**kw).replace("\n", "\n   ").join(["   ", ""]))
+
+    print("\n   U1 Teil 4  Auffaelligkeiten")
+    print(f"\n   Zeilen je Art und Aufnahme ({len(auf)} gesamt)")
+    drucke(pd.crosstab(auf["aufnahme"], auf["art"]).reindex(reihenfolge, fill_value=0))
+
+    volle = sum(int((a.valid_to_ns - a.valid_from_ns) // STUNDE_NS) for a in aufnahmen)
+    ohne = auf[auf["art"] == "stunde_ohne_frames"]
+    print(f"\n   Stunden ohne Frames eines Knotens: {len(ohne)} "
+          f"(geprueft: {volle} volle Stunden je Knoten, nur in Aufnahmen ab 1 h)")
+
+    laengen = auf[auf["art"].isin(["seltene_laenge", "unbekannte_laenge"])]
+    if len(laengen):
+        print("\n   Seltene und unbekannte Laengen: Frames je Aufnahme")
+        drucke(pd.crosstab(laengen["reihe"], laengen["aufnahme"])
+               .reindex(columns=[n for n in reihenfolge if n in set(laengen["aufnahme"])]))
+
+    rest = auf[auf["art"].isin(["sonstiger_verkehr", "gegenstelle_nur_hier",
+                                "unbekannter_sender", "unbekannte_rahmenart"])]
+    if len(rest):
+        print("\n   Sonstiger Verkehr, einmalige Gegenstellen, Unbekanntes")
+        drucke(rest[["aufnahme", "art", "reihe", "t_von_s", "t_bis_s", "wert",
+                     "einheit", "hinweis"]], index=False)
+
+    spitzen = auf[auf["art"] == "spitze"].copy()
+    print("\n   Spitzen: je Aufnahme und Reihe die Zahl der gemeldeten Abschnitte,")
+    print("   der groesste Wert und wann er auftrat (nur Hauptreihen)")
+    haupt = ["zb_gesamt", "zb_bewegung", "zb_kontakt", "eth_bytes_tcp_443",
+             "eth_bytes_tcp_8444", "eth_syn_tcp_443"]
+    spitzen = spitzen[spitzen["reihe"].isin(haupt)]
+    spitzen["wert"] = spitzen["wert"].astype(int)
+    oben = spitzen.loc[spitzen.groupby(["aufnahme", "reihe"])["wert"].idxmax()]
+    anzahl = spitzen.groupby(["aufnahme", "reihe"]).size().rename("abschnitte")
+    oben = oben.set_index(["aufnahme", "reihe"]).join(anzahl)
+    oben["min"] = (oben["t_von_s"].astype(float) / 60).round(1)
+    oben = oben.reindex(pd.MultiIndex.from_product([reihenfolge, haupt])).dropna(subset=["wert"])
+    oben["wert"] = oben["wert"].astype(int)
+    oben["abschnitte"] = oben["abschnitte"].astype(int)
+    drucke(oben[["abschnitte", "wert", "einheit", "min", "utc_von", "bezug"]])
 
 
 # -----------------------------------------------------------------------------
@@ -1141,36 +1427,269 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     Markieren, nicht loeschen: die Pakete bleiben in den Daten.
 
-    Arten und ihre Quelle:
-        update_download        B-LONG; SoftwareUpdate-Meldungen in
-                               api_events.csv, im Verkehr das Volumen auf 443
-        client_fehlerschleife  B-LONG; Fehlerantworten im Long-Poll-Mitschnitt
-                               unter dataset/, im Verkehr das veraenderte
-                               Muster auf 8444
-        app_sitzung            B-SESSION; Kontextmarker app_open und app_close
-                               aus events.csv. Vor- und Nachlauf werden am
-                               Verkehr gemessen, nicht gesetzt
-        systemmeldung          API-Meldungen ohne Sensorbezug (kind
-                               system_message oder unknown)
-        sniffer_loss           Counter-Luecken aus zigbee_counter_gaps.csv
+    Erste Fassung: aufgenommen wird nur, was eine Referenz ausserhalb des
+    Verkehrs hat. Die Grenzen stammen aus dieser Referenz und werden nicht
+    nachgeschoben.
 
-    Die Grenzen kommen aus der Referenz und werden am Verkehr gegengeprueft.
+        sniffer_loss           Counter-Luecke eines Sensorknotens, vom letzten
+                               Frame davor bis zum ersten danach
+                               (zigbee_counter_gaps.csv)
+        systemmeldung          jede API-Meldung ohne Sensorbezug, als
+                               Zeitpunkt (api_events.csv)
+        update_download        erste bis letzte SoftwareUpdate-Meldung eines
+                               Runs (api_events.csv)
+        app_sitzung            app_open bis app_close (events.csv)
+        client_fehlerschleife  erste bis letzte Fehlerantwort einer
+                               zusammenhaengenden Folge im Long-Poll-Mitschnitt
+                               unter dataset/. Laeuft der Mitschnitt ueber die
+                               Aufnahme hinaus, endet das Intervall am Ende des
+                               Gueltigkeitsfensters
+
+    Gegenprobe am Verkehr: je Intervall wird die zugehoerige Reihe
+    (PRUEF_REIHE) viermal gemessen - im Intervall, in PRUEF_RAND_NS davor,
+    in PRUEF_RAND_NS danach und im Rest der Aufnahme ausserhalb aller
+    Sonderintervalle. Liegt der Wert davor oder danach deutlich ueber dem
+    Rest, ist die Grenze aus der Referenz zu eng. Das wird ausgewiesen und
+    nicht korrigiert: ob und wie ein Intervall erweitert wird, ist eine
+    Entscheidung, keine Messung.
+
+    Noch nicht enthalten, weil es dafuer keine Referenz gibt und die Regel am
+    Verkehr erst festgelegt werden muss: Neuaufbau der Cloud-Verbindung und
+    fehlgeschlagene Verbindungsversuche auf tcp_443. Periodische Frames
+    (z. B. 52 B alle 2 h) und schnelle Pollfolgen sind kein Sonderintervall,
+    sondern Ruhezustand; sie gehoeren zu Z2, Z3 und KR.
+
     Das Ergebnis wird zusaetzlich an Aufnahme.sonderintervalle gehaengt.
 
     Ausgabe je Intervall: condition, run, art, von_ns, bis_ns, t_rel_von_s,
-    t_rel_bis_s, dauer_s, quelle, hinweis.
+    t_rel_bis_s, dauer_s, quelle, hinweis, pruef_reihe, einheit, rate_innen,
+    rate_davor, rate_danach, rate_rest.
     Abnehmer: Negativklasse, alle Schritte ab Z2.
 
     Die Uebernahme in die Pipeline (Sperre oder Sampling-Regel) ist ein
     eigener Schritt in prepare/. Dieses Skript schreibt nur nach analysis_new/.
     """
-    raise NotImplementedError
+    for a in aufnahmen:
+        if "sender_rolle" not in a.zigbee or "dienst" not in a.eth:
+            raise ValueError(f"{a.name}: S3 braucht die Spalten aus U1")
+        a.sonderintervalle = []
+    baselines = {(a.condition, a.run): a for a in aufnahmen}
+    ausserhalb = []          # Intervalle der Referenz, die ganz ausserhalb liegen
+
+    def merke(a: Aufnahme, art: str, von_ns: int, bis_ns: int, quelle: str,
+              hinweis: str) -> None:
+        if bis_ns < a.valid_from_ns or von_ns > a.valid_to_ns:
+            ausserhalb.append(f"{a.name} {art}: {hinweis}")
+            return
+        beschnitten = von_ns < a.valid_from_ns or bis_ns > a.valid_to_ns
+        a.sonderintervalle.append({
+            "art": art,
+            "von_ns": max(von_ns, a.valid_from_ns),
+            "bis_ns": min(bis_ns, a.valid_to_ns),
+            "quelle": quelle,
+            "hinweis": hinweis + ("; auf das Gueltigkeitsfenster beschnitten"
+                                  if beschnitten else ""),
+        })
+
+    # --- sniffer_loss ---
+    for z in lies_tabelle(ZIGBEE_GAPS_CSV):
+        if a := baselines.get((z["condition"], z["run"])):
+            merke(a, "sniffer_loss", int(z["t_vorher_ns"]), int(z["t_nachher_ns"]),
+                  ZIGBEE_GAPS_CSV.name,
+                  f"{z['device_role']}: {z['n_fehlend']} Frame fehlt, Counter "
+                  f"{z['counter_vorher']} -> {z['counter_nachher']}")
+
+    # --- systemmeldung und update_download ---
+    update: dict[tuple, list[int]] = {}
+    for z in lies_tabelle(API_EVENTS_CSV):
+        schluessel = (z["condition"], z["run"])
+        if schluessel not in baselines or z["kind"] == "sensor_report":
+            continue
+        t_ns = int(z["received_epoch_ns"])
+        merke(baselines[schluessel], "systemmeldung", t_ns, t_ns, API_EVENTS_CSV.name,
+              f"{z['kind']}, Dienst {z['service']}")
+        if z["service"] == "SoftwareUpdate":
+            update.setdefault(schluessel, []).append(t_ns)
+    for schluessel, zeiten in update.items():
+        merke(baselines[schluessel], "update_download", min(zeiten), max(zeiten),
+              API_EVENTS_CSV.name, f"{len(zeiten)} SoftwareUpdate-Meldungen")
+
+    # --- app_sitzung ---
+    marker: dict[tuple, list[tuple[int, str]]] = {}
+    for z in lies_tabelle(EVENTS_CSV):
+        schluessel = (z["condition"], z["run"])
+        if schluessel in baselines and z["action"] in ("app_open", "app_close"):
+            marker.setdefault(schluessel, []).append((int(z["epoch_ns"]), z["action"]))
+    for schluessel, liste in marker.items():
+        a, offen = baselines[schluessel], None
+        for t_ns, aktion in sorted(liste):
+            if aktion == "app_open" and offen is None:
+                offen = t_ns
+            elif aktion == "app_close" and offen is not None:
+                merke(a, "app_sitzung", offen, t_ns, EVENTS_CSV.name,
+                      "Kontextmarker app_open bis app_close")
+                offen = None
+            else:
+                raise ValueError(f"{a.name}: Kontextmarker {aktion} ohne Gegenstueck")
+        if offen is not None:
+            raise ValueError(f"{a.name}: app_open ohne app_close")
+
+    # --- client_fehlerschleife ---
+    for a in aufnahmen:
+        datei = BASELINE_ROHDATEN / a.condition / a.run / LONGPOLL_DATEI
+        if not datei.exists():
+            continue                      # Konfiguration ohne lokalen Client
+        for folge in fehlerfolgen(datei):
+            im_fenster = sum(a.valid_from_ns <= t <= a.valid_to_ns for t in folge["zeiten"])
+            merke(a, "client_fehlerschleife", folge["zeiten"][0], folge["zeiten"][-1],
+                  f"dataset/.../{LONGPOLL_DATEI}",
+                  f"{len(folge['zeiten'])} Fehlerantworten in Folge, davon "
+                  f"{im_fenster} im Gueltigkeitsfenster; Fehlercode {folge['codes']}")
+
+    # --- Tabelle mit Gegenprobe ---
+    zeilen = []
+    for a in aufnahmen:
+        a.sonderintervalle.sort(key=lambda i: (i["von_ns"], i["bis_ns"], i["art"]))
+        for i in a.sonderintervalle:
+            kanal, dienst = PRUEF_REIHE[i["art"]]
+            probe = gegenprobe(a, kanal, dienst, i["von_ns"], i["bis_ns"])
+            i.update(probe)
+            zeilen.append({
+                "condition": a.condition, "run": a.run, "art": i["art"],
+                "von_ns": i["von_ns"], "bis_ns": i["bis_ns"],
+                "t_rel_von_s": round((i["von_ns"] - a.valid_from_ns) / 1e9, 3),
+                "t_rel_bis_s": round((i["bis_ns"] - a.valid_from_ns) / 1e9, 3),
+                "dauer_s": round((i["bis_ns"] - i["von_ns"]) / 1e9, 3),
+                "utc_von": utc(i["von_ns"]),
+                "quelle": i["quelle"], "hinweis": i["hinweis"], **probe,
+            })
+
+    drucke_sonderintervalle(aufnahmen, zeilen, ausserhalb)
+    return zeilen
+
+
+def fehlerfolgen(datei: Path) -> list[dict]:
+    """Zusammenhaengende Folgen von Fehlerantworten im Long-Poll-Mitschnitt.
+
+    Jede Zeile des Mitschnitts ist eine Antwort der Zentrale mit der
+    Empfangszeit des Clients. Eine Fehlerantwort traegt ein Feld 'error'.
+    Eine Folge endet mit der ersten Antwort ohne Fehler.
+
+    Die Empfangszeit steht dort als Gleitkommazahl in Sekunden; die
+    Umrechnung in ns ist deshalb nur auf rund eine Mikrosekunde genau. Fuer
+    die Grenze eines Sonderintervalls reicht das.
+    """
+    folgen, aktuell = [], None
+    with datei.open(encoding="utf-8") as fh:
+        for zeile in fh:
+            if not zeile.strip():
+                continue
+            eintrag = json.loads(zeile)
+            antwort = eintrag["response"]
+            teile = antwort if isinstance(antwort, list) else [antwort]
+            codes = {t["error"].get("code") for t in teile
+                     if isinstance(t, dict) and isinstance(t.get("error"), dict)}
+            if not codes:
+                aktuell = None
+                continue
+            if aktuell is None:
+                aktuell = {"zeiten": [], "codes": set()}
+                folgen.append(aktuell)
+            aktuell["zeiten"].append(int(round(eintrag["received_epoch"] * 1e9)))
+            aktuell["codes"] |= codes
+    for f in folgen:
+        f["codes"] = ", ".join(str(c) for c in sorted(f["codes"], key=str))
+    return folgen
+
+
+def vereinige(intervalle: list[tuple[int, int]]) -> list[tuple[int, int]]:
+    """Ueberlappende Intervalle zusammenlegen, damit keine Zeit doppelt
+    zaehlt (eine Systemmeldung liegt z. B. im Update-Intervall)."""
+    ergebnis: list[tuple[int, int]] = []
+    for von, bis in sorted(intervalle):
+        if ergebnis and von <= ergebnis[-1][1]:
+            ergebnis[-1] = (ergebnis[-1][0], max(bis, ergebnis[-1][1]))
+        else:
+            ergebnis.append((von, bis))
+    return ergebnis
+
+
+def gegenprobe(a: Aufnahme, kanal: str, dienst: str, von_ns: int, bis_ns: int) -> dict:
+    """Die Pruefreihe im Intervall, im Rand davor und danach und im Rest der
+    Aufnahme, jeweils als Rate je Minute (eth0: kB, Zigbee: Frames).
+
+    Der Rest ist die Aufnahme ohne alle Sonderintervalle, nicht nur ohne
+    dieses. Ein Rand, der ueber das Gueltigkeitsfenster hinausreicht, wird
+    dort abgeschnitten; bleibt nichts uebrig, ist der Wert leer.
+    """
+    if kanal == "eth":
+        df = a.eth[a.eth["dienst"] == dienst]
+        zeiten, gewicht, einheit = df["epoch_ns"], df["frame_len"] / 1000, "kB/min"
+    else:
+        zeiten, gewicht, einheit = a.zigbee["epoch_ns"], None, "frames/min"
+
+    def menge(von: int, bis: int) -> float:
+        maske = (zeiten >= von) & (zeiten <= bis)
+        return float(maske.sum() if gewicht is None else gewicht[maske].sum())
+
+    def rate(von: int, bis: int) -> float | str:
+        von, bis = max(von, a.valid_from_ns), min(bis, a.valid_to_ns)
+        return round(menge(von, bis) / (bis - von) * 60e9, 2) if bis > von else ""
+
+    alle = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
+    rest_ns = (a.valid_to_ns - a.valid_from_ns) - sum(b - v for v, b in alle)
+    rest_menge = menge(a.valid_from_ns, a.valid_to_ns) - sum(menge(v, b) for v, b in alle)
+    return {
+        "pruef_reihe": f"{kanal} {dienst}".strip(),
+        "einheit": einheit,
+        "rate_innen": rate(von_ns, bis_ns),
+        "rate_davor": rate(von_ns - PRUEF_RAND_NS, von_ns - 1),
+        "rate_danach": rate(bis_ns + 1, bis_ns + PRUEF_RAND_NS),
+        "rate_rest": round(rest_menge / rest_ns * 60e9, 2) if rest_ns > 0 else "",
+    }
 
 
 def ausserhalb_sonderintervalle(a: Aufnahme, df: pd.DataFrame) -> pd.Series:
     """Hilfsfunktion: Maske der Zeilen von df, die in keinem Sonderintervall
-    von a liegen. Grundlage der Spalte umfang in allen Schritten."""
-    raise NotImplementedError
+    von a liegen. Grundlage der Spalte umfang in allen Schritten. Die Grenzen
+    zaehlen zum Intervall."""
+    maske = pd.Series(True, index=df.index)
+    for von, bis in vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle]):
+        maske &= ~((df["epoch_ns"] >= von) & (df["epoch_ns"] <= bis))
+    return maske
+
+
+def drucke_sonderintervalle(aufnahmen: list[Aufnahme], zeilen: list[dict],
+                            ausserhalb: list[str]) -> None:
+    print(f"\n   S3  Sonderintervalle: {len(zeilen)}")
+    print(f"\n   Gegenprobe je Minute: innen, {PRUEF_RAND_NS // 10**9} s davor, "
+          f"{PRUEF_RAND_NS // 10**9} s danach, Rest der Aufnahme")
+    print(f"   {'Aufnahme':<17}{'Art':<23}{'von s':>10}{'bis s':>10}{'Dauer s':>9}"
+          f"  {'Pruefreihe':<13}{'innen':>10}{'davor':>9}{'danach':>9}{'Rest':>8}  Einheit")
+
+    def f(wert, breite: int) -> str:
+        return f"{'-':>{breite}}" if wert == "" else f"{wert:>{breite}.1f}"
+
+    for z in zeilen:
+        print(f"   {z['condition'] + '/' + z['run']:<17}{z['art']:<23}"
+              f"{z['t_rel_von_s']:>10.1f}{z['t_rel_bis_s']:>10.1f}{z['dauer_s']:>9.1f}"
+              f"  {z['pruef_reihe']:<13}{f(z['rate_innen'], 10)}{f(z['rate_davor'], 9)}"
+              f"{f(z['rate_danach'], 9)}{f(z['rate_rest'], 8)}  {z['einheit']}")
+
+    print("\n   Markierte Zeit je Aufnahme (ueberlappende Intervalle einmal gezaehlt)")
+    for a in aufnahmen:
+        if not a.sonderintervalle:
+            continue
+        ns = sum(b - v for v, b in vereinige([(i["von_ns"], i["bis_ns"])
+                                              for i in a.sonderintervalle]))
+        zb = int((~ausserhalb_sonderintervalle(a, a.zigbee)).sum())
+        eth = int((~ausserhalb_sonderintervalle(a, a.eth)).sum())
+        print(f"      {a.name:<17}{ns / 1e9:>9.1f} s = {ns / (a.valid_to_ns - a.valid_from_ns) * 100:>5.2f} %"
+              f"   darin {zb} von {len(a.zigbee)} Zigbee-Frames, {eth} von {len(a.eth)} eth0-Paketen")
+    ohne = [a.name for a in aufnahmen if not a.sonderintervalle]
+    print(f"      ohne Sonderintervall: {', '.join(ohne)}")
+    for text in ausserhalb:
+        print(f"      ganz ausserhalb des Gueltigkeitsfensters, nicht aufgenommen: {text}")
 
 
 # -----------------------------------------------------------------------------
@@ -1181,7 +1700,7 @@ def zerlege_in_bloecke(zeiten_ns: pd.Series, luecke_s: float) -> pd.Series:
     """Hilfsfunktion: Blocknummer je Paket. Eine Pause ueber luecke_s beginnt
     einen neuen Block.
 
-    Die Schwelle wird je Kanal und Pfad aus der Verteilung der Paketabstaende
+    Die Schwelle wird je Kanal und Dienst aus der Verteilung der Paketabstaende
     bestimmt und mit ausgegeben, nicht stillschweigend gesetzt.
     """
     raise NotImplementedError
@@ -1249,15 +1768,15 @@ def z4_zaehlerkontinuitaet(aufnahmen: list[Aufnahme]) -> list[dict]:
 # -----------------------------------------------------------------------------
 
 def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """E2: in welchen Bloecken laeuft der Verkehr je Pfad?
+    """E2: in welchen Bloecken laeuft der Verkehr je Dienst?
 
-    Je Run und Pfad die Bloecke mit Beginn, Dauer, Paketen UND Bytes. Beide
+    Je Run und Dienst die Bloecke mit Beginn, Dauer, Paketen UND Bytes. Beide
     Groessen sind noetig: ein Takt kann nach Bytes eindeutig und nach
     Paketzahl unsichtbar sein.
 
-    Daraus je Pfad:
-        lokal_api_8444  Leerlaufzyklus des Long-Polls: Laenge, Pakete, Bytes
-        cloud_443       wiederkehrende Bloecke und ihre Groessenklassen
+    Daraus je Dienst:
+        tcp_8444  Leerlaufzyklus des Long-Polls: Laenge, Pakete, Bytes
+        tcp_443   wiederkehrende Bloecke und ihre Groessenklassen
 
     Abnehmer: T (Takte), KR (Leerlaufmuster als Bezug), Merkmale.
     """
@@ -1265,9 +1784,9 @@ def e2_blockstruktur(aufnahmen: list[Aufnahme]) -> list[dict]:
 
 
 def e3_verbindungsverhalten(aufnahmen: list[Aufnahme]) -> list[dict]:
-    """E3: wie verhalten sich die Verbindungen je Pfad?
+    """E3: wie verhalten sich die Verbindungen je Dienst?
 
-    Je Run und Pfad, bezogen auf die Stunde: neue Verbindungen (SYN),
+    Je Run und Dienst, bezogen auf die Stunde: neue Verbindungen (SYN),
     Abbau (FIN), RST mit Absender, TLS-Record-Typen, TCP-Wiederholungen,
     Dauer der Verbindungen.
 
@@ -1283,7 +1802,7 @@ def e3_verbindungsverhalten(aufnahmen: list[Aufnahme]) -> list[dict]:
 def t_taktkatalog(aufnahmen: list[Aufnahme]) -> list[dict]:
     """T: alle periodischen Mechanismen beider Kanaele in einer Tabelle.
 
-    Fuehrt die Takte aus Z2, Z3 und E2 zusammen. Je Mechanismus: Kanal, Pfad
+    Fuehrt die Takte aus Z2, Z3 und E2 zusammen. Je Mechanismus: Kanal, Dienst
     oder Knoten, Periode, Streuung, Zahl der Intervalle, Runs mit Beleg.
 
     Dazu die Wahrscheinlichkeit, dass ein zufaellig gelegtes Fenster den
@@ -1305,8 +1824,8 @@ def kr_kandidatenrate(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     Generatoren je Sicht:
         A1  Frame eines Sensorknotens mit der Laenge eines Ereignisframes
-        A3  Transaktion auf lokal_api_8444 ausserhalb des Leerlaufmusters
-        A2  Block auf cloud_443 ausserhalb der wiederkehrenden Bloecke;
+        A3  Transaktion auf tcp_8444 ausserhalb des Leerlaufmusters
+        A2  Block auf tcp_443 ausserhalb der wiederkehrenden Bloecke;
             findet sich keiner, ist das selbst ein Ergebnis
 
     Die Zeitpunkte der Kandidaten sind die an Frames verankerten Hard

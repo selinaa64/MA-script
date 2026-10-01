@@ -600,7 +600,7 @@ loss_max_gap	größte Einzellücke
 
 
 ## analyze_baseline
-- u1_zigbee_einordnen
+### u1_zigbee_einordnen
   - Zwei Nachschlagetabellen:
   - rolle_von: Kurzadresse → Rolle
   - quelle_von: Kurzadresse → woher die Rolle stammt
@@ -613,7 +613,7 @@ loss_max_gap	größte Einzellücke
   - spezifikation	0x0000, steht im Standard
   - keine	nicht bestimmbar
 
-- u1_eth_einordnen
+### u1_eth_einordnen
   - gegenstellen	verschiedene Partner in dieser Zeile (Dienst, Protokoll, Richtung)
   - gegenstellen_dienst	verschiedene Partner des Dienstes insgesamt, beide Richtungen zusammen
   - Was die Zahl dir sagt
@@ -623,8 +623,49 @@ loss_max_gap	größte Einzellücke
 - auffälligkeit B-B run02 (503 statt 350, unklar).
   -  Neuaufbau der Cloud-Verbindung, ausgelöst von der Cloud, bei etwa 11,4 Minuten. Alles Weitere in dem Run folgt daraus.
 
+### u1_auffaelligkeiten
+- listet 9 auffälligkeiten
+  - einordnen	Befunde aus Teil 1 und 2
+  - unbekannter_sender, unbekannte_rahmenart	Zigbee-Frames ohne Rolle bzw. außer ACK, Data Request, Daten
+  - unbekannte_laenge	Kombination Rolle × Rahmenart × Länge, die in keiner Langzeitaufnahme vorkommt
+  - seltene_laenge	Kombination, die in jeder Langzeitaufnahme seltener als 1 pro Stunde ist; eine Zeile je Frame mit Zeitpunkt
+  - sonstiger_verkehr	eth0 der Zentrale außerhalb der vier Dienste
+  - gegenstelle_nur_hier	Gegenstelle, die in keiner anderen Aufnahme vorkommt; gezählt, nicht benannt
+  - spitze	Abschnitt über dem 99. Perzentil seiner Reihe
+  - stunde_ohne_frames	volle Stunde ohne Frame eines Knotens
 
-### zusammenfassung analyse nach eth0 und zigbee u1
+| Art                                                        | Zeilen | Wo                                                             |
+| ---------------------------------------------------------- | ------ | -------------------------------------------------------------- |
+| spitze                                                     | 204    | alle Runs; 2 bis 9 je kurzem Run, 93 in B-LONG, 42 in B-LONG-A |
+| seltene_laenge                                             | 61     | 55 in den Langzeitaufnahmen, 6 in drei kurzen Runs             |
+| gegenstelle_nur_hier                                       | 14     | nur Langzeitaufnahmen                                          |
+| einordnen                                                  | 10     | wie schon gemeldet                                             |
+| sonstiger_verkehr                                          | 9      | nur Langzeitaufnahmen (DHCP, IGMP, mDNS, ein ICMP)             |
+| stunde_ohne_frames, unbekannte Sender, Rahmenarten, Längen | 0      | –                                                              |
+
+
+wofür long baselines rate pro stunde gebraucht wird: 
+
+Weiter unten wird jeder Frame jeder Aufnahme in dieser Tabelle nachgeschlagen:
+
+- Rate unter 1 pro Stunde → Zeile seltene_laenge, mit Zeitpunkt.
+- Sorte steht gar nicht in der Tabelle → Zeile unbekannte_laenge.
+- Sonst nichts.
+
+
+### gegenstelle gegen_runs[paar]: 
+Zu gegenstelle_nur_hier: die Regel vergleicht Adressen ueber die geladenen
+    Aufnahmen und haengt deshalb davon ab, welche das sind. Cloud-Dienste
+    wechseln ihre Adressen; eine Gegenstelle kann einmalig aussehen, nur weil
+    sie an einem anderen Tag eine andere Adresse hatte. Die Treffer sind
+    Hinweise zum Nachsehen, keine Kennzahl: aus ihnen wird weder eine Grenze
+    fuer S3 noch ein Merkmal abgeleitet. In den Baselines stammen alle 14
+    Treffer aus den beiden Langzeitaufnahmen; den Neuaufbau der
+    Cloud-Verbindung in B-B run02 findet nicht diese Regel, sondern die
+    SYN-Reihe.
+
+  ('tcp_443', '139.15.9.199') = 13 heißt: Mit dieser Gegenstelle hat die Zentrale auf Port 443 in 13 der geladenen Aufnahmen Verkehr gehabt, also in jeder, unabhängig davon, wie viele Pakete es jeweils waren.
+### zusammenfassung analyse nach eth0 und zigbee u1 nur erste zweite sch
 Zusammengefasst: was das Inventar für den Klassifikator hergibt
 
 Brauchbar, weil im Ruhezustand stabil und laut Vorwissen bei Ereignissen anders:

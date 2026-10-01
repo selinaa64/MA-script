@@ -89,6 +89,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import matplotlib
+import numpy as np
 import pandas as pd
 
 matplotlib.use("Agg")           # nur Dateien schreiben, kein Fenster
@@ -121,6 +122,7 @@ ETH_INVENTAR_CSV = OUT_DIR / "eth_inventar.csv"
 ZEITVERLAUF_DIR = OUT_DIR / "zeitverlauf"
 ZEITVERLAUF_UEBERSICHT_CSV = ZEITVERLAUF_DIR / "zeitverlauf_uebersicht.csv"
 AUFFAELLIGKEITEN_CSV = OUT_DIR / "auffaelligkeiten.csv"
+POLLFOLGEN_CSV = OUT_DIR / "baseline_zigbee_pollfolgen.csv"
 
 # Konfiguration = Zustand von App und lokalem API-Client waehrend der Aufnahme
 # (Abschnitt Messreihen). B-LONG und B-SESSION tragen den Buchstaben nicht im
@@ -218,8 +220,52 @@ PRUEF_REIHE = {
     "app_sitzung":           ("eth", "tcp_443"),
     "systemmeldung":         ("eth", "tcp_8444"),
     "sniffer_loss":          ("zigbee", ""),
+    "cloud_neuaufbau":       ("eth", "tcp_443"),
+    "verbindung_ausser_takt": ("eth", "tcp_443"),
+    "verbindungsversuch":    ("eth", "tcp_443"),
 }
 PRUEF_RAND_NS = 60 * 10**9
+
+# Counter-Luecken (S3). True: die Luecke wird auf die Stelle eingegrenzt, an
+# der die MAC-Sequenznummer des Knotens springt, sofern das eindeutig ist.
+# False: immer die ganze Spanne zwischen den beiden gesicherten Frames, wie in
+# prepare/build_busy_intervals.py.
+LUECKE_EINGRENZEN = True
+GT_ROLLE = {"motion": "bewegung", "contact_vibration": "kontakt"}
+
+# Jede Kennzahl ab Z2 wird zweimal ausgewiesen (Spalte umfang).
+UMFAENGE = ("alles", "ohne_sonderintervalle")
+
+# Poll-Verhalten der Knoten (Z2). Suchparameter, keine Ergebnisse:
+#   POLL_SCHNELL_ANTEIL  ein Pollabstand gilt als kurz, wenn er unter diesem
+#                        Anteil des Takts liegt. Die Abstaende sind zweigipflig
+#                        (rund 0,5 s gegen 7,5 bzw. 15 s), dazwischen liegt
+#                        fast nichts; die genaue Lage der Schwelle ist deshalb
+#                        unkritisch
+#   FOLGE_MIN_ABSTAENDE  ab so vielen kurzen Abstaenden in Folge zaehlt es als
+#                        schnelle Pollfolge. Ein oder zwei kurze Abstaende sind
+#                        das doppelte Nachfragen bei anstehenden Daten
+#   FOLGE_UMFELD_NS      in diesem Abstand um eine Folge werden die Datenframes
+#                        des Knotens gesucht, die sie begleiten
+POLL_SCHNELL_ANTEIL = 0.5
+FOLGE_MIN_ABSTAENDE = 3
+FOLGE_UMFELD_NS = 1 * 10**9
+
+# Verbindungen auf tcp_443 ausserhalb des Takts (S3). Alles Suchparameter:
+#   DNS_VORLAUF_NS     so kurz vor dem SYN muss die DNS-Anfrage liegen, damit
+#                      ihr Name der Verbindung zugeordnet wird (gemessen:
+#                      Median 25 ms, Maximum 2,2 s)
+#   AUFBAU_PAUSE_NS    die Aufbauphase einer Verbindung endet mit der ersten
+#                      Pause, die laenger ist. Danach folgt bei
+#                      Dauerverbindungen nur noch das Lebenszeichen alle 10 s
+#   EPISODE_LUECKE_NS  Auf- und Abbauten, die naeher beieinander liegen,
+#                      gehoeren zu einem Vorgang
+#   KETTE_TOL_NS       endet eine Verbindung so knapp vor dem Beginn einer
+#                      Takt-Verbindung, ist sie deren Vorgaengerin
+DNS_VORLAUF_NS = 5 * 10**9
+AUFBAU_PAUSE_NS = 5 * 10**9
+EPISODE_LUECKE_NS = 30 * 10**9
+KETTE_TOL_NS = 1 * 10**9
 
 # Feste Reihenfolge und Farben der Reihen in Tabellen und Bildern, damit
 # dieselbe Rolle bzw. derselbe Dienst in jedem Bild gleich aussieht. Farben
@@ -1427,17 +1473,19 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     Markieren, nicht loeschen: die Pakete bleiben in den Daten.
 
-    Erste Fassung: aufgenommen wird nur, was eine Referenz ausserhalb des
-    Verkehrs hat. Die Grenzen stammen aus dieser Referenz und werden nicht
-    nachgeschoben.
+    Arten mit einer Referenz ausserhalb des Verkehrs:
 
-        sniffer_loss           Counter-Luecke eines Sensorknotens, vom letzten
-                               Frame davor bis zum ersten danach
-                               (zigbee_counter_gaps.csv)
+        sniffer_loss           Counter-Luecke eines Sensorknotens
+                               (zigbee_counter_gaps.csv), eingegrenzt wie in
+                               grenze_luecke beschrieben
         systemmeldung          jede API-Meldung ohne Sensorbezug, als
                                Zeitpunkt (api_events.csv)
         update_download        erste bis letzte SoftwareUpdate-Meldung eines
-                               Runs (api_events.csv)
+                               Runs (api_events.csv). Der Beginn wird auf das
+                               erste Paket der Verbindung vorgezogen, die im
+                               Intervall die meisten Bytes traegt: der
+                               Download laeuft schon, bevor die Zentrale ihn
+                               meldet
         app_sitzung            app_open bis app_close (events.csv)
         client_fehlerschleife  erste bis letzte Fehlerantwort einer
                                zusammenhaengenden Folge im Long-Poll-Mitschnitt
@@ -1453,11 +1501,21 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
     nicht korrigiert: ob und wie ein Intervall erweitert wird, ist eine
     Entscheidung, keine Messung.
 
-    Noch nicht enthalten, weil es dafuer keine Referenz gibt und die Regel am
-    Verkehr erst festgelegt werden muss: Neuaufbau der Cloud-Verbindung und
-    fehlgeschlagene Verbindungsversuche auf tcp_443. Periodische Frames
-    (z. B. 52 B alle 2 h) und schnelle Pollfolgen sind kein Sonderintervall,
-    sondern Ruhezustand; sie gehoeren zu Z2, Z3 und KR.
+    Arten ohne Referenz, nur am Verkehr erkannt (verbindungen_ausser_takt):
+
+        cloud_neuaufbau        Vorgang, in dem eine Verbindung auf tcp_443
+                               abgebaut und eine neue aufgebaut wird
+        verbindung_ausser_takt Auf- oder Abbau einer Verbindung auf tcp_443
+                               ausserhalb des 300-s-Takts, ohne das jeweils
+                               andere
+        verbindungsversuch     Verbindungsaufbau ohne Antwort der Gegenstelle
+
+    Fuer diese drei Arten gibt es keine unabhaengige Bestaetigung. Sie sind
+    in Konfiguration A und C die einzige Moeglichkeit, solche Vorgaenge zu
+    finden, weil dort kein Long-Poll mitlaeuft.
+
+    Kein Sonderintervall sind periodische Frames (z. B. 52 B alle 2 h) und
+    schnelle Pollfolgen: sie gehoeren zum Ruhezustand und zu Z2, Z3 und KR.
 
     Das Ergebnis wird zusaetzlich an Aufnahme.sonderintervalle gehaengt.
 
@@ -1468,6 +1526,25 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     Die Uebernahme in die Pipeline (Sperre oder Sampling-Regel) ist ein
     eigener Schritt in prepare/. Dieses Skript schreibt nur nach analysis_new/.
+
+    ABWEICHUNG VON DER PIPELINE (Entscheidung 01.10.2026). Bei sniffer_loss
+    grenzt die Analyse die Luecke auf die Stelle ein, an der der Frame fehlt
+    (grenze_luecke). prepare/build_busy_intervals.py sperrt dagegen
+    weiterhin die ganze Spanne zwischen den beiden gesicherten Frames plus
+    Rand; in B-B run01 sind das 689 s von 894 s. Die Pipeline wird vorerst
+    nicht angepasst:
+        - Die Abweichung geht in die sichere Richtung. Die Pipeline sperrt
+          mehr, als die Analyse markiert; kein Negativfenster kann in einen
+          Bereich fallen, den die Analyse als Sonderintervall fuehrt.
+        - Der Gewinn waere klein gegenueber der freien Baseline-Zeit, und
+          eine Aenderung an Schritt 3d zieht Helper, Test und Neulauf nach
+          sich.
+        - In den Ereignisruns der Konfigurationen A und C gibt es keine
+          zweite Quelle, die sagt, ob in einer Luecke eine Meldung verloren
+          ging. Dort ist die weite Sperre begruendet.
+    Die Uebernahme lohnt sich erst, wenn beim Fensterbau die IDLE-Fenster
+    einer Konfiguration knapp werden. In der Thesis ist die Abweichung zu
+    nennen.
     """
     for a in aufnahmen:
         if "sender_rolle" not in a.zigbee or "dienst" not in a.eth:
@@ -1494,10 +1571,10 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
     # --- sniffer_loss ---
     for z in lies_tabelle(ZIGBEE_GAPS_CSV):
         if a := baselines.get((z["condition"], z["run"])):
-            merke(a, "sniffer_loss", int(z["t_vorher_ns"]), int(z["t_nachher_ns"]),
-                  ZIGBEE_GAPS_CSV.name,
-                  f"{z['device_role']}: {z['n_fehlend']} Frame fehlt, Counter "
-                  f"{z['counter_vorher']} -> {z['counter_nachher']}")
+            for von_ns, bis_ns, wie in grenze_luecke(a, z):
+                merke(a, "sniffer_loss", von_ns, bis_ns, ZIGBEE_GAPS_CSV.name,
+                      f"{z['device_role']}: {z['n_fehlend']} Frame fehlt, Counter "
+                      f"{z['counter_vorher']} -> {z['counter_nachher']}; {wie}")
 
     # --- systemmeldung und update_download ---
     update: dict[tuple, list[int]] = {}
@@ -1511,8 +1588,19 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
         if z["service"] == "SoftwareUpdate":
             update.setdefault(schluessel, []).append(t_ns)
     for schluessel, zeiten in update.items():
-        merke(baselines[schluessel], "update_download", min(zeiten), max(zeiten),
-              API_EVENTS_CSV.name, f"{len(zeiten)} SoftwareUpdate-Meldungen")
+        a, von_ns, bis_ns = baselines[schluessel], min(zeiten), max(zeiten)
+        hinweis = f"{len(zeiten)} SoftwareUpdate-Meldungen"
+        e = a.eth[a.eth["dienst"] == "tcp_443"]
+        innen = e[(e["epoch_ns"] >= von_ns) & (e["epoch_ns"] <= bis_ns)]
+        if len(innen):
+            gegen = innen.groupby("gegenstelle")["frame_len"].sum().idxmax()
+            verbindungen = set(innen.loc[innen["gegenstelle"] == gegen, "tcp_stream"])
+            erstes_ns = int(e.loc[e["tcp_stream"].isin(verbindungen), "epoch_ns"].min())
+            if erstes_ns < von_ns:
+                hinweis += (f"; Beginn {(von_ns - erstes_ns) / 1e9:.1f} s vor der ersten "
+                            f"Meldung, am ersten Paket der Verbindung mit den meisten Bytes")
+                von_ns = erstes_ns
+        merke(a, "update_download", von_ns, bis_ns, API_EVENTS_CSV.name, hinweis)
 
     # --- app_sitzung ---
     marker: dict[tuple, list[tuple[int, str]]] = {}
@@ -1546,6 +1634,11 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
                   f"{len(folge['zeiten'])} Fehlerantworten in Folge, davon "
                   f"{im_fenster} im Gueltigkeitsfenster; Fehlercode {folge['codes']}")
 
+    # --- cloud_neuaufbau, verbindung_ausser_takt, verbindungsversuch ---
+    for a in aufnahmen:
+        for art, von_ns, bis_ns, hinweis in verbindungen_ausser_takt(a):
+            merke(a, art, von_ns, bis_ns, "Verkehr auf tcp_443", hinweis)
+
     # --- Tabelle mit Gegenprobe ---
     zeilen = []
     for a in aufnahmen:
@@ -1566,6 +1659,148 @@ def s3_sonderintervalle(aufnahmen: list[Aufnahme]) -> list[dict]:
 
     drucke_sonderintervalle(aufnahmen, zeilen, ausserhalb)
     return zeilen
+
+
+def grenze_luecke(a: Aufnahme, luecke: dict) -> list[tuple[int, int, str]]:
+    """Wo in einer Counter-Luecke ging der Frame verloren?
+
+    zigbee_counter_gaps.csv nennt die beiden gesicherten Frames, zwischen
+    denen der Security-Counter springt. Gesicherte Frames eines Sensorknotens
+    sind selten (der Bewegungsmelder sendet sie alle 7 bis 9 Minuten), die
+    Spanne kann deshalb Minuten lang sein, obwohl nur ein Frame fehlt.
+
+    Jeder Frame eines Knotens traegt aber auch eine MAC-Sequenznummer, die
+    mit jedem Frame um eins steigt - auch mit jedem Data Request, also alle
+    paar Sekunden. Springt sie in der Spanne an genau so vielen Stellen, wie
+    Frames fehlen, dann liegt der Verlust zwischen den beiden Frames an der
+    Sprungstelle. Das ist ohne Schluessel beobachtbar.
+
+    Nicht eindeutig ist es, wenn mehr Sequenznummern fehlen als gesicherte
+    Frames: dann ging zusaetzlich ein Data Request verloren, und welche der
+    Stellen den gesicherten Frame betrifft, ist nicht zu entscheiden. In
+    diesem Fall bleibt es bei der ganzen Spanne.
+
+    Rueckgabe: Liste aus (von_ns, bis_ns, Beschreibung).
+    """
+    von_ns, bis_ns = int(luecke["t_vorher_ns"]), int(luecke["t_nachher_ns"])
+    spanne = f"Spanne der Counter-Luecke {(bis_ns - von_ns) / 1e9:.1f} s"
+    if not LUECKE_EINGRENZEN:
+        return [(von_ns, bis_ns, "ganze Spanne")]
+
+    z = a.zigbee
+    k = z[(z["sender_rolle"] == GT_ROLLE.get(luecke["device_role"]))
+          & (z["epoch_ns"] >= von_ns) & (z["epoch_ns"] <= bis_ns)]
+    zeiten = k["epoch_ns"].to_numpy()
+    spruenge = (k["wpan_seq_no"].astype(int).diff().dropna().astype(int) % 256).to_numpy()
+    fehlend = int(sum(d - 1 for d in spruenge if d > 1))
+    if len(k) < 2 or fehlend != int(luecke["n_fehlend"]):
+        return [(von_ns, bis_ns,
+                 f"ganze Spanne, weil nicht eindeutig: in der MAC-Sequenznummer "
+                 f"fehlen {fehlend}")]
+    return [(int(zeiten[i]), int(zeiten[i + 1]),
+             f"eingegrenzt ueber die MAC-Sequenznummer; {spanne}")
+            for i, d in enumerate(spruenge) if d > 1]
+
+
+def verbindungen_ausser_takt(a: Aufnahme) -> list[tuple[str, int, int, str]]:
+    """Vorgaenge auf tcp_443, die nicht zum regelmaessigen Takt gehoeren.
+
+    DER TAKT. Die Zentrale baut alle rund 300 s eine Verbindung auf, tauscht
+    in den ersten Sekunden rund 13 kB aus und haelt sie bis zum naechsten
+    Aufbau offen. Vor jedem dieser Aufbauten fragt sie denselben Namen per DNS
+    ab. Daran wird der Takt erkannt: Takt-Verbindung ist jede, deren SYN
+    unmittelbar auf eine DNS-Anfrage nach dem haeufigsten Namen der Aufnahme
+    folgt. Der Name wird gemessen, nicht vorgegeben. An der Dauer laesst sich
+    der Takt nicht erkennen: am Anfang und Ende der Aufnahme sind die
+    Verbindungen abgeschnitten, und mit TCP-Wiederholungen dauern sie laenger.
+
+    WAS GEMELDET WIRD. Fuer jede andere Verbindung eines von drei Dingen:
+        Aufbau    SYN mit Antwort. Gemeldet wird nur die Aufbauphase, vom
+                  ersten Paket bis zur ersten Pause ueber AUFBAU_PAUSE_NS.
+                  Die Verbindung selbst kann danach viele Stunden bestehen;
+                  das ist dann wieder Ruhezustand
+        Versuch   SYN ohne Antwort, mit allen Wiederholungen
+        Abbau     FIN oder RST einer Verbindung, deren Aufbau nicht im
+                  Mitschnitt liegt. Ausgenommen sind die Vorgaengerinnen der
+                  Takt-Verbindungen (KETTE_TOL_NS)
+
+    Auf- und Abbauten, die hoechstens EPISODE_LUECKE_NS auseinanderliegen,
+    bilden einen Vorgang. Enthaelt er beides, heisst er cloud_neuaufbau,
+    sonst verbindung_ausser_takt. Jeder Versuch ist ein eigenes Intervall.
+
+    Nicht erfasst: der Abbau einer Verbindung, deren Aufbau im Mitschnitt
+    liegt. Bei kurzlebigen Verbindungen ist das der normale Abschluss.
+
+    Die DNS-Namen stehen zur Beschreibung im Hinweis; Adressen nicht.
+    Rueckgabe: Liste aus (art, von_ns, bis_ns, hinweis).
+    """
+    e = a.eth
+    dns = e[(e["dienst"] == "dns_53") & (e["richtung"] == "vom_controller")
+            & (e["dns_qry_name"] != "")]
+    dns_zeit, dns_name = dns["epoch_ns"].to_numpy(), dns["dns_qry_name"].to_numpy()
+    taktname = dns["dns_qry_name"].value_counts().idxmax() if len(dns) else None
+
+    x = e[e["dienst"] == "tcp_443"]
+    flags = x["tcp_flags"].map(lambda f: int(f, 16) if f else 0)
+    syn = ((flags & 0x12) == 0x02) & (x["richtung"] == "vom_controller")
+    synack = (flags & 0x12) == 0x12
+    abbau = (flags & 0x05) != 0                 # FIN oder RST
+
+    verbindungen = []
+    for nummer, g in x.groupby("tcp_stream", sort=False):
+        zeiten = g["epoch_ns"].to_numpy()
+        name = ""
+        if syn[g.index].any():
+            i = int(dns_zeit.searchsorted(zeiten[0], side="right")) - 1
+            if i >= 0 and zeiten[0] - dns_zeit[i] <= DNS_VORLAUF_NS:
+                name = dns_name[i]
+        verbindungen.append({
+            "zeiten": zeiten, "name": name,
+            "syn": bool(syn[g.index].any()), "synack": bool(synack[g.index].any()),
+            "abbau_ab": int(g.loc[abbau[g.index], "epoch_ns"].min())
+            if abbau[g.index].any() else None,
+        })
+    ist_takt = [v["syn"] and taktname is not None and v["name"] == taktname
+                for v in verbindungen]
+    takt_beginne = [int(v["zeiten"][0]) for v, t in zip(verbindungen, ist_takt) if t]
+
+    ergebnis, ereignisse = [], []            # ereignisse: (von, bis, typ, name)
+    for v, takt in zip(verbindungen, ist_takt):
+        zeiten = v["zeiten"]
+        if takt:
+            continue
+        if v["syn"] and not v["synack"]:
+            ergebnis.append(("verbindungsversuch", int(zeiten[0]), int(zeiten[-1]),
+                             f"{len(zeiten)} SYN ohne Antwort; DNS davor: "
+                             f"{v['name'] or 'keine Anfrage'}"))
+        elif v["syn"]:
+            pausen = (zeiten[1:] - zeiten[:-1]) > AUFBAU_PAUSE_NS
+            ende = zeiten[pausen.argmax()] if pausen.any() else zeiten[-1]
+            ereignisse.append((int(zeiten[0]), int(ende), "aufbau",
+                               v["name"] or "ohne DNS-Anfrage"))
+        elif v["abbau_ab"] is not None:
+            if any(abs(b - int(zeiten[-1])) <= KETTE_TOL_NS for b in takt_beginne):
+                continue                     # Vorgaengerin einer Takt-Verbindung
+            ereignisse.append((v["abbau_ab"], int(zeiten[-1]), "abbau", ""))
+
+    vorgaenge: list[list[tuple]] = []
+    for ereignis in sorted(ereignisse):
+        if vorgaenge and ereignis[0] - max(x[1] for x in vorgaenge[-1]) <= EPISODE_LUECKE_NS:
+            vorgaenge[-1].append(ereignis)
+        else:
+            vorgaenge.append([ereignis])
+    for vorgang in vorgaenge:
+        auf = [x for x in vorgang if x[2] == "aufbau"]
+        ab = [x for x in vorgang if x[2] == "abbau"]
+        teile = []
+        if auf:
+            teile.append(f"{len(auf)} Aufbau: " + ", ".join(dict.fromkeys(x[3] for x in auf)))
+        if ab:
+            teile.append(f"{len(ab)} Abbau")
+        ergebnis.append(("cloud_neuaufbau" if auf and ab else "verbindung_ausser_takt",
+                         min(x[0] for x in vorgang), max(x[1] for x in vorgang),
+                         "; ".join(teile)))
+    return ergebnis
 
 
 def fehlerfolgen(datei: Path) -> list[dict]:
@@ -1664,14 +1899,14 @@ def drucke_sonderintervalle(aufnahmen: list[Aufnahme], zeilen: list[dict],
     print(f"\n   S3  Sonderintervalle: {len(zeilen)}")
     print(f"\n   Gegenprobe je Minute: innen, {PRUEF_RAND_NS // 10**9} s davor, "
           f"{PRUEF_RAND_NS // 10**9} s danach, Rest der Aufnahme")
-    print(f"   {'Aufnahme':<17}{'Art':<23}{'von s':>10}{'bis s':>10}{'Dauer s':>9}"
+    print(f"   {'Aufnahme':<17}{'Art':<24}{'von s':>10}{'bis s':>10}{'Dauer s':>9}"
           f"  {'Pruefreihe':<13}{'innen':>10}{'davor':>9}{'danach':>9}{'Rest':>8}  Einheit")
 
     def f(wert, breite: int) -> str:
         return f"{'-':>{breite}}" if wert == "" else f"{wert:>{breite}.1f}"
 
     for z in zeilen:
-        print(f"   {z['condition'] + '/' + z['run']:<17}{z['art']:<23}"
+        print(f"   {z['condition'] + '/' + z['run']:<17}{z['art']:<24}"
               f"{z['t_rel_von_s']:>10.1f}{z['t_rel_bis_s']:>10.1f}{z['dauer_s']:>9.1f}"
               f"  {z['pruef_reihe']:<13}{f(z['rate_innen'], 10)}{f(z['rate_davor'], 9)}"
               f"{f(z['rate_danach'], 9)}{f(z['rate_rest'], 8)}  {z['einheit']}")
@@ -1720,18 +1955,257 @@ def fasse_ueber_runs_zusammen(zeilen: list[dict], groessen: list[str]) -> list[d
 # Schritt 3: Zigbee
 # -----------------------------------------------------------------------------
 
+def abstaende_ns(zeiten: np.ndarray, sperren: list[tuple[int, int]]
+                 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Abstaende einer Zeitreihe, ohne ueber Sonderintervalle hinwegzumessen.
+
+    Wer Frames in Sonderintervallen einfach weglaesst, erzeugt an jeder
+    Auslassung einen kuenstlich langen Abstand. Deshalb drei Rueckgaben:
+        zeiten    die Zeitpunkte ausserhalb der Sperren
+        abstand   Abstand jedes Zeitpunkts zum vorigen, in ns
+        gueltig   False, wenn zwischen den beiden eine Sperre liegt
+
+    Ohne Sperren sind alle Abstaende gueltig.
+    """
+    zeiten = np.asarray(zeiten, dtype="int64")
+    abschnitt = np.zeros(len(zeiten), dtype="int64")
+    if sperren:
+        von = np.array([v for v, _ in sperren], dtype="int64")
+        bis = np.array([b for _, b in sperren], dtype="int64")
+        davor = np.searchsorted(von, zeiten, side="right") - 1     # letzte Sperre, die vor t beginnt
+        innen = (davor >= 0) & (zeiten <= bis[np.clip(davor, 0, None)])
+        zeiten = zeiten[~innen]
+        abschnitt = np.searchsorted(von, zeiten, side="right")
+    return zeiten, np.diff(zeiten), abschnitt[1:] == abschnitt[:-1]
+
+
 def z2_knoten_und_takte(aufnahmen: list[Aufnahme]) -> list[dict]:
     """Z2: wie verhaelt sich jeder Knoten zeitlich?
 
-    Je Run und Knoten:
-        Poll-Takt           Abstaende der Data Requests: Median, Streuung
-        groesste Pause      laengste Zeit ohne Frame des Knotens
-        schnelle Pollfolgen Folgen kurzer Abstaende ohne Ereignis, je Stunde
+    Je Run, Knoten und Umfang (alles | ohne_sonderintervalle):
 
-    Abnehmer: T (Takte), Hard Negatives (Pollfolgen ohne Ereignis), IDS
-    (laengste legitime Pause als Grenze fuer den Ausfall eines Knotens).
+        takt_s               Poll-Takt: Median der regulaeren Abstaende
+                             zwischen zwei Data Requests. Regulaer ist ein
+                             Abstand ab POLL_SCHNELL_ANTEIL des oberen
+                             Quartils aller Abstaende. Das obere Quartil und
+                             nicht der Median dient als Bezug, weil in einem
+                             kurzen Run mit vielen Pollfolgen die kurzen
+                             Abstaende in der Mehrheit sein koennen
+        takt_q25_s,          Streuung der regulaeren Abstaende
+        takt_q75_s
+        anteil_kurz          Anteil der kurzen an allen Pollabstaenden
+        kurz_median_s,       die kurzen Abstaende selbst: Median, Quartile,
+        kurz_q25_s,          kleinster und groesster. "Poll-Abstand um 0,5 s"
+        kurz_q75_s,          ist als Merkmal direkter als "unter der Haelfte
+        kurz_min_s,          des Takts"; dafuer muss der Wert gemessen sein
+        kurz_max_s
+        laengster_poll_s     laengster Abstand zwischen zwei Data Requests
+        groesste_pause_s     laengste Zeit ohne irgendeinen Frame des Knotens,
+                             mit Zeitpunkt (groesste_pause_bei_s)
+        folgen, folgen_pro_h schnelle Pollfolgen: mindestens
+                             FOLGE_MIN_ABSTAENDE kurze Abstaende hintereinander
+        folge_polls_median,  Zahl der Data Requests und Dauer einer Folge
+        folge_dauer_median_s
+        kurz_einzeln         kuerzere Haeufungen (unter FOLGE_MIN_ABSTAENDE)
+
+    Raten beziehen sich auf die Dauer des Umfangs: beim Umfang
+    ohne_sonderintervalle auf die Aufnahme abzueglich der Sonderintervalle.
+    Der Koordinator sendet keine Data Requests; fuer ihn gibt es nur Frames
+    und groesste Pause.
+
+    Zusaetzlich schreibt der Schritt POLLFOLGEN_CSV: eine Zeile je schneller
+    Pollfolge der ganzen Aufnahme, mit Zeitpunkt, den Laengen der Datenframes
+    des Knotens in ihrem Umfeld und der Angabe, ob sie in einem
+    Sonderintervall liegt. In der Baseline ist keine dieser Folgen von einem
+    Ereignis ausgeloest. Dazu die Abstaende innerhalb der Folge in ms
+    (abstaende_ms, in Reihenfolge) und der regulaere Abstand unmittelbar
+    davor und danach: so ist ablesbar, ob alle kurzen Abstaende gleich sind
+    oder der erste oder letzte abweicht, und ob der Takt nach einer Folge
+    neu beginnt.
+
+    Abnehmer: T (Takte), Hard Negatives und KR (Zeitpunkte der Pollfolgen),
+    IDS (laengste legitime Pause als Grenze fuer den Ausfall eines Knotens).
     """
-    raise NotImplementedError
+    zeilen, folgen_zeilen = [], []
+    for a in aufnahmen:
+        if "sender_rolle" not in a.zigbee:
+            raise ValueError(f"{a.name}: Z2 braucht die Spalten aus U1")
+        z = a.zigbee
+        alle_sperren = vereinige([(i["von_ns"], i["bis_ns"]) for i in a.sonderintervalle])
+        fenster_ns = a.valid_to_ns - a.valid_from_ns
+        rollen = [r for r in ZIGBEE_ROLLEN if r != "ack" and (z["sender_rolle"] == r).any()]
+        for rolle in rollen:
+            k = z[z["sender_rolle"] == rolle]
+            polls = k.loc[k["rahmenart"] == "data_request", "epoch_ns"].to_numpy()
+            daten = k[k["rahmenart"] == "daten"]
+            for umfang in UMFAENGE:
+                sperren = alle_sperren if umfang == "ohne_sonderintervalle" else []
+                dauer_s = (fenster_ns - sum(b - v for v, b in sperren)) / 1e9
+
+                frames, pause, pause_ok = abstaende_ns(k["epoch_ns"].to_numpy(), sperren)
+                zeile = {
+                    "condition": a.condition, "run": a.run,
+                    "konfiguration": a.konfiguration, "rolle": a.rolle,
+                    "sender_rolle": rolle, "umfang": umfang,
+                    "dauer_s": round(dauer_s, 3), "frames": len(frames),
+                }
+                if pause_ok.any():
+                    i = int(np.where(pause_ok, pause, -1).argmax())
+                    zeile["groesste_pause_s"] = round(pause[i] / 1e9, 3)
+                    zeile["groesste_pause_bei_s"] = round((frames[i] - a.valid_from_ns) / 1e9, 1)
+                else:
+                    zeile["groesste_pause_s"] = zeile["groesste_pause_bei_s"] = ""
+
+                t, d, ok = abstaende_ns(polls, sperren)
+                zeile["data_requests"] = len(t)
+                leer = dict.fromkeys(
+                    ["takt_s", "takt_q25_s", "takt_q75_s", "anteil_kurz", "kurz_median_s",
+                     "kurz_q25_s", "kurz_q75_s", "kurz_min_s", "kurz_max_s",
+                     "laengster_poll_s", "folgen", "folgen_pro_h", "folge_polls_median",
+                     "folge_dauer_median_s", "kurz_einzeln"], "")
+                if not ok.any():
+                    zeilen.append(zeile | leer)
+                    continue
+                d_s = d / 1e9
+                schwelle_s = POLL_SCHNELL_ANTEIL * float(np.quantile(d_s[ok], 0.75))
+                kurz = ok & (d_s < schwelle_s)
+                regulaer = d_s[ok & ~kurz]
+
+                # Haeufungen: aufeinanderfolgende kurze Abstaende. Ein
+                # ungueltiger Abstand (Sperre dazwischen) beendet die Haeufung.
+                haeufungen, start = [], None
+                for j, ist_kurz in enumerate(kurz):
+                    if ist_kurz and start is None:
+                        start = j
+                    if start is not None and (not ist_kurz or j == len(kurz) - 1):
+                        ende = j if ist_kurz else j - 1         # letzter kurzer Abstand
+                        haeufungen.append((start, ende + 1))    # Index erster, letzter Poll
+                        start = None
+                echte = [(i0, i1) for i0, i1 in haeufungen if i1 - i0 >= FOLGE_MIN_ABSTAENDE]
+
+                zeilen.append(zeile | {
+                    "takt_s": round(float(np.median(regulaer)), 3),
+                    "takt_q25_s": round(float(np.quantile(regulaer, 0.25)), 3),
+                    "takt_q75_s": round(float(np.quantile(regulaer, 0.75)), 3),
+                    "anteil_kurz": round(float(kurz.sum() / ok.sum()), 4),
+                    **({
+                        "kurz_median_s": round(float(np.median(d_s[kurz])), 4),
+                        "kurz_q25_s": round(float(np.quantile(d_s[kurz], 0.25)), 4),
+                        "kurz_q75_s": round(float(np.quantile(d_s[kurz], 0.75)), 4),
+                        "kurz_min_s": round(float(d_s[kurz].min()), 4),
+                        "kurz_max_s": round(float(d_s[kurz].max()), 4),
+                    } if kurz.any() else dict.fromkeys(
+                        ["kurz_median_s", "kurz_q25_s", "kurz_q75_s", "kurz_min_s",
+                         "kurz_max_s"], "")),
+                    "laengster_poll_s": round(float(d_s[ok].max()), 3),
+                    "folgen": len(echte),
+                    "folgen_pro_h": round(len(echte) / dauer_s * 3600, 2),
+                    "folge_polls_median": float(np.median([i1 - i0 + 1 for i0, i1 in echte]))
+                    if echte else "",
+                    "folge_dauer_median_s": round(float(np.median(
+                        [(t[i1] - t[i0]) / 1e9 for i0, i1 in echte])), 3) if echte else "",
+                    "kurz_einzeln": len(haeufungen) - len(echte),
+                })
+
+                if umfang != "alles":
+                    continue
+                frei = ausserhalb_sonderintervalle(a, pd.DataFrame({"epoch_ns": t}))
+                for i0, i1 in echte:
+                    umfeld = daten[(daten["epoch_ns"] >= t[i0] - FOLGE_UMFELD_NS)
+                                   & (daten["epoch_ns"] <= t[i1] + FOLGE_UMFELD_NS)]
+                    folgen_zeilen.append({
+                        "condition": a.condition, "run": a.run,
+                        "konfiguration": a.konfiguration, "rolle": a.rolle,
+                        "sender_rolle": rolle,
+                        "von_ns": int(t[i0]), "bis_ns": int(t[i1]),
+                        "t_rel_s": round((t[i0] - a.valid_from_ns) / 1e9, 3),
+                        "dauer_s": round((t[i1] - t[i0]) / 1e9, 3),
+                        "polls": i1 - i0 + 1,
+                        "abstaende_ms": "|".join(str(int(round(x * 1000)))
+                                                 for x in d_s[i0:i1]),
+                        "abstand_davor_s": round(float(d_s[i0 - 1]), 3)
+                        if i0 > 0 and ok[i0 - 1] else "",
+                        "abstand_danach_s": round(float(d_s[i1]), 3)
+                        if i1 < len(d_s) and ok[i1] else "",
+                        "datenframes_knoten": len(umfeld),
+                        "laengen": "|".join(str(n) for n in umfeld["frame_len"]),
+                        "im_sonderintervall": not bool(frei.iloc[i0] and frei.iloc[i1]),
+                    })
+
+    if folgen_zeilen:
+        schreibe_csv(POLLFOLGEN_CSV, folgen_zeilen)
+    drucke_knoten(aufnahmen, zeilen, folgen_zeilen)
+    return zeilen
+
+
+def drucke_knoten(aufnahmen: list[Aufnahme], zeilen: list[dict],
+                  folgen_zeilen: list[dict]) -> None:
+    """Zusammenfassung von Z2: je Knoten die Runs untereinander, dann die
+    Gruppen (Rolle der Aufnahme und Konfiguration) und die Art der Folgen."""
+    kn = pd.DataFrame(zeilen)
+    kn["aufnahme"] = kn["condition"] + "/" + kn["run"]
+    zahl = ["takt_s", "takt_q25_s", "takt_q75_s", "anteil_kurz", "laengster_poll_s",
+            "groesste_pause_s", "folgen", "folgen_pro_h", "folge_polls_median",
+            "folge_dauer_median_s", "kurz_median_s", "kurz_q25_s", "kurz_q75_s",
+            "kurz_min_s", "kurz_max_s"]
+    kn[zahl] = kn[zahl].apply(pd.to_numeric, errors="coerce")
+    reihenfolge = [a.name for a in aufnahmen]
+
+    def drucke(t: pd.DataFrame) -> None:
+        print(t.to_string(float_format=lambda x: f"{x:.2f}", na_rep="-")
+              .replace("\n", "\n   ").join(["   ", ""]))
+
+    print("\n   Z2  Knoten und Takte")
+    alles = kn[kn["umfang"] == "alles"].set_index(["sender_rolle", "aufnahme"])
+    ohne = kn[kn["umfang"] == "ohne_sonderintervalle"].set_index(["sender_rolle", "aufnahme"])
+    for rolle in [r for r in ZIGBEE_ROLLEN if r in set(kn["sender_rolle"])]:
+        print(f"\n   {rolle}: je Run (Umfang alles; letzte Spalten ohne Sonderintervalle)")
+        t = alles.loc[rolle].reindex(reihenfolge)[
+            ["frames", "takt_s", "takt_q25_s", "takt_q75_s", "anteil_kurz",
+             "groesste_pause_s", "folgen", "folgen_pro_h", "folge_polls_median",
+             "folge_dauer_median_s"]].copy()
+        o = ohne.loc[rolle].reindex(reihenfolge)
+        t["pause_ohne"] = o["groesste_pause_s"]
+        t["folgen/h_ohne"] = o["folgen_pro_h"]
+        drucke(t.dropna(axis=1, how="all"))
+
+    print("\n   Je Gruppe: Median ueber die Runs (Umfang ohne_sonderintervalle), "
+          "groesste Pause als Maximum")
+    gruppe = (kn[kn["umfang"] == "ohne_sonderintervalle"]
+              .groupby(["sender_rolle", "rolle", "konfiguration"])
+              .agg(runs=("run", "size"), takt_s=("takt_s", "median"),
+                   anteil_kurz=("anteil_kurz", "median"),
+                   folgen_pro_h=("folgen_pro_h", "median"),
+                   groesste_pause_s=("groesste_pause_s", "max")))
+    drucke(gruppe)
+
+    print("\n   Die kurzen Pollabstaende selbst, je Run (Umfang alles), in s")
+    drucke(alles.loc[[r for r in ("bewegung", "kontakt") if r in set(kn["sender_rolle"])]]
+           [["kurz_min_s", "kurz_q25_s", "kurz_median_s", "kurz_q75_s", "kurz_max_s"]])
+
+    if folgen_zeilen:
+        fo = pd.DataFrame(folgen_zeilen)
+        print("\n   Abstaende innerhalb der Folgen nach Stelle: Median in ms ueber alle "
+              "Folgen\n   (Stelle 1 = erster Abstand; 'n' = Folgen, die so lang sind; "
+              "nur die ersten 12 Stellen)")
+        stellen = (fo.assign(ms=fo["abstaende_ms"].str.split("|")).explode("ms")
+                   .assign(ms=lambda x: x["ms"].astype(int),
+                           stelle=lambda x: x.groupby(level=0).cumcount() + 1))
+        drucke(stellen[stellen["stelle"] <= 12].groupby(["sender_rolle", "stelle"])["ms"]
+               .agg(n="size", min="min", median="median", max="max").astype(int)
+               .unstack("stelle").stack(0, future_stack=True))
+        rand = fo.assign(davor=pd.to_numeric(fo["abstand_davor_s"], errors="coerce"),
+                         danach=pd.to_numeric(fo["abstand_danach_s"], errors="coerce"))
+        print("\n   Regulaerer Abstand unmittelbar vor und nach einer Folge, in s")
+        drucke(rand.groupby("sender_rolle")[["davor", "danach"]]
+               .agg(["min", "median", "max"]))
+        print(f"\n   Schnelle Pollfolgen: {len(fo)} in allen Aufnahmen, davon "
+              f"{int(fo['im_sonderintervall'].sum())} in einem Sonderintervall")
+        print("   Welche Datenframes des Knotens begleiten eine Folge? (Laengen, Anzahl Folgen)")
+        drucke(fo.assign(laengen=fo["laengen"].replace("", "(keine)"))
+               .groupby(["sender_rolle", "laengen"]).size().rename("folgen")
+               .sort_values(ascending=False).groupby(level=0).head(8).sort_index().to_frame())
+        print(f"\n   {POLLFOLGEN_CSV}")
 
 
 def z3_laengen(aufnahmen: list[Aufnahme]) -> list[dict]:

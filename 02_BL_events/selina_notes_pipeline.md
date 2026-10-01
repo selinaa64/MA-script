@@ -685,5 +685,20 @@ DNS-Takt, ARP, mDNS
 absolute Bytes auf 443 ohne Bezug zur Konfiguration (Leckage)
 
 Was das Inventar nicht kann: Es kennt keine Zeit. Ob ein 52-B-Frame ein Ereignis oder der 2-Stunden-Bericht ist, ob ein 443-Block zum Ereignis gehört oder zum 5-Minuten-Takt, entscheidet erst der Zeitverlauf (Schritt 5) und die Blockstruktur (E2).
+
+### sonderintervalle: 
+Die Baselines liefern drei Dinge:
+
+- Die Negativklasse für den Klassifikator (IDLE-Fenster): „So sieht es aus, wenn nichts passiert."
+- Die Normalbasis für das IDS: „Diese Werte sind normal, alles darüber ist eine Abweichung."
+- Die Vergleichswerte für die Ereignisanalyse: „Um wie viel steigt die Poll-Rate bei einem Ereignis gegenüber Ruhe?
+- 
+| Sonderintervall       | Was im Training schiefgehen würde |
+| --------------------- | ---------------------------------- |
+| Update-Download       | 11 MB in einer Minute würde als normal gelten. |
+| Client-Fehlerschleife | Verkehr des kaputten Messinstruments würde als Normalverhalten der Zentrale gelernt. |
+| Sniffer-Verlust       | Ein Fenster könnte ein verlorenes Ereignis enthalten; „keine Meldung bekannt“ heißt dort nicht „kein Ereignis“. |
+| Systemmeldungen       | Verkehr, der kein Sensorereignis ist, aber auch kein Ruhezustand. |
+| App öffnen            | Beim Öffnen der App treten in `B-SESSION run01` bei Minute 1 deutliche Verkehrsspitzen auf: 92 kB auf Port 443 innerhalb von 10 Sekunden statt normalerweise etwa 0,6 kB. Gleichzeitig sendet der Kontaktknoten 11 Frames und der Bewegungsmelder 9 Frames statt normalerweise jeweils 1 Frame. |
 # TODOS
 def to_ns auslagern in utils, in 3 Dateien drin 

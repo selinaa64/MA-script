@@ -1,0 +1,15 @@
+schema,falte,kennung,bezug,matrix
+A,1,bc7752de13,A_f1.json,merkmale_bc7752de13.csv
+A,2,e64ce7e43a,A_f2.json,merkmale_e64ce7e43a.csv
+B,1,de9d9f3fc5,B_f1.json,merkmale_de9d9f3fc5.csv
+B,2,cda350c30b,B_f2.json,merkmale_cda350c30b.csv
+B,3,cc2107cddd,B_f3.json,merkmale_cc2107cddd.csv
+B,4,e64ce7e43a,B_f4.json,merkmale_e64ce7e43a.csv
+C,1,119eef2a25,C_f1.json,merkmale_119eef2a25.csv
+C,2,e64ce7e43a,C_f2.json,merkmale_e64ce7e43a.csv
+D,1,0b93bcdfc6,D_f1.json,merkmale_0b93bcdfc6.csv
+D,2,59e2e8e449,D_f2.json,merkmale_59e2e8e449.csv
+pooled,1,89f6111c5d,pooled_f1.json,merkmale_89f6111c5d.csv
+pooled,2,7186df191e,pooled_f2.json,merkmale_7186df191e.csv
+pooled_BD,1,d7b49e03c2,pooled_BD_f1.json,merkmale_d7b49e03c2.csv
+pooled_BD,2,f8a10286b7,pooled_BD_f2.json,merkmale_f8a10286b7.csv

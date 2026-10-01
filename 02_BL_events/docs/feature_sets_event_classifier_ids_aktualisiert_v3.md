@@ -44,6 +44,10 @@ Nachträge:
   Undefinierte Merkmale bleiben NaN; Imputation erst in den Falten.
   Negative werden je Herkunft getrennt ausgewertet.
 - 02.10.2026 (8): `build_features` und `make_feature_set` umgesetzt (Phase 4).
+- 02.10.2026 (9): Faltenschema, Gewichtung, Modelle des Hauptlaufs,
+  Hyperparameterstrategie und Regelbaseline D7 festgelegt (Phase 5).
+  Merkmale als `offline_and_live` bzw. `offline_oracle_only` gekennzeichnet
+  (2.3, 5.1).
   Nachlauf-Merkmale aus dem A1-Kern genommen; A2- und Fusionsspalten mit
   `requires_fold_fit`; kein globales Sampling, Ausgleich über Gewichte je
   Falte.
@@ -184,6 +188,12 @@ Zwei Einschränkungen dazu:
   als beobachtbarer Kontext im Primärfenster ihres Zielereignisses, wenn sie
   hineinfallen. In Problem B dürfen sie als Low-Level-Kandidaten erkannt und
   über die D2-Regel einem vorherigen Ereignis zugeordnet werden.
+- **Problem A und Problem B bleiben strikt getrennt [bekräftigt 02.10.2026].**
+  Problem A beantwortet mit Oracle-segmentierten Fenstern: „Sind die
+  Aktionen anhand dieser Metadaten separierbar?“ Problem B beantwortet später
+  im kontinuierlichen Verkehr: „Kann der Angreifer selbst Kandidaten finden,
+  daraus live-taugliche Merkmale bilden, Aktionen klassifizieren und Folgen
+  deduplizieren?“ Aus Problem A folgt keine Aussage über den Live-Betrieb.
 - **Problem A:** Separierbarkeit auf vorsegmentierten Fenstern. Die Fenster
   werden aus der Referenz gebildet (**Oracle-Segmentierung**, siehe 4.1).
   Das Ergebnis heißt „Separierbarkeit bei bekanntem Ereigniszeitpunkt“.
@@ -475,7 +485,7 @@ können.
 | D4 | Negativklasse (IDLE) | **entschieden (02.10.2026):** gleiche Länge und gleiche Verankerung wie die Ereignisfenster. `build_windows` erzeugt den **vollständigen Pool** gültiger Negativfenster in drei Herkünften (`hn_bericht_52b`, `hn_austausch`, `idle_raster`), ohne Deckel und ohne Ziehung. Deckelung und Ausgleich erst in `make_feature_set` bzw. im Training, reproduzierbar mit festem Seed oder zeitlich geschichtet. Sperren 60 s vor bis 150 s nach jeder Meldung bleiben als bewusst konservative Definition **„clean idle“ für Problem A**; in Problem B muss ereignisnaher Idle-Verkehr wieder enthalten sein, und aus Problem A wird keine Live-Fehlalarmrate abgeleitet. Sonderverkehr wird nur markiert und bleibt im Pool; ob er als gewöhnliches idle oder als eigenes Hard Negative dient, entscheidet `make_feature_set`. Funkwiederholungen sind nie Anker. QC: Auswahlfluss roh → busy → Rand → Überlappung → gültig je Run und Herkunft | verhindert das Anker-Artefakt: Ereignisfenster beginnen immer 0,5 s vor einem Datenframe eines Sensors, zufällige IDLE-Fenster fast nie. Gemessen: Der 52-B-Bericht liegt selbst bei 60 s nur in 1 % der Zufallsfenster. Ohne Deckel bleibt die Auswahl eine dokumentierte Entscheidung des Feature-Sets statt einer versteckten der Fensterbildung |
 | D5 | eth0-Merkmale je Sicht | A2: nur Verkehr, der das Gateway passiert; RST immer **je Pfad** berechnen. A3: keine zusätzlichen Modellmerkmale, sondern die Längentabelle der 8444-Antwort (Phase 2) | RST auf 8444 stammen ausnahmslos vom Client: 253–286 je Stunde in den kurzen Runs, 341 in B-LONG (2 bis 3 je Verbindung, abhängig vom Zeitverhalten). Auf 443 sind RST selten (0 bis 4 je Stunde). RST und Verbindungsaufbau auf 8444 sind Verhalten des eigenen Referenz-Clients; die Recordlänge bestimmt die Meldung bereits vollständig. Für A2 zusätzlich: absolute Bytes und TLS-Datenrecords verraten die Konfiguration (Faktor 2,5 bzw. 3,1 zwischen A/B und C/D); TCP-Wiederholungen hängen an der Laufzeit zur Cloud am Aufnahmetag und sind als Merkmal ungeeignet |
 | D6 | Cross-Layer-Merkmale | **festgelegt (02.10.2026):** Koinzidenz mit Toleranz **±0,5 s, symmetrisch um den Zigbee-Anker** (`KOPPLUNG_TOLERANZ_S` im Kern); gezählt werden nur Kandidaten der anderen Sicht, nicht irgendein Block; keine Latenzwerte als Merkmal | Gemessen (Schritt F, Zuordnung über die API-Referenz geprüft): Versatz A3-Block minus Funkanker −0,36 bis +1,11 s, 77 % negativ (zwei Uhren). ±0,5 s: 225/228 (98,7 %), ±1 s: 227, ±2 s: 228; nur nach dem Anker: rund 22 %. Weiter nicht: auf A2 steigt die Abdeckung ab ±2 s nur scheinbar (151 statt 130 von 153, aber nur 136 mit eigenem Block), und der Cloud-Hintergrund trifft dann zufällig (rund 5 % schon bei ±0,5 s). Die Fehlzuordnung bei dichten Ereignissen löst keine Toleranz. Der frühere Vorschlag ±1–2 s ist damit ersetzt. Aus K1 (symmetrisch): „irgendein eth0-Block“ ist wertlos (Zufall 21–32 % auf A2); „A3-Kandidat“ hat im Ruhezustand die Rate null (0 von 449 Austauschen, 0 von 12 2-h-Berichten) |
-| D7 | Regelbaseline je Sicht | Zigbee: 52 → 51 B = Motion usw.; A3: Nachschlagen der Länge des 2. Records (56/273/275/305/328/322 B), trifft alle 276 API-Meldungen; Problem B: Kandidatenregel. Je Trainingsfalte festgelegt, nie am Testteil nachjustiert | zeigt, was ML über offensichtliche Signaturen hinaus leistet |
+| D7 | Regelbaseline je Sicht | **entschieden (02.10.2026):** Entscheidungsliste mit fester Blattstruktur und je Trainingsfalte gelernten Blattklassen; vollständige Spezifikation in Phase 5. Nie am Testteil nachjustiert | zeigt, was ML über offensichtliche Signaturen hinaus leistet |
 | D8 | Zustand OPEN/CLOSE | **entschieden (02.10.2026):** nur in **Problem B** als zustandsbehaftete Zusatzvariante, **nicht** als Merkmal von Problem A. Problem A klassifiziert OPEN/CLOSE allein aus dem aktuellen Fenster. In Problem B werden Varianten mit und ohne Live-Zustand verglichen. Anfangszustand `unknown`; bei Verlust, Rejoin oder unsicherer Kette wird der Zustand zurückgesetzt bzw. die Unsicherheit weitergegeben | Auf A1 haben Öffnen und Schließen dieselbe Primärsignatur (`K>C:52 C>K:43`, 98 von 98); im Fenster unterscheidet nur die Verzögerung der induzierten Erschütterung (1,72 gegen 2,35 s), und die gibt es nur, wenn eine folgt (45 bzw. 23 von 49). Der Zustand ist deshalb der wahrscheinlich wichtigste Hinweis, aber ein Live-Zustand und kein Fenstermerkmal |
 | D9 | endgültige Merkmalsliste | **entschieden (02.10.2026):** Liste in Abschnitt 5.1. Zielklassen unverändert (2.3). Historienmerkmale sind als State/History gekennzeichnet und werden per Ablation geprüft. A3 bleibt Regeltabelle/Seitenkanal, kein ML-Feature-Set. Fusion nutzt nur die beobachtbare Koinzidenz A1↔A2 bzw., getrennt berichtet, A1↔A3. Datengetriebene Auswahl nur innerhalb der Falten | Familien aus Mechanismus und Messung (Schritte P, N, F, V); vermeidet Auswahl-Leakage. Historienmerkmale könnten sonst Versuchsablauf und Trial-Abstände kodieren |
 
@@ -658,6 +668,63 @@ Es wird noch kein Modell angepasst.
 - **`sonderverkehr`** bleibt Label `idle`, ist aber eigene Auswertungsgruppe.
   `hn_bericht_52b` wird über alle Out-of-fold-Vorhersagen zusammengefasst;
   nicht jede Falte enthält die Gruppe.
+- **Modelle des Hauptlaufs [entschieden 02.10.2026]:** Regelbaseline D7;
+  multinomiale logistische Regression mit L2, `C = 1`, Merkmale an der
+  Trainingsfalte standardisiert; Random Forest mit 500 Bäumen,
+  `min_samples_leaf = 2`, `max_features = sqrt`, ohne Tiefenbegrenzung. Keine
+  weitere Modellfamilie. Hauptlauf mit **einem** vorab festgelegten RF-Seed
+  (`20261002`; Stabilitätsanalyse mit den Seeds 1 bis 5).
+  Fünf Seeds nur als getrennte Stabilitätsanalyse; die Seed-Spanne ist keine
+  unabhängige Generalisierungsunsicherheit.
+- **Hyperparameter [entschieden 02.10.2026]:** im Hauptlauf fest, keine
+  Suche. Begründung: In A, C und D hat jede Ereignisklasse im Training genau
+  einen Run; eine innere Aufteilung nach Run ist dort unmöglich, und eine
+  Suche nur in B und pooled machte die 15 Modelle unvergleichbar. Keine
+  Auswahl von Hyperparametern oder Modellen anhand der äußeren Testfalten.
+  Verschachtelte Suche (innen Leave-one-run-out) nur als getrennte
+  Sensitivitätsanalyse in B und pooled; ihre Ergebnisse werden nicht
+  rückwirkend zur Verbesserung der Hauptläufe benutzt.
+- **Regelbaseline D7 [entschieden 02.10.2026].** Eine Entscheidungsliste: die
+  **Blätter** (welche beobachtbare Bedingung) stehen vorab fest, die **Klasse
+  je Blatt** wird in der Trainingsfalte gelernt und danach nicht mehr
+  geändert.
+  - *Lernen der Blattklasse:* die Klasse mit dem größten summierten
+    Trainingsgewicht (Hauptgewichtung) unter den Trainingsfenstern des
+    Blatts.
+  - *Mehrdeutigkeit:* teilen sich mehrere Klassen das größte Gewicht exakt,
+    entscheidet die Regel nicht und sagt `idle`.
+  - *Fallback:* hat ein Blatt in der Trainingsfalte kein Fenster, gilt die
+    Klasse des nächstgröberen Blatts (in der Tabelle unten angegeben), sonst
+    `idle`. Ein fehlender Wert (NaN) in einer Koinzidenzspalte zählt als 0.
+
+  | Sicht | Blätter (in dieser Reihenfolge geprüft) | Fallback bei leerem Blatt |
+  |---|---|---|
+  | A1 | (1) kein 52-B-Frame des Fokus-Knotens (`n_k2c_52 = 0`); (2) 52-B-Frame und 51-B-Frame (`n_k2c_51 ≥ 1`); (3) zwei oder mehr 52-B-Frames ohne 51-B-Frame; (4) genau ein 52-B-Frame ohne 51-B-Frame | `idle` |
+  | A2 (eindimensionale Signaturbaseline, 1-NN) | (1) kein Cloud-Kandidat in der Toleranz; (2) Kandidat in der Toleranz: Klasse des Trainingsfensters mit Kandidat, dessen `a2_nutzlast_vom` am nächsten liegt (gleich weit entfernte Werte verschiedener Klassen: größtes summiertes Gewicht, bei Gleichstand `idle`) | kein Trainingsfenster mit Kandidat: `idle` |
+  | A1+A2 | jedes A1-Blatt geteilt nach `fusion_a2_bei_fokus` (0 oder 1) | Klasse des ungeteilten A1-Blatts, sonst `idle` |
+  | A1+A3 (getrennt berichtet) | jedes A1-Blatt geteilt nach `fusion_a3_bei_fokus` | wie A1+A2 |
+  | A3-Seitenkanal (getrennt berichtet) | (1) kein Long-Poll-Kandidat am Fokusereignis; (2) Kandidat: exaktes Nachschlagen von `a3_nutzlast_bei_fokus` in der Tabelle der Trainingsfalte | unbekannte Nutzlast: `idle` |
+
+  Gemessen im ganzen Pool (beschreibend, kein Ergebnis): A1-Blatt 1 enthält
+  nur Negative; Blatt 2 mit 52 B alle 47 Bewegungen; Blatt 3 45 × Öffnen und
+  22 × Schließen; Blatt 4 50 × `shock`, 26 × Schließen, 4 × Öffnen und alle
+  18 2-h-Berichte. Die A1-Regel kann also Schließen nie vorhersagen, solange
+  Öffnen in Blatt 3 und `shock` in Blatt 4 überwiegen; genau das soll sie
+  als untere Messlatte zeigen.
+  **Einschränkung, die in den Methodenteil gehört:** Die Blattstruktur wurde
+  explorativ aus dem gesamten Entwicklungssatz abgeleitet (Ereignisanalyse P,
+  N, F) und danach eingefroren; sie wird nicht je Falte neu konstruiert.
+  Je Falte gelernt wird nur die Zuordnung Blatt → Klasse. Dasselbe gilt für
+  die Merkmalsliste. Die äußere Kreuzvalidierung ist deshalb eine
+  **Cross-Run-Evaluation innerhalb des Entwicklungssatzes** und keine
+  vollständig unabhängige Evaluation des Merkmals- und Regeldesigns. Der
+  Holdout `E-W-B-GEN` ist davon unberührt.
+  Die A2-Regel ist keine vollständig handkodierte Regel, sondern eine
+  **eindimensionale Signaturbaseline (1-NN auf `a2_nutzlast_vom`)**. Ein
+  Distanzschwellwert wird nicht nachträglich anhand der Testfalten
+  eingeführt.
+  Gleichstände der summierten Gewichte werden numerisch tolerant geprüft
+  (`np.isclose`), nicht per exaktem Vergleich; ein Gleichstand bleibt `idle`.
 - **Grenzen, die die QC zeigt:** In A, C und D hat jede Ereignisklasse im
   Training genau einen Run (5 Fenster). In C liegt die einzige Baseline nur
   in Falte 1 im Test; dort stammen die Trainingsnegative allein aus
@@ -817,6 +884,29 @@ eigene Messinstrument (2.1).
 die Zuordnung Block → Funkframe allein über die Zeit ist bei dichten
 Ereignissen nicht sicher (1 von 228 falsch). Kein Koinzidenzmerkmal dort, wo
 der Pfad unter der Sicht nicht existiert.
+
+**Verfügbarkeit [entschieden 02.10.2026]** (Spalte `verfuegbarkeit` in
+`merkmale_spalten.csv`):
+
+| Gruppe | Verfügbarkeit | modellfähig |
+|---|---|---|
+| `a1_kern`, `a1_ablation_abstand`, `a1_history` | `offline_and_live` | ja |
+| `a1_nur_qc` | `offline_and_live` | nein |
+| `a2` (alle vier) | `offline_oracle_only` | ja |
+| `fusion_a2_bei_fokus`, `fusion_a3_bei_fokus` | `offline_and_live` | ja |
+| `a3_nutzlast_bei_fokus` (A3-Längentabelle) | `offline_and_live` **nur für die Fusion A1+A3** | nein, nur Regel/Seitenkanal |
+
+Zu `a3_nutzlast_bei_fokus`: Der Fokus kommt vom beobachteten Zigbee-Kandidaten.
+Für einen Beobachter, der nur A3 sieht, reicht diese Fokusdefinition nicht;
+die jetzige Operationalisierung ist also **nicht** A3-only-livefähig. In
+Problem B wird A3 allein am beobachtbaren 8444-Kandidaten verankert:
+A3-Kandidat → Nutzlastgröße → Regeltabelle.
+
+`offline_oracle_only` heißt nur, dass die jetzige Operationalisierung von
+Problem A einen bekannten Fensteranker braucht: In der Sicht A2 gibt es keinen
+Funkframe, an dem sich das Fenster ausrichten ließe. Es heißt **nicht**, dass
+A2 im Live-Betrieb nichts sieht. Für Problem B bekommt A2 einen eigenen
+Kandidatengenerator und daraus gegebenenfalls eigene live-taugliche Merkmale.
 
 **Nicht als Merkmal:** absolute Bytes und Paketzahlen auf eth0 (verraten die
 Konfiguration), „irgendein eth0-Block in der Toleranz“ (Zufall 21–32 %),

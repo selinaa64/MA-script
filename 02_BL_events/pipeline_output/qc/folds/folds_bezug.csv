@@ -1,0 +1,15 @@
+schema,falte,baselines_im_fit,kennung,gleich_bezug_aller_baselines,gleich_blockpause_s,gleich_klassen_vertreter,gleich_wiederkehrende_klassen,gleich_leerlauf_zyklus,hintergrundklassen,fenster_im_pool,fenster_anders_train,fenster_anders_test,anders_a2_n_kandidaten,anders_a2_kandidat_in_toleranz,anders_a2_nutzlast_vom,anders_a2_nutzlast_zum,anders_fusion_a2_bei_fokus,anders_fusion_a3_bei_fokus,anders_a3_nutzlast_bei_fokus,sekunden
+A,1,11,bc7752de13,False,False,False,False,True,15,9027,0,9,9,0,0,0,1,0,0,68
+A,2,12,e64ce7e43a,True,True,True,True,True,17,9027,0,0,0,0,0,0,0,0,0,23
+B,1,11,de9d9f3fc5,False,True,False,False,True,14,18081,0,14,14,0,0,0,2,0,0,41
+B,2,11,cda350c30b,False,False,False,True,True,17,18081,0,0,0,0,0,0,0,0,0,37
+B,3,11,cc2107cddd,False,True,False,True,True,17,18081,0,0,0,0,0,0,0,0,0,48
+B,4,12,e64ce7e43a,True,True,True,True,True,17,18081,0,0,0,0,0,0,0,0,0,22
+C,1,12,119eef2a25,False,True,False,True,True,17,459,0,0,0,0,0,0,0,0,0,47
+C,2,13,e64ce7e43a,True,True,True,True,True,17,459,0,0,0,0,0,0,0,0,0,13
+D,1,12,0b93bcdfc6,False,True,False,True,True,17,591,0,0,0,0,0,0,0,0,0,48
+D,2,12,59e2e8e449,False,True,False,False,True,16,591,4,8,12,2,2,2,5,0,0,48
+pooled,1,6,89f6111c5d,False,False,False,False,True,14,28158,31,25,56,8,25,25,10,0,0,42
+pooled,2,7,7186df191e,False,False,False,False,True,14,28158,0,14,14,0,0,0,2,0,0,38
+pooled_BD,1,8,d7b49e03c2,False,True,False,False,True,14,18672,0,14,14,0,0,0,2,0,0,38
+pooled_BD,2,9,f8a10286b7,False,False,False,False,True,16,18672,4,8,12,2,2,2,5,0,0,45

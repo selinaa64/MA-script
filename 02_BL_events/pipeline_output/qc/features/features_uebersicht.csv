@@ -160,3 +160,10 @@ motion,fusion_a3_bei_fokus,27,1.0,1.0,1.0,1.0
 shock,fusion_a3_bei_fokus,30,0.9667,1.0,0.0,1.0
 window_close,fusion_a3_bei_fokus,28,1.0,1.0,1.0,1.0
 window_open,fusion_a3_bei_fokus,29,0.9655,1.0,0.0,1.0
+hn_austausch,a3_nutzlast_bei_fokus,1,1630.0,1630.0,1630.0,1630.0
+hn_bericht_52b,a3_nutzlast_bei_fokus,0,nan,nan,nan,nan
+idle_raster,a3_nutzlast_bei_fokus,12,1628.0833,1630.0,1232.0,2005.0
+motion,a3_nutzlast_bei_fokus,27,1037.0,1037.0,1037.0,1037.0
+shock,a3_nutzlast_bei_fokus,29,1113.8621,1060.0,1060.0,1841.0
+window_close,a3_nutzlast_bei_fokus,28,1006.0,1006.0,1006.0,1006.0
+window_open,a3_nutzlast_bei_fokus,28,1004.0,1004.0,1004.0,1004.0

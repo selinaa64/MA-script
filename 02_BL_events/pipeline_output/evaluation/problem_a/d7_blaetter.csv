@@ -1,0 +1,290 @@
+set,schema,falte,modell,blatt,klasse,trainingsfenster
+a1_A,A,1,d7,a1:1,idle,295
+a1_A,A,1,d7,a1:2,motion,5
+a1_A,A,1,d7,a1:3,window_open,7
+a1_A,A,1,d7,a1:4,shock,8
+a2_A,A,1,d7,a2:kein kandidat,idle,315
+a2_A,A,1,d7,"a2:kandidat, 1-NN auf nutzlast_vom",0 verschiedene Werte,0
+fusion_a1a2_A,A,1,d7,a1:1 koinzidenz:0,idle,295
+fusion_a1a2_A,A,1,d7,a1:1 koinzidenz:1,(leer -> idle),0
+fusion_a1a2_A,A,1,d7,a1:2 koinzidenz:0,motion,5
+fusion_a1a2_A,A,1,d7,a1:2 koinzidenz:1,(leer -> motion),0
+fusion_a1a2_A,A,1,d7,a1:3 koinzidenz:0,window_open,7
+fusion_a1a2_A,A,1,d7,a1:3 koinzidenz:1,(leer -> window_open),0
+fusion_a1a2_A,A,1,d7,a1:4 koinzidenz:0,shock,8
+fusion_a1a2_A,A,1,d7,a1:4 koinzidenz:1,(leer -> shock),0
+a1_A,A,2,d7,a1:1,idle,8686
+a1_A,A,2,d7,a1:2,motion,5
+a1_A,A,2,d7,a1:3,window_open,7
+a1_A,A,2,d7,a1:4,shock,14
+a2_A,A,2,d7,a2:kein kandidat,idle,8712
+a2_A,A,2,d7,"a2:kandidat, 1-NN auf nutzlast_vom",0 verschiedene Werte,0
+fusion_a1a2_A,A,2,d7,a1:1 koinzidenz:0,idle,8686
+fusion_a1a2_A,A,2,d7,a1:1 koinzidenz:1,(leer -> idle),0
+fusion_a1a2_A,A,2,d7,a1:2 koinzidenz:0,motion,5
+fusion_a1a2_A,A,2,d7,a1:2 koinzidenz:1,(leer -> motion),0
+fusion_a1a2_A,A,2,d7,a1:3 koinzidenz:0,window_open,7
+fusion_a1a2_A,A,2,d7,a1:3 koinzidenz:1,(leer -> window_open),0
+fusion_a1a2_A,A,2,d7,a1:4 koinzidenz:0,shock,14
+fusion_a1a2_A,A,2,d7,a1:4 koinzidenz:1,(leer -> shock),0
+a1_B,B,1,d7,a1:1,idle,1175
+a1_B,B,1,d7,a1:2,motion,15
+a1_B,B,1,d7,a1:3,window_open,20
+a1_B,B,1,d7,a1:4,shock,23
+a2_B,B,1,d7,a2:kein kandidat,idle,1226
+a2_B,B,1,d7,"a2:kandidat, 1-NN auf nutzlast_vom",4 verschiedene Werte,7
+fusion_a1a2_B,B,1,d7,a1:1 koinzidenz:0,idle,1170
+fusion_a1a2_B,B,1,d7,a1:1 koinzidenz:1,idle,5
+fusion_a1a2_B,B,1,d7,a1:2 koinzidenz:0,motion,15
+fusion_a1a2_B,B,1,d7,a1:2 koinzidenz:1,(leer -> motion),0
+fusion_a1a2_B,B,1,d7,a1:3 koinzidenz:0,window_open,20
+fusion_a1a2_B,B,1,d7,a1:3 koinzidenz:1,(leer -> window_open),0
+fusion_a1a2_B,B,1,d7,a1:4 koinzidenz:0,shock,23
+fusion_a1a2_B,B,1,d7,a1:4 koinzidenz:1,(leer -> shock),0
+fusion_a1a3_B,B,1,d7,a1:1 koinzidenz:0,idle,1175
+fusion_a1a3_B,B,1,d7,a1:1 koinzidenz:1,(leer -> idle),0
+fusion_a1a3_B,B,1,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_B,B,1,d7,a1:2 koinzidenz:1,motion,15
+fusion_a1a3_B,B,1,d7,a1:3 koinzidenz:0,(leer -> window_open),0
+fusion_a1a3_B,B,1,d7,a1:3 koinzidenz:1,window_open,20
+fusion_a1a3_B,B,1,d7,a1:4 koinzidenz:0,(leer -> shock),0
+fusion_a1a3_B,B,1,d7,a1:4 koinzidenz:1,shock,23
+fusion_a1a3_B,B,1,d7_a3,a3:kein kandidat,idle,1175
+fusion_a1a3_B,B,1,d7_a3,a3:nutzlast 1004,window_open,14
+fusion_a1a3_B,B,1,d7_a3,a3:nutzlast 1006,window_close,14
+fusion_a1a3_B,B,1,d7_a3,a3:nutzlast 1037,motion,15
+fusion_a1a3_B,B,1,d7_a3,a3:nutzlast 1060,shock,13
+fusion_a1a3_B,B,1,d7_a3,a3:nutzlast 1841,shock,2
+a1_B,B,2,d7,a1:1,idle,17520
+a1_B,B,2,d7,a1:2,motion,14
+a1_B,B,2,d7,a1:3,window_open,18
+a1_B,B,2,d7,a1:4,shock,37
+a2_B,B,2,d7,a2:kein kandidat,idle,17586
+a2_B,B,2,d7,"a2:kandidat, 1-NN auf nutzlast_vom",2 verschiedene Werte,3
+fusion_a1a2_B,B,2,d7,a1:1 koinzidenz:0,idle,17513
+fusion_a1a2_B,B,2,d7,a1:1 koinzidenz:1,idle,7
+fusion_a1a2_B,B,2,d7,a1:2 koinzidenz:0,motion,14
+fusion_a1a2_B,B,2,d7,a1:2 koinzidenz:1,(leer -> motion),0
+fusion_a1a2_B,B,2,d7,a1:3 koinzidenz:0,window_open,18
+fusion_a1a2_B,B,2,d7,a1:3 koinzidenz:1,(leer -> window_open),0
+fusion_a1a2_B,B,2,d7,a1:4 koinzidenz:0,shock,37
+fusion_a1a2_B,B,2,d7,a1:4 koinzidenz:1,(leer -> shock),0
+fusion_a1a3_B,B,2,d7,a1:1 koinzidenz:0,idle,17507
+fusion_a1a3_B,B,2,d7,a1:1 koinzidenz:1,idle,13
+fusion_a1a3_B,B,2,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_B,B,2,d7,a1:2 koinzidenz:1,motion,14
+fusion_a1a3_B,B,2,d7,a1:3 koinzidenz:0,window_open,1
+fusion_a1a3_B,B,2,d7,a1:3 koinzidenz:1,window_open,17
+fusion_a1a3_B,B,2,d7,a1:4 koinzidenz:0,idle,12
+fusion_a1a3_B,B,2,d7,a1:4 koinzidenz:1,shock,25
+fusion_a1a3_B,B,2,d7_a3,a3:kein kandidat,idle,17520
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 1004,window_open,13
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 1006,window_close,14
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 1037,motion,14
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 1060,shock,14
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 1232,idle,1
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 1630,idle,11
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 1841,shock,1
+fusion_a1a3_B,B,2,d7_a3,a3:nutzlast 2005,idle,1
+a1_B,B,3,d7,a1:1,idle,17531
+a1_B,B,3,d7,a1:2,motion,14
+a1_B,B,3,d7,a1:3,window_open,20
+a1_B,B,3,d7,a1:4,shock,36
+a2_B,B,3,d7,a2:kein kandidat,idle,17591
+a2_B,B,3,d7,"a2:kandidat, 1-NN auf nutzlast_vom",6 verschiedene Werte,10
+fusion_a1a2_B,B,3,d7,a1:1 koinzidenz:0,idle,17523
+fusion_a1a2_B,B,3,d7,a1:1 koinzidenz:1,idle,8
+fusion_a1a2_B,B,3,d7,a1:2 koinzidenz:0,motion,14
+fusion_a1a2_B,B,3,d7,a1:2 koinzidenz:1,(leer -> motion),0
+fusion_a1a2_B,B,3,d7,a1:3 koinzidenz:0,window_open,20
+fusion_a1a2_B,B,3,d7,a1:3 koinzidenz:1,(leer -> window_open),0
+fusion_a1a2_B,B,3,d7,a1:4 koinzidenz:0,shock,36
+fusion_a1a2_B,B,3,d7,a1:4 koinzidenz:1,(leer -> shock),0
+fusion_a1a3_B,B,3,d7,a1:1 koinzidenz:0,idle,17518
+fusion_a1a3_B,B,3,d7,a1:1 koinzidenz:1,idle,13
+fusion_a1a3_B,B,3,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_B,B,3,d7,a1:2 koinzidenz:1,motion,14
+fusion_a1a3_B,B,3,d7,a1:3 koinzidenz:0,window_open,1
+fusion_a1a3_B,B,3,d7,a1:3 koinzidenz:1,window_open,19
+fusion_a1a3_B,B,3,d7,a1:4 koinzidenz:0,idle,12
+fusion_a1a3_B,B,3,d7,a1:4 koinzidenz:1,shock,24
+fusion_a1a3_B,B,3,d7_a3,a3:kein kandidat,idle,17531
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 1004,window_open,14
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 1006,window_close,14
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 1037,motion,14
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 1060,shock,13
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 1232,idle,1
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 1630,idle,11
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 1841,shock,2
+fusion_a1a3_B,B,3,d7_a3,a3:nutzlast 2005,idle,1
+a1_B,B,4,d7,a1:1,idle,17750
+a1_B,B,4,d7,a1:2,motion,14
+a1_B,B,4,d7,a1:3,window_open,20
+a1_B,B,4,d7,a1:4,shock,36
+a2_B,B,4,d7,a2:kein kandidat,idle,17810
+a2_B,B,4,d7,"a2:kandidat, 1-NN auf nutzlast_vom",6 verschiedene Werte,10
+fusion_a1a2_B,B,4,d7,a1:1 koinzidenz:0,idle,17740
+fusion_a1a2_B,B,4,d7,a1:1 koinzidenz:1,idle,10
+fusion_a1a2_B,B,4,d7,a1:2 koinzidenz:0,motion,14
+fusion_a1a2_B,B,4,d7,a1:2 koinzidenz:1,(leer -> motion),0
+fusion_a1a2_B,B,4,d7,a1:3 koinzidenz:0,window_open,20
+fusion_a1a2_B,B,4,d7,a1:3 koinzidenz:1,(leer -> window_open),0
+fusion_a1a2_B,B,4,d7,a1:4 koinzidenz:0,shock,36
+fusion_a1a2_B,B,4,d7,a1:4 koinzidenz:1,(leer -> shock),0
+fusion_a1a3_B,B,4,d7,a1:1 koinzidenz:0,idle,17737
+fusion_a1a3_B,B,4,d7,a1:1 koinzidenz:1,idle,13
+fusion_a1a3_B,B,4,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_B,B,4,d7,a1:2 koinzidenz:1,motion,14
+fusion_a1a3_B,B,4,d7,a1:3 koinzidenz:0,window_open,1
+fusion_a1a3_B,B,4,d7,a1:3 koinzidenz:1,window_open,19
+fusion_a1a3_B,B,4,d7,a1:4 koinzidenz:0,idle,12
+fusion_a1a3_B,B,4,d7,a1:4 koinzidenz:1,shock,24
+fusion_a1a3_B,B,4,d7_a3,a3:kein kandidat,idle,17750
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 1004,window_open,13
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 1006,window_close,15
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 1037,motion,14
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 1060,shock,14
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 1232,idle,1
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 1630,idle,11
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 1841,shock,1
+fusion_a1a3_B,B,4,d7_a3,a3:nutzlast 2005,idle,1
+a1_C,C,1,d7,a1:1,idle,127
+a1_C,C,1,d7,a1:2,motion,5
+a1_C,C,1,d7,a1:3,window_open,7
+a1_C,C,1,d7,a1:4,shock,8
+a2_C,C,1,d7,a2:kein kandidat,idle,115
+a2_C,C,1,d7,"a2:kandidat, 1-NN auf nutzlast_vom",18 verschiedene Werte,32
+fusion_a1a2_C,C,1,d7,a1:1 koinzidenz:0,idle,122
+fusion_a1a2_C,C,1,d7,a1:1 koinzidenz:1,idle,5
+fusion_a1a2_C,C,1,d7,a1:2 koinzidenz:0,motion,2
+fusion_a1a2_C,C,1,d7,a1:2 koinzidenz:1,motion,3
+fusion_a1a2_C,C,1,d7,a1:3 koinzidenz:0,(leer -> window_open),0
+fusion_a1a2_C,C,1,d7,a1:3 koinzidenz:1,window_open,7
+fusion_a1a2_C,C,1,d7,a1:4 koinzidenz:0,(leer -> shock),0
+fusion_a1a2_C,C,1,d7,a1:4 koinzidenz:1,shock,8
+a1_C,C,2,d7,a1:1,idle,292
+a1_C,C,2,d7,a1:2,motion,5
+a1_C,C,2,d7,a1:3,window_open,7
+a1_C,C,2,d7,a1:4,shock,8
+a2_C,C,2,d7,a2:kein kandidat,idle,278
+a2_C,C,2,d7,"a2:kandidat, 1-NN auf nutzlast_vom",16 verschiedene Werte,34
+fusion_a1a2_C,C,2,d7,a1:1 koinzidenz:0,idle,275
+fusion_a1a2_C,C,2,d7,a1:1 koinzidenz:1,idle,17
+fusion_a1a2_C,C,2,d7,a1:2 koinzidenz:0,motion,2
+fusion_a1a2_C,C,2,d7,a1:2 koinzidenz:1,motion,3
+fusion_a1a2_C,C,2,d7,a1:3 koinzidenz:0,window_open,1
+fusion_a1a2_C,C,2,d7,a1:3 koinzidenz:1,window_open,6
+fusion_a1a2_C,C,2,d7,a1:4 koinzidenz:0,(leer -> shock),0
+fusion_a1a2_C,C,2,d7,a1:4 koinzidenz:1,shock,8
+a1_D,D,1,d7,a1:1,idle,303
+a1_D,D,1,d7,a1:2,motion,5
+a1_D,D,1,d7,a1:3,window_open,7
+a1_D,D,1,d7,a1:4,shock,8
+a2_D,D,1,d7,a2:kein kandidat,idle,297
+a2_D,D,1,d7,"a2:kandidat, 1-NN auf nutzlast_vom",14 verschiedene Werte,26
+fusion_a1a2_D,D,1,d7,a1:1 koinzidenz:0,idle,292
+fusion_a1a2_D,D,1,d7,a1:1 koinzidenz:1,idle,11
+fusion_a1a2_D,D,1,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a2_D,D,1,d7,a1:2 koinzidenz:1,motion,5
+fusion_a1a2_D,D,1,d7,a1:3 koinzidenz:0,(leer -> window_open),0
+fusion_a1a2_D,D,1,d7,a1:3 koinzidenz:1,window_open,7
+fusion_a1a2_D,D,1,d7,a1:4 koinzidenz:0,shock,1
+fusion_a1a2_D,D,1,d7,a1:4 koinzidenz:1,shock,7
+fusion_a1a3_D,D,1,d7,a1:1 koinzidenz:0,idle,303
+fusion_a1a3_D,D,1,d7,a1:1 koinzidenz:1,(leer -> idle),0
+fusion_a1a3_D,D,1,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_D,D,1,d7,a1:2 koinzidenz:1,motion,5
+fusion_a1a3_D,D,1,d7,a1:3 koinzidenz:0,(leer -> window_open),0
+fusion_a1a3_D,D,1,d7,a1:3 koinzidenz:1,window_open,7
+fusion_a1a3_D,D,1,d7,a1:4 koinzidenz:0,(leer -> shock),0
+fusion_a1a3_D,D,1,d7,a1:4 koinzidenz:1,shock,8
+fusion_a1a3_D,D,1,d7_a3,a3:kein kandidat,idle,303
+fusion_a1a3_D,D,1,d7_a3,a3:nutzlast 1004,window_open,5
+fusion_a1a3_D,D,1,d7_a3,a3:nutzlast 1006,window_close,5
+fusion_a1a3_D,D,1,d7_a3,a3:nutzlast 1037,motion,5
+fusion_a1a3_D,D,1,d7_a3,a3:nutzlast 1060,shock,5
+a1_D,D,2,d7,a1:1,idle,251
+a1_D,D,2,d7,a1:2,motion,3
+a1_D,D,2,d7,a1:3,window_open,6
+a1_D,D,2,d7,a1:4,shock,8
+a2_D,D,2,d7,a2:kein kandidat,idle,239
+a2_D,D,2,d7,"a2:kandidat, 1-NN auf nutzlast_vom",14 verschiedene Werte,29
+fusion_a1a2_D,D,2,d7,a1:1 koinzidenz:0,idle,238
+fusion_a1a2_D,D,2,d7,a1:1 koinzidenz:1,idle,13
+fusion_a1a2_D,D,2,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a2_D,D,2,d7,a1:2 koinzidenz:1,motion,3
+fusion_a1a2_D,D,2,d7,a1:3 koinzidenz:0,(leer -> window_open),0
+fusion_a1a2_D,D,2,d7,a1:3 koinzidenz:1,window_open,6
+fusion_a1a2_D,D,2,d7,a1:4 koinzidenz:0,(leer -> shock),0
+fusion_a1a2_D,D,2,d7,a1:4 koinzidenz:1,shock,8
+fusion_a1a3_D,D,2,d7,a1:1 koinzidenz:0,idle,251
+fusion_a1a3_D,D,2,d7,a1:1 koinzidenz:1,(leer -> idle),0
+fusion_a1a3_D,D,2,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_D,D,2,d7,a1:2 koinzidenz:1,motion,3
+fusion_a1a3_D,D,2,d7,a1:3 koinzidenz:0,(leer -> window_open),0
+fusion_a1a3_D,D,2,d7,a1:3 koinzidenz:1,window_open,6
+fusion_a1a3_D,D,2,d7,a1:4 koinzidenz:0,shock,1
+fusion_a1a3_D,D,2,d7,a1:4 koinzidenz:1,shock,7
+fusion_a1a3_D,D,2,d7_a3,a3:kein kandidat,idle,252
+fusion_a1a3_D,D,2,d7_a3,a3:nutzlast 1004,window_open,5
+fusion_a1a3_D,D,2,d7_a3,a3:nutzlast 1006,window_close,4
+fusion_a1a3_D,D,2,d7_a3,a3:nutzlast 1037,motion,3
+fusion_a1a3_D,D,2,d7_a3,a3:nutzlast 1060,shock,4
+a1_pooled,pooled,1,d7,a1:1,idle,18153
+a1_pooled,pooled,1,d7,a1:2,motion,25
+a1_pooled,pooled,1,d7,a1:3,window_open,35
+a1_pooled,pooled,1,d7,a1:4,shock,51
+a2_pooled,pooled,1,d7,a2:kein kandidat,idle,18191
+a2_pooled,pooled,1,d7,"a2:kandidat, 1-NN auf nutzlast_vom",35 verschiedene Werte,73
+fusion_a1a2_pooled,pooled,1,d7,a1:1 koinzidenz:0,idle,18123
+fusion_a1a2_pooled,pooled,1,d7,a1:1 koinzidenz:1,idle,30
+fusion_a1a2_pooled,pooled,1,d7,a1:2 koinzidenz:0,motion,17
+fusion_a1a2_pooled,pooled,1,d7,a1:2 koinzidenz:1,motion,8
+fusion_a1a2_pooled,pooled,1,d7,a1:3 koinzidenz:0,window_open,21
+fusion_a1a2_pooled,pooled,1,d7,a1:3 koinzidenz:1,window_open,14
+fusion_a1a2_pooled,pooled,1,d7,a1:4 koinzidenz:0,shock,36
+fusion_a1a2_pooled,pooled,1,d7,a1:4 koinzidenz:1,shock,15
+a1_pooled,pooled,2,d7,a1:1,idle,9793
+a1_pooled,pooled,2,d7,a1:2,motion,22
+a1_pooled,pooled,2,d7,a1:3,window_open,32
+a1_pooled,pooled,2,d7,a1:4,shock,47
+a2_pooled,pooled,2,d7,a2:kein kandidat,idle,9834
+a2_pooled,pooled,2,d7,"a2:kandidat, 1-NN auf nutzlast_vom",27 verschiedene Werte,60
+fusion_a1a2_pooled,pooled,2,d7,a1:1 koinzidenz:0,idle,9763
+fusion_a1a2_pooled,pooled,2,d7,a1:1 koinzidenz:1,idle,30
+fusion_a1a2_pooled,pooled,2,d7,a1:2 koinzidenz:0,motion,16
+fusion_a1a2_pooled,pooled,2,d7,a1:2 koinzidenz:1,motion,6
+fusion_a1a2_pooled,pooled,2,d7,a1:3 koinzidenz:0,window_open,20
+fusion_a1a2_pooled,pooled,2,d7,a1:3 koinzidenz:1,window_open,12
+fusion_a1a2_pooled,pooled,2,d7,a1:4 koinzidenz:0,shock,31
+fusion_a1a2_pooled,pooled,2,d7,a1:4 koinzidenz:1,shock,16
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:1 koinzidenz:0,idle,1017
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:1 koinzidenz:1,(leer -> idle),0
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:2 koinzidenz:1,motion,15
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:3 koinzidenz:0,(leer -> window_open),0
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:3 koinzidenz:1,window_open,21
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:4 koinzidenz:0,(leer -> shock),0
+fusion_a1a3_pooled_BD,pooled_BD,1,d7,a1:4 koinzidenz:1,shock,23
+fusion_a1a3_pooled_BD,pooled_BD,1,d7_a3,a3:kein kandidat,idle,1017
+fusion_a1a3_pooled_BD,pooled_BD,1,d7_a3,a3:nutzlast 1004,window_open,15
+fusion_a1a3_pooled_BD,pooled_BD,1,d7_a3,a3:nutzlast 1006,window_close,14
+fusion_a1a3_pooled_BD,pooled_BD,1,d7_a3,a3:nutzlast 1037,motion,15
+fusion_a1a3_pooled_BD,pooled_BD,1,d7_a3,a3:nutzlast 1060,shock,13
+fusion_a1a3_pooled_BD,pooled_BD,1,d7_a3,a3:nutzlast 1841,shock,2
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:1 koinzidenz:0,idle,17516
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:1 koinzidenz:1,idle,13
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:2 koinzidenz:0,(leer -> motion),0
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:2 koinzidenz:1,motion,12
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:3 koinzidenz:0,window_open,1
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:3 koinzidenz:1,window_open,17
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:4 koinzidenz:0,shock,13
+fusion_a1a3_pooled_BD,pooled_BD,2,d7,a1:4 koinzidenz:1,shock,24
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:kein kandidat,idle,17530
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:nutzlast 1004,window_open,13
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:nutzlast 1006,window_close,14
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:nutzlast 1037,motion,12
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:nutzlast 1060,shock,14
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:nutzlast 1232,idle,1
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:nutzlast 1630,idle,11
+fusion_a1a3_pooled_BD,pooled_BD,2,d7_a3,a3:nutzlast 2005,idle,1

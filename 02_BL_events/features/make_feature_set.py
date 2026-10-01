@@ -117,14 +117,22 @@ def lade() -> tuple[pd.DataFrame, pd.DataFrame]:
     matrix = pd.read_csv(MATRIX_CSV, keep_default_na=False, na_values=[""],
                          dtype={"clean_positive": str, "sonderverkehr": str,
                                 "fokus_gleich_anker": str, "rueckblick_vollstaendig": str})
+    spalten = pd.DataFrame(lies_tabelle(SPALTEN_CSV))
+    return mit_auswertungsgruppe(matrix), spalten
+
+
+def mit_auswertungsgruppe(matrix: pd.DataFrame) -> pd.DataFrame:
+    """Die Spalte auswertungsgruppe ergaenzen (Definition im Kopf). Eine
+    Funktion, damit die Trainingspipeline die Matrix einer Falte genauso
+    kennzeichnet wie dieser Schritt die Roh-Matrix."""
+    matrix = matrix.copy()
     matrix["sonderverkehr"] = matrix["sonderverkehr"].fillna("")
     matrix["clean_positive"] = matrix["clean_positive"].fillna("")
     matrix["auswertungsgruppe"] = [
         klasse if kind == "ereignis" else "sonderverkehr" if sonder else herkunft
         for kind, klasse, herkunft, sonder in zip(matrix["kind"], matrix["klasse"],
                                                   matrix["herkunft"], matrix["sonderverkehr"])]
-    spalten = pd.DataFrame(lies_tabelle(SPALTEN_CSV))
-    return matrix, spalten
+    return matrix
 
 
 def main() -> None:

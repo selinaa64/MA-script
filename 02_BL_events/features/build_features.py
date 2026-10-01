@@ -87,7 +87,34 @@ MERKMALE (Gruppe in Klammern; Spaltenverzeichnis in merkmale_spalten.csv)
         fusion_a3_bei_fokus   ebenso fuer den Long-Poll-Kandidaten; NaN in
                               Aufnahmen ohne lokalen Client. Wird getrennt
                               berichtet
+    a3_regel   (Seitenkanal, nur fuer die Regeltabelle D7; kein ML-Merkmal)
+        a3_nutzlast_bei_fokus Nutzlast vom Controller des Long-Poll-
+                              Kandidaten, der dem Fokusereignis am naechsten
+                              liegt, hoechstens KOPPLUNG_TOLERANZ_S entfernt.
+                              NaN ohne Kandidat, ohne Fokus oder ohne lokalen
+                              Client.
+                              EINSCHRAENKUNG: der Fokus kommt vom beobachteten
+                              Zigbee-Kandidaten. Die Spalte ist deshalb
+                              live-tauglich nur fuer die Fusion A1 + A3. Fuer
+                              einen Beobachter, der NUR A3 sieht, reicht
+                              diese Fokusdefinition nicht: in Problem B wird
+                              A3 allein am beobachtbaren 8444-Kandidaten
+                              verankert (A3-Kandidat -> Nutzlast ->
+                              Regeltabelle)
     A3 hat kein Merkmalsset: die Blockgroesse bleibt Regeltabelle (D7).
+
+    VERFUEGBARKEIT (Spalte im Spaltenverzeichnis)
+        offline_and_live     aus dem beobachteten Verkehr allein berechenbar,
+                             sobald ein Kandidat bzw. Fokusereignis vorliegt
+        offline_oracle_only  die jetzige Operationalisierung braucht einen
+                             bekannten Fensteranker. Das betrifft die vier
+                             a2-Merkmale: in der Sicht A2 gibt es keinen
+                             Funkframe, der Anker stammt aus der
+                             Oracle-Segmentierung von Problem A. Es heisst
+                             NICHT, dass A2 live nichts sehen kann: fuer
+                             Problem B bekommt A2 einen eigenen
+                             Kandidatengenerator und daraus gegebenenfalls
+                             eigene live-taugliche Merkmale
 
     Was ein Cloud- bzw. Long-Poll-Kandidat ist, legt der an der Baseline
     eingefrorene Bezug fest (KR in der Analyse). Die Kandidaten werden aus
@@ -185,11 +212,21 @@ MERKMALE = {
     "a1_history": ["dt_voriger_52_s", "voriger_52_im_rueckblick"],
     "a2": ["a2_n_kandidaten", "a2_kandidat_in_toleranz", "a2_nutzlast_vom", "a2_nutzlast_zum"],
     "fusion": ["fusion_a2_bei_fokus", "fusion_a3_bei_fokus"],
+    "a3_regel": ["a3_nutzlast_bei_fokus"],
 }
+# Verfuegbarkeit je Gruppe (entschieden 02.10.2026), siehe Kopf.
+VERFUEGBARKEIT = {"a1_kern": "offline_and_live", "a1_nur_qc": "offline_and_live",
+                  "a1_ablation_abstand": "offline_and_live", "a1_history": "offline_and_live",
+                  "a2": "offline_oracle_only", "fusion": "offline_and_live",
+                  "a3_regel": "offline_and_live"}
+# Einschraenkungen zur Verfuegbarkeit, je Spalte (stehen im Spaltenverzeichnis).
+HINWEIS = {"a3_nutzlast_bei_fokus":
+           "live nur in der Fusion A1+A3 (Fokus vom Zigbee-Kandidaten); fuer A3 allein "
+           "in Problem B am 8444-Kandidaten verankern"}
 # Gruppen, deren Spalten in kein Modell gelangen, und Gruppen, deren Werte von
 # einem gelernten Bezug abhaengen (siehe REQUIRES_FOLD_FIT im Kopf).
-NICHT_IM_MODELL = {"meta", "qc", "a1_nur_qc"}
-REQUIRES_FOLD_FIT = {"a2", "fusion"}
+NICHT_IM_MODELL = {"meta", "qc", "a1_nur_qc", "a3_regel"}
+REQUIRES_FOLD_FIT = {"a2", "fusion", "a3_regel"}
 
 ZAEHLER = ["n_k2c_52", "n_k2c_51", "n_k2c_43", "n_k2c_sonst", "n_c2k_43", "n_c2k_48",
            "n_c2k_sonst", "zweiter_52_vorhanden", "n_polls", "n_ack_pending", "a2_n_kandidaten",
@@ -202,19 +239,32 @@ ZEITEN = ["erster_poll_s", "poll_abstand_median_s", "nachlauf_ende_s", "zweiter_
 # =============================================================================
 
 def lade_kandidaten() -> tuple[dict, dict, set]:
-    """Kandidaten auf eth0 je Run, aus den Ausgaben der Analyse.
-
-    Rueckgabe:
-        cloud   (condition, run) -> (Beginn in ns, Nutzlast vom Controller,
-                                     Nutzlast zum Controller), nach Zeit
-        lp      (condition, run) -> Beginn in ns der Long-Poll-Kandidaten
-        mit_lp  Runs mit Verkehr auf tcp_8444 (Sicht A3 vorhanden)
-    """
+    """Kandidaten auf eth0 je Run, aus den Ausgaben der Analyse (Bezug an
+    allen Baselines gelernt)."""
     kand = pd.concat([pd.DataFrame(lies_tabelle(p)) for p in KANDIDATEN_CSV],
                      ignore_index=True)
     bloecke = pd.concat([pd.DataFrame(lies_tabelle(p))[
         ["condition", "run", "dienst", "von_ns", "nutzlast_vom_controller",
          "nutzlast_zum_controller"]] for p in BLOECKE_CSV], ignore_index=True)
+    return kandidaten_aus_tabellen(kand, bloecke)
+
+
+def kandidaten_aus_tabellen(kand: pd.DataFrame, bloecke: pd.DataFrame
+                            ) -> tuple[dict, dict, set]:
+    """Kandidaten- und Blocktabelle (Spalten condition, run, generator bzw.
+    dienst, von_ns, Nutzlast) in die Form bringen, die die Merkmale brauchen.
+    Dieselbe Funktion fuer die Tabellen der Analyse und fuer die je Falte neu
+    gebildeten (models/fold_bezug.py).
+
+    Rueckgabe:
+        cloud   (condition, run) -> (Beginn in ns, Nutzlast vom Controller,
+                                     Nutzlast zum Controller), nach Zeit
+        lp      (condition, run) -> (Beginn in ns der Long-Poll-Kandidaten,
+                                     Nutzlast vom Controller)
+        mit_lp  Runs mit Verkehr auf tcp_8444 (Sicht A3 vorhanden)
+    """
+    kand = kand.assign(von_ns=kand["von_ns"].astype("int64"))
+    bloecke = bloecke.assign(von_ns=bloecke["von_ns"].astype("int64"))
     mit_lp = set(map(tuple, bloecke.loc[bloecke["dienst"] == "tcp_8444",
                                         ["condition", "run"]].drop_duplicates().to_numpy()))
     cloud_bloecke = bloecke[bloecke["dienst"] == "tcp_443"].drop_duplicates(
@@ -229,8 +279,16 @@ def lade_kandidaten() -> tuple[dict, dict, set]:
         cloud[(cond, run)] = (g["t"].to_numpy(),
                               g["nutzlast_vom_controller"].astype(int).to_numpy(),
                               g["nutzlast_zum_controller"].astype(int).to_numpy())
-    for (cond, run), g in kand[kand["generator"] == "lp_zyklus"].groupby(["condition", "run"]):
-        lp[(cond, run)] = np.sort(g["von_ns"].astype("int64").to_numpy())
+    lp_bloecke = bloecke[bloecke["dienst"] == "tcp_8444"].drop_duplicates(
+        ["condition", "run", "von_ns"])
+    kand_lp = kand[kand["generator"] == "lp_zyklus"].merge(
+        lp_bloecke, on=["condition", "run", "von_ns"], how="left")
+    if kand_lp["nutzlast_vom_controller"].isna().any():
+        raise ValueError("Long-Poll-Kandidat ohne Block in der Blocktabelle")
+    for (cond, run), g in kand_lp.groupby(["condition", "run"]):
+        g = g.assign(t=g["von_ns"].astype("int64")).sort_values("t")
+        lp[(cond, run)] = (g["t"].to_numpy(),
+                           g["nutzlast_vom_controller"].astype(int).to_numpy())
     return cloud, lp, mit_lp
 
 
@@ -365,7 +423,7 @@ def funkmerkmale(f: Funkverkehr, start: int, ende: int, anker: int, valid_from: 
     return aus
 
 
-def ethmerkmale(cloud: tuple | None, lp: np.ndarray | None, hat_lp: bool, start: int,
+def ethmerkmale(cloud: tuple | None, lp: tuple | None, hat_lp: bool, start: int,
                 ende: int, fokus_ns: int | None) -> dict:
     """Kandidaten auf eth0 im Fenster (a2) und am Fokusereignis (fusion)."""
     nan = float("nan")
@@ -373,7 +431,7 @@ def ethmerkmale(cloud: tuple | None, lp: np.ndarray | None, hat_lp: bool, start:
            "a2_nutzlast_zum": nan,
            "fusion_a2_bei_fokus": nan if fokus_ns is None else 0,
            "fusion_a3_bei_fokus": nan if fokus_ns is None or not hat_lp else 0,
-           "a3_sicht_vorhanden": hat_lp}
+           "a3_nutzlast_bei_fokus": nan, "a3_sicht_vorhanden": hat_lp}
     anker = start + VOR_NS
     if cloud is not None:
         t, vom, zum = cloud
@@ -388,8 +446,11 @@ def ethmerkmale(cloud: tuple | None, lp: np.ndarray | None, hat_lp: bool, start:
             a, b = np.searchsorted(t, [fokus_ns - TOLERANZ_NS, fokus_ns + TOLERANZ_NS + 1])
             aus["fusion_a2_bei_fokus"] = int(b > a)
     if lp is not None and hat_lp and fokus_ns is not None:
-        a, b = np.searchsorted(lp, [fokus_ns - TOLERANZ_NS, fokus_ns + TOLERANZ_NS + 1])
+        t, vom = lp
+        a, b = np.searchsorted(t, [fokus_ns - TOLERANZ_NS, fokus_ns + TOLERANZ_NS + 1])
         aus["fusion_a3_bei_fokus"] = int(b > a)
+        if b > a:
+            aus["a3_nutzlast_bei_fokus"] = int(vom[a + int(np.abs(t[a:b] - fokus_ns).argmin())])
     return aus
 
 
@@ -400,11 +461,15 @@ def ethmerkmale(cloud: tuple | None, lp: np.ndarray | None, hat_lp: bool, start:
 ACK_QC: list[dict] = []     # je Run, gefuellt von baue_matrix
 
 
-def baue_matrix() -> pd.DataFrame:
+def baue_matrix(kandidaten: tuple[dict, dict, set] | None = None) -> pd.DataFrame:
+    """Die Matrix rechnen. kandidaten = (cloud, lp, mit_lp) wie von
+    kandidaten_aus_tabellen; ohne Angabe die Kandidaten aus der Analyse. Mit
+    Angabe rechnet die Trainingspipeline dieselbe Matrix mit dem Bezug einer
+    Falte (Spalten mit requires_fold_fit)."""
     fenster = pd.DataFrame(lies_tabelle(WINDOWS_CSV))
     for spalte in ("start_ns", "end_ns", "anker_ns"):
         fenster[spalte] = fenster[spalte].astype("int64")
-    cloud, lp, mit_lp = lade_kandidaten()
+    cloud, lp, mit_lp = kandidaten if kandidaten is not None else lade_kandidaten()
     gueltig = {(r["condition"], r["run"]): int(r["valid_from_ns"])
                for r in lies_tabelle(WINDOWS_CSV.parents[2] / "prepared" / "run_index.csv")}
 
@@ -475,6 +540,8 @@ def main() -> None:
         {"spalte": s, "gruppe": rolle[s],
          "im_modell_erlaubt": rolle[s] not in NICHT_IM_MODELL,
          "requires_fold_fit": rolle[s] in REQUIRES_FOLD_FIT,
+         "verfuegbarkeit": VERFUEGBARKEIT.get(rolle[s], ""),
+         "hinweis": HINWEIS.get(s, ""),
          "art": "zaehler" if s in ZAEHLER else "zeit_s" if s in ZEITEN + ["dt_voriger_52_s"]
          else "merkmal" if rolle[s] not in ("meta", "qc") else rolle[s]}
         for s in m.columns])

@@ -1,0 +1,201 @@
+condition,run,konfiguration,event_id,klasse,anchor_status,kandidat_am_frame,kandidaten_zum_ereignis,kandidaten_typen,kandidat_minus_api_s,naechster_kandidat_minus_api_s
+E-M-A,run01,A,E-M-A_run01_0001,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run01,A,E-M-A_run01_0002,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run01,A,E-M-A_run01_0003,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run01,A,E-M-A_run01_0004,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run01,A,E-M-A_run01_0005,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run02,A,E-M-A_run02_0001,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run02,A,E-M-A_run02_0002,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run02,A,E-M-A_run02_0003,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run02,A,E-M-A_run02_0004,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-A,run02,A,E-M-A_run02_0005,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-B,run01,B,E-M-B_run01_0001,motion,ok,True,1,ziel,-0.6368,-0.6368
+E-M-B,run01,B,E-M-B_run01_0002,motion,ok,True,2,ziel + folge_motion_2,-0.1547,-0.1547
+E-M-B,run01,B,E-M-B_run01_0003,motion,ok,True,2,ziel + folge_motion_2,-0.0738,-0.0738
+E-M-B,run01,B,E-M-B_run01_0004,motion,ok,True,2,ziel + folge_motion_2,-0.1204,-0.1204
+E-M-B,run01,B,E-M-B_run01_0005,motion,ok,True,2,ziel + folge_motion_2,0.0063,0.0063
+E-M-B,run02,B,E-M-B_run02_0001,motion,ok,True,2,ziel + folge_motion_2,-0.1803,-0.1803
+E-M-B,run02,B,E-M-B_run02_0002,motion,ok,True,2,ziel + folge_motion_2,-0.1138,-0.1138
+E-M-B,run02,B,E-M-B_run02_0003,motion,ok,True,2,ziel + folge_motion_2,-0.1013,-0.1013
+E-M-B,run02,B,E-M-B_run02_0004,motion,ok,True,2,ziel + folge_motion_2,-0.0173,-0.0173
+E-M-B,run02,B,E-M-B_run02_0005,motion,ok,True,2,ziel + folge_motion_2,0.0204,0.0204
+E-M-B,run03,B,E-M-B_run03_0001,motion,ok,True,2,ziel + folge_motion_2,-0.1323,-0.1323
+E-M-B,run03,B,E-M-B_run03_0002,motion,ok,True,2,ziel + folge_motion_2,-0.127,-0.127
+E-M-B,run03,B,E-M-B_run03_0003,motion,ok,True,2,ziel + folge_motion_2,-0.0768,-0.0768
+E-M-B,run03,B,E-M-B_run03_0004,motion,ok,True,2,ziel + folge_motion_2,-0.0474,-0.0474
+E-M-B,run03,B,E-M-B_run03_0005,motion,ok,True,2,ziel + folge_motion_2,-0.0213,-0.0213
+E-M-B,run04,B,E-M-B_run04_0001,motion,ok,True,2,ziel + folge_motion_2,-0.1589,-0.1589
+E-M-B,run04,B,E-M-B_run04_0002,motion,ok,True,2,ziel + folge_motion_2,-0.0824,-0.0824
+E-M-B,run04,B,E-M-B_run04_0003,motion,ok,True,2,ziel + folge_motion_2,-0.0967,-0.0967
+E-M-B,run04,B,E-M-B_run04_0004,motion,ok,True,2,ziel + folge_motion_2,-0.0309,-0.0309
+E-M-B,run04,B,E-M-B_run04_0005,motion,ok,True,2,ziel + folge_motion_2,0.0034,0.0034
+E-M-C,run01,C,E-M-C_run01_0001,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run01,C,E-M-C_run01_0002,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run01,C,E-M-C_run01_0003,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run01,C,E-M-C_run01_0004,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run01,C,E-M-C_run01_0005,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run02,C,E-M-C_run02_0001,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run02,C,E-M-C_run02_0002,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run02,C,E-M-C_run02_0003,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run02,C,E-M-C_run02_0004,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-C,run02,C,E-M-C_run02_0005,motion,ok,True,2,ziel + folge_motion_2,,
+E-M-D,run01,D,E-M-D_run01_0001,motion,ok,True,2,ziel + folge_motion_2,-0.133,-0.133
+E-M-D,run01,D,E-M-D_run01_0002,motion,ok,True,2,ziel + folge_motion_2,-0.0856,-0.0856
+E-M-D,run01,D,E-M-D_run01_0003,motion,ok,True,2,ziel + folge_motion_2,-0.044,-0.044
+E-M-D,run01,D,E-M-D_run01_0004,motion,zeit_unsicher,True,2,ziel + folge_motion_2,-0.0102,-0.0102
+E-M-D,run01,D,E-M-D_run01_0005,motion,ok,True,2,ziel + folge_motion_2,-0.0192,-0.0192
+E-M-D,run02,D,E-M-D_run02_0001,motion,ok,True,2,ziel + folge_motion_2,-0.1699,-0.1699
+E-M-D,run02,D,E-M-D_run02_0002,motion,ok,True,2,ziel + folge_motion_2,-0.1478,-0.1478
+E-M-D,run02,D,E-M-D_run02_0003,motion,ok,True,2,ziel + folge_motion_2,-0.0751,-0.0751
+E-M-D,run02,D,E-M-D_run02_0004,motion,ok,True,2,ziel + folge_motion_2,0.0006,0.0006
+E-M-D,run02,D,E-M-D_run02_0005,motion,ok,True,2,ziel + folge_motion_2,-0.0008,-0.0008
+E-S-A,run01,A,E-S-A_run01_0001,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run01,A,E-S-A_run01_0003,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run01,A,E-S-A_run01_0005,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run01,A,E-S-A_run01_0007,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run01,A,E-S-A_run01_0009,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run02,A,E-S-A_run02_0001,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run02,A,E-S-A_run02_0003,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run02,A,E-S-A_run02_0005,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run02,A,E-S-A_run02_0007,shock,ok,True,2,ziel + folge_restore,,
+E-S-A,run02,A,E-S-A_run02_0009,shock,ok,True,2,ziel + folge_restore,,
+E-S-B,run01,B,E-S-B_run01_0001,shock,ok,True,2,ziel + folge_restore,-0.1641,-0.1641
+E-S-B,run01,B,E-S-B_run01_0003,shock,ok,True,2,ziel + folge_restore,-0.1561,-0.1561
+E-S-B,run01,B,E-S-B_run01_0005,shock,ok,True,2,ziel + folge_restore,-0.1572,-0.1572
+E-S-B,run01,B,E-S-B_run01_0007,shock,ok,True,2,ziel + folge_restore,-0.0818,-0.0818
+E-S-B,run01,B,E-S-B_run01_0009,shock,ok,True,2,ziel + folge_restore,-0.0684,-0.0684
+E-S-B,run02,B,E-S-B_run02_0001,shock,ok,True,2,ziel + folge_restore,-0.288,-0.288
+E-S-B,run02,B,E-S-B_run02_0003,shock,ok,True,2,ziel + folge_restore,-0.1075,-0.1075
+E-S-B,run02,B,E-S-B_run02_0005,shock,ok,True,2,ziel + folge_restore,-0.0961,-0.0961
+E-S-B,run02,B,E-S-B_run02_0007,shock,ok,True,2,ziel + folge_restore,-0.1299,-0.1299
+E-S-B,run02,B,E-S-B_run02_0009,shock,ok,True,2,ziel + folge_restore,-0.0645,-0.0645
+E-S-B,run03,B,E-S-B_run03_0001,shock,ok,True,2,ziel + folge_restore,-0.1169,-0.1169
+E-S-B,run03,B,E-S-B_run03_0003,shock,ok,True,2,ziel + folge_restore,-0.1001,-0.1001
+E-S-B,run03,B,E-S-B_run03_0005,shock,ok,True,2,ziel + folge_restore,-0.1284,-0.1284
+E-S-B,run03,B,E-S-B_run03_0007,shock,ok,True,2,ziel + folge_restore,-0.068,-0.068
+E-S-B,run03,B,E-S-B_run03_0009,shock,ok,True,2,ziel + folge_restore,-0.0545,-0.0545
+E-S-B,run04,B,E-S-B_run04_0001,shock,ok,True,2,ziel + folge_restore,-0.1188,-0.1188
+E-S-B,run04,B,E-S-B_run04_0003,shock,ok,True,2,ziel + folge_restore,-0.1069,-0.1069
+E-S-B,run04,B,E-S-B_run04_0005,shock,ok,True,2,ziel + folge_restore,-0.1405,-0.1405
+E-S-B,run04,B,E-S-B_run04_0007,shock,ok,True,2,ziel + folge_restore,-0.6243,-0.6243
+E-S-B,run04,B,E-S-B_run04_0009,shock,ok,True,2,ziel + folge_restore,-0.1253,-0.1253
+E-S-C,run01,C,E-S-C_run01_0001,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run01,C,E-S-C_run01_0003,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run01,C,E-S-C_run01_0005,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run01,C,E-S-C_run01_0007,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run01,C,E-S-C_run01_0009,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run02,C,E-S-C_run02_0001,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run02,C,E-S-C_run02_0003,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run02,C,E-S-C_run02_0005,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run02,C,E-S-C_run02_0007,shock,ok,True,2,ziel + folge_restore,,
+E-S-C,run02,C,E-S-C_run02_0009,shock,ok,True,2,ziel + folge_restore,,
+E-S-D,run01,D,E-S-D_run01_0001,shock,ok,True,2,ziel + folge_restore,-0.1715,-0.1715
+E-S-D,run01,D,E-S-D_run01_0003,shock,ok,True,2,ziel + folge_restore,-0.1751,-0.1751
+E-S-D,run01,D,E-S-D_run01_0005,shock,ok,True,2,ziel + folge_restore,-0.149,-0.149
+E-S-D,run01,D,E-S-D_run01_0007,shock,ok,True,2,ziel + folge_restore,-1.1758,-1.1758
+E-S-D,run01,D,E-S-D_run01_0009,shock,ok,True,2,ziel + folge_restore,-0.087,-0.087
+E-S-D,run02,D,E-S-D_run02_0001,shock,ok,True,2,ziel + folge_restore,-0.124,-0.124
+E-S-D,run02,D,E-S-D_run02_0003,shock,ok,True,2,ziel + folge_restore,-0.112,-0.112
+E-S-D,run02,D,E-S-D_run02_0005,shock,ok,True,2,ziel + folge_restore,-0.098,-0.098
+E-S-D,run02,D,E-S-D_run02_0007,shock,ok,True,2,ziel + folge_restore,-0.13,-0.13
+E-S-D,run02,D,E-S-D_run02_0009,shock,ok,True,2,ziel + folge_restore,-0.0681,-0.0681
+E-W-A,run01,A,E-W-A_run01_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run01,A,E-W-A_run01_0003,window_close,ok,True,1,ziel,,
+E-W-A,run01,A,E-W-A_run01_0005,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run01,A,E-W-A_run01_0007,window_close,ok,True,1,ziel,,
+E-W-A,run01,A,E-W-A_run01_0009,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run01,A,E-W-A_run01_0012,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run01,A,E-W-A_run01_0015,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run01,A,E-W-A_run01_0018,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run01,A,E-W-A_run01_0021,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run01,A,E-W-A_run01_0023,window_close,ok,True,1,ziel,,
+E-W-A,run02,A,E-W-A_run02_0001,window_open,ok,True,1,ziel,,
+E-W-A,run02,A,E-W-A_run02_0002,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run02,A,E-W-A_run02_0005,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run02,A,E-W-A_run02_0008,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run02,A,E-W-A_run02_0011,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run02,A,E-W-A_run02_0014,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run02,A,E-W-A_run02_0017,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run02,A,E-W-A_run02_0019,window_close,ok,True,1,ziel,,
+E-W-A,run02,A,E-W-A_run02_0021,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-A,run02,A,E-W-A_run02_0023,window_close,ok,True,1,ziel,,
+E-W-B,run01,B,E-W-B_run01_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-1.2987,0.663
+E-W-B,run01,B,E-W-B_run01_0003,window_close,ok,True,1,ziel,-0.1692,-0.1692
+E-W-B,run01,B,E-W-B_run01_0005,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.147,-0.147
+E-W-B,run01,B,E-W-B_run01_0007,window_close,ok,True,1,ziel,-0.1395,-0.1395
+E-W-B,run01,B,E-W-B_run01_0009,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0814,-0.0814
+E-W-B,run01,B,E-W-B_run01_0011,window_close,ok,True,1,ziel,-0.1072,-0.1072
+E-W-B,run01,B,E-W-B_run01_0013,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1028,-0.1028
+E-W-B,run01,B,E-W-B_run01_0016,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.0886,-0.0886
+E-W-B,run01,B,E-W-B_run01_0019,window_open,ok,True,1,ziel,-0.0613,-0.0613
+E-W-B,run01,B,E-W-B_run01_0020,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.0229,-0.0229
+E-W-B,run02,B,E-W-B_run02_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1176,-0.1176
+E-W-B,run02,B,E-W-B_run02_0003,window_close,ok,True,1,ziel,-0.1582,-0.1582
+E-W-B,run02,B,E-W-B_run02_0005,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1313,-0.1313
+E-W-B,run02,B,E-W-B_run02_0007,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.1146,-0.1146
+E-W-B,run02,B,E-W-B_run02_0011,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1012,-0.1012
+E-W-B,run02,B,E-W-B_run02_0014,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.1017,-0.1017
+E-W-B,run02,B,E-W-B_run02_0017,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1069,-0.1069
+E-W-B,run02,B,E-W-B_run02_0020,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.0645,-0.0645
+E-W-B,run02,B,E-W-B_run02_0023,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.05,-0.05
+E-W-B,run02,B,E-W-B_run02_0025,window_close,ok,True,1,ziel,-0.0318,-0.0318
+E-W-B,run03,B,E-W-B_run03_0001,window_open,zeit_unsicher,True,3,ziel + folge_induziert + folge_restore,-0.1732,-0.1732
+E-W-B,run03,B,E-W-B_run03_0003,window_close,ok,True,1,ziel,-0.1522,-0.1522
+E-W-B,run03,B,E-W-B_run03_0005,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1343,-0.1343
+E-W-B,run03,B,E-W-B_run03_0008,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.131,-0.131
+E-W-B,run03,B,E-W-B_run03_0011,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0626,-0.0626
+E-W-B,run03,B,E-W-B_run03_0014,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.1361,-0.1361
+E-W-B,run03,B,E-W-B_run03_0017,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0579,-0.0579
+E-W-B,run03,B,E-W-B_run03_0019,window_close,ok,True,1,ziel,-0.0572,-0.0572
+E-W-B,run03,B,E-W-B_run03_0021,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0328,-0.0328
+E-W-B,run03,B,E-W-B_run03_0023,window_close,ok,True,1,ziel,-0.057,-0.057
+E-W-B,run04,B,E-W-B_run04_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.185,-0.185
+E-W-B,run04,B,E-W-B_run04_0004,window_close,zeit_unsicher,True,2,ziel + folge_restore,2.38,2.38
+E-W-B,run04,B,E-W-B_run04_0007,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1396,-0.1396
+E-W-B,run04,B,E-W-B_run04_0010,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.1308,-0.1308
+E-W-B,run04,B,E-W-B_run04_0013,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1038,-0.1038
+E-W-B,run04,B,E-W-B_run04_0015,window_close,ok,True,1,ziel,-0.0861,-0.0861
+E-W-B,run04,B,E-W-B_run04_0017,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0884,-0.0884
+E-W-B,run04,B,E-W-B_run04_0019,window_close,ok,True,1,ziel,-0.0446,-0.0446
+E-W-B,run04,B,E-W-B_run04_0021,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0462,-0.0462
+E-W-B,run04,B,E-W-B_run04_0023,window_close,ok,True,1,ziel,-0.0433,-0.0433
+E-W-C,run01,C,E-W-C_run01_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run01,C,E-W-C_run01_0003,window_close,ok,True,1,ziel,,
+E-W-C,run01,C,E-W-C_run01_0005,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run01,C,E-W-C_run01_0007,window_close,ok,True,1,ziel,,
+E-W-C,run01,C,E-W-C_run01_0009,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run01,C,E-W-C_run01_0012,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run01,C,E-W-C_run01_0015,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run01,C,E-W-C_run01_0017,window_close,ok,True,1,ziel,,
+E-W-C,run01,C,E-W-C_run01_0019,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run01,C,E-W-C_run01_0022,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run02,C,E-W-C_run02_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run02,C,E-W-C_run02_0004,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run02,C,E-W-C_run02_0007,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run02,C,E-W-C_run02_0009,window_close,ok,True,1,ziel,,
+E-W-C,run02,C,E-W-C_run02_0011,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run02,C,E-W-C_run02_0013,window_close,ok,True,1,ziel,,
+E-W-C,run02,C,E-W-C_run02_0015,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run02,C,E-W-C_run02_0017,window_close,ok,True,1,ziel,,
+E-W-C,run02,C,E-W-C_run02_0019,window_open,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-C,run02,C,E-W-C_run02_0022,window_close,ok,True,3,ziel + folge_induziert + folge_restore,,
+E-W-D,run01,D,E-W-D_run01_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.113,-0.113
+E-W-D,run01,D,E-W-D_run01_0004,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.1351,-0.1351
+E-W-D,run01,D,E-W-D_run01_0007,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1134,-0.1134
+E-W-D,run01,D,E-W-D_run01_0009,window_close,ok,True,1,ziel,-0.1118,-0.1118
+E-W-D,run01,D,E-W-D_run01_0011,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0921,-0.0921
+E-W-D,run01,D,E-W-D_run01_0013,window_close,ok,True,1,ziel,-0.0927,-0.0927
+E-W-D,run01,D,E-W-D_run01_0015,window_open,ok,True,1,ziel,-0.0836,-0.0836
+E-W-D,run01,D,E-W-D_run01_0016,window_close,ok,True,1,ziel,-0.0489,-0.0489
+E-W-D,run01,D,E-W-D_run01_0019,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0553,-0.0553
+E-W-D,run01,D,E-W-D_run01_0022,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.0442,-0.0442
+E-W-D,run02,D,E-W-D_run02_0001,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.2863,-0.2863
+E-W-D,run02,D,E-W-D_run02_0003,window_close,ok,True,1,ziel,-0.2024,-0.2024
+E-W-D,run02,D,E-W-D_run02_0005,window_open,ok,True,1,ziel,-0.1651,-0.1651
+E-W-D,run02,D,E-W-D_run02_0006,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.1589,-0.1589
+E-W-D,run02,D,E-W-D_run02_0009,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.1398,-0.1398
+E-W-D,run02,D,E-W-D_run02_0012,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.1155,-0.1155
+E-W-D,run02,D,E-W-D_run02_0015,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0701,-0.0701
+E-W-D,run02,D,E-W-D_run02_0017,window_close,ok,True,1,ziel,-0.0894,-0.0894
+E-W-D,run02,D,E-W-D_run02_0019,window_open,ok,True,3,ziel + folge_induziert + folge_restore,-0.0291,-0.0291
+E-W-D,run02,D,E-W-D_run02_0022,window_close,ok,True,3,ziel + folge_induziert + folge_restore,-0.067,-0.067

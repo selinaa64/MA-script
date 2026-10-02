@@ -366,8 +366,21 @@ class Funkverkehr:
 # MERKMALE EINES FENSTERS
 # =============================================================================
 
-def funkmerkmale(f: Funkverkehr, start: int, ende: int, anker: int, valid_from: int) -> dict:
-    """Fokus-Knoten bestimmen und die Zigbee-Merkmale des Fensters rechnen."""
+def funkmerkmale(f: Funkverkehr, start: int, ende: int, anker: int, valid_from: int,
+                 fokus: tuple[str, int] | None = None) -> dict:
+    """Fokus-Knoten bestimmen und die Zigbee-Merkmale des Fensters rechnen.
+
+    Ohne fokus (Problem A, eingefroren): die Fokus-Regel in drei Stufen.
+
+    Mit fokus = (Knoten, Zeit in ns) (Problem B): der Kandidat ist der Fokus,
+    die Regel wird nicht angewendet. Alle Zeitmerkmale beziehen sich dann auf
+    den Kandidaten, und zweiter_52_vorhanden / zweiter_52_abstand_s meinen
+    einen 52-B-Frame des Knotens NACH dem Kandidaten: ein 52-B-Frame in den
+    0,5 s davor ist kein 'zweiter Frame nach dem Ereignis'. Die Zaehler
+    gelten weiter fuer den ganzen Kontext [start, ende).
+    Liegt der Fokus der Regel ohnehin auf dem Kandidaten und kein 52-B-Frame
+    des Knotens davor, sind beide Aufrufe gleich.
+    """
     nan = float("nan")
     a, b = np.searchsorted(f.k2c_t, [start, ende])
     pa, pb = np.searchsorted(f.poll_t, [start, ende])
@@ -380,8 +393,10 @@ def funkmerkmale(f: Funkverkehr, start: int, ende: int, anker: int, valid_from: 
                           "nachlauf_zensiert", "zweiter_52_abstand_s", "dt_voriger_52_s",
                           "voriger_52_im_rueckblick"], nan)
 
-    # --- Fokus: Regel in drei Stufen ---
-    if b > a:
+    # --- Fokus: uebergeben (Problem B) oder Regel in drei Stufen ---
+    if fokus is not None:
+        knoten, fokus_ns, quelle = fokus[0], int(fokus[1]), "kandidat"
+    elif b > a:
         knoten, fokus_ns, quelle = f.k2c_knoten[a], int(f.k2c_t[a]), "datenframe"
     elif pb > pa:
         knoten, fokus_ns, quelle = f.poll_knoten[pa], int(f.poll_t[pa]), "data_request"
@@ -398,7 +413,13 @@ def funkmerkmale(f: Funkverkehr, start: int, ende: int, anker: int, valid_from: 
             "n_k2c_43": int((laengen == 43).sum()),
             "n_k2c_sonst": int((~ist_52 & (laengen != 51) & (laengen != 43)).sum()),
             "zweiter_52_vorhanden": int(ist_52.sum() >= 2)}
-    if ist_52.sum() >= 2:
+    if fokus is not None:
+        # kandidat-relativ: nur 52-B-Frames nach dem Kandidaten zaehlen als zweiter
+        nach = zeiten[ist_52 & (zeiten > fokus_ns)]
+        aus["zweiter_52_vorhanden"] = int(len(nach) >= 1)
+        if len(nach):
+            aus["zweiter_52_abstand_s"] = round((int(nach[0]) - fokus_ns) / 1e9, 6)
+    elif ist_52.sum() >= 2:
         aus["zweiter_52_abstand_s"] = round((int(zeiten[ist_52][1]) - fokus_ns) / 1e9, 6)
     ca, cb = np.searchsorted(f.c2k_t, [start, ende])
     laengen = f.c2k_laenge[ca:cb][f.c2k_knoten[ca:cb] == knoten]

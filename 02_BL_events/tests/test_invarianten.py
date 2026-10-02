@@ -286,6 +286,60 @@ def test_gen_nie_in_feature_sets():
 
 
 # ---------------------------------------------------------------------------
+# 6. Problem B: Kandidatenstrom (sobald problem_b/build_candidates.py lief)
+# ---------------------------------------------------------------------------
+
+KANDIDATEN_ROH = FEATURES_DIR.parent / "problem_b" / "kandidaten_roh.csv"
+KANDIDATEN_GT = FEATURES_DIR.parent / "problem_b" / "kandidaten_gt.csv"
+NICHT_IM_ENTWICKLUNGSSATZ = {"E-W-B-GEN", "E-COMBI"}
+
+
+def kandidaten() -> list[dict]:
+    if not KANDIDATEN_ROH.exists():
+        ueberspringen(f"{KANDIDATEN_ROH} fehlt - Problem B noch nicht gelaufen")
+    return rd(KANDIDATEN_ROH)
+
+
+def test_kandidaten_ohne_holdout_und_stresstest():
+    assert not any(k["condition"] in NICHT_IM_ENTWICKLUNGSSATZ for k in kandidaten()), \
+        "GEN oder COMBI im Kandidatenstrom"
+
+
+def test_kandidatenstrom_ohne_referenz_und_adressen():
+    """Der Roh-Strom entsteht ohne Referenz: keine Spalte darf daraus stammen,
+    und keine darf einen Adresswert tragen."""
+    spalten = set(kandidaten()[0])
+    verboten = {s for s in spalten
+                if s.startswith("gt_") or any(x in s for x in (
+                    "src16", "dst16", "addr", "eui", "label", "event", "klasse", "trial"))}
+    assert not (verboten | (VERBOTEN_IMMER - {"epoch_ns"}) & spalten), verboten
+
+
+def test_kandidaten_im_gueltigkeitsbereich_und_sortiert():
+    fenster = gueltig()
+    letzter = {}
+    for k in kandidaten():
+        key, t = (k["condition"], k["run"]), int(k["kandidat_ns"])
+        von, bis = fenster[key]
+        assert von <= t <= bis, k["kandidat_id"]
+        assert letzter.get(key, 0) <= t, f"Strom nicht zeitlich sortiert: {key}"
+        letzter[key] = t
+
+
+def test_bewertung_aendert_den_kandidatenstrom_nicht():
+    """kandidaten_gt.csv enthaelt genau die Kandidaten des Roh-Stroms, in
+    derselben Reihenfolge und mit denselben Werten; neu sind nur Spalten."""
+    roh = kandidaten()
+    if not KANDIDATEN_GT.exists():
+        ueberspringen(f"{KANDIDATEN_GT} fehlt")
+    bewertet = rd(KANDIDATEN_GT)
+    assert len(roh) == len(bewertet)
+    for a, b in zip(roh, bewertet):
+        assert all(b[s] == a[s] for s in ("kandidat_id", "kandidat_ns", "start_ns", "end_ns",
+                                          "knoten_im_run")), a["kandidat_id"]
+
+
+# ---------------------------------------------------------------------------
 # Direktaufruf ohne pytest
 # ---------------------------------------------------------------------------
 

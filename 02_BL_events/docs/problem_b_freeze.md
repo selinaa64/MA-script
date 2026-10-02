@@ -1,7 +1,20 @@
 # Problem B (Zigbee/A1): Freeze-Spezifikation B0 und B1_trigger
 
-**Status: Entwurf vom 02.10.2026, wartet auf Freigabe.** Problem A ist
-eingefroren (`docs/problem_a_freeze.md`) und wird hier nicht verändert.
+**Status: freigegeben am 02.10.2026.** Eingefrorene Hauptvarianten sind
+**B0** und **B1_trigger**. `B1_previous_root` ist ausschließlich
+Sensitivitätsanalyse und wird weder live betrieben noch als Ergebnis
+gewählt. Problem A ist eingefroren (`docs/problem_a_freeze.md`) und wird
+hier nicht verändert.
+
+**Live-Läufe ändern nichts mehr.** Ab dieser Freigabe werden Live-Läufe
+(Smoke-Test, Funktionstest, spätere Live-Evaluation) nicht mehr zur
+Anpassung von Merkmalen, Schwellen oder Regeln verwendet. Unverändert
+bleiben insbesondere: die 13 Merkmale, der Kontext −0,5 bis +4,5 s, R1, das
+Zeitfenster von B1 (29,9 bis 33,6 s), die Modellparameter, der Verzicht auf
+Schwellen an Modellwahrscheinlichkeiten und das Fehlen einer Regel für den
+2-h-Bericht; D8 ist nicht enthalten. Korrigiert werden dürfen technische
+Fehler der Umsetzung (Sniffer, tshark, Parser, Puffer, Umgebung); jede
+solche Korrektur muss den Replay-Test weiterhin ohne Abweichung bestehen.
 
 Problem B fragt: Kann ein Beobachter die Aktionen `window_open`,
 `window_close`, `motion` und `shock` im **laufenden** Zigbee-Verkehr finden,
@@ -137,19 +150,44 @@ Je Konfiguration, logistische Regression (Macro-F1 / Fehlalarme):
   belastbar.
 - A, C und D sind explorativ (je Klasse zwei Runs).
 
-## 5. Live-Tracker (vorbereitet)
+## 5. Live-Tracker (vorbereitet, an Hardware noch nicht gelaufen)
 
 | Teil | Datei |
 |---|---|
 | Finales Modell (alle Entwicklungsruns, LR, 13 Merkmale) | `problem_b/train_final.py` → `pipeline_output/problem_b/live_modell/lr_kern_abstand.joblib`, `manifest.json` |
+| Dasselbe Modell als Parameterdatei, lesbar ohne scikit-learn | `problem_b/live_modell.py` → `live_modell/lr_kern_abstand_parameter.json` |
 | Streaming-Kern (Frame für Frame) | `problem_b/live_tracker.py` |
-| Replay-Test gegen die Offline-Pipeline | `problem_b/replay_test.py` → `pipeline_output/problem_b/live/replay_vergleich.json` |
-| Anbindung an den Sniffer | `problem_b/live_pi.py` (an Hardware noch nicht gelaufen) |
+| Replay-Test gegen die Offline-Pipeline | `problem_b/replay_test.py` → `pipeline_output/problem_b/live/replay_vergleich.json`, `live_modell/selbsttest_erwartung.csv` |
+| Anbindung an tshark, Diagnose, Selbsttest | `problem_b/live_pi.py` |
+| Start auf dem Raspberry Pi (Sniffer → FIFO → tshark → Tracker) | `problem_b/live_start.sh` |
+| Protokoll und Abgleich für den manuellen Funktionstest | `problem_b/live_gt.py`, `problem_b/live_auswertung.py` |
+| Schritt-für-Schritt-Anleitung | `docs/problem_b_live_pi_anleitung.md` |
 
 Der Replay-Test ist die Voraussetzung für einen Live-Lauf: 43 Runs, 120 025
 Frames, 457 Kandidaten, 339 Root-Kandidaten; Kandidaten, R1-Rollen, die 13
 Merkmale, Vorhersagen, B0-Meldungen und B1_trigger-Unterdrückungen sind
 identisch mit der Offline-Pipeline (0 Abweichungen).
+
+**Modell auf dem Pi.** Das joblib-Artefakt lässt sich nur mit der
+scikit-learn-Version der Entwicklung sicher laden. Auf dem Pi läuft deshalb
+die Parameterdatei: dieselben Zahlen (Median, Mittel, Streuung,
+Koeffizienten, Achsenabschnitt), Vorhersage mit numpy. Geprüft: 0
+Abweichungen gegen das Pickle auf allen 28 158 Trainingsfenstern und auf
+allen 339 Root-Kandidaten des Replays.
+
+**Selbsttest.** `live_pi.py --selbsttest` rechnet auf dem Zielrechner drei
+Entwicklungsruns (33 Entscheidungen) nach und vergleicht sie mit der
+Erwartung aus dem Replay-Test; mit `--mit-tshark` kommen die Zeilen vom dort
+installierten tshark. Erst wenn beides ohne Abweichung läuft, ist ein
+Live-Lauf zulässig.
+
+**Technische Parameter der Anbindung** (keine Methode): Die Uhr des
+Live-Betriebs läuft 2,0 s nach (`TRANSPORT_RESERVE_S`), damit eine
+Entscheidung nicht fällt, bevor die Frames ihres Kontexts den Tracker
+erreicht haben. Der Wert ist eine Annahme; der Verzug wird in jedem Lauf
+gemessen, und Frames, die später kommen, werden gezählt. Die Reserve
+verlängert bei Funkstille die Wartezeit auf die Entscheidung (höchstens
+4,6 s + 2,0 s + Takt), Kontext und Merkmale bleiben gleich.
 
 Das finale Modell kennt alle Entwicklungsruns. Seine Anwendung auf diese Runs
 ist keine Evaluation; die Güte steht in Abschnitt 3 (out of fold).

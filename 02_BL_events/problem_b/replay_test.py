@@ -27,19 +27,28 @@ TEIL 2, PARSER DER LIVE-ANBINDUNG
     geschrieben und durch den Parser von live_pi.py geschickt; der Tracker
     muss dasselbe Ergebnis liefern wie in Teil 1.
 
-TEIL 3, FINALES MODELL (kein Vergleich, keine Evaluation)
+TEIL 3, FINALES MODELL (keine Evaluation)
     Der Tracker laeuft mit dem Artefakt aus train_final.py ueber alle Runs.
     Das Modell kennt diese Runs; berichtet wird nur, dass es laeuft, wie oft
     es mit den out-of-fold-Vorhersagen uebereinstimmt und die Latenz.
+    Verglichen wird hier nur eines: das Pickle (scikit-learn) gegen die
+    Parameterdatei (live_modell.py, numpy), die auf dem Raspberry Pi laeuft.
+    Beide muessen fuer jeden Root-Kandidaten dieselbe Klasse sagen.
 
-AUSGABE: problem_b/live/replay_vergleich.json (Ergebnis je Pruefpunkt) und
-problem_b/live/replay_log_final.csv (Log im Format des Live-Betriebs).
-Ende mit Fehlercode, wenn Teil 1 oder 2 abweicht.
+TEIL 4, ERWARTUNG FUER DEN SELBSTTEST AUF DEM PI
+    Fuer die Runs in live_pi.SELBSTTEST_RUNS werden die Entscheidungen des
+    Wegs Parser -> Tracker -> Parameterdatei geschrieben. live_pi.py
+    --selbsttest rechnet sie auf dem Pi nach.
+
+AUSGABE: problem_b/live/replay_vergleich.json (Ergebnis je Pruefpunkt),
+problem_b/live/replay_log_final.csv (Log im Format des Live-Betriebs) und
+problem_b/live_modell/selbsttest_erwartung.csv.
+Ende mit Fehlercode, wenn Teil 1, 2 oder der Modellvergleich in Teil 3 abweicht.
 """
 
 from __future__ import annotations
 
-import io
+import csv
 import json
 import sys
 from pathlib import Path
@@ -64,13 +73,16 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_candidates import AUS_DIR, KANDIDATEN_CSV, merkmalsspalten
 from classify_candidates import KLASS_DIR, Modelle
 from dedup_eval import DEDUP_DIR
-from live_pi import LOG_SPALTEN, TSHARK_FELDER, parse_zeile
+from live_modell import PARAMETER_JSON, LiveModell
+from live_pi import (LOG_SPALTEN, SELBSTTEST_RUNS, SELBSTTEST_SPALTEN, parse_zeile,
+                     selbsttest_entscheidungen, tshark_zeile)
 from live_tracker import FRAME_FELDER, LiveTracker
 from train_final import MANIFEST_JSON, MODELL_JOBLIB, sha256
 
 LIVE_DIR = AUS_DIR / "live"
 VERGLEICH_JSON = LIVE_DIR / "replay_vergleich.json"
 LOG_FINAL_CSV = LIVE_DIR / "replay_log_final.csv"
+ERWARTUNG_CSV = PARAMETER_JSON.with_name("selbsttest_erwartung.csv")
 SCHEMA = "pooled"
 
 
@@ -178,16 +190,7 @@ def main() -> None:
     # --- Teil 2: Parser der Live-Anbindung, ein Run mit beiden Knoten ---
     parser_run = ("E-M-B", "run03")
     frames = frames_eines_runs(*parser_run)
-    puffer = io.StringIO()
-    for fr in frames:
-        werte = {"frame.time_epoch": f"{int(fr['epoch_ns']) // 10**9}."
-                                     f"{int(fr['epoch_ns']) % 10**9:09d}",
-                 "frame.len": fr["frame_len"], "wpan.frame_type": fr["wpan_frame_type"],
-                 "wpan.cmd": fr["wpan_cmd"], "wpan.seq_no": fr["wpan_seq_no"],
-                 "wpan.pending": fr["wpan_pending"], "wpan.src16": fr["wpan_src16"],
-                 "wpan.dst16": fr["wpan_dst16"], "zbee.sec.counter": fr["zbee_sec_counter"]}
-        puffer.write(",".join(f'"{werte[n]}"' for n in TSHARK_FELDER) + "\n")
-    geparst = [parse_zeile(z) for z in puffer.getvalue().splitlines()]
+    geparst = [parse_zeile(tshark_zeile(fr)) for fr in frames]
     a = laufe(frames, fold_modelle[parser_run], spalten)
     b = laufe(geparst, fold_modelle[parser_run], spalten)
     # Spalte fuer Spalte, NaN gleich NaN (ein Vergleich der dicts wuerde NaN
@@ -203,12 +206,29 @@ def main() -> None:
     if manifest["sha256"] != sha256(MODELL_JOBLIB) or manifest["merkmale"] != spalten:
         raise ValueError("Modellartefakt passt nicht zum Manifest")
     final = joblib.load(MODELL_JOBLIB)
-    log = []
+    parameter = LiveModell()
+    if parameter.sha256_joblib != manifest["sha256"] or parameter.merkmale != spalten:
+        raise ValueError("Parameterdatei gehoert nicht zu diesem Modellartefakt")
+    log, modell_abweichung = [], 0
     for r in runs.itertuples(index=False):
         t = laufe(frames_eines_runs(r.condition, r.run),
                   lambda werte: str(final.predict(np.array([werte], dtype=float))[0]), spalten)
         for e in t.entscheidungen:
             log.append({"condition": r.condition, "run": r.run} | {s: e[s] for s in LOG_SPALTEN})
+            modell_abweichung += parameter.sage([e[s] for s in spalten]) != e["raw_prediction"]
+
+    # --- Teil 4: Erwartung fuer den Selbsttest (Parser -> Tracker -> Parameterdatei) ---
+    with open(ERWARTUNG_CSV, "w", newline="", encoding="utf-8") as fh:
+        schreiber = csv.DictWriter(fh, fieldnames=["condition", "run"] + SELBSTTEST_SPALTEN
+                                   + spalten, extrasaction="ignore", lineterminator="\n")
+        schreiber.writeheader()
+        erwartung_zeilen = 0
+        for cond, run in SELBSTTEST_RUNS:
+            if cond in AUSGESCHLOSSEN:
+                raise ValueError("Ausgeschlossene Aufnahme im Selbsttest")
+            for e in selbsttest_entscheidungen(cond, run, LiveTracker, parameter):
+                schreiber.writerow({"condition": cond, "run": run} | e)
+                erwartung_zeilen += 1
     log = pd.DataFrame(log)
     LIVE_DIR.mkdir(parents=True, exist_ok=True)
     log.to_csv(LOG_FINAL_CSV, index=False)
@@ -216,7 +236,8 @@ def main() -> None:
     gleich_oof = int((log["raw_prediction"].to_numpy()
                       == vor.loc[roots["kandidat_id"], "vorhersage"].to_numpy()).sum())
 
-    identisch = not any(abweichung.values()) and parser_abweichung == 0
+    identisch = (not any(abweichung.values()) and parser_abweichung == 0
+                 and modell_abweichung == 0)
     ergebnis = {
         "identisch": identisch, "schema": SCHEMA, "modell_im_vergleich": "lr der Falte",
         "umfang": zahlen, "abweichungen": abweichung,
@@ -226,6 +247,9 @@ def main() -> None:
         "finales_modell": {
             "sha256": manifest["sha256"], "entscheidungen": int(len(log)),
             "gleich_wie_out_of_fold": gleich_oof,
+            "parameterdatei_gegen_pickle_abweichungen": int(modell_abweichung),
+            "selbsttest_erwartung": {"runs": ["/".join(r) for r in SELBSTTEST_RUNS],
+                                     "entscheidungen": erwartung_zeilen},
             "latenz_s": {"min": float(log["candidate_to_prediction_latency_s"].min()),
                          "median": float(log["candidate_to_prediction_latency_s"].median()),
                          "max": float(log["candidate_to_prediction_latency_s"].max())},
@@ -249,6 +273,10 @@ def main() -> None:
           f"{gleich_oof} wie out of fold; Latenz Kandidat -> Entscheidung "
           f"{ergebnis['finales_modell']['latenz_s']} s (im Replay schreitet die Zeit nur "
           f"mit dem naechsten Frame fort)")
+    print(f"   Parameterdatei (numpy) gegen Pickle (scikit-learn): {modell_abweichung} "
+          f"Abweichungen bei {len(log)} Entscheidungen")
+    print(f"\n4. Erwartung fuer den Selbsttest: {erwartung_zeilen} Entscheidungen aus "
+          f"{len(SELBSTTEST_RUNS)} Runs   {ERWARTUNG_CSV}")
     print(f"\n{'IDENTISCH' if identisch else 'ABWEICHUNG'}   {VERGLEICH_JSON}")
     if not identisch:
         sys.exit(1)

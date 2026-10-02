@@ -453,6 +453,71 @@ def test_replay_streaming_gleich_offline():
     assert ergebnis["parser"]["abweichungen"] == 0
     assert ergebnis["umfang"]["roots"] == sum(
         1 for k in kandidaten() if k["r1_rolle"] == "root")
+    if "parameterdatei_gegen_pickle_abweichungen" in ergebnis["finales_modell"]:
+        assert ergebnis["finales_modell"]["parameterdatei_gegen_pickle_abweichungen"] == 0
+
+
+def test_live_parameterdatei_ist_das_pickle():
+    """Die Parameterdatei fuer den Raspberry Pi (live_modell.py) enthaelt genau
+    die Zahlen des joblib-Artefakts: dasselbe Modell, nichts neu angepasst."""
+    import json
+    ordner = PROBLEM_B / "live_modell"
+    pfad = ordner / "lr_kern_abstand_parameter.json"
+    if not pfad.exists():
+        ueberspringen("Parameterdatei noch nicht exportiert")
+    import joblib
+    import numpy as np
+    manifest = json.loads((ordner / "manifest.json").read_text(encoding="utf-8"))
+    p = json.loads(pfad.read_text(encoding="utf-8"))
+    assert p["sha256_joblib"] == manifest["sha256"]
+    assert p["merkmale"] == manifest["merkmale"] and p["klassen"] == manifest["klassen"]
+    pipe = joblib.load(ordner / manifest["artefakt"])
+    for name, soll in (("imputer_median", pipe.named_steps["imputer"].statistics_),
+                       ("skala_mittel", pipe.named_steps["skala"].mean_),
+                       ("skala_streuung", pipe.named_steps["skala"].scale_),
+                       ("koeffizienten", pipe.named_steps["lr"].coef_),
+                       ("achsenabschnitt", pipe.named_steps["lr"].intercept_)):
+        assert np.array_equal(np.array(p[name], dtype=float), soll), name
+
+
+def test_live_parser_schreibweisen():
+    """Der Parser der Live-Anbindung bringt die Schreibweisen verschiedener
+    tshark-Versionen auf dieselbe Form und weist Unlesbares als ParserFehler
+    zurueck; das Fehlerprotokoll zeigt keine Adresse."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from live_pi import ParserFehler, maskiert, parse_zeile
+    a = parse_zeile('"1787900683.609831000","52","0x0001",,"93","False","0x1A2b","0x0000","77"')
+    b = parse_zeile('1787900683.609831000,52,1,,0x5d,0,6699,0,0x4d')
+    assert a == b
+    assert a["epoch_ns"] == 1787900683609831000 and a["wpan_src16"] == "0x1a2b"
+    assert a["wpan_cmd"] == "" and a["wpan_pending"] == "False"
+    ack = parse_zeile('"1.5","3","0x0002",,"40","True",,,')
+    assert ack["wpan_src16"] == "" and ack["zbee_sec_counter"] == ""
+    for schlecht in ('"1.5","3"', 'x,52,1,,,0,,,', '1.5,,1,,,0,,,', '1.5,52,Data,,,0,,,',
+                     '1.5,52,1,,,vielleicht,,,'):
+        try:
+            parse_zeile(schlecht)
+        except ParserFehler:
+            continue
+        raise AssertionError(f"kein ParserFehler: {schlecht}")
+    assert "0x1a2b" not in maskiert('1.5,52,Data,,,0,0x1a2b,0x0000,').lower()
+
+
+def test_live_selbsttest_erwartung_aktuell():
+    """Die Erwartung, gegen die der Raspberry Pi sich prueft, stimmt mit dem
+    ueberein, was Parser, Tracker und Parameterdatei hier liefern; sie stammt
+    nur aus Entwicklungsruns und enthaelt keine Adresse."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    pfad = PROBLEM_B / "live_modell" / "selbsttest_erwartung.csv"
+    if not pfad.exists():
+        ueberspringen("Selbsttest-Erwartung noch nicht erzeugt")
+    import contextlib
+    import io
+    import live_pi
+    assert not any(cond in NICHT_IM_ENTWICKLUNGSSATZ for cond, _ in live_pi.SELBSTTEST_RUNS)
+    assert "0x" not in pfad.read_text(encoding="utf-8")
+    with contextlib.redirect_stdout(io.StringIO()):
+        live_pi.selbsttest()          # endet mit SystemExit, wenn etwas abweicht
 
 
 # ---------------------------------------------------------------------------

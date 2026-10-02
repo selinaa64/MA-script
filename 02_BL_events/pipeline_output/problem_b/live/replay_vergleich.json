@@ -29,6 +29,15 @@
     "sha256": "71251366863a2e6eed54812719146a90ea681ae29c988148ae451d0943f63b1a",
     "entscheidungen": 339,
     "gleich_wie_out_of_fold": 325,
+    "parameterdatei_gegen_pickle_abweichungen": 0,
+    "selbsttest_erwartung": {
+      "runs": [
+        "E-W-B/run02",
+        "E-S-D/run02",
+        "E-M-B/run03"
+      ],
+      "entscheidungen": 33
+    },
     "latenz_s": {
       "min": 4.607,
       "median": 5.011,

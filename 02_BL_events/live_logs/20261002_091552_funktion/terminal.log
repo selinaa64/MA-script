@@ -1,0 +1,14 @@
+Live-Tracker Problem B (A1)   Log: /home/raspi/scripts/MA-script/02_BL_events/live_logs/20261002_091552_funktion
+Modell sha256(joblib) 71251366863a2e6e...   {'python': '3.13.5', 'numpy': '2.2.4', 'pandas': '2.2.3', 'plattform': 'Linux-6.12.75+rpt-rpi-v8-aarch64-with-glibc2.41'}
+Uhr: Systemzeit, Reserve 2.0 s
+Warte auf Frames ...
+[status]   10.0 s  frames=4 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=0.002 s rss=93.9 MB
+[kandidat]     2026-10-02T09:16:17.251 k1 root
+[entscheidung] 2026-10-02T09:16:17.251 k1 modell=shock B0=shock B1=shock zweiter_52=0 latenz=5.051 s
+[status]   20.0 s  frames=39 parserfehler=0 kandidaten=1 (roots=1) entscheidungen=1 puffer=4 offen=0 verzug_median=-0.001 s rss=96.2 MB
+
+[ende] Signal erhalten; warte auf das Ende des Stroms (noch einmal Strg+C bricht sofort ab)
+
+===== Ende: 39 Frames, 0 Parserfehler, 1 Kandidaten (1 Roots), 1 Entscheidungen =====
+  kein technischer Befund
+  Logs: /home/raspi/scripts/MA-script/02_BL_events/live_logs/20261002_091552_funktion

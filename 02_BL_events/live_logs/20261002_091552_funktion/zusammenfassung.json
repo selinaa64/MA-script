@@ -1,0 +1,56 @@
+{
+  "start": "2026-10-02T09:16:04.171",
+  "ende": "2026-10-02T09:16:26.610",
+  "abgebrochen_durch_signal": false,
+  "exit_code": 0,
+  "versionen": {
+    "python": "3.13.5",
+    "numpy": "2.2.4",
+    "pandas": "2.2.3",
+    "plattform": "Linux-6.12.75+rpt-rpi-v8-aarch64-with-glibc2.41"
+  },
+  "modell_sha256_joblib": "71251366863a2e6eed54812719146a90ea681ae29c988148ae451d0943f63b1a",
+  "uhr": "systemzeit",
+  "transport_reserve_s": 2.0,
+  "zaehler": {
+    "zeilen": 39,
+    "frames": 39,
+    "parserfehler": 0,
+    "leere_zeilen": 0,
+    "ausser_folge": 0,
+    "kandidaten": 1,
+    "roots": 1,
+    "immediate_followup": 0,
+    "entscheidungen": 1,
+    "puffer_frames": 0,
+    "offene_roots": 0,
+    "frames_spaeter_als_reserve": 0
+  },
+  "frames_je_rahmenart": {
+    "0x0001": 7,
+    "0x0002": 17,
+    "0x0003": 15
+  },
+  "datenframes_52_b": 1,
+  "sensorknoten_gesehen": 1,
+  "entscheidungen_je_klasse": {
+    "shock": 1
+  },
+  "meldungen_b0": {
+    "shock": 1
+  },
+  "meldungen_b1_trigger": {
+    "shock": 1
+  },
+  "entscheidungen_beim_abschluss_mit_unvollstaendigem_kontext": 0,
+  "verzug_frame_bis_tracker_s": {
+    "n": 39,
+    "min": -0.002,
+    "max": 0.032
+  },
+  "rss_mb": 96.2,
+  "cpu_s": 2.25,
+  "befund": [
+    "kein technischer Befund"
+  ]
+}

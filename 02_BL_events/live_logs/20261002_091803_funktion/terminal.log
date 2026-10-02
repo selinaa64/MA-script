@@ -1,0 +1,191 @@
+Live-Tracker Problem B (A1)   Log: /home/raspi/scripts/MA-script/02_BL_events/live_logs/20261002_091803_funktion
+Modell sha256(joblib) 71251366863a2e6e...   {'python': '3.13.5', 'numpy': '2.2.4', 'pandas': '2.2.3', 'plattform': 'Linux-6.12.75+rpt-rpi-v8-aarch64-with-glibc2.41'}
+Uhr: Systemzeit, Reserve 2.0 s
+Warte auf Frames ...
+[status]   10.0 s  frames=11 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=1 offen=0 verzug_median=0.004 s rss=93.9 MB
+[status]   20.0 s  frames=13 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=0.004 s rss=93.9 MB
+[status]   30.0 s  frames=18 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=0.003 s rss=93.9 MB
+[status]   40.0 s  frames=24 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=2 offen=0 verzug_median=0.0 s rss=93.9 MB
+[status]   50.0 s  frames=27 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.001 s rss=93.9 MB
+[status]   60.0 s  frames=32 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.003 s rss=93.9 MB
+[status]   70.1 s  frames=42 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=2 offen=0 verzug_median=-0.005 s rss=93.9 MB
+[status]   80.1 s  frames=45 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.006 s rss=93.9 MB
+[status]   90.1 s  frames=50 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.007 s rss=93.9 MB
+[status]  100.1 s  frames=56 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=2 offen=0 verzug_median=-0.01 s rss=93.9 MB
+[kandidat]     2026-10-02T09:20:02.565 k1 root
+[kandidat]     2026-10-02T09:20:04.137 k1 immediate_followup
+[status]  110.1 s  frames=76 parserfehler=0 kandidaten=2 (roots=1) entscheidungen=0 puffer=17 offen=1 verzug_median=-0.012 s rss=93.9 MB
+[entscheidung] 2026-10-02T09:20:02.565 k1 modell=window_open B0=window_open B1=window_open zweiter_52=1 latenz=5.049 s
+[status]  120.1 s  frames=98 parserfehler=0 kandidaten=2 (roots=1) entscheidungen=1 puffer=1 offen=0 verzug_median=-0.015 s rss=96.4 MB
+[status]  130.1 s  frames=108 parserfehler=0 kandidaten=2 (roots=1) entscheidungen=1 puffer=2 offen=0 verzug_median=-0.014 s rss=96.4 MB
+[kandidat]     2026-10-02T09:20:34.146 k1 root
+[status]  140.1 s  frames=119 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=1 puffer=8 offen=1 verzug_median=-0.017 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:20:34.146 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=5.036 s
+[status]  150.1 s  frames=139 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=0 offen=0 verzug_median=-0.018 s rss=96.4 MB
+[status]  160.1 s  frames=146 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=2 offen=0 verzug_median=-0.02 s rss=96.4 MB
+[status]  170.1 s  frames=171 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=0 offen=0 verzug_median=-0.021 s rss=96.4 MB
+[status]  180.2 s  frames=173 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=0 offen=0 verzug_median=-0.022 s rss=96.4 MB
+[status]  190.2 s  frames=184 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=2 offen=0 verzug_median=-0.024 s rss=96.4 MB
+[kandidat]     2026-10-02T09:21:32.114 k1 root
+[kandidat]     2026-10-02T09:21:34.472 k1 immediate_followup
+[status]  200.2 s  frames=207 parserfehler=0 kandidaten=5 (roots=3) entscheidungen=2 puffer=21 offen=1 verzug_median=-0.027 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:21:32.114 k1 modell=window_close B0=window_close B1=window_close zweiter_52=1 latenz=5.032 s
+[status]  210.2 s  frames=225 parserfehler=0 kandidaten=5 (roots=3) entscheidungen=3 puffer=0 offen=0 verzug_median=-0.028 s rss=96.4 MB
+[status]  220.2 s  frames=232 parserfehler=0 kandidaten=5 (roots=3) entscheidungen=3 puffer=2 offen=0 verzug_median=-0.03 s rss=96.4 MB
+[kandidat]     2026-10-02T09:22:04.474 k1 root
+[status]  230.2 s  frames=244 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=3 puffer=8 offen=1 verzug_median=-0.032 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:22:04.474 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=5.029 s
+[status]  240.3 s  frames=263 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=0 offen=0 verzug_median=-0.033 s rss=96.4 MB
+[status]  250.3 s  frames=274 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=2 offen=0 verzug_median=-0.034 s rss=96.4 MB
+[status]  260.3 s  frames=279 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=0 offen=0 verzug_median=-0.037 s rss=96.4 MB
+[status]  270.3 s  frames=282 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=0 offen=0 verzug_median=-0.038 s rss=96.4 MB
+[status]  280.3 s  frames=289 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=2 offen=0 verzug_median=-0.04 s rss=96.4 MB
+[kandidat]     2026-10-02T09:23:01.852 k1 root
+[kandidat]     2026-10-02T09:23:03.512 k1 immediate_followup
+[status]  290.3 s  frames=314 parserfehler=0 kandidaten=8 (roots=5) entscheidungen=4 puffer=25 offen=1 verzug_median=-0.041 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:23:01.852 k1 modell=window_open B0=window_open B1=window_open zweiter_52=1 latenz=5.021 s
+[status]  300.3 s  frames=329 parserfehler=0 kandidaten=8 (roots=5) entscheidungen=5 puffer=0 offen=0 verzug_median=-0.043 s rss=96.4 MB
+[status]  310.3 s  frames=370 parserfehler=0 kandidaten=8 (roots=5) entscheidungen=5 puffer=2 offen=0 verzug_median=-0.044 s rss=96.4 MB
+[kandidat]     2026-10-02T09:23:33.515 k1 root
+[status]  320.3 s  frames=383 parserfehler=0 kandidaten=9 (roots=6) entscheidungen=5 puffer=11 offen=1 verzug_median=-0.047 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:23:33.515 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=5.019 s
+[status]  330.3 s  frames=400 parserfehler=0 kandidaten=9 (roots=6) entscheidungen=6 puffer=0 offen=0 verzug_median=-0.048 s rss=96.4 MB
+[status]  340.3 s  frames=406 parserfehler=0 kandidaten=9 (roots=6) entscheidungen=6 puffer=2 offen=0 verzug_median=-0.05 s rss=96.4 MB
+[status]  350.3 s  frames=409 parserfehler=0 kandidaten=9 (roots=6) entscheidungen=6 puffer=0 offen=0 verzug_median=-0.053 s rss=96.4 MB
+[status]  360.4 s  frames=414 parserfehler=0 kandidaten=9 (roots=6) entscheidungen=6 puffer=1 offen=0 verzug_median=-0.053 s rss=96.4 MB
+[status]  370.4 s  frames=421 parserfehler=0 kandidaten=9 (roots=6) entscheidungen=6 puffer=1 offen=0 verzug_median=-0.055 s rss=96.4 MB
+[kandidat]     2026-10-02T09:24:32.497 k1 root
+[kandidat]     2026-10-02T09:24:34.889 k1 immediate_followup
+[status]  380.4 s  frames=447 parserfehler=0 kandidaten=11 (roots=7) entscheidungen=6 puffer=20 offen=1 verzug_median=-0.056 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:24:32.497 k1 modell=window_close B0=window_close B1=window_close zweiter_52=1 latenz=5.0 s
+[status]  390.4 s  frames=468 parserfehler=0 kandidaten=11 (roots=7) entscheidungen=7 puffer=1 offen=0 verzug_median=-0.059 s rss=96.4 MB
+[status]  400.4 s  frames=474 parserfehler=0 kandidaten=11 (roots=7) entscheidungen=7 puffer=2 offen=0 verzug_median=-0.06 s rss=96.4 MB
+[kandidat]     2026-10-02T09:25:04.901 k1 root
+[status]  410.4 s  frames=483 parserfehler=0 kandidaten=12 (roots=8) entscheidungen=7 puffer=6 offen=1 verzug_median=-0.06 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:25:04.901 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=4.995 s
+[status]  420.4 s  frames=506 parserfehler=0 kandidaten=12 (roots=8) entscheidungen=8 puffer=1 offen=0 verzug_median=-0.064 s rss=96.4 MB
+[status]  430.5 s  frames=512 parserfehler=0 kandidaten=12 (roots=8) entscheidungen=8 puffer=2 offen=0 verzug_median=-0.065 s rss=96.4 MB
+[status]  440.5 s  frames=519 parserfehler=0 kandidaten=12 (roots=8) entscheidungen=8 puffer=2 offen=0 verzug_median=-0.065 s rss=96.4 MB
+[status]  450.5 s  frames=524 parserfehler=0 kandidaten=12 (roots=8) entscheidungen=8 puffer=1 offen=0 verzug_median=-0.068 s rss=96.4 MB
+[status]  460.5 s  frames=530 parserfehler=0 kandidaten=12 (roots=8) entscheidungen=8 puffer=2 offen=0 verzug_median=-0.07 s rss=96.4 MB
+[kandidat]     2026-10-02T09:26:02.056 k1 root
+[kandidat]     2026-10-02T09:26:03.880 k1 immediate_followup
+[status]  470.5 s  frames=553 parserfehler=0 kandidaten=14 (roots=9) entscheidungen=8 puffer=23 offen=1 verzug_median=-0.071 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:26:02.056 k1 modell=window_open B0=window_open B1=window_open zweiter_52=1 latenz=4.985 s
+[status]  480.5 s  frames=569 parserfehler=0 kandidaten=14 (roots=9) entscheidungen=9 puffer=0 offen=0 verzug_median=-0.072 s rss=96.4 MB
+[status]  490.5 s  frames=576 parserfehler=0 kandidaten=14 (roots=9) entscheidungen=9 puffer=2 offen=0 verzug_median=-0.074 s rss=96.4 MB
+[kandidat]     2026-10-02T09:26:33.892 k1 root
+[status]  500.5 s  frames=593 parserfehler=0 kandidaten=15 (roots=10) entscheidungen=9 puffer=11 offen=1 verzug_median=-0.077 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:26:33.892 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=5.019 s
+[status]  510.5 s  frames=612 parserfehler=0 kandidaten=15 (roots=10) entscheidungen=10 puffer=0 offen=0 verzug_median=-0.079 s rss=96.4 MB
+[status]  520.5 s  frames=619 parserfehler=0 kandidaten=15 (roots=10) entscheidungen=10 puffer=2 offen=0 verzug_median=-0.08 s rss=96.4 MB
+[status]  530.5 s  frames=621 parserfehler=0 kandidaten=15 (roots=10) entscheidungen=10 puffer=0 offen=0 verzug_median=-0.081 s rss=96.4 MB
+[status]  540.5 s  frames=626 parserfehler=0 kandidaten=15 (roots=10) entscheidungen=10 puffer=0 offen=0 verzug_median=-0.083 s rss=96.4 MB
+[status]  550.6 s  frames=633 parserfehler=0 kandidaten=15 (roots=10) entscheidungen=10 puffer=2 offen=0 verzug_median=-0.085 s rss=96.4 MB
+[kandidat]     2026-10-02T09:27:32.169 k1 root
+[kandidat]     2026-10-02T09:27:34.513 k1 immediate_followup
+[status]  560.6 s  frames=660 parserfehler=0 kandidaten=17 (roots=11) entscheidungen=10 puffer=23 offen=1 verzug_median=-0.086 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:27:32.169 k1 modell=window_close B0=window_close B1=window_close zweiter_52=1 latenz=4.972 s
+[status]  570.6 s  frames=681 parserfehler=0 kandidaten=17 (roots=11) entscheidungen=11 puffer=0 offen=0 verzug_median=-0.088 s rss=96.4 MB
+[status]  580.6 s  frames=687 parserfehler=0 kandidaten=17 (roots=11) entscheidungen=11 puffer=2 offen=0 verzug_median=-0.09 s rss=96.4 MB
+[kandidat]     2026-10-02T09:28:04.527 k1 root
+[status]  590.6 s  frames=698 parserfehler=0 kandidaten=18 (roots=12) entscheidungen=11 puffer=8 offen=1 verzug_median=-0.092 s rss=96.4 MB
+[entscheidung] 2026-10-02T09:28:04.527 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=4.967 s
+[status]  600.6 s  frames=719 parserfehler=0 kandidaten=18 (roots=12) entscheidungen=12 puffer=0 offen=0 verzug_median=-0.093 s rss=96.4 MB
+[status]  610.6 s  frames=725 parserfehler=0 kandidaten=18 (roots=12) entscheidungen=12 puffer=2 offen=0 verzug_median=-0.095 s rss=96.4 MB
+[status]  620.6 s  frames=732 parserfehler=0 kandidaten=18 (roots=12) entscheidungen=12 puffer=0 offen=0 verzug_median=-0.095 s rss=96.4 MB
+[status]  630.6 s  frames=736 parserfehler=0 kandidaten=18 (roots=12) entscheidungen=12 puffer=0 offen=0 verzug_median=-0.097 s rss=96.4 MB
+[status]  640.6 s  frames=743 parserfehler=0 kandidaten=18 (roots=12) entscheidungen=12 puffer=2 offen=0 verzug_median=-0.1 s rss=96.4 MB
+[status]  650.6 s  frames=746 parserfehler=0 kandidaten=18 (roots=12) entscheidungen=12 puffer=1 offen=0 verzug_median=-0.101 s rss=96.4 MB
+[kandidat]     2026-10-02T09:29:06.128 k1 root
+[entscheidung] 2026-10-02T09:29:06.128 k1 modell=shock B0=shock B1=shock zweiter_52=0 latenz=4.952 s
+[status]  660.6 s  frames=774 parserfehler=0 kandidaten=19 (roots=13) entscheidungen=13 puffer=0 offen=0 verzug_median=-0.102 s rss=96.4 MB
+[status]  670.7 s  frames=779 parserfehler=0 kandidaten=19 (roots=13) entscheidungen=13 puffer=0 offen=0 verzug_median=-0.104 s rss=96.4 MB
+[status]  680.7 s  frames=787 parserfehler=0 kandidaten=19 (roots=13) entscheidungen=13 puffer=2 offen=0 verzug_median=-0.104 s rss=96.4 MB
+[kandidat]     2026-10-02T09:29:36.137 k1 root
+[entscheidung] 2026-10-02T09:29:36.137 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=4.957 s
+[status]  690.7 s  frames=816 parserfehler=0 kandidaten=20 (roots=14) entscheidungen=14 puffer=0 offen=0 verzug_median=-0.107 s rss=96.5 MB
+[status]  700.7 s  frames=821 parserfehler=0 kandidaten=20 (roots=14) entscheidungen=14 puffer=0 offen=0 verzug_median=-0.108 s rss=96.5 MB
+[status]  710.7 s  frames=847 parserfehler=0 kandidaten=20 (roots=14) entscheidungen=14 puffer=2 offen=0 verzug_median=-0.109 s rss=96.5 MB
+[status]  720.7 s  frames=850 parserfehler=0 kandidaten=20 (roots=14) entscheidungen=14 puffer=0 offen=0 verzug_median=-0.112 s rss=96.5 MB
+[status]  730.7 s  frames=854 parserfehler=0 kandidaten=20 (roots=14) entscheidungen=14 puffer=0 offen=0 verzug_median=-0.113 s rss=96.5 MB
+[kandidat]     2026-10-02T09:30:35.458 k1 root
+[status]  740.7 s  frames=873 parserfehler=0 kandidaten=21 (roots=15) entscheidungen=14 puffer=6 offen=1 verzug_median=-0.114 s rss=96.5 MB
+[entscheidung] 2026-10-02T09:30:35.458 k1 modell=shock B0=shock B1=shock zweiter_52=0 latenz=4.956 s
+[status]  750.8 s  frames=894 parserfehler=0 kandidaten=21 (roots=15) entscheidungen=15 puffer=1 offen=0 verzug_median=-0.118 s rss=96.5 MB
+[status]  760.8 s  frames=898 parserfehler=0 kandidaten=21 (roots=15) entscheidungen=15 puffer=0 offen=0 verzug_median=-0.118 s rss=96.5 MB
+[kandidat]     2026-10-02T09:31:05.474 k1 root
+[status]  770.8 s  frames=913 parserfehler=0 kandidaten=22 (roots=16) entscheidungen=15 puffer=6 offen=1 verzug_median=-0.119 s rss=96.5 MB
+[entscheidung] 2026-10-02T09:31:05.474 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=4.931 s
+[status]  780.8 s  frames=934 parserfehler=0 kandidaten=22 (roots=16) entscheidungen=16 puffer=0 offen=0 verzug_median=-0.121 s rss=96.5 MB
+[status]  790.8 s  frames=939 parserfehler=0 kandidaten=22 (roots=16) entscheidungen=16 puffer=1 offen=0 verzug_median=-0.122 s rss=96.5 MB
+[status]  800.8 s  frames=949 parserfehler=0 kandidaten=22 (roots=16) entscheidungen=16 puffer=2 offen=0 verzug_median=-0.124 s rss=96.5 MB
+[status]  810.8 s  frames=952 parserfehler=0 kandidaten=22 (roots=16) entscheidungen=16 puffer=0 offen=0 verzug_median=-0.125 s rss=96.5 MB
+[status]  820.8 s  frames=956 parserfehler=0 kandidaten=22 (roots=16) entscheidungen=16 puffer=0 offen=0 verzug_median=-0.126 s rss=96.5 MB
+[kandidat]     2026-10-02T09:32:05.412 k1 root
+[status]  830.8 s  frames=969 parserfehler=0 kandidaten=23 (roots=17) entscheidungen=16 puffer=6 offen=1 verzug_median=-0.128 s rss=96.5 MB
+[entscheidung] 2026-10-02T09:32:05.412 k1 modell=shock B0=shock B1=shock zweiter_52=0 latenz=4.929 s
+[status]  840.8 s  frames=990 parserfehler=0 kandidaten=23 (roots=17) entscheidungen=17 puffer=0 offen=0 verzug_median=-0.132 s rss=96.5 MB
+[status]  850.8 s  frames=1027 parserfehler=0 kandidaten=23 (roots=17) entscheidungen=17 puffer=3 offen=0 verzug_median=-0.132 s rss=96.5 MB
+[kandidat]     2026-10-02T09:32:35.421 k1 root
+[status]  860.9 s  frames=1039 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=17 puffer=10 offen=1 verzug_median=-0.132 s rss=96.5 MB
+[entscheidung] 2026-10-02T09:32:35.421 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=4.918 s
+[status]  870.9 s  frames=1062 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=0 offen=0 verzug_median=-0.136 s rss=96.5 MB
+[status]  880.9 s  frames=1068 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.137 s rss=96.5 MB
+[status]  890.9 s  frames=1071 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.139 s rss=96.5 MB
+[status]  900.9 s  frames=1076 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=1 offen=0 verzug_median=-0.139 s rss=96.5 MB
+[status]  910.9 s  frames=1082 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.142 s rss=96.5 MB
+[status]  920.9 s  frames=1087 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.143 s rss=96.5 MB
+[status]  930.9 s  frames=1094 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=1 offen=0 verzug_median=-0.144 s rss=96.5 MB
+[status]  940.9 s  frames=1100 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.146 s rss=96.5 MB
+[status]  951.0 s  frames=1103 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.148 s rss=96.5 MB
+[status]  961.0 s  frames=1107 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=0 offen=0 verzug_median=-0.149 s rss=96.5 MB
+[status]  971.0 s  frames=1114 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.151 s rss=96.5 MB
+[status]  981.0 s  frames=1117 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=1 offen=0 verzug_median=-0.153 s rss=96.5 MB
+[status]  991.0 s  frames=1125 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=0 offen=0 verzug_median=-0.153 s rss=96.5 MB
+[status] 1001.0 s  frames=1132 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.156 s rss=96.5 MB
+[status] 1011.0 s  frames=1135 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=1 offen=0 verzug_median=-0.158 s rss=96.5 MB
+[status] 1021.0 s  frames=1139 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=0 offen=0 verzug_median=-0.159 s rss=96.5 MB
+[status] 1031.0 s  frames=1146 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.161 s rss=96.5 MB
+[status] 1041.0 s  frames=1148 parserfehler=0 kandidaten=24 (roots=18) entscheidungen=18 puffer=2 offen=0 verzug_median=-0.163 s rss=96.5 MB
+[kandidat]     2026-10-02T09:35:43.756 k2 root
+[status] 1051.0 s  frames=1189 parserfehler=0 kandidaten=25 (roots=19) entscheidungen=18 puffer=32 offen=1 verzug_median=-0.16 s rss=96.5 MB
+[kandidat]     2026-10-02T09:35:47.555 k2 immediate_followup
+[entscheidung] 2026-10-02T09:35:43.756 k2 modell=motion B0=motion B1=motion zweiter_52=1 latenz=4.648 s
+[status] 1061.0 s  frames=1248 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=4 offen=0 verzug_median=-0.169 s rss=96.5 MB
+[status] 1071.1 s  frames=1262 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.168 s rss=96.5 MB
+[status] 1081.1 s  frames=1267 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.169 s rss=96.5 MB
+[status] 1091.1 s  frames=1272 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=1 offen=0 verzug_median=-0.17 s rss=96.5 MB
+[status] 1101.1 s  frames=1276 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.173 s rss=96.5 MB
+[status] 1111.1 s  frames=1285 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=3 offen=0 verzug_median=-0.173 s rss=96.5 MB
+[status] 1121.1 s  frames=1289 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=0 offen=0 verzug_median=-0.175 s rss=96.5 MB
+[status] 1131.1 s  frames=1294 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.177 s rss=96.5 MB
+[status] 1141.1 s  frames=1299 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.178 s rss=96.5 MB
+[status] 1151.1 s  frames=1303 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=0 offen=0 verzug_median=-0.18 s rss=96.5 MB
+[status] 1161.1 s  frames=1308 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.183 s rss=96.5 MB
+[status] 1171.1 s  frames=1316 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=3 offen=0 verzug_median=-0.182 s rss=96.5 MB
+[status] 1181.1 s  frames=1320 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=0 offen=0 verzug_median=-0.185 s rss=96.5 MB
+[status] 1191.2 s  frames=1325 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.187 s rss=96.5 MB
+[status] 1201.2 s  frames=1329 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.188 s rss=96.5 MB
+[status] 1211.2 s  frames=1334 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=0 offen=0 verzug_median=-0.19 s rss=96.5 MB
+[status] 1221.2 s  frames=1339 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.192 s rss=96.5 MB
+[status] 1231.2 s  frames=1347 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.192 s rss=96.5 MB
+[status] 1241.2 s  frames=1352 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=0 offen=0 verzug_median=-0.195 s rss=96.5 MB
+[status] 1251.2 s  frames=1357 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=3 offen=0 verzug_median=-0.197 s rss=96.5 MB
+[status] 1261.2 s  frames=1361 parserfehler=0 kandidaten=26 (roots=19) entscheidungen=19 puffer=2 offen=0 verzug_median=-0.198 s rss=96.5 MB
+[kandidat]     2026-10-02T09:39:23.006 k2 root
+[status] 1271.2 s  frames=1400 parserfehler=0 kandidaten=27 (roots=20) entscheidungen=19 puffer=35 offen=1 verzug_median=-0.194 s rss=96.5 MB
+[kandidat]     2026-10-02T09:39:26.838 k2 immediate_followup
+[entscheidung] 2026-10-02T09:39:23.006 k2 modell=motion B0=motion B1=motion zweiter_52=1 latenz=4.646 s
+[status] 1281.2 s  frames=1435 parserfehler=0 kandidaten=28 (roots=20) entscheidungen=20 puffer=0 offen=0 verzug_median=-0.205 s rss=96.5 MB
+[status] 1291.2 s  frames=1446 parserfehler=0 kandidaten=28 (roots=20) entscheidungen=20 puffer=4 offen=0 verzug_median=-0.202 s rss=96.5 MB
+[status] 1301.2 s  frames=1449 parserfehler=0 kandidaten=28 (roots=20) entscheidungen=20 puffer=1 offen=0 verzug_median=-0.204 s rss=96.5 MB
+[status] 1311.3 s  frames=1453 parserfehler=0 kandidaten=28 (roots=20) entscheidungen=20 puffer=0 offen=0 verzug_median=-0.206 s rss=96.5 MB
+[status] 1321.3 s  frames=1460 parserfehler=0 kandidaten=28 (roots=20) entscheidungen=20 puffer=4 offen=0 verzug_median=-0.209 s rss=96.5 MB
+[status] 1331.3 s  frames=1463 parserfehler=0 kandidaten=28 (roots=20) entscheidungen=20 puffer=1 offen=0 verzug_median=-0.209 s rss=96.5 MB
+
+[ende] Signal erhalten; warte auf das Ende des Stroms (noch einmal Strg+C bricht sofort ab)
+
+===== Ende: 1463 Frames, 0 Parserfehler, 28 Kandidaten (20 Roots), 20 Entscheidungen =====
+  kein technischer Befund
+  Logs: /home/raspi/scripts/MA-script/02_BL_events/live_logs/20261002_091803_funktion

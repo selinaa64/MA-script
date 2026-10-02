@@ -1,0 +1,4 @@
+zeit,laufzeit_s,zeilen,frames,parserfehler,leere_zeilen,ausser_folge,kandidaten,roots,immediate_followup,entscheidungen,puffer_frames,offene_roots,verzug_median_s,verzug_max_s,frames_spaeter_als_reserve,rss_mb,cpu_s
+2026-10-02T09:16:14.179,10.0,4,4,0,0,0,0,0,0,0,0,0,0.002,0.003,0,93.9,2.21
+2026-10-02T09:16:24.192,20.0,39,39,0,0,0,1,1,0,1,4,0,-0.001,0.032,0,96.2,2.25
+2026-10-02T09:16:26.609,22.4,39,39,0,0,0,1,1,0,1,0,0,,,0,96.2,2.25

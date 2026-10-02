@@ -1,0 +1,2 @@
+zeit_candidate,timestamp_candidate,knoten_im_run,r1_rolle,raw_prediction,B0_output,B1_output,B1_unterdrueckt,shock_active_davor,state_trigger_ns,zweiter_52_vorhanden,timestamp_prediction,decision_latency_s,candidate_to_prediction_latency_s,kontext_vollstaendig,n_k2c_52,n_k2c_51,n_k2c_43,n_k2c_sonst,n_c2k_43,n_c2k_48,n_c2k_sonst,n_polls,erster_poll_s,poll_abstand_median_s,n_ack_pending,zweiter_52_abstand_s
+2026-10-02T09:16:17.251,1790925377251799000,k1,root,shock,shock,shock,False,False,,0,1790925382302483416,5.051,5.019,True,1,0,0,0,1,0,0,8,0.499209,0.501536,1,nan

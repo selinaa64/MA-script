@@ -1,0 +1,13 @@
+schema,modell,condition,run,t_rel_s,ziel_typ,vorhersage,zweiter_52_vorhanden,dt_voriger_root_s,voriger_root_typ,voriger_root_vorhersage,voriger_root_zweiter_52,voriger_root_unterdrueckt,vorvoriger_root_typ,vorvoriger_root_vorhersage
+A,rf,E-S-A,run02,107.045,ziel:shock,shock,0,31.572,folge_restore,shock,0,False,ziel:shock,window_close
+B,d7,E-W-B,run02,190.9,ziel:window_close,window_open,1,29.969,ziel:window_open,window_open,1,False,folge_restore,shock
+B,lr,E-W-B,run02,190.9,ziel:window_close,window_open,1,29.969,ziel:window_open,window_open,1,False,folge_restore,shock
+B,rf,E-W-B,run02,190.9,ziel:window_close,window_open,1,29.969,ziel:window_open,window_open,1,False,folge_restore,shock
+D,lr,E-S-D,run02,110.002,ziel:shock,shock,0,32.849,folge_restore,shock,0,False,ziel:shock,window_close
+D,rf,E-S-D,run02,110.002,ziel:shock,shock,0,32.849,folge_restore,shock,0,False,ziel:shock,window_close
+pooled,d7,E-W-B,run02,190.9,ziel:window_close,window_open,1,29.969,ziel:window_open,window_open,1,False,folge_restore,shock
+pooled,lr,E-S-D,run02,110.002,ziel:shock,shock,0,32.849,folge_restore,shock,0,False,ziel:shock,window_close
+pooled,lr,E-W-B,run02,190.9,ziel:window_close,window_open,1,29.969,ziel:window_open,window_open,1,False,folge_restore,shock
+pooled,rf,E-S-D,run01,235.184,ziel:shock,shock,0,31.508,folge_restore,shock,0,False,ziel:shock,window_close
+pooled,rf,E-S-D,run02,110.002,ziel:shock,shock,0,32.849,folge_restore,shock,0,False,ziel:shock,window_close
+pooled,rf,E-W-B,run02,190.9,ziel:window_close,window_open,1,29.969,ziel:window_open,window_open,1,False,folge_restore,shock

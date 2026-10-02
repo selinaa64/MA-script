@@ -339,6 +339,82 @@ def test_bewertung_aendert_den_kandidatenstrom_nicht():
                                           "knoten_im_run")), a["kandidat_id"]
 
 
+PROBLEM_B = FEATURES_DIR.parent / "problem_b"
+
+
+def problem_b(datei: str) -> list[dict]:
+    pfad = PROBLEM_B / datei
+    if not pfad.exists():
+        ueberspringen(f"{pfad} fehlt - Problem-B-Stufe noch nicht gelaufen")
+    return rd(pfad)
+
+
+def test_r1_unterdrueckt_kein_zielereignis():
+    for k in problem_b("kandidaten_gt.csv"):
+        assert not (k["r1_rolle"] == "immediate_followup" and k["gt_typ"].startswith("ziel")), \
+            k["kandidat_id"]
+
+
+def test_jeder_root_genau_einmal_out_of_fold():
+    roots = collections.defaultdict(set)
+    for k in kandidaten():
+        if k["r1_rolle"] == "root":
+            roots[k["konfiguration"]].add(k["kandidat_id"])
+    gesehen = collections.Counter()
+    for v in problem_b("klassifikation/vorhersagen.csv"):
+        gesehen[(v["schema"], v["modell"], v["kandidat_id"])] += 1
+    assert set(gesehen.values()) == {1}, "Root-Kandidat mehrfach vorhergesagt"
+    je = collections.defaultdict(set)
+    for schema, modell, kid in gesehen:
+        je[(schema, modell)].add(kid)
+    for (schema, modell), ids in je.items():
+        soll = set().union(*roots.values()) if schema == "pooled" else roots[schema]
+        assert ids == soll, f"{schema} {modell}: nicht genau die Root-Kandidaten"
+
+
+def test_ziel_unsicher_in_keiner_hauptmetrik():
+    """Die zusammengefassten Tabellen zaehlen nur Ziele mit sicherem Anker
+    (gepoolt 197), und ziel_unsicher ist keine Nicht-Ziel-Gruppe."""
+    sicher = sum(1 for k in problem_b("kandidaten_gt.csv")
+                 if k["r1_rolle"] == "root" and k["gt_typ"].startswith("ziel:"))
+    for datei, spalte in (("klassifikation/ziele_klasse.csv", "zielkandidaten"),
+                          ("dedup/klassen.csv", "zielereignisse")):
+        summen = collections.Counter()
+        for z in problem_b(datei):
+            if z["schema"] == "pooled":
+                summen[(z["modell"], z.get("variante", ""))] += int(z[spalte])
+        assert set(summen.values()) == {sicher}, (datei, dict(summen), sicher)
+    assert not any(z["herkunft"] == "ziel_unsicher"
+                   for z in problem_b("klassifikation/nichtziele.csv"))
+
+
+def test_b1_nur_beobachtbare_groessen():
+    """B1 nimmt genau vier Spalten an (Zeit, Knoten im Run, Vorhersage,
+    zweiter_52_vorhanden) und liefert damit die gespeicherte Unterdrueckung."""
+    import pandas as pd
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    import dedup_eval
+    assert dedup_eval.B1_EINGABEN == ["kandidat_ns", "knoten_im_run", "vorhersage",
+                                      "zweiter_52_vorhanden"]
+    m = pd.read_csv(PROBLEM_B / "dedup" / "meldungen.csv")
+    m = m[(m["variante"] == "B1") & (m["schema"] == "pooled") & (m["modell"] == "lr")]
+    for _, g in m.groupby(["condition", "run"]):
+        neu = dedup_eval.b1_zustand(g[dedup_eval.B1_EINGABEN])
+        assert (neu["unterdrueckt"].to_numpy() == g["unterdrueckt"].to_numpy()).all()
+    try:
+        dedup_eval.b1_zustand(m[dedup_eval.B1_EINGABEN + ["gt_typ"]])
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("B1 nimmt eine Referenzspalte an")
+
+
+def test_problem_b_ohne_holdout_und_stresstest():
+    for datei in ("kandidaten_gt.csv", "klassifikation/vorhersagen.csv", "dedup/meldungen.csv"):
+        assert not any(z["condition"] in NICHT_IM_ENTWICKLUNGSSATZ for z in problem_b(datei)), \
+            f"GEN oder COMBI in {datei}"
+
+
 # ---------------------------------------------------------------------------
 # Direktaufruf ohne pytest
 # ---------------------------------------------------------------------------

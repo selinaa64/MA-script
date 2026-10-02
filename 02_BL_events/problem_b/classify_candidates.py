@@ -32,11 +32,14 @@ Schwelle gewaehlt.
 AUSWERTUNG (die Referenz kommt erst nach der Vorhersage dazu)
     Zielereignisse (anchor_status ok): Konfusionsmatrix, Recall, Precision,
     F1 je Klasse und Macro-F1 ueber die vier Zielklassen als diagnostische
-    Groesse. Precision in zwei Fassungen: nur unter den Zielkandidaten, und
-    unter allen Root-Kandidaten (dann zaehlen Rueckstellungen und Berichte,
-    die als Ereignis vorhergesagt werden, als falsch).
+    Groesse. Precision und F1 hier NUR unter den Zielkandidaten: das ist die
+    reine Klassifikationsguete. Die Kennzahlen auf Ereignisebene, in denen
+    Nicht-Ziel-Roots als Fehlalarm zaehlen, rechnet dedup_eval.py (B0, B1).
     Nicht-Ziel-Root-Kandidaten getrennt nach Herkunft (folge_restore,
     bericht_2h, ohne_referenz): Anteil als idle, Verteilung der uebrigen.
+    ZIEL_UNSICHER (3 Root-Kandidaten, deren Referenzanker zeitlich unsicher
+    ist) geht in KEINE zusammengefasste Kennzahl ein, weder als Ziel noch
+    als Nicht-Ziel. Die drei Faelle werden einzeln aufgefuehrt.
     Dazu je Konfiguration, je Falte, Langzeitbaselines getrennt.
     Das sind Zahlen VOR der Deduplizierung der Rueckstellung: jede
     Rueckstellung, die nicht als idle vorhergesagt wird, waere im Live-Betrieb
@@ -237,16 +240,15 @@ def main() -> None:
         ziel = g[g["herkunft"] == "ziel"]
         for k in ZIELKLASSEN:
             r, p_ziel, f_ziel = prf(ziel["gt_klasse"], ziel["vorhersage"], k)
-            _, p_alle, _ = prf(g["gt_klasse"], g["vorhersage"], k)
-            f_alle = round(2 * p_alle * r / (p_alle + r), 4) if p_alle + r else 0.0
             je_klasse.append({"schema": schema, "modell": modell, "klasse": k,
                               "zielkandidaten": int((ziel["gt_klasse"] == k).sum()),
-                              "recall": r, "precision_nur_ziele": p_ziel, "f1_nur_ziele": f_ziel,
-                              "precision_alle_roots": p_alle, "f1_alle_roots": f_alle})
+                              "recall": r, "precision_nur_ziele": p_ziel,
+                              "f1_nur_ziele": f_ziel})
         for (wahr, vor), n in ziel.groupby(["gt_klasse", "vorhersage"]).size().items():
             konfusion.append({"schema": schema, "modell": modell, "klasse": wahr,
                               "vorhersage": vor, "kandidaten": int(n)})
-        for herkunft, t in g[~g["herkunft"].isin(["ziel"])].groupby("herkunft"):
+        for herkunft, t in g[~g["herkunft"].isin(["ziel", "ziel_unsicher"])].groupby(
+                "herkunft"):
             zaehlung = t["vorhersage"].value_counts()
             nichtziele.append({"schema": schema, "modell": modell, "herkunft": herkunft,
                                "kandidaten": len(t),
@@ -290,9 +292,10 @@ def main() -> None:
     kp = k[k["schema"] == "pooled"].set_index(["modell", "klasse"]).drop(columns="schema")
     drucke(kp.reindex([(m, kl) for m in ("lr", "rf", "d7") for kl in ZIELKLASSEN]))
     macro = k.groupby(["schema", "modell"]).agg(
-        macro_f1_nur_ziele=("f1_nur_ziele", "mean"), macro_f1_alle_roots=("f1_alle_roots", "mean"),
+        macro_f1_nur_ziele=("f1_nur_ziele", "mean"),
         recall_mittel=("recall", "mean")).round(4)
-    print("   Macro-F1 ueber die vier Zielklassen (diagnostisch), je Schema")
+    print("   Macro-F1 ueber die vier Zielklassen, nur unter Zielkandidaten (diagnostisch; "
+          "Ereignisebene mit Fehlalarmen: dedup_eval.py), je Schema")
     drucke(macro.unstack("modell").reindex(SCHEMATA))
 
     print("\n2. Konfusionsmatrix der Zielereignisse, gepoolt (Zeile = Referenz)")

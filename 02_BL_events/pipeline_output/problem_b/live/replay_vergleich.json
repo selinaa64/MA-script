@@ -1,0 +1,39 @@
+{
+  "identisch": true,
+  "schema": "pooled",
+  "modell_im_vergleich": "lr der Falte",
+  "umfang": {
+    "runs": 43,
+    "frames": 120025,
+    "kandidaten": 457,
+    "roots": 339
+  },
+  "abweichungen": {
+    "kandidaten_zahl": 0,
+    "kandidaten_zeit": 0,
+    "knoten_im_run": 0,
+    "r1_rolle": 0,
+    "merkmale": 0,
+    "vorhersage": 0,
+    "b0_meldung": 0,
+    "b1_unterdrueckt": 0,
+    "b1_meldung": 0
+  },
+  "abweichungen_je_merkmal": {},
+  "hinweise": [],
+  "parser": {
+    "run": "E-M-B/run03",
+    "abweichungen": 0
+  },
+  "finales_modell": {
+    "sha256": "71251366863a2e6eed54812719146a90ea681ae29c988148ae451d0943f63b1a",
+    "entscheidungen": 339,
+    "gleich_wie_out_of_fold": 325,
+    "latenz_s": {
+      "min": 4.607,
+      "median": 5.011,
+      "max": 5.106
+    },
+    "hinweis": "Modell kennt diese Runs; keine Evaluation"
+  }
+}

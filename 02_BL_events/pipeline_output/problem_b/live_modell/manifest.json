@@ -1,0 +1,141 @@
+{
+  "artefakt": "lr_kern_abstand.joblib",
+  "sha256": "71251366863a2e6eed54812719146a90ea681ae29c988148ae451d0943f63b1a",
+  "zweck": "Live-Tracker Problem B, Sicht A1; an allen Entwicklungsruns angepasst, keine Evaluation auf diesen Runs",
+  "merkmale": [
+    "n_k2c_52",
+    "n_k2c_51",
+    "n_k2c_43",
+    "n_k2c_sonst",
+    "n_c2k_43",
+    "n_c2k_48",
+    "n_c2k_sonst",
+    "zweiter_52_vorhanden",
+    "n_polls",
+    "erster_poll_s",
+    "poll_abstand_median_s",
+    "n_ack_pending",
+    "zweiter_52_abstand_s"
+  ],
+  "variante": "kern+abstand",
+  "klassen": [
+    "idle",
+    "motion",
+    "shock",
+    "window_close",
+    "window_open"
+  ],
+  "pipeline": [
+    "SimpleImputer(median, keep_empty_features)",
+    "StandardScaler",
+    "LogisticRegression(multinomial, L2)"
+  ],
+  "lr_parameter": {
+    "C": 1.0,
+    "max_iter": 5000
+  },
+  "gewichtung": "klassenbalanciert 1/(5*n_klasse), als sample_weight * n",
+  "imputer_median": {
+    "n_k2c_52": 0.0,
+    "n_k2c_51": 0.0,
+    "n_k2c_43": 0.0,
+    "n_k2c_sonst": 0.0,
+    "n_c2k_43": 0.0,
+    "n_c2k_48": 0.0,
+    "n_c2k_sonst": 0.0,
+    "zweiter_52_vorhanden": 0.0,
+    "n_polls": 1.0,
+    "erster_poll_s": 0.500335,
+    "poll_abstand_median_s": 0.501873,
+    "n_ack_pending": 0.0,
+    "zweiter_52_abstand_s": 2.36398
+  },
+  "trainingsset": "a1_pooled",
+  "trainingsdaten_sha256": "d62f43406afc9b51d5e7fcc0c3c09ad04e6274b6c50f2b9c08c8b703261dec0e",
+  "trainingsfenster": 28158,
+  "trainingsfenster_je_klasse": {
+    "idle": 27964,
+    "shock": 50,
+    "window_open": 49,
+    "window_close": 48,
+    "motion": 47
+  },
+  "trainingsruns": [
+    "B-A/run01",
+    "B-A/run02",
+    "B-B/run01",
+    "B-B/run02",
+    "B-B/run03",
+    "B-B/run04",
+    "B-C/run01",
+    "B-D/run01",
+    "B-D/run02",
+    "B-LONG-A/run01",
+    "B-LONG/run01",
+    "B-SESSION/run01",
+    "B-SESSION/run02",
+    "E-M-A/run01",
+    "E-M-A/run02",
+    "E-M-B/run01",
+    "E-M-B/run02",
+    "E-M-B/run03",
+    "E-M-B/run04",
+    "E-M-C/run01",
+    "E-M-C/run02",
+    "E-M-D/run01",
+    "E-M-D/run02",
+    "E-S-A/run01",
+    "E-S-A/run02",
+    "E-S-B/run01",
+    "E-S-B/run02",
+    "E-S-B/run03",
+    "E-S-B/run04",
+    "E-S-C/run01",
+    "E-S-C/run02",
+    "E-S-D/run01",
+    "E-S-D/run02",
+    "E-W-A/run01",
+    "E-W-A/run02",
+    "E-W-B/run01",
+    "E-W-B/run02",
+    "E-W-B/run03",
+    "E-W-B/run04",
+    "E-W-C/run01",
+    "E-W-C/run02",
+    "E-W-D/run01",
+    "E-W-D/run02"
+  ],
+  "nicht_enthalten": [
+    "E-COMBI",
+    "E-W-B-GEN"
+  ],
+  "kandidat": {
+    "rahmenart": "Daten (0x0001)",
+    "laenge_b": [
+      52
+    ],
+    "richtung": "Sensorknoten -> Koordinator (0x0000)",
+    "ohne_funkwiederholung": true
+  },
+  "kontext_ns": {
+    "vor": 500000000,
+    "nach": 4500000000
+  },
+  "ack_frist_ns": 100000000,
+  "r1": {
+    "immediate_followup_wenn_unter_ns_nach_letztem_root": 4500000000
+  },
+  "b1_trigger": {
+    "restore_von_ns": 29900000000,
+    "restore_bis_ns": 33600000000,
+    "bezug": "state_trigger_ns",
+    "aktivieren": "Vorhersage shock, oder window_open/window_close mit zweiter_52_vorhanden = 1"
+  },
+  "versionen": {
+    "python": "3.12.9",
+    "scikit-learn": "1.9.0",
+    "numpy": "2.4.0",
+    "pandas": "3.0.2",
+    "joblib": "1.5.3"
+  }
+}

@@ -104,6 +104,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "features"))
 from build_features import KEIN_SENSOR, Funkverkehr, funkmerkmale
 from build_windows import AUSGESCHLOSSEN, NACH_NS, VOR_NS, lade_runs
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from regeln import R1Knoten
+
 AUS_DIR = OUTPUT_ROOT / "problem_b"
 KANDIDATEN_CSV = AUS_DIR / "kandidaten_roh.csv"
 RUNS_CSV = AUS_DIR / "kandidaten_runs.csv"
@@ -188,14 +191,11 @@ def main() -> None:
                          "der Kandidat")
 
     # --- R1: Root / immediate_followup, nur aus kandidat_ns und knoten_im_run ---
-    k["r1_rolle"] = "root"
+    k["r1_rolle"] = ""
     for _, g in k.groupby(["condition", "run", "knoten_im_run"], sort=False):
-        letzter_root = None
+        r1 = R1Knoten(NACH_NS)
         for idx, t in zip(g.index, g["kandidat_ns"]):
-            if letzter_root is not None and t - letzter_root < NACH_NS:
-                k.at[idx, "r1_rolle"] = "immediate_followup"
-            else:
-                letzter_root = t
+            k.at[idx, "r1_rolle"] = r1.rolle(int(t))
     spalten_vorn = [s for s in k.columns if s not in spalten + ["r1_rolle"]]
     k = k[spalten_vorn + ["r1_rolle"] + spalten]
     verboten = [s for s in k.columns

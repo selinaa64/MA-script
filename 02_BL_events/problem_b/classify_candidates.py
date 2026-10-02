@@ -105,7 +105,9 @@ MODELLE = ["d7", "lr", "rf"]
 class Modelle:
     """Die drei eingefrorenen Verfahren, angepasst an eine Trainingsfalte."""
 
-    def __init__(self, tr: pd.DataFrame, spalten: list[str]) -> None:
+    def __init__(self, tr: pd.DataFrame, spalten: list[str], mit_rf: bool = True) -> None:
+        """mit_rf = False laesst den Random Forest weg (Replay-Test des
+        Live-Trackers, der nur die logistische Regression braucht)."""
         self.spalten = spalten
         w = (1.0 / (len(KLASSEN) * tr.groupby("klasse")["window_id"].transform("size"))
              ).to_numpy()
@@ -116,8 +118,11 @@ class Modelle:
             warnings.simplefilter("ignore", ConvergenceWarning)
             self.lr = LogisticRegression(**LR_PARAMETER).fit(
                 self.skala.transform(x), tr["klasse"], sample_weight=w * len(tr))
-        self.rf = RandomForestClassifier(random_state=RF_SEED, n_jobs=-1, **RF_PARAMETER).fit(
-            x, tr["klasse"], sample_weight=w * len(tr))
+        self.rf = None
+        if mit_rf:
+            self.rf = RandomForestClassifier(random_state=RF_SEED, n_jobs=-1,
+                                             **RF_PARAMETER).fit(
+                x, tr["klasse"], sample_weight=w * len(tr))
         self.d7 = RegelA1()
         self.d7.lerne(tr, tr["klasse"], w)
 
@@ -127,6 +132,8 @@ class Modelle:
         aus = {"d7": (self.d7.sage(daten), None)}
         for name, modell, eingabe in (("lr", self.lr, self.skala.transform(x)),
                                       ("rf", self.rf, x)):
+            if modell is None:
+                continue
             p = pd.DataFrame(modell.predict_proba(eingabe),
                              columns=[f"p_{k}" for k in modell.classes_]).round(6)
             aus[name] = (modell.predict(eingabe), p)

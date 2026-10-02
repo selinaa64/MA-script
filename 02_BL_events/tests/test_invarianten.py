@@ -397,10 +397,13 @@ def test_b1_nur_beobachtbare_groessen():
     assert dedup_eval.B1_EINGABEN == ["kandidat_ns", "knoten_im_run", "vorhersage",
                                       "zweiter_52_vorhanden"]
     m = pd.read_csv(PROBLEM_B / "dedup" / "meldungen.csv")
-    m = m[(m["variante"] == "B1") & (m["schema"] == "pooled") & (m["modell"] == "lr")]
-    for _, g in m.groupby(["condition", "run"]):
-        neu = dedup_eval.b1_zustand(g[dedup_eval.B1_EINGABEN])
-        assert (neu["unterdrueckt"].to_numpy() == g["unterdrueckt"].to_numpy()).all()
+    assert set(m["variante"]) == {"B0", "B1_trigger", "B1_previous_root"}
+    for variante, bezug in dedup_eval.B1_VARIANTEN.items():
+        t = m[(m["variante"] == variante) & (m["schema"] == "pooled") & (m["modell"] == "lr")]
+        for _, g in t.groupby(["condition", "run"]):
+            neu = dedup_eval.b1_zustand(g[dedup_eval.B1_EINGABEN], bezug)
+            assert (neu["unterdrueckt"].to_numpy() == g["unterdrueckt"].to_numpy()).all()
+    m = m[(m["variante"] == "B1_trigger") & (m["schema"] == "pooled") & (m["modell"] == "lr")]
     try:
         dedup_eval.b1_zustand(m[dedup_eval.B1_EINGABEN + ["gt_typ"]])
     except ValueError:
@@ -413,6 +416,43 @@ def test_problem_b_ohne_holdout_und_stresstest():
     for datei in ("kandidaten_gt.csv", "klassifikation/vorhersagen.csv", "dedup/meldungen.csv"):
         assert not any(z["condition"] in NICHT_IM_ENTWICKLUNGSSATZ for z in problem_b(datei)), \
             f"GEN oder COMBI in {datei}"
+
+
+def test_b1_zeitfenster_eingefroren():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    import regeln
+    assert (regeln.RESTORE_VON_NS, regeln.RESTORE_BIS_NS) == (29_900_000_000, 33_600_000_000)
+    assert regeln.B1_VARIANTEN["B1_trigger"] == "trigger"
+
+
+def test_live_modell_passt_zum_manifest():
+    import hashlib
+    import json
+    ordner = PROBLEM_B / "live_modell"
+    if not (ordner / "manifest.json").exists():
+        ueberspringen("Live-Modell noch nicht erzeugt")
+    manifest = json.loads((ordner / "manifest.json").read_text(encoding="utf-8"))
+    artefakt = (ordner / manifest["artefakt"]).read_bytes()
+    assert hashlib.sha256(artefakt).hexdigest() == manifest["sha256"]
+    assert len(manifest["merkmale"]) == 13
+    assert not any(r.split("/")[0] in NICHT_IM_ENTWICKLUNGSSATZ
+                   for r in manifest["trainingsruns"])
+    assert manifest["b1_trigger"]["restore_von_ns"] == 29_900_000_000
+
+
+def test_replay_streaming_gleich_offline():
+    """Das Ergebnis des letzten Replay-Tests (problem_b/replay_test.py): der
+    Streaming-Kern muss die Offline-Pipeline ohne Abweichung wiedergeben."""
+    import json
+    pfad = PROBLEM_B / "live" / "replay_vergleich.json"
+    if not pfad.exists():
+        ueberspringen("Replay-Test noch nicht gelaufen")
+    ergebnis = json.loads(pfad.read_text(encoding="utf-8"))
+    assert ergebnis["identisch"], ergebnis["abweichungen"]
+    assert not any(ergebnis["abweichungen"].values())
+    assert ergebnis["parser"]["abweichungen"] == 0
+    assert ergebnis["umfang"]["roots"] == sum(
+        1 for k in kandidaten() if k["r1_rolle"] == "root")
 
 
 # ---------------------------------------------------------------------------

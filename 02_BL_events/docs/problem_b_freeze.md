@@ -1,0 +1,161 @@
+# Problem B (Zigbee/A1): Freeze-Spezifikation B0 und B1_trigger
+
+**Status: Entwurf vom 02.10.2026, wartet auf Freigabe.** Problem A ist
+eingefroren (`docs/problem_a_freeze.md`) und wird hier nicht verändert.
+
+Problem B fragt: Kann ein Beobachter die Aktionen `window_open`,
+`window_close`, `motion` und `shock` im **laufenden** Zigbee-Verkehr finden,
+ohne bekannte Ereigniszeitpunkte? `idle` ist keine Klasse mehr, sondern das
+Ausbleiben einer Meldung.
+
+Alle Zahlen stammen aus dem Entwicklungssatz (13 Baselines, 30
+Ereignisaufnahmen), out of fold mit den Falten von Problem A. `E-W-B-GEN`
+und `E-COMBI` wurden nicht gelesen. Der Fensterzustand OPEN/CLOSE (D8) ist
+nicht enthalten.
+
+---
+
+## 1. Eingefrorene Pipeline
+
+| Stufe | Festlegung | Skript |
+|---|---|---|
+| Kandidat | Datenframe, 52 B, Sensorknoten → Koordinator, keine Funkwiederholung; keine Referenz, keine Filterung | `problem_b/build_candidates.py` |
+| Kontext | Kandidat −0,5 s bis +4,5 s; der Kandidat ist der Fokus | `features/build_features.py` (`funkmerkmale` mit `fokus`) |
+| Merkmale | die 13 Merkmale Kern + Abstand aus Problem A | ebenda |
+| R1 | je Knoten im Run: ein Kandidat weniger als 4,5 s nach dem letzten Root ist `immediate_followup` und verschiebt den Root nicht; sonst Root. Nur Roots werden klassifiziert | `problem_b/regeln.py` (`R1Knoten`) |
+| Modell | logistische Regression, L2, C = 1 (Hauptmodell); Random Forest sekundär; D7 Regelbaseline; alles wie in Problem A | `problem_b/classify_candidates.py` |
+| **B0** | jeder Root, der nicht als `idle` vorhergesagt wird, ist eine Meldung | `problem_b/dedup_eval.py` |
+| **B1_trigger** | B0 plus Rückstellungs-Zustand (unten) | `problem_b/regeln.py` (`B1Knoten`) |
+
+R1 und B1 sehen nur `kandidat_ns`, `knoten_im_run`, die Modellvorhersage und
+`zweiter_52_vorhanden`. R1 ist keine Zuordnung zu einem Elternereignis.
+
+**B1_trigger, Zustandslogik je Knoten:**
+
+- `shock_active` wird aktiviert bzw. erneuert nach einem Root, der als `shock`
+  vorhergesagt wird, oder als `window_open` / `window_close` mit
+  `zweiter_52_vorhanden = 1`. Seine Zeit ist `state_trigger_ns`.
+- Ist der Zustand aktiv und liegt ein späterer Root desselben Knotens 29,9 bis
+  33,6 s nach `state_trigger_ns`, wird er als Rückstellung unterdrückt; der
+  Zustand wird gelöscht. Ein unterdrückter Root aktiviert nichts.
+- Ein neuer aktivierender Root vor Ablauf ersetzt `state_trigger_ns`.
+- Nach Ablauf des Zeitfensters verfällt der Zustand. Ein fehlender Kandidat
+  unterdrückt deshalb nichts dauerhaft.
+
+Die Grenzen 29,9 und 33,6 s stammen aus dem Entwicklungssatz und werden nicht
+nachgestellt.
+
+**Warum B1_trigger und nicht B1_previous_root.** Die Variante
+`B1_previous_root` misst das Zeitfenster ab dem vorigen Root des Knotens,
+gleich ob er den Zustand ausgelöst hat. Sie erfasst am Entwicklungssatz mehr
+Rückstellungen (111 statt 101 von 118), weil dort ein Schließen während
+laufender Erschütterung die Rückstellung verschiebt. Eingefroren ist trotzdem
+B1_trigger: Ein Zustand mit Auslöser und Dauer lässt sich begründen; der Bezug
+auf einen beliebigen vorangegangenen Root nicht. Die Wahl folgt nicht dem
+besseren Entwicklungsergebnis. `B1_previous_root` bleibt als
+Sensitivitätsanalyse.
+
+## 2. Kandidatenstrom
+
+- 457 Kandidaten in 43 Runs: 439 in den Ereignisaufnahmen (rund 52 je Stunde),
+  18 in den Baselines (alle in den beiden Langzeitaufnahmen: der
+  2-h-Bericht).
+- 200 von 200 Zielereignissen haben einen Kandidaten am zugeordneten
+  Referenzanker; davon 197 mit `anchor_status = ok`, 3 `zeit_unsicher`. In B
+  und D liegt der Funkframe im Median 0,104 s vor der Zustellzeit der API.
+- R1 markiert 118 Kandidaten als `immediate_followup`: 68 induzierte
+  Erschütterungen, 49 zweite Bewegungsaustausche, 1 Rückstellung, kein
+  Zielereignis. Es bleiben 339 Root-Kandidaten: 197 Ziele (Anker ok), 3 mit
+  unsicherem Anker, 118 Rückstellungen, 18 2-h-Berichte, 3 ohne Referenz.
+
+Die drei Root-Kandidaten mit unsicherem Anker gehen in keine
+zusammengefasste Kennzahl ein.
+
+## 3. Ergebnisse, logistische Regression, gepoolt
+
+| Größe | B0 | B1_trigger | B1_previous_root |
+|---|---|---|---|
+| Rückstellungen unterdrückt (von 118) | 0 | 101 | 111 |
+| Rückstellungs-Meldungen übrig | 118 | 17 | 7 |
+| Zielereignisse fälschlich unterdrückt | 0 | 2 | 2 |
+| Meldungen gesamt | 336 | 232 | 222 |
+| Fehlalarme gesamt | 139 | 37 | 27 |
+| davon 2-h-Bericht | 18 | 18 | 18 |
+| davon ohne Referenz | 3 | 2 | 2 |
+| Macro-F1 der vier Zielklassen (Ereignisebene) | 0,735 | 0,807 | 0,818 |
+| Meldungen je Zielereignis (Mittel) | 1,59 | 1,07 | 1,02 |
+| Zielereignisse mit zwei oder mehr Meldungen | 116 | 14 | 4 |
+| Fehlalarme auf den Baselines je Stunde / je Tag (alle 13) | 0,465 / 11,2 | 0,465 / 11,2 | 0,465 / 11,2 |
+| Fehlalarme je Tag, Langzeitaufnahmen | 12,0 | 12,0 | 12,0 |
+
+Das Macro-F1 ist das Mittel der F1 der vier Ereignisklassen; Fehlalarme
+senken darin die Precision. Es ist kein Fünf-Klassen-Maß.
+
+Recall | Precision | F1 je Klasse:
+
+| Klasse | B0 | B1_trigger | B1_previous_root |
+|---|---|---|---|
+| window_open | 0,90 \| 0,92 \| 0,91 | 0,90 \| 0,96 \| 0,93 | 0,90 \| 0,96 \| 0,93 |
+| window_close | 0,61 \| 0,71 \| 0,66 | 0,61 \| 0,83 \| 0,71 | 0,61 \| 0,83 \| 0,71 |
+| motion | 1,00 \| 1,00 \| 1,00 | 1,00 \| 1,00 \| 1,00 | 1,00 \| 1,00 \| 1,00 |
+| shock | 0,92 \| 0,23 \| 0,37 | 0,90 \| 0,45 \| 0,60 | 0,90 \| 0,49 \| 0,64 |
+
+Andere Modelle (Macro-F1 B0 / B1_trigger): Random Forest 0,694 / 0,760; D7
+0,537 / 0,610.
+
+Je Konfiguration, logistische Regression (Macro-F1 / Fehlalarme):
+
+| Schema | B0 | B1_trigger |
+|---|---|---|
+| A | 0,665 / 30 | 0,728 / 11 |
+| B | 0,714 / 61 | 0,790 / 21 |
+| C | 0,769 / 24 | 0,859 / 1 |
+| D | 0,752 / 24 | 0,815 / 4 |
+| pooled | 0,735 / 139 | 0,807 / 37 |
+
+## 4. Bekannte Grenzen (dokumentiert, nicht nachoptimiert)
+
+- **2-h-Bericht:** Alle 18 werden in jeder Variante als Ereignis gemeldet
+  (meist `shock`). B1 ändert daran nichts; es gibt keine Regel dafür. Das
+  sind rund 12 Fehlalarme je Tag.
+- **Schließen:** Recall 0,61. Ein Schließen ohne zweiten 52-B-Frame wird meist
+  als `shock` gemeldet (Grenze des Merkmalsraums, siehe Problem A).
+- **Fälschlich unterdrückte Zielereignisse von B1_trigger (LR, gepoolt):**
+  - E-W-B/run02 bei 190,9 s: ein Schließen, 29,97 s nach einem Öffnen mit
+    induzierter Erschütterung. Der zeitliche Abstand fällt zufällig ins
+    Fenster der Rückstellung.
+  - E-S-D/run02 bei 110,0 s: ein `shock`, 32,85 s nach einer Rückstellung, die
+    selbst als `shock` gemeldet wurde und den Zustand ausgelöst hat. Folge
+    einer früheren Fehlklassifikation (der `shock` davor wurde als Schließen
+    vorhergesagt und hat den Zustand nicht aktiviert).
+  - Beim Random Forest zusätzlich E-S-D/run01 bei 235,2 s (gleiches Muster).
+- **Rückstellungen, die B1_trigger nicht erfasst (17):** vor allem solche nach
+  einem Schließen während laufender Erschütterung; sie liegen mehr als 33,6 s
+  nach dem auslösenden Root.
+- **Dichte der Ereignisse:** Die Fehlalarme aus Rückstellungen hängen an der
+  Ereignisdichte des Versuchs; als Rate je Stunde sind nur die Baselines
+  belastbar.
+- A, C und D sind explorativ (je Klasse zwei Runs).
+
+## 5. Live-Tracker (vorbereitet)
+
+| Teil | Datei |
+|---|---|
+| Finales Modell (alle Entwicklungsruns, LR, 13 Merkmale) | `problem_b/train_final.py` → `pipeline_output/problem_b/live_modell/lr_kern_abstand.joblib`, `manifest.json` |
+| Streaming-Kern (Frame für Frame) | `problem_b/live_tracker.py` |
+| Replay-Test gegen die Offline-Pipeline | `problem_b/replay_test.py` → `pipeline_output/problem_b/live/replay_vergleich.json` |
+| Anbindung an den Sniffer | `problem_b/live_pi.py` (an Hardware noch nicht gelaufen) |
+
+Der Replay-Test ist die Voraussetzung für einen Live-Lauf: 43 Runs, 120 025
+Frames, 457 Kandidaten, 339 Root-Kandidaten; Kandidaten, R1-Rollen, die 13
+Merkmale, Vorhersagen, B0-Meldungen und B1_trigger-Unterdrückungen sind
+identisch mit der Offline-Pipeline (0 Abweichungen).
+
+Das finale Modell kennt alle Entwicklungsruns. Seine Anwendung auf diese Runs
+ist keine Evaluation; die Güte steht in Abschnitt 3 (out of fold).
+
+## 6. Nicht enthalten
+
+D8 (Fensterzustand OPEN/CLOSE), eine Regel für den 2-h-Bericht, A2, A3,
+Fusion, Schwellen auf Modellwahrscheinlichkeiten, der Holdout `E-W-B-GEN`,
+der Stresstest `E-COMBI`.

@@ -1,0 +1,11 @@
+reason,zeitbasis,intervalle,tabelle
+sensor_report,system,234,busy_intervals.csv
+sensor_report,zigbee,156,busy_intervals.csv
+sniffer_loss,zigbee,11,busy_intervals.csv
+app_sitzung,system,2,"Sonderverkehr (baseline_sonderintervalle, events_beobachtungen)"
+client_fehlerschleife,system,1,"Sonderverkehr (baseline_sonderintervalle, events_beobachtungen)"
+cloud_neuaufbau,system,5,"Sonderverkehr (baseline_sonderintervalle, events_beobachtungen)"
+systemmeldung,system,7,"Sonderverkehr (baseline_sonderintervalle, events_beobachtungen)"
+update_download,system,1,"Sonderverkehr (baseline_sonderintervalle, events_beobachtungen)"
+verbindung_ausser_takt,system,6,"Sonderverkehr (baseline_sonderintervalle, events_beobachtungen)"
+verbindungsversuch,system,4,"Sonderverkehr (baseline_sonderintervalle, events_beobachtungen)"

@@ -1,0 +1,21 @@
+nr,handlung,zeit_handlung,versatz_s,zeit_candidate,knoten_im_run,raw_prediction,B0_output,B1_output,decision_latency_s
+1,window_open,2026-10-02T09:20:01.170,1.4,2026-10-02T09:20:02.565,k1,window_open,window_open,window_open,5.049
+2,window_close,2026-10-02T09:21:31.170,0.94,2026-10-02T09:21:32.114,k1,window_close,window_close,window_close,5.032
+3,window_open,2026-10-02T09:23:01.171,0.68,2026-10-02T09:23:01.852,k1,window_open,window_open,window_open,5.021
+4,window_close,2026-10-02T09:24:31.173,1.32,2026-10-02T09:24:32.497,k1,window_close,window_close,window_close,5.0
+5,window_open,2026-10-02T09:26:01.174,0.88,2026-10-02T09:26:02.056,k1,window_open,window_open,window_open,4.985
+6,window_close,2026-10-02T09:27:31.175,0.99,2026-10-02T09:27:32.169,k1,window_close,window_close,window_close,4.972
+7,shock,2026-10-02T09:29:01.176,4.95,2026-10-02T09:29:06.128,k1,shock,shock,shock,4.952
+8,shock,2026-10-02T09:30:31.177,4.28,2026-10-02T09:30:35.458,k1,shock,shock,shock,4.956
+9,shock,2026-10-02T09:32:01.177,4.23,2026-10-02T09:32:05.412,k1,shock,shock,shock,4.929
+10,motion,2026-10-02T09:35:41.178,2.58,2026-10-02T09:35:43.756,k2,motion,motion,motion,4.648
+11,motion,2026-10-02T09:39:21.179,1.83,2026-10-02T09:39:23.006,k2,motion,motion,motion,4.646
+,(ohne Handlung),,,2026-10-02T09:20:34.146,k1,shock,shock,,5.036
+,(ohne Handlung),,,2026-10-02T09:22:04.474,k1,shock,shock,,5.029
+,(ohne Handlung),,,2026-10-02T09:23:33.515,k1,shock,shock,,5.019
+,(ohne Handlung),,,2026-10-02T09:25:04.901,k1,shock,shock,,4.995
+,(ohne Handlung),,,2026-10-02T09:26:33.892,k1,shock,shock,,5.019
+,(ohne Handlung),,,2026-10-02T09:28:04.527,k1,shock,shock,,4.967
+,(ohne Handlung),,,2026-10-02T09:29:36.137,k1,shock,shock,,4.957
+,(ohne Handlung),,,2026-10-02T09:31:05.474,k1,shock,shock,,4.931
+,(ohne Handlung),,,2026-10-02T09:32:35.421,k1,shock,shock,,4.918

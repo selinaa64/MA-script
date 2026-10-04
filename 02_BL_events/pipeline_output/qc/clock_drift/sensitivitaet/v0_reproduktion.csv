@@ -1,0 +1,7 @@
+pruefpunkt,zeilen,identisch
+S4 K1 (baseline_koinzidenz.csv),1328,True
+S1/S2 Schritt A (events_anker.csv),390,True
+S1/S2 Schritt F (events_folgeverkehr.csv),388,True
+"S3 Formeln aus V (events_vergleich.csv, Ereignisseite)",30,True
+S6 Cross-Layer-Merkmale (merkmale_roh.csv),28158,True
+S7 Negativfenster (windows.csv),27964,True

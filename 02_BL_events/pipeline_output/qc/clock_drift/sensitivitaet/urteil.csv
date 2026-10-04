@@ -1,0 +1,62 @@
+pruefpunkt,aussage,V0,V1,V2,V3,zahl_aendert_sich
+S1-S3,A3 Anker mit Referenzblock,228,228,228,228,False
+S1-S3,A3 Referenzblock in +-0.5 s,225,225,225,225,False
+S1-S3,A3 Referenzblock in +-1 s,227,226,226,226,True
+S1-S3,A3 Referenzblock in +-2 s,228,228,228,228,False
+S1-S3,A3 Referenzblock in +-5 s,228,228,228,228,False
+S1-S3,A3 Referenz-Versatz Median s,-0.033,0.0156,0.0138,0.0206,True
+S1-S3,A3 Referenz-Versatz Min s,-0.3561,-0.3163,-0.317,-0.3119,True
+S1-S3,A3 Referenz-Versatz Max s,1.1145,1.1219,1.1215,1.1225,True
+S1-S3,A3 Referenz-Versatz Anteil negativ,0.772,0.026,0.035,0.026,True
+S1-S3,A3 naechster Kandidat ist nicht der Referenzblock,1,1,1,1,False
+S1-S3,A2 Anker in C und D,153,153,153,153,False
+S1-S3,A2 naechster Block in +-0.5 s,130,130,130,130,False
+S1-S3,"A2 naechster Block in +-0.5 s, eigener",130,130,130,130,False
+S1-S3,A2 naechster Block in +-1 s,132,133,133,133,True
+S1-S3,"A2 naechster Block in +-1 s, eigener",132,133,133,133,True
+S1-S3,A2 naechster Block in +-2 s,151,152,152,152,True
+S1-S3,"A2 naechster Block in +-2 s, eigener",136,136,136,136,False
+S1-S3,A2 naechster Block in +-5 s,153,153,153,153,False
+S1-S3,"A2 naechster Block in +-5 s, eigener",136,136,136,136,False
+S1-S3,"V A3-Kandidat bei Anker +-0.5 s, B",152 von 153,152 von 153,152 von 153,152 von 153,False
+S1-S3,"V A3-Kandidat bei Anker +-0.5 s, D",74 von 75,74 von 75,74 von 75,74 von 75,False
+S1-S3,"V A2-Kandidat bei Anker +-0.5 s, A",0 von 78,0 von 78,0 von 78,0 von 78,False
+S1-S3,"V A2-Kandidat bei Anker +-0.5 s, B",0 von 153,0 von 153,0 von 153,0 von 153,False
+S1-S3,"V A2-Kandidat bei Anker +-0.5 s, C",63 von 78,63 von 78,63 von 78,63 von 78,False
+S1-S3,"V A2-Kandidat bei Anker +-0.5 s, D",67 von 75,67 von 75,67 von 75,67 von 75,False
+S1-S3,"V kopplung A1>A3 +-0.5 s, B",157 von 179,157 von 179,157 von 179,157 von 179,False
+S1-S3,"V kopplung A1>A3 +-1 s, B",157 von 179,157 von 179,157 von 179,157 von 179,False
+S1-S3,"V kopplung A1>A3 +-2 s, B",158 von 179,158 von 179,158 von 179,158 von 179,False
+S1-S3,"V kopplung A1>A3 +-5 s, B",177 von 179,177 von 179,177 von 179,177 von 179,False
+S1-S3,"V kopplung A1>A3 +-0.5 s, D",77 von 88,77 von 88,77 von 88,77 von 88,False
+S1-S3,"V kopplung A1>A3 +-1 s, D",78 von 88,77 von 88,77 von 88,77 von 88,True
+S1-S3,"V kopplung A1>A3 +-2 s, D",78 von 88,78 von 88,78 von 88,78 von 88,False
+S1-S3,"V kopplung A1>A3 +-5 s, D",88 von 88,88 von 88,88 von 88,88 von 88,False
+S1-S3,"V kopplung A1>A2 +-0.5 s, A",0 von 89,0 von 89,0 von 89,0 von 89,False
+S1-S3,"V kopplung A1>A2 +-1 s, A",0 von 89,0 von 89,0 von 89,0 von 89,False
+S1-S3,"V kopplung A1>A2 +-2 s, A",0 von 89,0 von 89,0 von 89,0 von 89,False
+S1-S3,"V kopplung A1>A2 +-5 s, A",0 von 89,0 von 89,0 von 89,0 von 89,False
+S1-S3,"V kopplung A1>A2 +-0.5 s, B",0 von 179,0 von 179,0 von 179,0 von 179,False
+S1-S3,"V kopplung A1>A2 +-1 s, B",0 von 179,0 von 179,0 von 179,0 von 179,False
+S1-S3,"V kopplung A1>A2 +-2 s, B",0 von 179,0 von 179,0 von 179,0 von 179,False
+S1-S3,"V kopplung A1>A2 +-5 s, B",0 von 179,0 von 179,0 von 179,0 von 179,False
+S1-S3,"V kopplung A1>A2 +-0.5 s, C",65 von 89,65 von 89,65 von 89,65 von 89,False
+S1-S3,"V kopplung A1>A2 +-1 s, C",66 von 89,67 von 89,67 von 89,67 von 89,True
+S1-S3,"V kopplung A1>A2 +-2 s, C",79 von 89,79 von 89,79 von 89,79 von 89,False
+S1-S3,"V kopplung A1>A2 +-5 s, C",88 von 89,88 von 89,88 von 89,88 von 89,False
+S1-S3,"V kopplung A1>A2 +-0.5 s, D",70 von 88,70 von 88,70 von 88,70 von 88,False
+S1-S3,"V kopplung A1>A2 +-1 s, D",71 von 88,71 von 88,71 von 88,71 von 88,False
+S1-S3,"V kopplung A1>A2 +-2 s, D",77 von 88,78 von 88,78 von 88,78 von 88,True
+S1-S3,"V kopplung A1>A2 +-5 s, D",88 von 88,88 von 88,88 von 88,88 von 88,False
+S4,K1: Zeilen mit geaenderter Trefferzahl,0,,,,True
+S6,Fenster mit geaendertem a2_kandidat_in_toleranz,0,16,17,20,True
+S6,Fenster mit geaendertem a2_n_kandidaten,0,48,48,52,True
+S6,Fenster mit geaendertem a2_nutzlast_vom,0,16,18,20,True
+S6,Fenster mit geaendertem a2_nutzlast_zum,0,16,18,20,True
+S6,Fenster mit geaendertem a3_nutzlast_bei_fokus,0,8,8,7,True
+S6,Fenster mit geaendertem fusion_a2_bei_fokus,0,23,24,24,True
+S6,Fenster mit geaendertem fusion_a3_bei_fokus,0,8,8,7,True
+S7,Negativfenster: entfaellt,0,0,0,1,True
+S7,Negativfenster: negativfenster_mit_bekannter_meldung,0,0,0,0,False
+S7,Negativfenster: neu,0,0,0,0,False
+S7,Negativfenster: sonderverkehr_geaendert,0,28,25,31,True

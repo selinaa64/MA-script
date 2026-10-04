@@ -1,0 +1,14 @@
+condition,run,nenndauer_s,laufzeit_zigbee_s,frames_roh,letzter_zigbee_stempel_minus_sniffer_stopp_s,groesste_frame_luecke_s,offset_ende_hoechstens_s,offset_ende_mindestens_s_annahme,drift_schranke_hart_ppm,drift_schranke_annahme_ppm,intervallbreite_ppm,zigbee_stempel_nach_stopp,bewertung
+B-A,run01,900,894.3,554,-3.434,7.52,3.434,-4.09,3840.1,-4573.9,8414.0,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-A,run02,900,893.8,568,-2.423,7.51,2.423,-5.087,2710.4,-5690.9,8401.3,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-B,run01,900,894.4,655,-1.32,7.75,1.32,-6.429,1476.1,-7188.5,8664.6,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-B,run02,900,894.5,548,-0.158,7.51,0.158,-7.353,176.2,-8220.1,8396.3,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-B,run03,900,889.5,592,-4.234,7.75,4.234,-3.52,4759.7,-3956.7,8716.4,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-B,run04,900,892.7,598,-3.339,7.51,3.339,-4.172,3740.8,-4673.4,8414.2,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-C,run01,900,896.3,616,-0.432,7.51,0.432,-7.077,482.3,-7895.9,8378.3,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-D,run01,900,893.1,607,-3.892,7.51,3.892,-3.615,4358.0,-4047.5,8405.6,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-D,run02,900,896.4,549,-1.278,7.51,1.278,-6.232,1425.8,-6952.7,8378.6,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-LONG,run01,86400,86409.9,56123,12.741,7.77,-12.741,-20.511,-147.4,-237.4,89.9,True,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-LONG-A,run01,43200,43196.2,27848,1.651,9.88,-1.651,-11.534,-38.2,-267.0,228.8,True,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-SESSION,run01,900,890.7,596,-1.871,7.77,1.871,-5.903,2100.4,-6627.5,8727.9,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende
+B-SESSION,run02,900,893.0,598,-3.204,7.75,3.204,-4.545,3588.1,-5089.5,8677.7,False,nicht per Fit bestimmbar; nur Schranke aus dem Aufnahmeende

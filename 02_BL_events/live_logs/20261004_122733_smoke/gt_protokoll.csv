@@ -1,0 +1,3 @@
+nr,block,aktion,warte_davor_s,sanft,shock_lock_planned,epoch_ns,zeit_lokal,hinweis
+1,folge,window_open,90.0,False,False,1791109763218014134,2026-10-04T12:29:23.218,
+2,folge,window_close,90.0,False,False,1791109853218683589,2026-10-04T12:30:53.218,

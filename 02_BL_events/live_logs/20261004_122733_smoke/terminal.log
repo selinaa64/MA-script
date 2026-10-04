@@ -1,0 +1,45 @@
+Live-Tracker Problem B (A1)   Log: /home/raspi/scripts/MA-script/02_BL_events/live_logs/20261004_122733_smoke
+Modell sha256(joblib) 71251366863a2e6e...   {'python': '3.13.5', 'numpy': '2.2.4', 'pandas': '2.2.3', 'plattform': 'Linux-6.12.75+rpt-rpi-v8-aarch64-with-glibc2.41'}
+Uhr: Systemzeit, Reserve 2.0 s
+Warte auf Frames ...
+[status]   10.0 s  frames=4 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=0.004 s rss=93.9 MB
+[status]   20.0 s  frames=9 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=2 offen=0 verzug_median=0.002 s rss=93.9 MB
+[status]   30.0 s  frames=13 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.001 s rss=93.9 MB
+[status]   40.0 s  frames=18 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.001 s rss=94.0 MB
+[status]   50.0 s  frames=23 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=2 offen=0 verzug_median=-0.002 s rss=94.0 MB
+[status]   60.0 s  frames=31 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.002 s rss=94.0 MB
+[status]   70.1 s  frames=36 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.005 s rss=94.0 MB
+[status]   80.1 s  frames=41 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=3 offen=0 verzug_median=-0.008 s rss=94.0 MB
+[status]   90.1 s  frames=45 parserfehler=0 kandidaten=0 (roots=0) entscheidungen=0 puffer=0 offen=0 verzug_median=-0.008 s rss=94.0 MB
+[kandidat]     2026-10-04T12:29:24.243 k1 root
+[kandidat]     2026-10-04T12:29:25.842 k1 immediate_followup
+[entscheidung] 2026-10-04T12:29:24.243 k1 modell=window_open B0=window_open B1=window_open zweiter_52=1 latenz=5.02 s
+[status]  100.1 s  frames=82 parserfehler=0 kandidaten=2 (roots=1) entscheidungen=1 puffer=4 offen=0 verzug_median=-0.014 s rss=96.3 MB
+[status]  110.1 s  frames=86 parserfehler=0 kandidaten=2 (roots=1) entscheidungen=1 puffer=2 offen=0 verzug_median=-0.011 s rss=96.3 MB
+[status]  120.1 s  frames=95 parserfehler=0 kandidaten=2 (roots=1) entscheidungen=1 puffer=0 offen=0 verzug_median=-0.011 s rss=96.3 MB
+[kandidat]     2026-10-04T12:29:55.853 k1 root
+[status]  130.1 s  frames=122 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=1 puffer=25 offen=1 verzug_median=-0.019 s rss=96.3 MB
+[entscheidung] 2026-10-04T12:29:55.853 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=5.016 s
+[status]  140.1 s  frames=128 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=2 offen=0 verzug_median=-0.015 s rss=96.4 MB
+[status]  150.1 s  frames=133 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=0 offen=0 verzug_median=-0.016 s rss=96.4 MB
+[status]  160.1 s  frames=138 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=1 offen=0 verzug_median=-0.02 s rss=96.4 MB
+[status]  170.1 s  frames=142 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=2 offen=0 verzug_median=-0.022 s rss=96.4 MB
+[status]  180.1 s  frames=151 parserfehler=0 kandidaten=3 (roots=2) entscheidungen=2 puffer=0 offen=0 verzug_median=-0.019 s rss=96.4 MB
+[kandidat]     2026-10-04T12:30:54.660 k1 root
+[kandidat]     2026-10-04T12:30:57.096 k1 immediate_followup
+[entscheidung] 2026-10-04T12:30:54.660 k1 modell=window_close B0=window_close B1=window_close zweiter_52=1 latenz=5.001 s
+[status]  190.2 s  frames=187 parserfehler=0 kandidaten=5 (roots=3) entscheidungen=3 puffer=4 offen=0 verzug_median=-0.027 s rss=96.4 MB
+[status]  200.2 s  frames=196 parserfehler=0 kandidaten=5 (roots=3) entscheidungen=3 puffer=2 offen=0 verzug_median=-0.023 s rss=96.4 MB
+[status]  210.2 s  frames=201 parserfehler=0 kandidaten=5 (roots=3) entscheidungen=3 puffer=1 offen=0 verzug_median=-0.025 s rss=96.4 MB
+[kandidat]     2026-10-04T12:31:27.105 k1 root
+[status]  220.2 s  frames=223 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=3 puffer=20 offen=1 verzug_median=-0.032 s rss=96.4 MB
+[entscheidung] 2026-10-04T12:31:27.105 k1 modell=shock B0=shock B1=- zweiter_52=0 latenz=4.997 s
+[status]  230.2 s  frames=234 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=2 offen=0 verzug_median=-0.031 s rss=96.4 MB
+[status]  240.2 s  frames=243 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=1 offen=0 verzug_median=-0.028 s rss=96.4 MB
+[status]  250.2 s  frames=267 parserfehler=0 kandidaten=6 (roots=4) entscheidungen=4 puffer=0 offen=0 verzug_median=-0.03 s rss=96.4 MB
+
+[ende] Signal erhalten; warte auf das Ende des Stroms (noch einmal Strg+C bricht sofort ab)
+
+===== Ende: 267 Frames, 0 Parserfehler, 6 Kandidaten (4 Roots), 4 Entscheidungen =====
+  kein technischer Befund
+  Logs: /home/raspi/scripts/MA-script/02_BL_events/live_logs/20261004_122733_smoke

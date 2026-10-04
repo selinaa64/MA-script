@@ -1,0 +1,51 @@
+{
+  "lauf": "20261004_122733_smoke",
+  "zigbee": {
+    "vorhanden": true,
+    "groesse_bytes": 7884,
+    "frames_in_der_aufnahme": 267,
+    "zeilen_im_live_tracker": 267,
+    "frames_gleich": true,
+    "kandidaten_live": 6,
+    "kandidaten_nachgespielt": 6,
+    "kandidaten_gleich": true,
+    "entscheidungen_live": 4,
+    "entscheidungen_nachgespielt": 4,
+    "entscheidungen_abweichend": [],
+    "entscheidungen_live_mit_abgeschnittenem_kontext_anders": 0
+  },
+  "ankunftszeit": {
+    "zeilen": 267,
+    "zeitstempel_wie_in_der_aufnahme": true,
+    "mit_ankunftszeit": 267,
+    "ankunft_nie_ruecklaeufig": true,
+    "verzug_s": {
+      "min": -0.0333,
+      "median": -0.0191,
+      "max": 0.0092
+    },
+    "kandidaten_mit_ankunftszeit": 6
+  },
+  "eth0": {
+    "vorhanden": true,
+    "groesse_bytes": 158496,
+    "pakete": 580,
+    "erste_zeit": "1791109669.171353475",
+    "letzte_zeit": "1791109919.722426193",
+    "lesbar": true,
+    "hinweis": ""
+  },
+  "longpoll": {
+    "vorhanden": true,
+    "antworten": 11,
+    "fehlerzeilen": 0,
+    "unlesbare_zeilen": 0,
+    "erste_zeit": 1791109695.965939,
+    "letzte_zeit": 1791109918.5425456
+  },
+  "gt_protokoll": {
+    "vorhanden": true,
+    "handlungen": 2
+  },
+  "nachspielen_identisch": true
+}

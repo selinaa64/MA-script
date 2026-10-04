@@ -1,0 +1,51 @@
+{
+  "lauf": "20261004_132716_close_stress",
+  "zigbee": {
+    "vorhanden": true,
+    "groesse_bytes": 24126,
+    "frames_in_der_aufnahme": 849,
+    "zeilen_im_live_tracker": 849,
+    "frames_gleich": true,
+    "kandidaten_live": 24,
+    "kandidaten_nachgespielt": 24,
+    "kandidaten_gleich": true,
+    "entscheidungen_live": 20,
+    "entscheidungen_nachgespielt": 20,
+    "entscheidungen_abweichend": [],
+    "entscheidungen_live_mit_abgeschnittenem_kontext_anders": 0
+  },
+  "ankunftszeit": {
+    "zeilen": 849,
+    "zeitstempel_wie_in_der_aufnahme": true,
+    "mit_ankunftszeit": 849,
+    "ankunft_nie_ruecklaeufig": true,
+    "verzug_s": {
+      "min": -0.0939,
+      "median": -0.0469,
+      "max": 0.9719
+    },
+    "kandidaten_mit_ankunftszeit": 24
+  },
+  "eth0": {
+    "vorhanden": true,
+    "groesse_bytes": 470584,
+    "pakete": 1609,
+    "erste_zeit": "1791113250.408056195",
+    "letzte_zeit": "1791113799.506527175",
+    "lesbar": true,
+    "hinweis": ""
+  },
+  "longpoll": {
+    "vorhanden": true,
+    "antworten": 34,
+    "fehlerzeilen": 0,
+    "unlesbare_zeilen": 0,
+    "erste_zeit": 1791113278.4633226,
+    "letzte_zeit": 1791113772.2426386
+  },
+  "gt_protokoll": {
+    "vorhanden": true,
+    "handlungen": 16
+  },
+  "nachspielen_identisch": true
+}

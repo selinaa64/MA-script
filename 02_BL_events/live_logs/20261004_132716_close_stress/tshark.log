@@ -1,0 +1,6 @@
+/home/raspi/.local/lib/wireshark/extcap/nrf802154_sniffer.py:81: SyntaxWarning: invalid escape sequence '\s'
+  RCV_REGEX = 'received:\s+([0-9a-fA-F]+)\s+power:\s+(-?\d+)\s+lqi:\s+(\d+)\s+time:\s+(-?\d+)'
+/home/raspi/.local/lib/wireshark/extcap/nrf802154_sniffer.py:81: SyntaxWarning: invalid escape sequence '\s'
+  RCV_REGEX = 'received:\s+([0-9a-fA-F]+)\s+power:\s+(-?\d+)\s+lqi:\s+(\d+)\s+time:\s+(-?\d+)'
+Capturing on 'Standard input'
+849 packets captured

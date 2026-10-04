@@ -29,13 +29,16 @@ PROTOKOLL gt_protokoll.csv
 
     shock_lock_planned  kommt NUR aus dem Plan: True, wenn laut Plan weniger
                         als SHOCK_SPERRE_S Sekunden vor dieser Handlung eine
-                        Erschuetterung (Aktion shock) angesagt wird. Induzierte
-                        Erschuetterungen durch Oeffnen oder Schliessen stehen
-                        nicht im Plan und zaehlen hier nicht. Ob die Sperre
-                        des Sensors tatsaechlich aktiv war (shock_lock_observed),
-                        ergibt erst die Auswertung aus den beobachteten
-                        Frames - nicht dieses Skript und nicht die
-                        Modellvorhersage.
+                        Handlung angesagt wird, die eine Erschuetterung
+                        ausloesen kann (SPERRE_AUSLOESER: Oeffnen, Schliessen
+                        oder eine gezielte Erschuetterung). Das heisst nur:
+                        die Sperre KANN aktiv sein. Oeffnen und Schliessen
+                        induzieren nicht immer eine Erschuetterung (im
+                        Entwicklungssatz 45 von 49 bzw. 23 von 49). Ob die
+                        Sperre des Sensors tatsaechlich aktiv war
+                        (shock_lock_observed), ergibt erst die Auswertung aus
+                        den beobachteten Frames - nicht dieses Skript und
+                        nicht die Modellvorhersage.
 
 Die Zeit ist die der Ansage, nicht die des Funkframes: die Hand braucht ein
 bis mehrere Sekunden. Bei Abstaenden von 5 oder 10 s ist eine Zuordnung je
@@ -69,6 +72,7 @@ STANDARDFOLGE = "o,c,o,c,o,c,s,s,s,m,m"
 # So lange meldet der Sensor nach einer Erschuetterung keine neue (Rueckstellung
 # 30,0 s nach der letzten Erschuetterung; docs/ereignis_analyse_uebersicht.md)
 SHOCK_SPERRE_S = 30
+SPERRE_AUSLOESER = {"shock", "window_open", "window_close"}
 NACHLAUF_S = 60          # nach der letzten Handlung: Rueckstellung und Entscheidung abwarten
 COUNTDOWN_AB_S = 10
 PLAN_DIR = Path(__file__).resolve().parent / "testplaene"
@@ -93,7 +97,7 @@ def lade_plan(angabe: str) -> list[dict]:
         raise SystemExit(f"Plan nicht gefunden: {angabe} (auch nicht {pfad})")
     with open(pfad, newline="", encoding="utf-8") as fh:
         zeilen = list(csv.DictReader(fh))
-    plan, t, letzter_shock = [], 0.0, None
+    plan, t, letzter_ausloeser = [], 0.0, None
     for i, z in enumerate(zeilen, 1):
         aktion = AKTION.get(z["aktion"].strip(), z["aktion"].strip())
         if aktion not in ANWEISUNG:
@@ -105,10 +109,11 @@ def lade_plan(angabe: str) -> list[dict]:
         plan.append({
             "block": z["block"].strip(), "aktion": aktion, "warte_davor_s": warte,
             "sanft": z.get("sanft", "0").strip() in ("1", "true", "True", "ja"),
-            "shock_lock_planned": letzter_shock is not None and t - letzter_shock < SHOCK_SPERRE_S,
+            "shock_lock_planned": (letzter_ausloeser is not None
+                                   and t - letzter_ausloeser < SHOCK_SPERRE_S),
             "hinweis": z.get("hinweis", "").strip()})
-        if aktion == "shock":
-            letzter_shock = t
+        if aktion in SPERRE_AUSLOESER:
+            letzter_ausloeser = t
     return plan
 
 

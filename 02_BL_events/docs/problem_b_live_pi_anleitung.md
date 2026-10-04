@@ -498,13 +498,32 @@ Danach:
 python3 problem_b/live_auswertung.py
 ```
 
-### Schneller Stress-/Cooldown-Lauf (rund 20 min, eigener Lauf)
+### Schneller Stress-/Cooldown-Lauf (rund 9 min, eigener Lauf)
 
-Eigener Log-Ordner, wird nicht mit dem Normaltest vermischt. Vier Bursts
-(Erschütterung, 5 s, Schließen, 10 s, Öffnen, 10 s, Schließen; davor je ein
-Öffnen zur Vorbereitung und 90 s Pause) und zwei schnelle Folgen
-(Öffnen/Schließen im 10-s-Abstand). Ausgewertet wird je Block als Folge:
-Handlungen gegen Kandidaten, ohne Zuordnung je Handlung.
+Eigener Log-Ordner, wird nicht mit dem Normaltest vermischt. Ziel: Öffnen und
+Schließen, während die rund 30 s lange Sperre der Erschütterungsmeldung noch
+aktiv sein kann - ausgelöst durch die induzierte Erschütterung des
+**vorherigen** Öffnens oder Schließens. Es gibt keine gezielte Erschütterung.
+
+Vier kurze Segmente, je Segment:
+
+```text
+OPEN
+10 s
+CLOSE
+10 s
+OPEN
+10 s
+CLOSE
+```
+
+Zwischen den Segmenten 90 s Pause, damit die Sperre abgelaufen ist; jedes
+Segment beginnt und endet mit geschlossenem Fenster. Das erste Öffnen eines
+Segments liegt außerhalb jeder Sperre, die drei folgenden Handlungen liegen
+höchstens 30 s nach dem ersten Öffnen und je 10 s nach der vorigen Handlung.
+
+Ausgewertet wird je Segment als Folge: Handlungen gegen Kandidaten, ohne
+Zuordnung je Handlung.
 
 Ausgangszustand: Fenster geschlossen, 3 min Ruhe. Vorher den Plan ansehen:
 
@@ -515,7 +534,7 @@ python3 problem_b/live_gt.py --plan close_stress --zeige
 Terminal 1:
 
 ```bash
-bash problem_b/live_start.sh 1500 close_stress
+bash problem_b/live_start.sh 900 close_stress
 ```
 
 Terminal 2:
@@ -530,10 +549,12 @@ Danach:
 python3 problem_b/live_auswertung.py
 ```
 
-`shock_lock_planned` steht im Protokoll und stammt nur aus dem Plan (eine
-angesagte Erschütterung weniger als 30 s davor). `shock_lock_observed` wird
-von keinem dieser Skripte erzeugt; es wird später aus den beobachteten Frames
-abgeleitet, nicht aus der Modellvorhersage.
+`shock_lock_planned` steht im Protokoll und stammt nur aus dem Plan: weniger
+als 30 s davor wurde ein Öffnen, ein Schließen oder eine Erschütterung
+angesagt. Das heißt nur, dass die Sperre aktiv sein **kann** - Öffnen und
+Schließen induzieren nicht immer eine Erschütterung. `shock_lock_observed`
+wird von keinem dieser Skripte erzeugt; es wird später aus den beobachteten
+Frames abgeleitet, nicht aus der Modellvorhersage.
 
 ### 12-h-Leerlauf-Lauf
 

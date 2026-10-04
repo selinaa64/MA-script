@@ -132,23 +132,11 @@ Der Test ist eine Robustheitsbeobachtung, keine neue Modellentwicklung.
 ## Schneller Cooldown-/Stresslauf
 Separater Log-Ordner.
 
-Ziel: CLOSE gezielt untersuchen, während die ungefähr 30-s-Sperre der Erschütterungsmeldung aktiv ist.
+Ziel: OPEN und CLOSE gezielt untersuchen, während die ungefähr 30-s-Sperre der Erschütterungsmeldung aktiv sein kann - ausgelöst durch die induzierte Erschütterung des **vorherigen** Öffnens oder Schließens.
 
-Beispiel-Burst:
+Geändert am 04.10.2026: keine gezielte Erschütterung bei offenem Fenster mehr. Der Lauf besteht nur aus kurzen Auf/Zu-Segmenten.
 
-```text
-SHOCK
-5 s
-CLOSE
-10 s
-OPEN
-10 s
-CLOSE
-```
-
-Danach mindestens ca. 60 s Pause. Ca. 3–4 solcher Bursts.
-
-Zusätzlich schnelle Sequenzen:
+Segment:
 
 ```text
 OPEN
@@ -158,18 +146,19 @@ CLOSE
 OPEN
 10 s
 CLOSE
-...
 ```
+
+Danach 90 s Pause. Vier solche Segmente (Plan `problem_b/testplaene/close_stress.csv`, rund 9 min).
 
 Diese Sequenzen sind ein Stressszenario und werden nicht mit dem Normaltest vermischt.
 
-Wegen der kurzen Abstände erfolgt die Auswertung burstweise:
+Wegen der kurzen Abstände erfolgt die Auswertung segmentweise:
 - bekannte Handlungsfolge,
 - beobachtete Kandidatenfolge,
 - vorhergesagte Klassenfolge.
 
 Zusätzliche Felder:
-- `shock_lock_planned`: aus dem Versuchsplan,
+- `shock_lock_planned`: aus dem Versuchsplan - weniger als 30 s davor wurde ein Öffnen, Schließen oder eine Erschütterung angesagt. Die Sperre **kann** dann aktiv sein; Öffnen und Schließen induzieren nicht immer eine Erschütterung.
 - `shock_lock_observed`: aus dem beobachteten/zugeordneten vorherigen Shock.
 
 Keine Nachoptimierung nach dem Test.

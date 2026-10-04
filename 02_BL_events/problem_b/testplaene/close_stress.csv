@@ -1,33 +1,17 @@
 block,aktion,warte_davor_s,sanft,hinweis
-vorbereitung_1,window_open,90,0,Fenster fuer den Burst oeffnen
-cooldown_burst_1,shock,90,0,Fenster ist offen
-cooldown_burst_1,window_close,5,0,
-cooldown_burst_1,window_open,10,0,
-cooldown_burst_1,window_close,10,0,
-vorbereitung_2,window_open,90,0,Fenster fuer den Burst oeffnen
-cooldown_burst_2,shock,90,0,Fenster ist offen
-cooldown_burst_2,window_close,5,0,
-cooldown_burst_2,window_open,10,0,
-cooldown_burst_2,window_close,10,0,
-vorbereitung_3,window_open,90,0,Fenster fuer den Burst oeffnen
-cooldown_burst_3,shock,90,0,Fenster ist offen
-cooldown_burst_3,window_close,5,0,
-cooldown_burst_3,window_open,10,0,
-cooldown_burst_3,window_close,10,0,
-vorbereitung_4,window_open,90,0,Fenster fuer den Burst oeffnen
-cooldown_burst_4,shock,90,0,Fenster ist offen
-cooldown_burst_4,window_close,5,0,
-cooldown_burst_4,window_open,10,0,
-cooldown_burst_4,window_close,10,0,
-schnell_1,window_open,90,0,
-schnell_1,window_close,10,0,
-schnell_1,window_open,10,0,
-schnell_1,window_close,10,0,
-schnell_1,window_open,10,0,
-schnell_1,window_close,10,0,
-schnell_2,window_open,90,0,
-schnell_2,window_close,10,0,
-schnell_2,window_open,10,0,
-schnell_2,window_close,10,0,
-schnell_2,window_open,10,0,
-schnell_2,window_close,10,0,
+auf_zu_1,window_open,90,0,
+auf_zu_1,window_close,10,0,
+auf_zu_1,window_open,10,0,
+auf_zu_1,window_close,10,0,
+auf_zu_2,window_open,90,0,
+auf_zu_2,window_close,10,0,
+auf_zu_2,window_open,10,0,
+auf_zu_2,window_close,10,0,
+auf_zu_3,window_open,90,0,
+auf_zu_3,window_close,10,0,
+auf_zu_3,window_open,10,0,
+auf_zu_3,window_close,10,0,
+auf_zu_4,window_open,90,0,
+auf_zu_4,window_close,10,0,
+auf_zu_4,window_open,10,0,
+auf_zu_4,window_close,10,0,

@@ -6,6 +6,7 @@
 #     bash problem_b/live_start.sh <DAUER_S> [NAME]
 #     bash problem_b/live_start.sh 180 smoke          # Smoke-Test, 3 min
 #     bash problem_b/live_start.sh 2400 close_normal  # CLOSE-Test, 40 min
+#     bash problem_b/live_start.sh 900 close_stress   # Stresslauf, 15 min
 #     DAUER_S = 0: laeuft bis Strg+C
 #
 # Sniffer, Schnittstelle und Kanal wie in capture_event_final.sh. Der Lauf

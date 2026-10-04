@@ -55,10 +55,25 @@ WAS LIVE ANDERS IST ALS IM REPLAY
                       sind. Der Verzug je Frame (Systemzeit minus
                       Frame-Zeitstempel) wird gemessen und protokolliert
 
+ZWEI ZEITEN JE FRAME
+    Zigbee-Zeit          der Zeitstempel des Sniffers (frame.time_epoch). Auf
+                         ihr rechnet A1 vollstaendig: Kandidat, R1, Kontext,
+                         Merkmale, B1
+    Ankunftszeit         die Systemzeit des Pi, zu der die Zeile den Tracker
+                         erreicht (ankunft_systemzeit_ns). Sie wird NUR
+                         geloggt und NICHT an den Tracker gegeben. Zweck: ein
+                         spaeterer Live-Abgleich mit eth0 oder der API, die
+                         auf Systemzeit liegen - die Zigbee-Zeit laeuft der
+                         Systemzeit um rund -165 ppm voraus
+                         (docs/clock_drift_qc.md). Beim Nachspielen
+                         (--ohne-uhr) bleibt die Spalte leer
+
 AUSGABE im Ordner --log-dir
     entscheidungen.csv   eine Zeile je Root-Kandidat (ENTSCHEIDUNG_SPALTEN und
                          die 13 Merkmale)
     kandidaten.csv       eine Zeile je Kandidat, auch immediate_followup
+    frames_ankunft.csv   eine Zeile je Frame in der Reihenfolge der Aufnahme:
+                         Zigbee-Zeit und Ankunftszeit (keine Adresse)
     diagnose.csv         alle DIAGNOSE_TAKT_S Sekunden ein Stand
     parserfehler.log     die ersten PARSERFEHLER_IM_LOG Fehler, Adressen maskiert
     zusammenfassung.json Zaehler und Befund am Ende
@@ -100,12 +115,15 @@ ADRESSFELDER = ("wpan.src16", "wpan.dst16")
 LOG_SPALTEN = ["timestamp_candidate", "knoten_im_run", "raw_prediction", "B0_output",
                "B1_output", "zweiter_52_vorhanden", "candidate_to_prediction_latency_s",
                "B1_unterdrueckt", "shock_active_davor", "kontext_vollstaendig"]
-ENTSCHEIDUNG_SPALTEN = ["zeit_candidate", "timestamp_candidate", "knoten_im_run", "r1_rolle",
+ENTSCHEIDUNG_SPALTEN = ["zeit_candidate", "timestamp_candidate", "ankunft_systemzeit_ns",
+                        "knoten_im_run", "r1_rolle",
                         "raw_prediction", "B0_output", "B1_output", "B1_unterdrueckt",
                         "shock_active_davor", "state_trigger_ns", "zweiter_52_vorhanden",
                         "timestamp_prediction", "decision_latency_s",
                         "candidate_to_prediction_latency_s", "kontext_vollstaendig"]
-KANDIDAT_SPALTEN = ["zeit_candidate", "timestamp_candidate", "knoten_im_run", "r1_rolle"]
+KANDIDAT_SPALTEN = ["zeit_candidate", "timestamp_candidate", "ankunft_systemzeit_ns",
+                    "knoten_im_run", "r1_rolle"]
+FRAME_SPALTEN = ["frame_nr", "zeitstempel_frame_ns", "ankunft_systemzeit_ns"]
 DIAGNOSE_SPALTEN = ["zeit", "laufzeit_s", "zeilen", "frames", "parserfehler", "leere_zeilen",
                     "ausser_folge", "kandidaten", "roots", "immediate_followup",
                     "entscheidungen", "puffer_frames", "offene_roots", "verzug_median_s",
@@ -258,14 +276,9 @@ def lies_frames(cond: str, run: str) -> list[dict]:
         return [{s: zeile[s] for s in FRAME_FELDER} for zeile in csv.DictReader(fh)]
 
 
-def tshark_zeilen(cond: str, run: str) -> list[str]:
-    """Die Zeilen, die das installierte tshark fuer die Aufnahme eines
-    Entwicklungsruns schreibt - mit denselben Optionen und Feldern wie live."""
-    from utils.configs import DATASET_ROOT
-    art = "baselines" if cond.startswith("B-") else "events"
-    pcap = DATASET_ROOT / art / cond / run / f"{cond}_{run}_ZIGBEE.pcap"
-    if not pcap.exists():
-        raise SystemExit(f"[E] Aufnahme fehlt: {pcap}")
+def tshark_zeilen_pcap(pcap: Path) -> list[str]:
+    """Die Zeilen, die das installierte tshark fuer eine gespeicherte
+    Zigbee-Aufnahme schreibt - mit denselben Optionen und Feldern wie live."""
     befehl = ["tshark", "-r", str(pcap), "-n", "-T", "fields", *TSHARK_OPTIONEN]
     for feld in TSHARK_FELDER:
         befehl += ["-e", feld]
@@ -276,6 +289,16 @@ def tshark_zeilen(cond: str, run: str) -> list[str]:
     if lauf.returncode != 0:
         raise SystemExit(f"[B] tshark bricht ab: {lauf.stderr.strip()[:300]}")
     return lauf.stdout.splitlines()
+
+
+def tshark_zeilen(cond: str, run: str) -> list[str]:
+    """Die tshark-Zeilen der Aufnahme eines Entwicklungsruns."""
+    from utils.configs import DATASET_ROOT
+    art = "baselines" if cond.startswith("B-") else "events"
+    pcap = DATASET_ROOT / art / cond / run / f"{cond}_{run}_ZIGBEE.pcap"
+    if not pcap.exists():
+        raise SystemExit(f"[E] Aufnahme fehlt: {pcap}")
+    return tshark_zeilen_pcap(pcap)
 
 
 def selbsttest_entscheidungen(cond: str, run: str, LiveTracker, modell,
@@ -362,6 +385,9 @@ class Lauf:
             m for m in self.modell.merkmale if m not in ENTSCHEIDUNG_SPALTEN])
         self.kandidaten = self._csv("kandidaten.csv", KANDIDAT_SPALTEN)
         self.diagnose = self._csv("diagnose.csv", DIAGNOSE_SPALTEN)
+        self.frames = self._csv("frames_ankunft.csv", FRAME_SPALTEN)
+        # Ankunftszeit je Kandidat, nur fuer das Log (nie im Tracker)
+        self.ankunft_kandidat: dict[tuple[int, str], int | str] = {}
         self.fehlerlog = open(log_dir / "parserfehler.log", "w", encoding="utf-8")
         self.terminal = open(log_dir / "terminal.log", "w", encoding="utf-8")
         self.dateien += [self.fehlerlog, self.terminal]
@@ -393,6 +419,8 @@ class Lauf:
         jetzt = self.jetzt_ns()
         zeile = dict(e) | {
             "zeit_candidate": iso(e["timestamp_candidate"]), "r1_rolle": "root",
+            "ankunft_systemzeit_ns": self.ankunft_kandidat.get(
+                (e["timestamp_candidate"], e["knoten_im_run"]), ""),
             "timestamp_prediction": jetzt,
             "decision_latency_s": round((jetzt - e["timestamp_candidate"]) / 1e9, 3)}
         self.entscheidungen.writerow(zeile)
@@ -402,12 +430,16 @@ class Lauf:
               f"B1={e['B1_output'] or '-'} zweiter_52={e['zweiter_52_vorhanden']} "
               f"latenz={zeile['decision_latency_s']} s")
 
-    def _neue_kandidaten(self) -> None:
+    def _neue_kandidaten(self, ankunft_ns: int | str = "") -> None:
+        """Neue Kandidaten ins Log. ankunft_ns: Ankunftszeit des Frames, der
+        sie ausgeloest hat (nur Log)."""
         while self.kandidaten_geschrieben < len(self.tracker.kandidaten):
             k = self.tracker.kandidaten[self.kandidaten_geschrieben]
             self.kandidaten_geschrieben += 1
+            self.ankunft_kandidat[(k["kandidat_ns"], k["knoten_im_run"])] = ankunft_ns
             zeile = {"zeit_candidate": iso(k["kandidat_ns"]),
                      "timestamp_candidate": k["kandidat_ns"],
+                     "ankunft_systemzeit_ns": ankunft_ns,
                      "knoten_im_run": k["knoten_im_run"], "r1_rolle": k["r1_rolle"]}
             self.kandidaten.writerow(zeile)
             self.kandidaten.fh.flush()
@@ -434,6 +466,7 @@ class Lauf:
         self.verzug.clear()
         self.diagnose.writerow(s)
         self.diagnose.fh.flush()
+        self.frames.fh.flush()
         self.melde(f"[status] {s['laufzeit_s']:>6} s  frames={s['frames']} "
               f"parserfehler={s['parserfehler']} kandidaten={s['kandidaten']} "
               f"(roots={s['roots']}) entscheidungen={s['entscheidungen']} "
@@ -461,8 +494,10 @@ class Lauf:
                       f"{maskiert(text)}")
             self._pruefe_format()
             return
+        ankunft_ns: int | str = ""
         if self.mit_uhr:
-            verzug = (time.time_ns() - frame["epoch_ns"]) / 1e9
+            ankunft_ns = time.time_ns()
+            verzug = (ankunft_ns - frame["epoch_ns"]) / 1e9
             self.verzug.append(verzug)
             g = self.verzug_gesamt
             g["n"] += 1
@@ -480,7 +515,10 @@ class Lauf:
         art = frame["wpan_frame_type"] or "leer"
         self.rahmenarten[art] = self.rahmenarten.get(art, 0) + 1
         self.laengen_52 += frame["frame_len"] == 52 and art == "0x0001"
-        self._neue_kandidaten()
+        self.frames.writerow({"frame_nr": self.z["zeilen"],
+                              "zeitstempel_frame_ns": frame["epoch_ns"],
+                              "ankunft_systemzeit_ns": ankunft_ns})
+        self._neue_kandidaten(ankunft_ns)
         self._pruefe_format()
 
     def _pruefe_format(self) -> None:

@@ -1,0 +1,25 @@
+block,aktion,warte_davor_s,sanft,hinweis
+close_normal,window_open,90,0,Paar 1
+close_normal,window_close,90,0,"Paar 1, normal"
+close_normal,window_open,90,0,Paar 2
+close_normal,window_close,90,1,"Paar 2, sanft"
+close_normal,window_open,90,0,Paar 3
+close_normal,window_close,90,0,"Paar 3, normal"
+close_normal,window_open,90,0,Paar 4
+close_normal,window_close,90,1,"Paar 4, sanft"
+close_normal,window_open,90,0,Paar 5
+close_normal,window_close,90,0,"Paar 5, normal"
+close_normal,window_open,90,0,Paar 6
+close_normal,window_close,90,1,"Paar 6, sanft"
+close_normal,window_open,90,0,Paar 7
+close_normal,window_close,90,0,"Paar 7, normal"
+close_normal,window_open,90,0,Paar 8
+close_normal,window_close,90,1,"Paar 8, sanft"
+close_normal,window_open,90,0,Paar 9
+close_normal,window_close,90,0,"Paar 9, normal"
+close_normal,window_open,90,0,Paar 10
+close_normal,window_close,90,1,"Paar 10, sanft"
+close_normal,window_open,90,0,Paar 11
+close_normal,window_close,90,0,"Paar 11, normal"
+close_normal,window_open,90,0,Paar 12
+close_normal,window_close,90,1,"Paar 12, sanft"

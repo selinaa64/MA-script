@@ -368,3 +368,174 @@ Handlung. Geschrieben wird `abgleich.csv`.
 `live_logs/<Datum>_<Uhrzeit>_funktion/` – vor allem `entscheidungen.csv`,
 `kandidaten.csv`, `gt_protokoll.csv`, `abgleich.csv`,
 `zusammenfassung.json`, `diagnose.csv`.
+
+---
+
+## Teil 3: Vollständiger Mitschnitt, Smoke-Test und CLOSE-Tests (Stand 04.10.2026)
+
+Seit dem 04.10.2026 speichert `live_start.sh` jeden Lauf so, dass er sich
+nachspielen lässt. An der Erkennung (Kandidat, R1, Merkmale, Modell, B0,
+B1_trigger) hat sich nichts geändert; `live_tracker.py` und `regeln.py` sind
+unverändert, der Replay-Test ist weiterhin identisch.
+
+**Lokal geprüft, auf dem Pi noch nicht:** die Kette pcap-Strom → `tee` →
+`tshark -i -` → Tracker (148 Frames in Echtzeit, Aufnahme und Live-Lauf
+gleich), Ankunftszeit, Protokoll, Nachprüfung. Nicht prüfbar ohne Pi: FIFO
+und Sniffer, eth0-Mitschnitt, Long-Poll-Client. Dafür ist der Smoke-Test da.
+
+### Was ein Lauf jetzt zusätzlich schreibt
+
+| Datei | Inhalt |
+|---|---|
+| `zigbee.pcap` | rohe Zigbee-Aufnahme (derselbe Bytestrom, den tshark liest; über `tee`) |
+| `eth0.pcapng` | eth0-Mitschnitt, wie in den Aufnahmeskripten |
+| `longpoll_events.jsonl`, `longpoll_process.log` | Long-Poll-Client als reine Referenz (nie Eingang des Trackers) |
+| `frames_ankunft.csv` | je Frame: Zeitstempel des Sniffers und Ankunftszeit auf der Systemuhr des Pi |
+| `kandidaten.csv`, `entscheidungen.csv` | zusätzliche Spalte `ankunft_systemzeit_ns` |
+| `nachpruefung.json` | Ergebnis von `live_nachpruefung.py` |
+| `gt_protokoll.csv` | Versuchsprotokoll mit `block`, `warte_davor_s`, `sanft`, `shock_lock_planned` |
+
+`zigbee.pcap` und `eth0.pcapng` sind Rohdaten und enthalten Adressen wie die
+Aufnahmen unter `dataset/`. Alle anderen Dateien enthalten keine.
+
+Die Ankunftszeit wird nur geloggt. A1 rechnet vollständig auf der Zeit des
+Sniffers. Sie ist für einen späteren Abgleich mit eth0 oder der API gedacht,
+die auf der Systemuhr liegen (Drift der Sniffer-Zeit rund −165 ppm).
+
+Abschalten, falls nötig: `MITSCHNITT=0` (kein pcap, kein eth0), `LONGPOLL=0`
+(kein Long-Poll-Client), `OHNE_NACHPRUEFUNG=1`.
+
+Vor dem Start darf kein anderer Long-Poll-Client laufen und keine andere
+Aufnahme den Sniffer benutzen.
+
+### Smoke-Test (5 min)
+
+Terminal 1:
+
+```bash
+cd ~/scripts/MA-script/02_BL_events
+```
+
+```bash
+git pull
+```
+
+```bash
+bash problem_b/live_start.sh 300 smoke
+```
+
+Terminal 2, sobald in Terminal 1 `Warte auf Frames ...` steht (ein Öffnen,
+ein Schließen, rund 4 min):
+
+```bash
+cd ~/scripts/MA-script/02_BL_events
+```
+
+```bash
+python3 problem_b/live_gt.py --folge o,c
+```
+
+Am Ende druckt Terminal 1 die Nachprüfung. Erwartet:
+
+```
+Nachpruefung <Datum>_<Zeit>_smoke
+   zigbee.pcap: N Frames, live N Zeilen -> gleich
+   Nachspielen: Kandidaten k (live k) -> gleich; Entscheidungen e (live e), abweichend 0, ...
+   Ankunftszeit: N von N Frames, Zeitstempel wie in der Aufnahme: True, Verzug {...}
+   eth0.pcapng: ... Pakete
+   Long-Poll: ... Antworten, 0 Fehlerzeilen
+   gt_protokoll.csv: 2 Handlungen
+```
+
+Danach die Gegenüberstellung:
+
+```bash
+python3 problem_b/live_auswertung.py
+```
+
+| Prüfen | gut | sonst |
+|---|---|---|
+| `zigbee.pcap`: Frames gleich live | „gleich“ | Frames gingen zwischen `tee` und Tracker verloren → [D] |
+| Nachspielen | Kandidaten gleich, 0 abweichende Entscheidungen | [D]/[E], Ordner zurückschicken |
+| Verzug (Ankunft minus Zeitstempel) | wenige Millisekunden bis Zehntelsekunden, nie rückläufig | Sekunden → `tee`/tshark stauen → [D] |
+| `eth0.pcapng` | vorhanden, Pakete > 0 | `eth0_capture.log` → [A] |
+| Long-Poll | Antworten > 0 (alle rund 30 s eine), 0 Fehlerzeilen | `longpoll_process.log` → [E] |
+| Terminal: `[status]`-Zeilen | `frames` wächst, `parserfehler=0` | wie in Teil 1 |
+| Entscheidungen | wie im Funktionstest vom 02.10. | — |
+
+Die Aufnahme lässt sich auch von Hand ansehen:
+
+```bash
+tshark -r "$(ls -d live_logs/*/ | tail -1)zigbee.pcap" | head
+```
+
+Zurückschicken: den ganzen Ordner des Laufs.
+
+### Normaler CLOSE-Test (rund 37 min)
+
+12 Öffnen/Schließen-Paare mit 90 s Abstand; jedes zweite Schließen bewusst
+sanft (der Plan sagt es an). Robustheitsbeobachtung, keine Evaluation; danach
+wird nichts an Modell oder Regeln geändert. Nicht erzwingen, dass der zweite
+52-B-Frame ausbleibt.
+
+Ausgangszustand: Fenster geschlossen, 3 min Ruhe.
+
+Terminal 1:
+
+```bash
+bash problem_b/live_start.sh 2400 close_normal
+```
+
+Terminal 2:
+
+```bash
+python3 problem_b/live_gt.py --plan close_normal
+```
+
+Danach:
+
+```bash
+python3 problem_b/live_auswertung.py
+```
+
+### Schneller Stress-/Cooldown-Lauf (rund 20 min, eigener Lauf)
+
+Eigener Log-Ordner, wird nicht mit dem Normaltest vermischt. Vier Bursts
+(Erschütterung, 5 s, Schließen, 10 s, Öffnen, 10 s, Schließen; davor je ein
+Öffnen zur Vorbereitung und 90 s Pause) und zwei schnelle Folgen
+(Öffnen/Schließen im 10-s-Abstand). Ausgewertet wird je Block als Folge:
+Handlungen gegen Kandidaten, ohne Zuordnung je Handlung.
+
+Ausgangszustand: Fenster geschlossen, 3 min Ruhe. Vorher den Plan ansehen:
+
+```bash
+python3 problem_b/live_gt.py --plan close_stress --zeige
+```
+
+Terminal 1:
+
+```bash
+bash problem_b/live_start.sh 1500 close_stress
+```
+
+Terminal 2:
+
+```bash
+python3 problem_b/live_gt.py --plan close_stress
+```
+
+Danach:
+
+```bash
+python3 problem_b/live_auswertung.py
+```
+
+`shock_lock_planned` steht im Protokoll und stammt nur aus dem Plan (eine
+angesagte Erschütterung weniger als 30 s davor). `shock_lock_observed` wird
+von keinem dieser Skripte erzeugt; es wird später aus den beobachteten Frames
+abgeleitet, nicht aus der Modellvorhersage.
+
+### 12-h-Leerlauf-Lauf
+
+Noch nicht starten, solange der Smoke-Test nicht sauber ist. Rolle:
+**Live-Validierungsaufnahme, keine Entwicklungsdaten.**

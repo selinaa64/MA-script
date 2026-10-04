@@ -1,6 +1,6 @@
 # Clock-Drift zwischen Zigbee-Sniffer und Systemzeit: QC und Sensitivität
 
-**Status: Entwurf vom 04.10.2026, wartet auf Freigabe.** Reine Messung und
+**Status: abgeschlossen und freigegeben am 04.10.2026.** Reine Messung und
 Sensitivitätsprüfung. Kein Zeitstempel wurde korrigiert, D6 (±0,5 s) ist
 unverändert, Problem A und Problem B sind unverändert eingefroren.
 `E-W-B-GEN` und `E-COMBI` wurden nicht verwendet (siehe

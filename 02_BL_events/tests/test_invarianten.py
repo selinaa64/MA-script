@@ -1041,7 +1041,8 @@ def test_holdout_trockenlauf_und_ungeoeffnet():
     assert not {l.split("/")[0] for l in protokoll["laeufe"]} & NICHT_IM_ENTWICKLUNGSSATZ
     pruefungen = rd(trocken / "pruefungen.csv")
     assert {z["pruefung"] for z in pruefungen} >= {"1a", "1b", "1c", "1d", "2a", "2b", "2c",
-                                                   "2d", "2e", "3a", "3b", "3c", "4", "6"}
+                                                   "2d", "2e", "3a", "3b", "3c", "3d", "4",
+                                                   "6"}
     assert all(z["bestanden"] == "True" for z in pruefungen)
     laeufe = rd(trocken / "laeufe.csv")
     assert {z["konfiguration"] for z in laeufe} == {"B"}
@@ -1055,6 +1056,23 @@ def test_holdout_trockenlauf_und_ungeoeffnet():
         assert z["klassensatz"]
         assert int(z["fehlalarme"]) == int(z["alerts"]) - int(z["alerts_richtig"])
         assert int(z["fehlalarme"]) == sum(int(z[s]) for s in z if s.startswith("fehlalarme_"))
+        # Latenz fuer jede Sicht mit richtig gemeldeten Zielen; A1 und A1+A2 mit der
+        # eingefrorenen Wartezeit des Live-Trackers (4,5 s Kontext + ACK-Frist)
+        assert (z["latenz_median_s"] != "") == (int(z["alerts_richtig"]) > 0)
+        if z["sicht"] in ("A1", "A1+A2") and int(z["alerts_richtig"]):
+            assert float(z["latenz_median_s"]) == float(z["latenz_max_s"]) == 4.6
+    for z in rd(trocken / "a1a3_roots.csv"):
+        root = int(z["kandidat_ns"])
+        if z["a3_fall"] == "kein_a3":
+            assert int(z["strict_entscheidung_ns"]) == root + 500_000_000
+            assert int(z["fallback_entscheidung_ns"]) == root + 4_600_000_000
+            assert z["fallback_quelle"] == "a1" and z["a3_entscheidbar_ns"] == ""
+        else:
+            a3_zeit = max(int(z["a3_entscheidbar_ns"]), root)
+            assert int(z["strict_entscheidung_ns"]) == a3_zeit
+            assert int(z["fallback_entscheidung_ns"]) == (
+                root + 4_600_000_000 if z["a3_fall"] == "unknown" else a3_zeit)
+            assert z["fallback_quelle"] == ("a1" if z["a3_fall"] == "unknown" else "a3")
     geoeffnet = HOLDOUT_DIR / "gen" / "oeffnung.json"
     if geoeffnet.exists():
         assert json.loads(geoeffnet.read_text(encoding="utf-8"))["manifest_sha256"] == manifest_sha
@@ -1077,7 +1095,8 @@ def test_holdout_oeffnungspfad_mit_stellvertreter():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
     import eval_holdout as eh
     echt = {n: getattr(eh, n) for n in ("HOLDOUT_DIR", "GEN_DIR", "OEFFNUNG_JSON",
-                                        "pruefe_manifest", "git", "lade")}
+                                        "pruefe_manifest", "git", "lade",
+                                        "kandidaten_der_aufnahmen", "bloecke_der_aufnahmen")}
     manifest, manifest_sha = eh.pruefe_manifest()
     stellvertreter = "E-W-B"
     assert stellvertreter not in NICHT_IM_ENTWICKLUNGSSATZ
@@ -1133,6 +1152,39 @@ def test_holdout_oeffnungspfad_mit_stellvertreter():
             kz = rd(tmp / "gen" / "kennzahlen.csv")
             assert {z["klassensatz"] for z in kz} == {"window_open, window_close"}
             assert all(z["baseline_h"] in ("0.0", "0") for z in kz)
+            # --- leere Stroeme (kein A3-Kandidat, kein Block auf tcp_443): die Sichten
+            #     bleiben in den Kennzahlen, A1+A3 rechnet 'kein A3' ---
+            eh.HOLDOUT_DIR, eh.GEN_DIR = tmp / "leer", tmp / "leer" / "gen"
+            eh.OEFFNUNG_JSON = tmp / "leer" / "gen" / "oeffnung.json"
+            eh.kandidaten_der_aufnahmen = lambda aufnahmen, pause: \
+                echt["kandidaten_der_aufnahmen"]([], pause)
+            eh.bloecke_der_aufnahmen = lambda aufnahmen, pause: \
+                echt["bloecke_der_aufnahmen"]([], pause)
+            lauf("--oeffnen")
+            leer = rd(tmp / "leer" / "gen" / "kennzahlen.csv")
+            assert collections.Counter(z["sicht"] for z in leer) == collections.Counter(
+                z["sicht"] for z in kz)
+            a3 = [z for z in leer if z["sicht"] in ("A3", "A2")]
+            assert {(z["sicht"], z["variante"]) for z in a3} == {
+                (s, v) for s in ("A3", "A2") for v in ("primary", "secondary")}
+            for z in a3:
+                assert int(z["zielereignisse"]) > 0 and z["candidate_recall"] == "0.0"
+                assert z["alerts"] == z["alerts_richtig"] == z["fehlalarme"] == "0"
+                assert z["recall_gesamt"] == "0.0" and z["einheiten"] == "0"
+            klassen = [z for z in rd(tmp / "leer" / "gen" / "klassen.csv")
+                       if z["sicht"] == "A3" and z["im_klassensatz"] == "True"]
+            assert klassen and all(z["recall"] == "0.0" and z["alerts_der_klasse"] == "0"
+                                   for z in klassen)
+            roots = rd(tmp / "leer" / "gen" / "a1a3_roots.csv")
+            assert roots and all(z["a3_fall"] == "kein_a3" and z["strict"] == ""
+                                 and z["fallback"] == z["A1_B1_trigger"] for z in roots)
+            # A1 selbst ist davon unberuehrt
+            schluessel = lambda z: (z["sicht"], z["variante"], z["modell"], z["kandidat_id"])
+            mit = {schluessel(z): (z["vorhersage"], z["B0"], z["B1_trigger"])
+                   for z in rd(tmp / "gen" / "a1_roots.csv")}
+            ohne = {schluessel(z): (z["vorhersage"], z["B0"], z["B1_trigger"])
+                    for z in rd(tmp / "leer" / "gen" / "a1_roots.csv")}
+            assert mit == ohne
         finally:
             for n, wert in echt.items():
                 setattr(eh, n, wert)

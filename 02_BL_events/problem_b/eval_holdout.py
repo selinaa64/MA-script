@@ -10,8 +10,18 @@ ZWEI BETRIEBSARTEN, EIN PFAD
                     die Kennzahlen sind KEINE Evaluation.
     --oeffnen       E-W-B-GEN. Nur diese Betriebsart laedt den Holdout.
     Beide durchlaufen denselben Code: Laden -> Bezug anwenden -> Stroeme ohne
-    Referenz -> finale Artefakte und Regeln anwenden -> Referenz zuletzt ->
-    Kennzahlen.
+    Referenz -> finale Artefakte und Regeln anwenden (Entscheidungen) ->
+    Zielereignisreferenz anhaengen -> Kennzahlen.
+
+WAS VOR DEN ENTSCHEIDUNGEN GELESEN WIRD
+    Die Zielereignisreferenz (Ground Truth: Labels, Ankertabelle,
+    Zuordnung Kandidat -> Anker) wird erst NACH den Entscheidungen angehaengt
+    und geht in keine Entscheidung ein.
+    Beim Laden laeuft s_stoerintervalle der Ereignisanalyse unveraendert. Es
+    liest Counter-Luecken des Sniffers, nicht-sensorische Systemmeldungen der
+    API und Fehlerschleifen des Long-Poll-Clients und bildet daraus
+    Sonderintervalle. Diese beeinflussen die Kandidatenauswahl nicht; sie
+    sind nur Kennzeichnung und QC (Spalte sonderintervall).
 
 HIER WIRD NICHTS GELERNT
     Das Skript passt kein Modell an, lernt keine Tabelle und waehlt nichts
@@ -45,6 +55,26 @@ KENNZAHLEN (E4, E5)
     derselben Aufnahme; es ist keine starke populationsstatistische Inferenz.
     Anker und Kandidaten mit unsicherem Zeitpunkt gehen in keine Kennzahl ein.
 
+LATENZ (eingefrorene Entscheidungszeiten, keine neue Definition)
+    Latenz = Entscheidungszeit minus Zigbee-Anker, fuer richtig gemeldete
+    Zielereignisse. Unkorrigiert; keine Driftkorrektur.
+    A1, A1+A2   Entscheidung = Root + ENTSCHEIDUNG_NACH_NS des Live-Trackers
+                (Kontext 4,5 s plus ACK-Frist). Der Root eines richtig
+                gemeldeten Zielereignisses ist sein Zigbee-Anker
+    A3, A2      Entscheidung = Blockende plus Blockpause (entscheidbar_ns);
+                Latenz ueber zwei Uhren
+    A1+A3       die kausale Logik aus fusion_a1a3.py:
+                  A3 klassifizierbar, restore oder Follow-up:
+                      max(entscheidbar_ns des A3-Blocks, Root)
+                  A3 unknown: strict ebenso, fallback Root + A1-Wartezeit
+                  kein A3:    strict Root + D6, fallback Root + A1-Wartezeit
+                Wo ein A3-Block eingeht, Latenz ueber zwei Uhren
+
+LEERE STROEME
+    Enthalten die Runs keinen A3- oder keinen G1-Kandidaten, stehen die
+    Zeilen der Sicht trotzdem in kennzahlen.csv (Candidate Recall 0, keine
+    Alerts). A1+A3 rechnet dann jeden Root als 'kein A3'.
+
 SICHERUNGEN
     Manifest      jede Pruefsumme wird vor jedem Lauf geprueft
     --oeffnen     nur mit bestandenem, wiederholtem Trockenlauf zum selben
@@ -64,7 +94,8 @@ AUSGABE (trockenlauf/ bzw. gen/)
     anker.csv             Referenz: Ankertabelle der Runs
     a1_roots.csv          A1 und A1+A2: je Variante, Modell und Root
     a3_kandidaten.csv     A3: je Variante und Kandidat
-    a1a3_roots.csv        A1+A3: je Variante und Root
+    a1a3_roots.csv        A1+A3: je Variante und Root, mit den
+                          Entscheidungszeiten von strict und fallback
     a2_kandidaten.csv     A2: je Variante und G1-Kandidat
     kennzahlen.csv        je Sicht, Variante, Modell und Ausgang
     klassen.csv           je Klasse, mit Wilson-Intervall
@@ -115,8 +146,11 @@ from dedup_eval import B1_EINGABEN, b1_zustand
 from eval_a3 import (FOLGE_NS, LABEL_TOLERANZ_S, LABEL_ZU_ZIGBEE, TOLERANZ_NS, gierig,
                      haenge_referenz_an)
 from live_modell import LiveModell
+from live_tracker import ENTSCHEIDUNG_NACH_NS
 from regeln import R1Knoten
 from regeln_a3 import UNKNOWN, A3Folge
+from regeln_fusion import KEIN_A3
+from regeln_fusion import UNKNOWN as A3_UNKNOWN
 from regeln_fusion import VARIANTEN as FUSIONSVARIANTEN
 from regeln_fusion import a3_fall, ausgang, paare
 
@@ -325,24 +359,39 @@ def a3_folge(k: pd.DataFrame) -> pd.DataFrame:
 
 
 def fusion_a1a3(roots: pd.DataFrame, a3: pd.DataFrame) -> pd.DataFrame:
-    """Je Root der zugeordnete A3-Kandidat und die Ausgaenge strict und
-    fallback (regeln_fusion). roots: condition, run, kandidat_ns,
-    A1_B1_trigger. a3: condition, run, kandidat_id, kandidat_ns, meldungsart,
+    """Je Root der zugeordnete A3-Kandidat, die Ausgaenge strict und
+    fallback (regeln_fusion) und die kausalen Entscheidungszeiten wie in
+    fusion_a1a3.py. roots: condition, run, kandidat_ns, A1_B1_trigger. a3:
+    condition, run, kandidat_id, kandidat_ns, entscheidbar_ns, meldungsart,
     a3_rolle, alert."""
-    aus = pd.DataFrame({"a3_kandidat_id": "", "a3_fall": "", "strict": "", "fallback": ""},
-                       index=roots.index)
+    aus = pd.DataFrame({"a3_kandidat_id": "", "a3_fall": "", "strict": "", "fallback": "",
+                        "a3_entscheidbar_ns": "", "strict_entscheidung_ns": 0,
+                        "fallback_entscheidung_ns": 0, "fallback_quelle": ""},
+                       index=roots.index).astype({"a3_entscheidbar_ns": object})
     for (cond, run), g in roots.groupby(["condition", "run"], sort=False):
         g = g.sort_values("kandidat_ns")
         kand = a3[(a3["condition"] == cond) & (a3["run"] == run)].sort_values(
             "kandidat_ns").reset_index(drop=True)
         zuordnung = paare(g["kandidat_ns"].astype("int64").tolist(),
                           kand["kandidat_ns"].astype("int64").tolist(), TOLERANZ_NS)
-        for i, (idx, a1) in enumerate(zip(g.index, g["A1_B1_trigger"])):
+        for i, (idx, a1, root) in enumerate(zip(g.index, g["A1_B1_trigger"],
+                                                g["kandidat_ns"].astype("int64"))):
             partner = kand.loc[zuordnung[i]].to_dict() if i in zuordnung else None
+            fall = a3_fall(partner)
             aus.at[idx, "a3_kandidat_id"] = partner["kandidat_id"] if partner else ""
-            aus.at[idx, "a3_fall"] = a3_fall(partner)
+            aus.at[idx, "a3_fall"] = fall
             for variante in FUSIONSVARIANTEN:
                 aus.at[idx, variante] = ausgang(variante, a1, partner)
+            # kausale Entscheidungszeit je Variante (fusion_a1a3.py, Modulkopf)
+            root = int(root)
+            a1_zeit = root + ENTSCHEIDUNG_NACH_NS
+            a3_zeit = max(int(partner["entscheidbar_ns"]), root) if partner else None
+            aus.at[idx, "a3_entscheidbar_ns"] = int(partner["entscheidbar_ns"]) if partner else ""
+            aus.at[idx, "strict_entscheidung_ns"] = root + TOLERANZ_NS if fall == KEIN_A3 \
+                else a3_zeit
+            aus.at[idx, "fallback_entscheidung_ns"] = a1_zeit if fall in (KEIN_A3, A3_UNKNOWN) \
+                else a3_zeit
+            aus.at[idx, "fallback_quelle"] = "a1" if fall in (KEIN_A3, A3_UNKNOWN) else "a3"
     return aus
 
 
@@ -580,11 +629,14 @@ def werte_aus(bedingungen: list[str], mit_baselines: bool, manifest: dict, aus_d
         for c, r, s, e, t in zip(roots["condition"], roots["run"], roots["start_ns"],
                                  roots["end_ns"], roots["kandidat_ns"])]
     mit_a3 = [a for a in alle if (a.eth["dienst"] == DIENST_A3).any()]
-    k3 = kandidaten_der_aufnahmen(mit_a3, bezug["blockpause_s"][DIENST_A3])
+    # Ein leerer Strom bringt die Spalte der Kennung schon mit; sie wird hier vergeben
+    k3 = kandidaten_der_aufnahmen(mit_a3, bezug["blockpause_s"][DIENST_A3]).drop(
+        columns="kandidat_id", errors="ignore")
     k3.insert(0, "kandidat_id", [f"{c}_{r}_a3_{i:04d}" for c, r, i in zip(
         k3["condition"], k3["run"], k3.groupby(["condition", "run"]).cumcount() + 1)])
     b2 = bloecke_der_aufnahmen(alle, bezug["blockpause_s"][DIENST_A2])
-    k2 = b2[b2["g1"]].reset_index(drop=True)
+    k2 = b2[b2["g1"].astype(bool)].reset_index(drop=True).drop(columns="block_id",
+                                                               errors="ignore")
     k2.insert(0, "block_id", [f"{c}_{r}_a2_{i:05d}" for c, r, i in zip(
         k2["condition"], k2["run"], k2.groupby(["condition", "run"]).cumcount() + 1)])
 
@@ -601,7 +653,11 @@ def werte_aus(bedingungen: list[str], mit_baselines: bool, manifest: dict, aus_d
                 t.insert(0, "variante", variante)
                 t.insert(0, "sicht", sicht)
                 t["vorhersage"] = vorhersage
-                a1_teile.append(pd.concat([t, ausgaenge_b(t)], axis=1))
+                t = pd.concat([t, ausgaenge_b(t)], axis=1)
+                # eingefrorene Entscheidungszeit des Live-Trackers
+                t["entscheidung_ns"] = t["kandidat_ns"].astype("int64") + ENTSCHEIDUNG_NACH_NS
+                t["latenz_s"] = round(ENTSCHEIDUNG_NACH_NS / 1e9, 4)
+                a1_teile.append(t)
     a1 = pd.concat(a1_teile, ignore_index=True)
 
     a3_teile = []
@@ -619,7 +675,8 @@ def werte_aus(bedingungen: list[str], mit_baselines: bool, manifest: dict, aus_d
         r = a1[(a1["sicht"] == "A1") & (a1["variante"] == variante)
                & (a1["modell"] == HAUPTMODELL)].copy()
         r = r.rename(columns={"vorhersage": "a1_klasse", "B0": "A1_B0",
-                              "B1_trigger": "A1_B1_trigger"})
+                              "B1_trigger": "A1_B1_trigger"}).drop(
+            columns=["entscheidung_ns", "latenz_s"])
         a1a3_teile.append(pd.concat([r, fusion_a1a3(r, a3[a3["variante"] == variante])], axis=1))
     a1a3 = pd.concat(a1a3_teile, ignore_index=True).drop(columns=["sicht", "modell"])
 
@@ -670,21 +727,21 @@ def werte_aus(bedingungen: list[str], mit_baselines: bool, manifest: dict, aus_d
         for regel in REGELN:
             nimm({"sicht": sicht, "variante": variante, "modell": modell, "ausgang": regel},
                  g.assign(alert=g[regel]))
-    for variante, g in a3.groupby("variante", sort=False):
-        nimm({"sicht": "A3", "variante": variante, "modell": "regel", "ausgang": "A3"}, g)
-    for variante, g in a1a3.groupby("variante", sort=False):
+    # Jede Sicht und Variante bekommt ihre Zeile, auch mit leerem Strom
+    for variante in varianten:
+        nimm({"sicht": "A3", "variante": variante, "modell": "regel", "ausgang": "A3"},
+             a3[a3["variante"] == variante])
+    for variante in varianten:
+        g = a1a3[a1a3["variante"] == variante]
         for fusion in FUSIONSVARIANTEN:
             nimm({"sicht": "A1+A3", "variante": variante, "modell": HAUPTMODELL,
-                  "ausgang": fusion}, g.assign(alert=g[fusion]))
-    for variante, g in a2.groupby("variante", sort=False):
+                  "ausgang": fusion},
+                 g.assign(alert=g[fusion], latenz_s=(
+                     g[f"{fusion}_entscheidung_ns"].astype("int64")
+                     - g["kandidat_ns"].astype("int64")) / 1e9))
+    for variante in varianten:
         nimm({"sicht": "A2", "variante": variante, "modell": "regel", "ausgang": "G1+RegelA2"},
-             g)
-    if not len(a2):
-        for variante in varianten:
-            nimm({"sicht": "A2", "variante": variante, "modell": "regel",
-                  "ausgang": "G1+RegelA2"},
-                 pd.DataFrame(columns=["alert", "herkunft", "gt_klasse", "gt_primaer_id",
-                                       "aufnahmeart"]))
+             a2[a2["variante"] == variante])
     zusammen, klassen = pd.DataFrame(zusammen), pd.DataFrame(klassen)
     fehl = pd.DataFrame(fehl, columns=["sicht", "variante", "modell", "ausgang", "herkunft",
                                        "alert", "anzahl"])
@@ -835,6 +892,9 @@ def pruefe_trockenlauf(t: dict, manifest: dict) -> pd.DataFrame:
                                                       "A1_B1_trigger"]], alerts)], axis=1)
     merke("3c", "strict und fallback mit den eingefrorenen Eingaben = fusion_a1a3/roots.csv",
           vergleiche(ist, f, ["kandidat_id"], ["a3_kandidat_id", "a3_fall", "strict", "fallback"]))
+    merke("3d", "Entscheidungszeiten von strict und fallback = fusion_a1a3/roots.csv",
+          vergleiche(ist, f, ["kandidat_id"], ["a3_entscheidbar_ns", "strict_entscheidung_ns",
+                                               "fallback_entscheidung_ns", "fallback_quelle"]))
 
     # --- 4. A1 final (pooled, LR) = Live-Modell ---
     live = LiveModell()

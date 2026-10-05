@@ -104,9 +104,16 @@ Ablauf je Run, in beiden Betriebsarten derselbe Code:
    Skripte, nicht nachgebaut.
 4. **Entscheiden:** finale Modelle und Regeln anwenden; A1 (B0, B1_trigger),
    A3, A1+A3 (strict, fallback), A1+A2, A2 allein (G1 + RegelA2).
-5. **Referenz zuletzt:** Ankertabelle mit dem Code der Ereignisanalyse;
-   Zuordnung Label → Funkframe ohne API als harte Abbruchbedingung (wie in
-   `eval_a3.py`); Zuordnung Kandidat → Anker ±0,5 s.
+5. **Zielereignisreferenz erst nach den Entscheidungen:** Die Ground Truth
+   (Labels, Ankertabelle mit dem Code der Ereignisanalyse, Zuordnung
+   Kandidat → Anker ±0,5 s) wird erst angehängt, wenn alle Entscheidungen
+   feststehen, und geht in keine Entscheidung ein. Die Zuordnung Label →
+   Funkframe ohne API ist harte Abbruchbedingung (wie in `eval_a3.py`).
+   Nicht dasselbe ist `s_stoerintervalle()` beim Laden: Es läuft unverändert,
+   liest Counter-Lücken, nicht-sensorische Systemmeldungen der API und
+   Fehlerschleifen des Clients und bildet daraus Sonderintervalle. Diese
+   beeinflussen die Kandidatenauswahl nicht; sie sind nur Kennzeichnung und
+   QC.
 6. **Kennzahlen** mit den Funktionen der eingefrorenen Auswertungen.
 
 Vorab festgelegte Kennzahlen je Variante: Candidate Recall; Recall,
@@ -115,6 +122,23 @@ Fehlalarme nach Herkunft; Alerts je Zielereignis; Ziele mit mehreren
 Alerts; Rückstellungen unterdrückt bzw. gemeldet; Latenz (unkorrigiert).
 Dazu die Falltabellen der Fusionen. Fehlalarme je Stunde auf Baselines gibt
 es nur, wenn der Holdout eine Baseline enthält.
+
+**Latenz** (eingefrorene Entscheidungszeiten, keine neue Definition; für
+richtig gemeldete Zielereignisse; unkorrigiert, keine Driftkorrektur):
+
+| Sicht | Entscheidungszeit |
+|---|---|
+| A1, A1+A2 | Root + `ENTSCHEIDUNG_NACH_NS` des Live-Trackers (4,5 s Kontext + ACK-Frist = 4,6 s). Der Root eines richtig gemeldeten Zielereignisses ist sein Zigbee-Anker |
+| A3, A2 | Blockende plus Blockpause (`entscheidbar_ns`); Latenz über zwei Uhren |
+| A1+A3 | die kausale Logik aus `fusion_a1a3.py`: A3 klassifizierbar, restore oder Follow-up → max(A3-Entscheidungszeit, Root); strict ohne A3 → Root + D6 (0,5 s); fallback ohne A3 oder mit A3 `unknown` → A1-Entscheidungszeit; strict mit A3 `unknown` → A3-Entscheidungszeit |
+
+Die Entscheidungszeiten von strict und fallback stehen je Root in
+`a1a3_roots.csv`.
+
+**Leere Ströme:** Enthält der Holdout keinen A3- oder keinen G1-Kandidaten,
+steht die Sicht trotzdem für primary und secondary in `kennzahlen.csv`:
+Candidate Recall 0, keine Alerts, Recall 0 für die vorhandenen Zielklassen.
+A1+A3 rechnet dann jeden Root als „kein A3“.
 
 ## 5. Sicherungen
 
@@ -253,13 +277,24 @@ Ereignisruns, 7 Baselines). Alle Pflichtprüfungen bestanden
 | 3a | B0 und B1_trigger mit den eingefrorenen Out-of-fold-Vorhersagen = `dedup/meldungen.csv` | je 846 Zeilen identisch |
 | 3b | A3-Follow-up-Regel mit den eingefrorenen Meldungsarten = `a3/alerts.csv` | 235 identisch |
 | 3c | strict und fallback mit den eingefrorenen Eingaben = `fusion_a1a3/roots.csv` | 141 Roots identisch |
+| 3d | Entscheidungszeiten von strict und fallback = `fusion_a1a3/roots.csv` | 141 Roots identisch |
 | 4 | A1 final (pooled, LR) = Live-Modell | 141 von 141 Roots |
 | 5 | zweiter Lauf bytegleich | ja (alle 10 Tabellen) |
 | 6 | Sperren greifen | sechs Fälle gesperrt, erfüllter Fall frei, verändertes Artefakt erkannt |
 
 Zusätzlich läuft der Zweig `--oeffnen` in einer Invariante mit `E-W-B` als
 Stellvertreter in einem temporären Verzeichnis: Sperre vor dem Laden, erste
-Öffnung, bytegleiche Reproduktion, technischer Rerun.
+Öffnung, bytegleiche Reproduktion, technischer Rerun, und ein Lauf mit
+leerem A3- und leerem A2-Strom (beide Sichten bleiben in den Kennzahlen,
+A1+A3 rechnet „kein A3“, A1 unverändert). Dieser Test hat einen Abbruch bei
+völlig leerem Strom aufgedeckt, der behoben ist.
+
+Nachtrag vom 05.10.2026 (nach dem ersten Tag, vor dem Öffnen): Latenz für
+A1, A1+A2 und A1+A3 ergänzt und leere Ströme abgesichert. Gegenüber dem
+vorigen Stand sind alle Vorhersagen und alle bisherigen Spalten der
+Trockenlauf-Tabellen identisch; neu sind nur die Spalten der
+Entscheidungszeiten und die Latenz in `kennzahlen.csv`. Die Artefakte und
+das Manifest sind unverändert.
 
 Die Kennzahlen des Trockenlaufs (`trockenlauf/kennzahlen.csv`) sind **keine
 Evaluation**: Die finalen Artefakte haben diese Runs gesehen.

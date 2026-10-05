@@ -12,5 +12,6 @@ pruefung,name,bestanden,einzelheit
 3a,B1_trigger mit den OOF-Vorhersagen = dedup/meldungen.csv,True,"846 Zeilen, 1 Spalten"
 3b,A3-Follow-up-Regel mit den eingefrorenen Meldungsarten = a3/alerts.csv,True,"235 Zeilen, 2 Spalten"
 3c,strict und fallback mit den eingefrorenen Eingaben = fusion_a1a3/roots.csv,True,"141 Zeilen, 4 Spalten"
+3d,Entscheidungszeiten von strict und fallback = fusion_a1a3/roots.csv,True,"141 Zeilen, 4 Spalten"
 4,"A1 final (pooled, LR) = Live-Modell auf allen Roots",True,141 von 141 Roots
 6,Sperren greifen,True,ohne Protokoll: gesperrt; Trockenlauf nicht bestanden: gesperrt; anderes Manifest: gesperrt; nicht wiederholt: gesperrt; unsauberer Arbeitsstand: gesperrt; ohne Markierung: gesperrt; alles erfuellt: frei; veraendertes Artefakt: erkannt

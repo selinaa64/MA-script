@@ -25,16 +25,16 @@
   ],
   "ausgeschlossene_aufnahmen_geladen": [],
   "ausgaben_sha256": {
-    "a1_roots.csv": "693aaab8edaeeb8e85d74118c8c9ed52646f18baa7cbced377c23a1775ca26ba",
-    "a1a3_roots.csv": "12493676b5473e62e8f982cd11243c6d5975881286f33ed41aa95ef5df1a4030",
+    "a1_roots.csv": "b056eb6fc93b007bdabff46181fa030502ece8874cb5b2266e06070f8189227c",
+    "a1a3_roots.csv": "0d234693796409098e1c03ee2d25612173d5358c31b5b2791d21a1a52f28e342",
     "a2_kandidaten.csv": "5cfb1c90bdb83f1c00099f4018bebc963344d176d5d7650a79efdb88269c726a",
     "a3_kandidaten.csv": "ccf24ea6b11708fcdff06d8de7cbb1f8fd68aab34fcf18d70c8edbd69a858a58",
     "anker.csv": "60c3764256af7954ea6c9d4017d7668867501e0cddf4ffc37a7b94983036c307",
     "fehlalarme.csv": "2fd94082d1b42cb7071d17197f11f0da876df434e232d621893f29993149b262",
-    "kennzahlen.csv": "f38894bbf52b69dfe178eadb56c5ed6d503e5f894ca900179d4adee248af50b4",
+    "kennzahlen.csv": "6fd3e19702a7d71d60c818ebae33b31fe7c95078a68b53856fe6b153b70cc3dd",
     "klassen.csv": "5a56f48be70fd8709640aec791e34052248a71c9f826b12a8ca89965ae6d73ce",
     "laeufe.csv": "afecf0165c95eac57e6631bfc766a6297b303ecdcc22ab798158f76807773b70",
-    "pruefungen.csv": "1d9fbcc4cd0c214f2d52b840fc997724e90f139ef660ad8bdf806214eaad7f8f"
+    "pruefungen.csv": "946a0c2d15f7dc395a92806529799f40eb323a98b3f8807da377a3afbfde8140"
   },
-  "zeit": "2026-10-05T16:56:51"
+  "zeit": "2026-10-05T17:59:44"
 }

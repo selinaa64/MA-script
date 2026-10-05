@@ -1202,6 +1202,37 @@ def test_holdout_oeffnungspfad_mit_stellvertreter():
                 setattr(eh, n, wert)
 
 
+def test_holdout_gen_eingefroren():
+    """Die Auswertung des Holdouts ist eingefroren: Die Ergebnistabellen des
+    abgeschlossenen technischen Reruns haben die Pruefsummen aus lauf.json
+    und aus docs/problem_b_gen.md, der Lauf gehoert zum aktuellen Manifest,
+    und die erste Oeffnung ist unveraendert vermerkt. Liest nur die
+    Ausgaben; der Holdout wird nicht neu gerechnet."""
+    import json
+    lauf_dir = HOLDOUT_DIR / "gen_technischer_rerun_rohdatenpfad"
+    if not (lauf_dir / "lauf.json").exists():
+        ueberspringen("Holdout: noch nicht ausgewertet")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from eval_holdout import sha256
+    lauf = json.loads((lauf_dir / "lauf.json").read_text(encoding="utf-8"))
+    assert lauf["art"] == "technischer Rerun" and lauf["status"] == "abgeschlossen"
+    assert lauf["laeufe"] == ["E-W-B-GEN/run01"]
+    assert lauf["manifest_sha256"] == sha256(HOLDOUT_DIR / "manifest.json")
+    summen = {p.name: sha256(p) for p in sorted(lauf_dir.glob("*.csv"))}
+    assert summen == lauf["ausgaben_sha256"]
+    assert summen["kennzahlen.csv"] == \
+        "9807497c8cb69d0a40a80914fbe6c67f7f51ab035562f07951b03117fcccf387"
+    doku = (Path(__file__).resolve().parents[1] / "docs" / "problem_b_gen.md").read_text(
+        encoding="utf-8")
+    assert all(summe in doku for summe in summen.values())
+    erste = json.loads((HOLDOUT_DIR / "gen" / "oeffnung.json").read_text(encoding="utf-8"))
+    assert erste["art"] == "erste Oeffnung" and erste["status"] == "begonnen"
+    assert erste["manifest_sha256"] == lauf["manifest_sha256"]
+    assert not list((HOLDOUT_DIR / "gen").glob("*.csv"))
+    # kein Lauf auf dem Stresstest
+    assert not [p for p in HOLDOUT_DIR.iterdir() if "combi" in p.name.lower()]
+
+
 def test_a3_latenz_sensitivitaet_aendert_nichts():
     """Die Driftvarianten der Latenz sind reine Sensitivitaet: V0 ist die
     Latenz der Zusammenfassung, und die Zahl der Alerts ist in jeder Variante

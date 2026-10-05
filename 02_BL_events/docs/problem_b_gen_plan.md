@@ -326,3 +326,11 @@ Ordner eines Runs wird jetzt im Datensatz gefunden; vor dem Laden prüft das
 Skript das Vorhandensein aller Eingabedateien. Nach E7 läuft die Auswertung
 als technischer Rerun mit demselben Manifest; Einzelheiten und Befehl in
 `docs/holdout_protokoll.md`.
+
+### Nachtrag: GEN abgeschlossen (05.10.2026)
+
+Der technische Rerun `rohdatenpfad` ist erfolgreich gelaufen (18:22:06,
+Commit `eee2cdb`, dasselbe Manifest). Ergebnisse: `docs/problem_b_gen.md`;
+Ablauf: `docs/holdout_protokoll.md`. Der Plan ist damit abgearbeitet; nach
+dem Lauf wurde nichts an Verfahren oder Artefakten geändert.
+

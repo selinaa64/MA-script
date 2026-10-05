@@ -1,0 +1,23 @@
+{
+  "art": "technischer Rerun",
+  "bedingung": "E-W-B-GEN",
+  "commit": "eee2cdb3599dfab07155a8a2b9cccc8007a5dee4",
+  "tags": [],
+  "manifest_sha256": "0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea",
+  "zeit": "2026-10-05T18:22:06",
+  "status": "abgeschlossen",
+  "laeufe": [
+    "E-W-B-GEN/run01"
+  ],
+  "ausgaben_sha256": {
+    "a1_roots.csv": "d987eb061a2fb2e612930ca084e363d550c0925d29d541698d008c3b8529fec1",
+    "a1a3_roots.csv": "43a00e3694534673d8d1562392dd7bfdcbc961ddbe0f0bd98a51ee95a7a1564d",
+    "a2_kandidaten.csv": "b8bba9bd702fc5a8f8e400e261b1e0900597e55f617e955283e627f2beb421a3",
+    "a3_kandidaten.csv": "e3884cc3f53ef667070e8e1c4256b582fc711df72fad4956179d9e511777da86",
+    "anker.csv": "3c951b34c859d19ba0d51679b135f4dffdee015ca18e30e2a9cc98a534b6f35c",
+    "fehlalarme.csv": "b5a5e768c49870f02caafd3086f51c1f827edb1c09702fe5811adc47497b91df",
+    "kennzahlen.csv": "9807497c8cb69d0a40a80914fbe6c67f7f51ab035562f07951b03117fcccf387",
+    "klassen.csv": "b68651d104f22f07c5b56712e997f83a5127c8c0f6d1b18f3e17c2de7ab85f50",
+    "laeufe.csv": "08eaff6fdbae1df95dbb81b51e4c0b7dd23c0d350137264e7b420e6e3e48e405"
+  }
+}

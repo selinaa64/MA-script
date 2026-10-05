@@ -86,8 +86,68 @@ python problem_b/eval_holdout.py --oeffnen --technischer-rerun rohdatenpfad
 ```
 
 Ausgabe nach `pipeline_output/holdout/gen_technischer_rerun_rohdatenpfad/`.
-Commit und Ergebnis des Reruns werden hier nachgetragen.
+Commit und Ergebnis des Reruns stehen im folgenden Abschnitt.
 
 Für die Vorprüfung der Korrektur wurde am Holdout nur geprüft, **ob** die
 Eingabedateien vorhanden sind (Run-Index-Eintrag, aufbereitete Dateien,
 `labels.csv`); ihr Inhalt wurde nicht gelesen. `E-COMBI`: kein Vorfall.
+
+## Abschluss: technischer Rerun `rohdatenpfad` am 05.10.2026
+
+| | |
+|---|---|
+| Zeit | 05.10.2026, 18:22:06 (`pipeline_output/holdout/gen_technischer_rerun_rohdatenpfad/lauf.json`) |
+| Art, Status | `technischer Rerun`, `abgeschlossen` |
+| Commit | `eee2cdb3599dfab07155a8a2b9cccc8007a5dee4` |
+| Manifest | `0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea` – dasselbe wie bei der ersten Öffnung |
+| Geladen | `E-W-B-GEN/run01` |
+
+**Ablauf, vollständig.**
+
+1. 18:07:28, Commit `41ddebe`: erste Öffnung begonnen. Der Lauf brach ab,
+   nachdem der Holdout geladen und die Entscheidungen gerechnet waren, beim
+   Anhängen der Referenz. `oeffnung.json` trägt den Status `begonnen`. Es
+   wurde keine Ergebnistabelle geschrieben und keine Kennzahl ausgegeben.
+2. Ursache, genau: `eval_holdout.py` las die Labels für die Prüfung
+   Label → Zigbee aus `dataset/events/<condition>/<run>/labels.csv`. Diesen
+   Ordner gibt es für den Holdout nicht; er liegt unter
+   `dataset/generalization/E-W-B-GEN/run01/`. Dieselbe feste Annahme stand
+   in dem Pfad, unter dem `s_stoerintervalle()` den Long-Poll-Mitschnitt für
+   die Kennzeichnung von Fehlerschleifen sucht (dort ohne Abbruch: es wurde
+   schlicht nichts gefunden). Die Fehlermeldung des abgebrochenen Laufs lag
+   bei der Korrektur nicht vor; dass der Lauf mit genau dieser Korrektur und
+   ohne jede andere Änderung durchlief, bestätigt die Ursache.
+3. 18:13, Commit `eee2cdb`: Korrektur nur auf Umsetzungsebene (Ordner des
+   Runs im Datensatz finden; Vorprüfung der Eingabedateien vor dem
+   Schreiben von `oeffnung.json`). Manifest und alle eingefrorenen Artefakte
+   unverändert; Trockenlauf auf den Entwicklungsruns bytegleich.
+4. 18:19: Der Arbeitsstand wurde auf die Markierung `holdout-gen-bereit`
+   (`41ddebe`) zurückgesetzt. Dadurch fehlten die Korrektur und die
+   `oeffnung.json`. Ein Aufruf des technischen Reruns in diesem Zustand
+   wurde vom Skript abgewiesen („Ein technischer Rerun setzt eine Oeffnung
+   voraus“), bevor etwas geladen wurde. Danach wurde der Stand `eee2cdb`
+   wiederhergestellt; `oeffnung.json` der ersten Öffnung liegt unverändert
+   vor (Zeit 18:07:28, Status `begonnen`). Weitere Aufrufe sind in den
+   Dateien nicht belegt.
+5. 18:22:06, Commit `eee2cdb`: technischer Rerun `rohdatenpfad`, erfolgreich
+   abgeschlossen. Erst mit diesem Lauf wurden Ergebnisse von GEN sichtbar.
+
+**Feststellungen.**
+
+- Aus dem abgebrochenen ersten Lauf gibt es keine Ergebnisse; es wurde
+  nichts davon für eine Entwicklungsentscheidung verwendet.
+- Der technische Rerun folgte E7: Korrektur nur der Umsetzung, neuer
+  Commit, eigener Ausgabeordner, ursprüngliche `oeffnung.json` erhalten.
+- Manifest und eingefrorene Artefakte blieben unverändert; am 05.10.2026
+  nach dem Lauf nachgerechnet: alle Prüfsummen stimmen.
+- Die Prüfsummen der neun Ergebnistabellen stimmen mit `lauf.json` überein;
+  sie stehen in `docs/problem_b_gen.md`, Abschnitt 1.
+- **Nach Sichtung von GEN wurde keine methodische Entscheidung geändert:**
+  keine Merkmale, Modelle, Regeln, Schwellen, Toleranzen, Artefakte, keine
+  Auswahl eines Verfahrens (`docs/problem_b_gen.md`, Abschnitt 10).
+- Der Lauf wird nicht erneut gerechnet. Stand eingefroren mit der Markierung
+  `problem-b-gen-ausgewertet`.
+
+`E-COMBI`: weiterhin ungeöffnet; kein neuer Vorfall. Plan für die spätere
+Auswertung: `docs/problem_b_combi_plan.md`.
+

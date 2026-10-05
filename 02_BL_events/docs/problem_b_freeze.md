@@ -653,4 +653,73 @@ In einem Satz je Sicht:
   Entwicklungssatz getesteten Auswertungsskript ausgewertet
   (`docs/problem_b_gen_plan.md`). **`E-COMBI`** bleibt ungeöffnet bis zum
   Stresstest. Vorfälle: `docs/holdout_protokoll.md`.
+  *Nachtrag 05.10.2026: GEN abgeschlossen; Ergebnisse im Abschnitt
+  „Unabhängiger Holdout E-W-B-GEN“ am Ende dieses Dokuments und in
+  `docs/problem_b_gen.md`.*
 - Nicht enthalten: der Fensterzustand (D8), das IDS.
+
+---
+
+# Unabhängiger Holdout E-W-B-GEN
+
+**GEN abgeschlossen am 05.10.2026.** Dieser Abschnitt steht getrennt von den
+Entwicklungsergebnissen oben; keine Zahl der Teile 1 bis 5 und der
+Gesamtübersicht wurde verändert. Vollständige Auswertung, Fallanalyse,
+Wilson-Intervalle und Prüfsummen: `docs/problem_b_gen.md`. Ablauf der
+Öffnung einschließlich des technischen Vorfalls: `docs/holdout_protokoll.md`.
+
+**Datengrundlage:** `E-W-B-GEN/run01`, Konfiguration B, ein Run, 0,30 h, 10
+Zielereignisse mit sicherem Anker (5 `window_open`, 5 `window_close`), keine
+Zielereignisse `motion` oder `shock`, keine Baseline. `Macro-F1_observed`
+ist das Mittel der F1 über (window_open, window_close) und **nicht** mit dem
+Macro-F1 über vier Klassen des Entwicklungssatzes vergleichbar. Fehlalarm =
+jeder Alert, der kein korrekt gemeldetes Zielereignis ist.
+
+| Verfahren (vorab eingefroren) | richtig | Fehlalarme | Macro-F1_observed (open, close) |
+|---|---|---|---|
+| A1, pooled LR, B0 | 6/10 | 10 | 0,7500 |
+| **A1, pooled LR, B1_trigger (Hauptmodell)** | **6/10** | **4** | **0,7500** |
+| A1, pooled RF, B1_trigger (sekundär) | 7/10 | 4 | 0,8195 |
+| A1, pooled D7, B1_trigger (Regelbaseline) | 3/10 | 7 | 0,2727 |
+| A1, B-spezifische LR, B1_trigger (secondary) | 7/10 | 4 | 0,8195 |
+| A1+A2, B1_trigger | wie A1 | wie A1 | wie A1 |
+| A2 allein, G1 + RegelA2 | 0/10 (kein Kandidat) | 0 | 0 |
+| A3 (primary = secondary) | 9/10 | 1 | 0,9445 |
+| A1+A3 strict (primary = secondary) | 9/10 | 0 | 0,9445 |
+| A1+A3 fallback (primary = secondary) | 10/10 | 0 | 1,0000 |
+
+Candidate Recall: A1 10/10, A3 9/10, A2 (G1) 0/10. Latenz richtiger Alerts:
+A1 4,6 s (fest); A3 und strict Median 0,24 s, Maximum 0,29 s; fallback
+Median 0,25 s, Maximum 4,6 s (unkorrigiert über zwei Uhren).
+
+**Fazit, mit den Grenzen eines Runs und n = 10:**
+
+- Der A1-Generator findet alle 10 Fensterziele als Root-Kandidaten.
+- Die bekannte Klassifikationsschwäche von A1 bei Fensteraktionen bleibt:
+  Die 4 Ziele ohne zweiten 52-B-Frame werden `shock`, die 6 mit zweitem
+  Frame richtig. Zwei der vier liegen im aktiven Vibrationszustand eines
+  kurz davor geöffneten Fensters, zwei sind Öffnungen ohne ausgelöste
+  Erschütterung.
+- B1_trigger reduziert die Alerts an Rückstellungen (pooled LR: 6 von 6
+  unterdrückt, kein Ziel verloren).
+- A2 liefert in Konfiguration B weiterhin keinen ereignisgekoppelten
+  G1-Kandidaten; das Merkmal `fusion_a2_bei_fokus` ist an allen Roots 0.
+- A3 benennt Öffnen und Schließen an 9 von 10 Zielen richtig und verfehlt
+  einen Grenzfall: ein Block mit der nicht in der Tabelle stehenden
+  Nutzlast 1787 B, 0,523 s nach dem Funkframe und damit knapp außerhalb der
+  vorab fixierten Kopplung von ±0,5 s.
+- A1+A3 zeigt den vorgesehenen komplementären Nutzen: strict priorisiert
+  Spezifität (9/10, 0 Fehlalarme), fallback nutzt A1, wo A3 fehlt, und
+  erreicht in diesem einzelnen Holdout-Run 10/10 bei 0 Fehlalarmen.
+
+**Keine nachträgliche Auswahl.** GEN ändert keine eingefrorene Wahl: Das
+Hauptmodell von A1 bleibt die pooled-LR (nicht RF, nicht die B-Variante,
+obwohl beide auf GEN ein Ziel mehr richtig benennen); strict und fallback
+bleiben beide stehen; A2 und die A3-Tabelle bleiben unverändert; D6 bleibt
+±0,5 s. Die Unterschiede zwischen den A1-Varianten betragen je ein
+Zielereignis von zehn.
+
+**Nicht gezeigt:** Bewegung und Erschütterung, die Konfigurationen A, C und
+D, Fehlalarmraten je Stunde, A2 mit verbundener App. `E-COMBI` ist
+ungeöffnet.
+

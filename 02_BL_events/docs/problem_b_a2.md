@@ -1,10 +1,44 @@
 # Problem B: Sicht A2 allein (G1, G2, G3 und RegelA2)
 
-**Status: Entwurf vom 05.10.2026, wartet auf Entscheidung.** A1, A3, A1+A3
-und A1+A2 sind eingefroren und unverändert. Alle Zahlen out of fold am
+**Status: FROZEN, eingefroren am 05.10.2026.** G1, G2 und G3 sind gemeinsam
+als festgelegte Vergleichsverfahren eingefroren; keines wird als Gewinner
+ausgewählt. Ab jetzt werden Generatoren, Merkmale, Regeln und Schwellen nicht
+mehr geändert, auch nicht aufgrund von Live-Läufen oder des Holdouts. A1, A3,
+A1+A3 und A1+A2 sind eingefroren und unverändert. Alle Zahlen out of fold am
 Entwicklungssatz; `E-W-B-GEN`, `E-COMBI` und die Live-Läufe wurden nicht
 verwendet. Generatoren, Schwellen und Merkmale waren vor der Auswertung fest
 (Plan vom 05.10.2026); nichts wurde anhand der Ergebnisse angepasst.
+
+## Hauptbefund
+
+**Generator.** G1 hat eine hohe Abdeckung bei sehr hoher Kandidatenrate: in
+„C+D combined“ 75 von 79 Zielereignissen, aber 533 Kandidaten ohne Referenz
+in den Ereignisruns und rund 176 je Stunde auf den Baselines. G2 und G3 sind
+deutlich selektiver (17 bzw. 35 Kandidaten ohne Referenz), verlieren aber
+rund ein Viertel der Ziele (57 bzw. 58 von 79).
+
+**Klassenstufe.** Sie ist die engere End-to-End-Grenze: Rückstellung,
+induzierte Erschütterung und Erschütterung überlappen in der Signatur, und
+Öffnen wird häufig als Schließen benannt.
+
+**End-to-End.** Der beste Wert in „C+D combined“ ist G2 mit Macro-F1 0,449.
+Das liegt deutlich unter A1 (LR, B1_trigger) mit 0,818 auf denselben Runs.
+
+**G2 gegen G3.** Am vorab festgelegten Operating Point liefert G3 keinen
+praktischen Vorteil gegenüber G2: 58 statt 57 erkannte Ziele, aber 35 statt
+17 Kandidaten ohne Referenz in den Ereignisruns; das stärkste G3-Merkmal ist
+der relative Abstand.
+
+**A und B.** Im Entwicklungssatz wurden ereignisgekoppelte A2-Kandidaten nur
+bei verbundener App (C/D) beobachtet; in A/B lag bei 0 von 118
+Zielereignissen ein G1-Kandidat vor.
+
+**Einordnung als Auswertung.** A2-only ist eine kontinuierliche
+Offline-Replay-Auswertung, kein bereits vollständig live-deploybarer
+Detektor (Abschnitt „Live-Kausalität“).
+
+**Baselines.** Die Raten je Stunde in C (0,25 h), D (0,50 h) und
+„C+D combined“ (0,74 h) sind explorativ und unsicher.
 
 Skripte: `problem_b/regeln_a2.py` (Historie, G2, Merkmale von G3),
 `problem_b/build_candidates_a2.py` (Blockstrom ohne Referenz),
@@ -41,15 +75,18 @@ keine Deduplikation, keine Unterdrückung von Rückstellungen.
 **Referenz (nur Bewertung, bei G3 auch Training in den Trainingsruns):**
 Zigbee-Anker ±0,5 s, eins zu eins, je Generator getrennt.
 
-### Festlegungen, die ich beim Umsetzen treffen musste
+### Festlegungen beim Umsetzen
 
-Diese Punkte standen nicht wörtlich im Plan. Sie sind vor der Auswertung
-gesetzt und nicht nachgestellt; bitte bestätigen oder korrigieren.
+Diese Punkte standen nicht wörtlich im Plan. Sie wurden vor der Auswertung
+gesetzt, nicht nachgestellt und am 05.10.2026 bestätigt.
 
 | Punkt | Umsetzung |
 |---|---|
-| „C+D combined“ | die Falten des Schemas pooled, nur die C- und D-Runs (Training und Test). Ein eigenes Faltenschema für C+D gibt es nicht. Der Bezug und die `RegelA2` sind die der pooled-Falte (`a2_pooled`, Fenster aller vier Konfigurationen) |
-| „sicherer Zigbee-Anker“ (G3, positiv) | jeder Anker der Ankertabelle mit Funkframe und sicherem Zeitpunkt: Zielereignis, induzierte Erschütterung, Rückstellung. Die Stufe fragt „ereignisartig?“, nicht „Zielereignis?“ |
+| „C+D combined“, Generator | G2 und G3: die Falten des Schemas pooled, aber nur die C- und D-Runs, für das Training von G3 und für den Test. Ein eigenes Faltenschema für C+D gibt es nicht. Der Bezug ist der der pooled-Falte |
+| „C+D combined“, Klassenstufe | `RegelA2` ist die bestehende Regel der pooled-Falte aus Problem A (`a2_pooled`) und damit aus den Trainingsfenstern **aller vier Konfigurationen** (A+B+C+D) gelernt. Die beiden Stufen sind also **nicht** beide nur auf C+D trainiert |
+| „sicherer Zigbee-Anker“ (G3, positiv) | jeder sichere Anker der Ankertabelle mit Funkframe: Zielereignis, induzierte Erschütterung, Rückstellung. Die Generatorfrage ist „ereignisartig?“, nicht „Primärziel?“ |
+| zufällige Positive | Trainingsblöcke, die in ±0,5 s an einem Anker liegen, aber Hintergrund sind (11 von 135 in „C+D combined“), bleiben positiv. Das ist Label-Rauschen aus der vorab festgelegten ±0,5-s-Definition; es wird nicht nachträglich eins zu eins gefiltert oder umdefiniert |
+| Alert-Ebene | ausschließlich `RegelA2`; keine Rückstellungs-, Follow-up- oder Deduplikationsregel. Die fehlende Trennbarkeit ist Teil des Befunds |
 | negativ „> 5 s von jedem Anker“ | jeder Anker, auch die unsicheren |
 | Median der Historie = 0 | Verhältnis nicht definiert (NaN), Median-Imputation je Trainingsfalte |
 | Schwelle 0,5 | Kandidat bei p > 0,5 |
@@ -83,10 +120,25 @@ Was der QC zusätzlich zeigt:
   „C+D combined“ sind deshalb etwas anders geschnitten als in C und D. Das
   stammt aus den eingefrorenen Bezügen und wurde nicht geändert.
 - Die Takt-Verbindungen erkennt der Kern am häufigsten DNS-Namen der ganzen
-  Aufnahme. Das ist Teil von G1 und der Grundmenge und nicht streng kausal.
+  Aufnahme (siehe „Live-Kausalität“).
 
 Kein methodischer Fehler der Historie gefunden; G2 und G3 wurden wie geplant
 umgesetzt.
+
+### Live-Kausalität
+
+- **Die Historie von G2 und G3 ist kausal:** Sie nutzt nur frühere Blöcke
+  derselben Verbindung (durch Invariante geprüft).
+- **Die vorgelagerte Kennzeichnung `takt_verbindung` ist es nicht streng:**
+  Der bestehende Kern bestimmt die Takt-Verbindungen über den häufigsten
+  DNS-Namen der **gesamten** Aufnahme. Welcher Name das ist, steht erst nach
+  der Aufnahme fest. Die Grundmenge (und damit G1, G2, G3) hängt davon ab.
+- Ein Block steht erst fest, wenn die Blockpause verstrichen ist; die
+  Nutzlast für `RegelA2` liegt erst dann vor.
+- A2-only ist deshalb eine **kontinuierliche Offline-Replay-Auswertung**:
+  Der Verkehr wird in zeitlicher Folge ohne Referenz bewertet, aber auf einer
+  abgeschlossenen Aufnahme. Ein vollständig live-deploybarer Detektor ist es
+  damit noch nicht. An der Technik wurde nichts geändert.
 
 ## 3. Generatoren
 
@@ -135,8 +187,9 @@ Je Klasse, „C+D combined“ (Kandidat / Ziele):
 | pooled | G1 | 676 | 3,4 | 534 | 62,8 | 207 | 5,35 (4,38) |
 
 In C und D liegen keine Sonderintervalle; die Raten mit und ohne sind dort
-gleich. Die Baseline-Raten in C und D stehen auf 0,25 bis 0,74 h und sind
-entsprechend unsicher.
+gleich. **Die Baseline-Raten je Stunde in C (0,25 h), D (0,50 h) und
+„C+D combined“ (0,74 h) sind explorativ und unsicher**; das gilt ebenso für
+die Alerts je Stunde in Abschnitt 5.
 
 Kandidaten der Ereignisruns nach Referenz, „C+D combined“:
 
@@ -342,20 +395,25 @@ Verfehlte Zielereignisse nach Grund (`verfehlt.csv`):
 
 ## 8. Einordnung
 
-- A2 allein gibt es nur mit verbundener App. In A und B: 0 von 118
-  Zielereignissen mit Kandidat.
-- G1 findet in C und D fast jedes Ziel (75 von 79), erzeugt aber rund 176
-  Kandidaten je Stunde ohne Ereignis.
-- G2 und G3 liegen gleichauf. G3 ist nicht besser als die feste Regel: 58
-  gegen 57 Ziele bei doppelt so vielen Kandidaten ohne Referenz (35 gegen
-  17). Sein wichtigstes Merkmal ist der relative Abstand, also G2.
-- Die Klassenstufe ist die engere Grenze: Rückstellung und induzierte
-  Erschütterung sind von der Erschütterung nicht zu trennen, Öffnen oft nicht
-  von Schließen. Macro-F1 0,33 bis 0,45 in „C+D combined“, gegen 0,82 für A1
-  (LR, B1_trigger) auf denselben Runs.
-- Diese Zahlen beschreiben `RegelA2` ohne jede Folgeregel. Ob eine
-  Rückstellungs-Regel wie bei A1 oder A3 die Alerts verbessern würde, ist
-  nicht untersucht.
+- Im Entwicklungssatz wurden ereignisgekoppelte A2-Kandidaten nur bei
+  verbundener App (C/D) beobachtet; in A/B lag bei 0 von 118 Zielereignissen
+  ein G1-Kandidat vor.
+- **Generator:** G1 findet in C und D fast jedes Ziel (75 von 79), erzeugt
+  aber rund 176 Kandidaten je Stunde ohne Ereignis (explorativ, 0,74 h). G2
+  und G3 sind deutlich selektiver und verlieren rund ein Viertel der Ziele.
+- **G2 gegen G3:** Am vorab festgelegten Operating Point liefert G3 keinen
+  praktischen Vorteil gegenüber G2: 58 statt 57 erkannte Ziele, aber 35
+  statt 17 Kandidaten ohne Referenz in den Ereignisruns; das stärkste
+  G3-Merkmal ist der relative Abstand.
+- **Klassenstufe:** die engere End-to-End-Grenze. Rückstellung, induzierte
+  Erschütterung und Erschütterung überlappen; Öffnen wird häufig als
+  Schließen benannt.
+- **End-to-End:** bester Wert in „C+D combined“ ist G2 mit Macro-F1 0,449,
+  deutlich unter A1 (LR, B1_trigger) mit 0,818 auf denselben Runs.
+- Diese Zahlen beschreiben `RegelA2` ohne jede Folgeregel; so ist es
+  festgelegt. Ob eine Rückstellungs-Regel die Alerts verbessern würde, ist
+  nicht untersucht und nicht Teil dieses Blocks.
+- Keine der drei Varianten wird ausgewählt.
 
 ## 9. Grenzen
 
@@ -366,7 +424,8 @@ Verfehlte Zielereignisse nach Grund (`verfehlt.csv`):
   und D-Runs nicht vor.
 - Referenz und Blockzeit liegen auf zwei Uhren (unkorrigiert, D6
   unverändert).
-- Die Erkennung der Takt-Verbindungen im Kern nutzt die ganze Aufnahme.
+- Die Erkennung der Takt-Verbindungen im Kern nutzt die ganze Aufnahme;
+  A2-only ist eine Offline-Replay-Auswertung (Abschnitt 2).
 
 ## 10. Reproduzierbarkeit
 

@@ -433,3 +433,105 @@ logistischen Regression von A1 allein und wird nicht nachträglich bevorzugt.
 
 A2 als eigenständige Sicht, eine Live-Anbindung der Fusion, der Holdout
 `E-W-B-GEN`, der Stresstest `E-COMBI`.
+
+---
+
+# Teil 5: Sicht A2 allein (G1, G2, G3 und RegelA2)
+
+**Status: freigegeben und eingefroren am 05.10.2026.** Teile 1 bis 4 sind
+unverändert. G1, G2 und G3 sind gemeinsam als festgelegte
+Vergleichsverfahren eingefroren; **keines wird ausgewählt**. Vollständige
+Beschreibung, QC, Fehlfälle und alle Zahlen: `docs/problem_b_a2.md`.
+
+Alle Zahlen out of fold am Entwicklungssatz; `E-W-B-GEN`, `E-COMBI` und die
+Live-Läufe wurden nicht verwendet. Generatoren, Merkmale und Schwellen waren
+vor der Auswertung fest; nichts wurde anhand der Ergebnisse angepasst.
+
+A2-only ist eine kontinuierliche Offline-Replay-Auswertung, kein bereits
+vollständig live-deploybarer Detektor (H.4).
+
+## H.1 Eingefrorene Festlegungen
+
+| Stufe | Festlegung | Skript |
+|---|---|---|
+| Blockgrundmenge | Blöcke auf tcp_443: keine Takt-Verbindung, nicht angeschnitten, keine reine Wiederholung, Nutzlast > 0 | `problem_b/build_candidates_a2.py` |
+| G1 | `cloud_block` aus dem Kern, unverändert: Block der Grundmenge, dessen robuste Klasse nicht auf der Bezugsliste der Falte steht. Sichten A, B, C, D, pooled, „C+D combined“ | ebenda |
+| Historie | Verbindung = `tcp_stream` des Runs; nur frühere Blöcke derselben Verbindung; höchstens die letzten 5 gültigen Werte; berechtigt ab 3 früheren Abständen | `problem_b/regeln_a2.py` |
+| G2 | Kandidat, wenn Abstand / Median der letzten bis zu 5 Abstände < 0,95. Nur C, D, „C+D combined“ | ebenda |
+| G3 | binäre logistische Regression (L2, C = 1, Median-Imputation, Standardisierung, klassenbalancierte Gewichte), Kandidat bei p > 0,5. Sechs Merkmale relativ zum Median der Historie: Abstand, Nutzlast vom und zum Controller, Paketzahl, Blockdauer, TLS-Datenbytes. Nur C, D, „C+D combined“ | `regeln_a2.py`, `problem_b/eval_a2.py` |
+| G3, Training | positiv: Blockbeginn ±0,5 s (D6) an einem sicheren Zigbee-Anker mit Funkframe (Zielereignis, induzierte Erschütterung, Rückstellung); negativ: Baseline-Blöcke und Ereignisrun-Blöcke mehr als 5 s von jedem Anker; 0,5 bis 5 s nicht im Training, im Test normal vorhanden | `eval_a2.py` |
+| Klassenstufe | ausschließlich `RegelA2` aus Problem A, je Falte gelernt; `idle` = kein Alert. Keine Rückstellungs-, Follow-up- oder Deduplikationsregel | ebenda |
+| „C+D combined“ | Generator: die Falten des Schemas pooled, nur C- und D-Runs (Training von G3 und Test). Klassenstufe: die `RegelA2` der pooled-Falte, gelernt aus den Trainingsfenstern aller vier Konfigurationen | ebenda |
+| Referenz | Zigbee-Anker ±0,5 s, eins zu eins, je Generator; nur zur Bewertung und zum Training von G3 in den Trainingsruns | ebenda |
+
+Zufällige Positive (Hintergrundblöcke, die in ±0,5 s an einem Anker liegen;
+11 von 135 in „C+D combined“) bleiben als Label-Rauschen der festgelegten
+Definition bestehen.
+
+## H.2 Ergebnisse (out of fold, „C+D combined“: 79 Zielereignisse, 0,74 h Baseline)
+
+| Größe | G1 | G2 | G3 |
+|---|---|---|---|
+| Candidate Recall | 75 (0,949) | 57 (0,722) | 58 (0,734) |
+| Kandidaten ohne Referenz in den Ereignisruns | 533 | 17 | 35 |
+| Kandidaten auf Baselines je Stunde (explorativ) | 176 | 2,7 | 5,4 |
+| Kandidaten je Zielereignis | 8,4 | 1,7 | 1,9 |
+| Macro-F1 der vier Zielklassen nach RegelA2 | 0,329 | 0,449 | 0,410 |
+| Alerts, davon richtig | 341, 52 | 113, 40 | 125, 39 |
+| Fehlalarme | 289 | 73 | 86 |
+
+Candidate Recall je Konfiguration: G1 C 35/40, D 38/39; G2 29/40, 27/39;
+G3 28/40, 29/39. PR-AUC von G3: C 0,841, D 0,725, „C+D combined“ 0,798 bei
+rund 6 % positiven Blöcken.
+
+Im Entwicklungssatz wurden ereignisgekoppelte A2-Kandidaten nur bei
+verbundener App (C/D) beobachtet; in A/B lag bei 0 von 118 Zielereignissen
+ein G1-Kandidat vor.
+
+**Generator:** G1 hat hohe Abdeckung bei sehr hoher Kandidatenrate. G2 und
+G3 sind deutlich selektiver, verlieren aber rund ein Viertel der Ziele. Am
+vorab festgelegten Operating Point liefert G3 keinen praktischen Vorteil
+gegenüber G2: 58 statt 57 erkannte Ziele, aber 35 statt 17 Kandidaten ohne
+Referenz in den Ereignisruns; das stärkste G3-Merkmal ist der relative
+Abstand.
+
+**Klassenstufe:** die engere End-to-End-Grenze. Rückstellungen (45 von 47)
+und induzierte Erschütterungen (18 von 19) werden wie Erschütterungen als
+`shock` gemeldet; Öffnen wird in 9 von 20 Fällen als Schließen benannt
+(G1-Kandidaten).
+
+**End-to-End:** bester Wert G2 mit Macro-F1 0,449, deutlich unter A1 (LR,
+B1_trigger) mit 0,818 auf denselben Runs.
+
+## H.3 Bekannte Grenzen (dokumentiert, nicht nachoptimiert)
+
+- **Berechtigung:** 13 der 22 von G2 verfehlten Ziele liegen in den ersten
+  vier Blöcken ihrer Verbindung (erstes Ereignis 40 bis 55 s nach
+  Aufnahmebeginn).
+- **Verschobener Median:** Nach dichten Ereignisblöcken liegt der
+  Historienmedian an 119 von 644 berechtigten Blöcken der Ereignisruns unter
+  19 s; 2 Ziele gehen dadurch verloren.
+- **Verschmelzen:** 3 bis 4 Ereignisblöcke beginnen 0,65 bis 1,6 s vor dem
+  Funkframe und liegen außerhalb der Toleranz.
+- **Baselines in C und D:** 0,25 h, 0,50 h, zusammen 0,74 h. Alle Raten je
+  Stunde dort sind explorativ und unsicher. Kein 2-h-Bericht, keine
+  Langzeitaufnahme mit App.
+- C und D: je 2 Falten, je rund 40 Zielereignisse.
+- Absolute Nutzlasten sind system- und konfigurationsspezifisch.
+- Verbindungsneustart und lange Lücken kommen in den C- und D-Runs nicht vor.
+- Die Blockpause auf tcp_443 ist in den Bezügen `A_f1` und `pooled_f1`
+  1,000 s statt 1,778 s (eingefrorene Bezüge, nicht geändert).
+- Referenz und Blockzeit liegen auf zwei Uhren (unkorrigiert, D6 unverändert).
+
+## H.4 Live-Kausalität
+
+Die Historie von G2 und G3 ist kausal (nur Vergangenheit derselben
+Verbindung). Die vorgelagerte Kennzeichnung `takt_verbindung` des Kerns
+nutzt den häufigsten DNS-Namen der gesamten Aufnahme und ist damit nicht
+streng live-kausal. Daran wurde nichts geändert.
+
+## H.5 Nicht enthalten
+
+Eine Folgeregel auf Alert-Ebene, eine weitere Generatorfamilie, eine neue
+Vierklassen-Variante, eine Live-Anbindung, der Holdout `E-W-B-GEN`, der
+Stresstest `E-COMBI`.

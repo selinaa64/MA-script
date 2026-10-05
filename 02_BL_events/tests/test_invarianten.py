@@ -1009,6 +1009,18 @@ def test_holdout_sperren():
     assert len(hindernisse_oeffnung("a" * 64, gut, False, [HOLDOUT_TAG])) == 1
     assert len(hindernisse_oeffnung("a" * 64, gut, True, ["anderer-tag"])) == 1
     assert len(hindernisse_oeffnung("b" * 64, None, False, [])) == 3
+    # der Ordner eines Runs wird im Datensatz gefunden, nicht festgeschrieben
+    from eval_holdout import fehlende_eingaben, rohdaten_verzeichnis
+    ordner = rohdaten_verzeichnis("E-W-B", "run01")
+    assert ordner.parent.name == "E-W-B" and ordner.parents[1].name == "events"
+    assert (ordner / "labels.csv").is_file()
+    assert fehlende_eingaben(["E-W-B", "E-M-B", "E-S-B"]) == []
+    assert fehlende_eingaben(["E-GIBT-ES-NICHT"])
+    try:
+        rohdaten_verzeichnis("E-GIBT-ES-NICHT", "run01")
+        raise AssertionError("unbekannter Run gefunden")
+    except ValueError:
+        pass
     von, bis = wilson(5, 10)
     assert abs(von - 0.2366) < 1e-4 and abs(bis - 0.7634) < 1e-4
     assert wilson(0, 10)[0] == 0.0 and wilson(10, 10)[1] == 1.0

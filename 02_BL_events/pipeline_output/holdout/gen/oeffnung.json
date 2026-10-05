@@ -1,0 +1,11 @@
+{
+  "art": "erste Oeffnung",
+  "bedingung": "E-W-B-GEN",
+  "commit": "41ddebe054d91fc6a8ebce63a18b902ef10366f7",
+  "tags": [
+    "holdout-gen-bereit"
+  ],
+  "manifest_sha256": "0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea",
+  "zeit": "2026-10-05T18:07:28",
+  "status": "begonnen"
+}

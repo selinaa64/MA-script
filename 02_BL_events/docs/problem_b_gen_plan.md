@@ -317,3 +317,12 @@ Sie verlangt dasselbe Manifest und einen sauberen Arbeitsstand; die
 Markierung muss dann nicht mehr auf dem aktuellen Commit liegen, weil die
 Ergebnisse inzwischen committet sind.
 
+### Nachtrag: erste Öffnung abgebrochen, technischer Rerun (05.10.2026)
+
+Die erste Öffnung (18:07:28, Commit `41ddebe`) ist vor jeder Ausgabe
+abgebrochen: Das Skript erwartete die Rohdaten des Runs unter
+`dataset/events/`, der Holdout liegt unter `dataset/generalization/`. Der
+Ordner eines Runs wird jetzt im Datensatz gefunden; vor dem Laden prüft das
+Skript das Vorhandensein aller Eingabedateien. Nach E7 läuft die Auswertung
+als technischer Rerun mit demselben Manifest; Einzelheiten und Befehl in
+`docs/holdout_protokoll.md`.

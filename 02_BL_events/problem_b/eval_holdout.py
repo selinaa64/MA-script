@@ -70,6 +70,15 @@ LATENZ (eingefrorene Entscheidungszeiten, keine neue Definition)
                   kein A3:    strict Root + D6, fallback Root + A1-Wartezeit
                 Wo ein A3-Block eingeht, Latenz ueber zwei Uhren
 
+ROHDATEN
+    Labels und Long-Poll-Mitschnitt eines Runs liegen im Datensatz unter
+    dataset/<gruppe>/<condition>/<run>. Die Gruppe wird nicht festgeschrieben,
+    sondern wie in der Aufbereitung (build_ground_truth.py) am Ordner des
+    Runs gefunden: die Entwicklungsruns liegen unter 'events', der Holdout in
+    einer eigenen Gruppe. Vor dem Laden prueft das Skript, dass alle
+    Eingabedateien vorhanden sind; fehlt eine, bricht es ab, bevor
+    oeffnung.json geschrieben wird.
+
 LEERE STROEME
     Enthalten die Runs keinen A3- oder keinen G1-Kandidaten, stehen die
     Zeilen der Sicht trotzdem in kennzahlen.csv (Candidate Recall 0, keine
@@ -257,6 +266,39 @@ def ausgaben_summen(verzeichnis: Path) -> dict[str, str]:
 # LADEN
 # =============================================================================
 
+def rohdaten_verzeichnis(condition: str, run: str) -> Path:
+    """Der Ordner des Runs im Datensatz, dataset/<gruppe>/<condition>/<run>,
+    gefunden wie in der Aufbereitung (prepare/build_ground_truth.py sucht
+    '*/*/*/labels.csv'). Genau ein Treffer, sonst Fehler."""
+    treffer = sorted(p for p in DATASET_ROOT.glob(f"*/{condition}/{run}") if p.is_dir())
+    if len(treffer) != 1:
+        raise ValueError(f"{condition}/{run}: {len(treffer)} Ordner im Datensatz statt genau "
+                         f"einem")
+    return treffer[0]
+
+
+def fehlende_eingaben(bedingungen: list[str]) -> list[str]:
+    """Was vor dem Laden fehlt (leer = nichts). Prueft nur, ob Dateien da
+    sind; liest keinen Inhalt ausser dem Run-Index."""
+    index = [r for r in kern.lies_tabelle(kern.RUN_INDEX_CSV)
+             if r["usable"] == "True" and r["condition"] in bedingungen]
+    if not index:
+        return [f"kein auswertbarer Run der Bedingungen {bedingungen} im Run-Index"]
+    aus = []
+    for r in index:
+        cond, run = r["condition"], r["run"]
+        for pfad in (PREPARED_ZIGBEE_DIR / cond / run / f"{cond}_{run}_ZIGBEE.csv",
+                     PREPARED_ETH_DIR / cond / run / f"{cond}_{run}_ETH0.csv"):
+            if not pfad.is_file():
+                aus.append(f"{cond}/{run}: aufbereitete Datei fehlt: {pfad.name}")
+        try:
+            if not (rohdaten_verzeichnis(cond, run) / "labels.csv").is_file():
+                aus.append(f"{cond}/{run}: labels.csv fehlt im Ordner des Runs")
+        except ValueError as fehler:
+            aus.append(str(fehler))
+    return aus
+
+
 def lade(bedingungen: list[str], konfiguration: str, mit_baselines: bool) -> tuple[list, list]:
     """Baselines und Ereignisaufnahmen laden und vorbereiten wie
     fold_bezug.lade_aufnahmen - aber nur die genannten Bedingungen."""
@@ -276,6 +318,11 @@ def lade(bedingungen: list[str], konfiguration: str, mit_baselines: bool) -> tup
                  if mit_baselines and ab.KONFIGURATION.get(r["condition"]) == konfiguration]
     if not ereignisse:
         raise ValueError(f"Keine Aufnahme der Bedingungen {bedingungen} im Run-Index")
+    # s_stoerintervalle sucht den Long-Poll-Mitschnitt unter <Gruppe>/<condition>/<run>
+    gruppen = {rohdaten_verzeichnis(a.condition, a.run).parents[1] for a in ereignisse}
+    if len(gruppen) != 1:
+        raise ValueError(f"Die Ereignisaufnahmen liegen in {len(gruppen)} Gruppen des Datensatzes")
+    ae.EREIGNIS_ROHDATEN = gruppen.pop()
     for liste in (baselines, ereignisse):
         rueckfall: dict[str, set[str]] = {}
         for a in liste:
@@ -423,7 +470,7 @@ def pruefe_label_zigbee(anker: pd.DataFrame) -> pd.DataFrame:
     zb = pd.DataFrame(kern.lies_tabelle(kern.ZIGBEE_EVENTS_CSV))
     zeilen = []
     for (cond, run), g in anker[anker["ist_ziel"]].groupby(["condition", "run"]):
-        labels = [z for z in kern.lies_tabelle(DATASET_ROOT / "events" / cond / run / "labels.csv")
+        labels = [z for z in kern.lies_tabelle(rohdaten_verzeichnis(cond, run) / "labels.csv")
                   if z["action"] in LABEL_ZU_ZIGBEE]
         z = zb[(zb["condition"] == cond) & (zb["run"] == run)].reset_index(drop=True)
         kandidaten = []
@@ -975,6 +1022,8 @@ def main() -> None:
             raise ValueError("Ausgeschlossene Aufnahme im Trockenlauf")
         print(f"TROCKENLAUF (keine Evaluation): {', '.join(bedingungen)} und die Baselines der "
               f"Konfiguration {konfiguration}\n   Manifest {manifest_sha[:16]}", flush=True)
+        if fehlende_eingaben(bedingungen):
+            raise SystemExit("ABBRUCH: " + "; ".join(fehlende_eingaben(bedingungen)))
         t = werte_aus(bedingungen, True, manifest, TROCKEN_DIR)
         if set(t["laeufe"]["condition"]) & set(ae.AUSGESCHLOSSEN):
             raise ValueError("Ausgeschlossene Aufnahme geladen")
@@ -1043,6 +1092,10 @@ def main() -> None:
             raise SystemExit("ABBRUCH, der Holdout bleibt zu:\n   - " + "\n   - ".join(hindernisse))
         aus_dir = GEN_DIR if geoeffnet is None else HOLDOUT_DIR / "gen_reproduktion"
         art_des_laufs = "erste Oeffnung" if geoeffnet is None else "Reproduktion"
+    fehlend = fehlende_eingaben([holdout])
+    if fehlend:
+        raise SystemExit("ABBRUCH vor dem Laden, es wurde nichts geschrieben:\n   - "
+                         + "\n   - ".join(fehlend))
     kopf = {"art": art_des_laufs, "bedingung": holdout, "commit": commit, "tags": tags,
             "manifest_sha256": manifest_sha,
             "zeit": datetime.datetime.now().isoformat(timespec="seconds")}

@@ -1,0 +1,13 @@
+auswertung,ausgang,roots,zielereignisse,macro_f1,alerts,alerts_richtig,fehlalarme,davon_falsche_klasse_am_ziel,davon_restore,davon_bericht_2h,davon_ohne_referenz,ziele_ohne_alert,alerts_baseline,baseline_h,alerts_baseline_je_h,alerts_je_zielereignis,zielereignisse_mit_mehreren_alerts
+B,A1_B0,139,78,0.7138,139,67,72,11,47,12,2,0,12,25.48,0.471,1.577,45
+B,A1_B1_trigger,139,78,0.7903,98,67,31,10,7,12,2,1,12,25.48,0.471,1.064,5
+B,strict,139,78,0.9869,76,76,0,0,0,0,0,2,0,25.48,0.0,0.974,0
+B,fallback,139,78,0.9323,92,78,14,0,0,12,2,0,12,25.48,0.471,1.0,0
+D,A1_B0,63,39,0.7522,63,33,30,6,23,0,1,0,0,0.5,0.0,1.59,23
+D,A1_B1_trigger,63,39,0.8148,42,32,10,6,4,0,0,1,0,0.5,0.0,1.077,3
+D,strict,63,39,0.9869,38,38,0,0,0,0,0,1,0,0.5,0.0,0.974,0
+D,fallback,63,39,1.0,39,39,0,0,0,0,0,0,0,0.5,0.0,1.0,0
+B+D combined,A1_B0,202,117,0.7269,202,100,102,17,70,12,3,0,12,25.98,0.462,1.581,68
+B+D combined,A1_B1_trigger,202,117,0.8009,140,99,41,16,11,12,2,2,12,25.98,0.462,1.068,8
+B+D combined,strict,202,117,0.987,114,114,0,0,0,0,0,3,0,25.98,0.0,0.974,0
+B+D combined,fallback,202,117,0.9527,131,117,14,0,0,12,2,0,12,25.98,0.462,1.0,0

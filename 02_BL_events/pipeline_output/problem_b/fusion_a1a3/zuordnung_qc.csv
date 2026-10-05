@@ -1,0 +1,4 @@
+auswertung,runs,roots,a3_kandidaten,zugeordnet,a3_kandidaten_bei_mehreren_roots,roots_im_wettbewerb_um_einen_a3_kandidaten,roots_mit_mehreren_a3_kandidaten,runs_kausal_abweichend,runs_kausal_sofort_abweichend,kausal_identisch
+B,13,141,234,126,0,0,0,0,0,True
+D,6,64,79,63,0,0,0,0,0,True
+B+D combined,19,205,313,189,0,0,0,0,0,True

@@ -1,0 +1,22 @@
+auswertung,variante,a1_b1_trigger,fusion,zielereignisse
+B,strict,falsche_klasse,richtig,10
+B,strict,kein_alert,richtig,1
+B,strict,richtig,kein_alert,2
+B,strict,richtig,richtig,65
+B,fallback,falsche_klasse,richtig,10
+B,fallback,kein_alert,richtig,1
+B,fallback,richtig,richtig,67
+D,strict,falsche_klasse,richtig,6
+D,strict,kein_alert,richtig,1
+D,strict,richtig,kein_alert,1
+D,strict,richtig,richtig,31
+D,fallback,falsche_klasse,richtig,6
+D,fallback,kein_alert,richtig,1
+D,fallback,richtig,richtig,32
+B+D combined,strict,falsche_klasse,richtig,16
+B+D combined,strict,kein_alert,richtig,2
+B+D combined,strict,richtig,kein_alert,3
+B+D combined,strict,richtig,richtig,96
+B+D combined,fallback,falsche_klasse,richtig,16
+B+D combined,fallback,kein_alert,richtig,2
+B+D combined,fallback,richtig,richtig,99

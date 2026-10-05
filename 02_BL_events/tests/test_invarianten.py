@@ -642,6 +642,110 @@ def test_a3_folgemeldungen_allein_aus_zigbee():
     assert zahl["folge_induziert"] and zahl["folge_restore"] and zahl["primaer"] == 120
 
 
+def fusion_tabelle(name: str) -> list[dict]:
+    pfad = PROBLEM_B / "fusion_a1a3" / name
+    if not pfad.exists():
+        ueberspringen(f"Fusion A1+A3: {name} noch nicht erzeugt")
+    with pfad.open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_fusion_regeln():
+    """Zuordnung eins zu eins, engstes Paar zuerst, nur in der Toleranz; die
+    beiden Varianten strict und fallback."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from regeln_fusion import a3_fall, ausgang, paare
+    ms = 10**6
+    # zwei Roots, ein Kandidat naeher am zweiten; ein Kandidat ausserhalb
+    assert paare([0, 400 * ms], [300 * ms, 2000 * ms], 500 * ms) == {1: 0}
+    # zwei Kandidaten an einem Root: nur der naehere, der andere bleibt frei
+    assert paare([0], [-100 * ms, 50 * ms], 500 * ms) == {0: 1}
+    assert paare([0], [501 * ms], 500 * ms) == {}
+    assert paare([0], [500 * ms], 500 * ms) == {0: 0}          # Grenze zaehlt dazu
+    klar = {"meldungsart": "window_close", "a3_rolle": "alert", "alert": "window_close"}
+    unbekannt = {"meldungsart": "unknown", "a3_rolle": "abstain", "alert": ""}
+    restore = {"meldungsart": "restore", "a3_rolle": "restore", "alert": ""}
+    folge = {"meldungsart": "shock", "a3_rolle": "followup", "alert": ""}
+    assert a3_fall(None) == "kein_a3" and a3_fall(folge) == "followup"
+    for variante in ("strict", "fallback"):
+        assert ausgang(variante, "shock", klar) == "window_close"   # A3 ueberschreibt A1
+        assert ausgang(variante, "shock", restore) == ""            # restore nie Alert
+        assert ausgang(variante, "shock", folge) == ""              # Follow-up nie Alert
+    assert ausgang("strict", "shock", None) == "" and ausgang("strict", "shock", unbekannt) == ""
+    assert ausgang("fallback", "shock", None) == "shock"
+    assert ausgang("fallback", "shock", unbekannt) == "shock"
+    assert ausgang("fallback", "", None) == ""                      # A1 unterdrueckt -> bleibt so
+
+
+def test_fusion_zuordnung_kausal():
+    """Die Zuordnung in Zeitreihenfolge (ohne Wissen ueber spaetere Roots)
+    ergibt im Entwicklungssatz dieselben Paare wie die gierige; es gibt
+    keinen Wettbewerb um A3-Kandidaten. Die kausale Funktion kann abweichen,
+    wo Wettbewerb besteht - sonst waere der Vergleich nichts wert."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from regeln_fusion import paare, paare_kausal
+    qc = fusion_tabelle("zuordnung_qc.csv")
+    assert {z["auswertung"] for z in qc} == {"B", "D", "B+D combined"}
+    for z in qc:
+        assert z["kausal_identisch"] == "True"
+        for s in ("a3_kandidaten_bei_mehreren_roots",
+                  "roots_im_wettbewerb_um_einen_a3_kandidaten",
+                  "roots_mit_mehreren_a3_kandidaten", "runs_kausal_abweichend",
+                  "runs_kausal_sofort_abweichend"):
+            assert z[s] == "0", (z["auswertung"], s)
+    ms = 10**6
+    r, a = [0, 400 * ms], [300 * ms]                      # ein Kandidat, zwei Roots
+    assert paare(r, a, 500 * ms) == {1: 0}                # gierig: der naehere Root
+    assert paare_kausal(r, a, 500 * ms) == {0: 0}         # kausal: der fruehere Root
+    assert paare_kausal(r, a, 500 * ms, sofort=True) == {0: 0}
+    r, a = [0], [-400 * ms, 100 * ms]                     # zwei Kandidaten, ein Root
+    assert paare_kausal(r, a, 500 * ms) == {0: 1}         # nach der Wartezeit: der naehere
+    assert paare_kausal(r, a, 500 * ms, sofort=True) == {0: 0}   # sofort: der davor
+
+
+def test_fusion_roots():
+    """Jeder A1-Root steht je Auswertung genau einmal, jeder A3-Kandidat ist
+    hoechstens einem Root zugeordnet und liegt in +-0,5 s; die Ausgaenge
+    folgen aus den Spalten nach den festen Regeln; die Zuordnung ist die
+    gierige ueber alle Roots und A3-Kandidaten des Runs."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from regeln_fusion import paare
+    roots = fusion_tabelle("roots.csv")
+    assert {z["auswertung"] for z in roots} == {"B", "D", "B+D combined"}
+    assert not {z["condition"] for z in roots} & NICHT_IM_ENTWICKLUNGSSATZ
+    assert {z["konfiguration"] for z in roots} <= {"B", "D"}
+    assert max(collections.Counter((z["auswertung"], z["kandidat_id"])
+                                   for z in roots).values()) == 1
+    belegt = collections.Counter((z["auswertung"], z["condition"], z["run"], z["a3_kandidat_id"])
+                                 for z in roots if z["a3_kandidat_id"])
+    assert max(belegt.values()) == 1
+    for z in roots:
+        if z["a3_kandidat_id"]:
+            assert abs(float(z["a3_versatz_s"])) <= 0.5
+        fall, a1 = z["a3_fall"], z["A1_B1_trigger"]
+        if fall in ("kein_a3", "unknown"):
+            assert z["strict"] == "" and z["fallback"] == a1
+        elif fall in ("restore", "followup"):
+            assert z["strict"] == "" and z["fallback"] == ""
+        else:
+            assert z["strict"] == z["fallback"] == fall
+    # die Zuordnung noch einmal aus den Zeiten
+    a3 = a3_tabelle("alerts.csv")
+    je_run_a3 = collections.defaultdict(list)
+    for z in a3:
+        je_run_a3[(z["auswertung"], z["condition"], z["run"])].append(z)
+    je_run = collections.defaultdict(list)
+    for z in roots:
+        je_run[(z["auswertung"], z["condition"], z["run"])].append(z)
+    for key, zeilen in je_run.items():
+        zeilen.sort(key=lambda z: int(z["root_ns"]))
+        kand = sorted(je_run_a3.get(key, []), key=lambda z: int(z["kandidat_ns"]))
+        soll = paare([int(z["root_ns"]) for z in zeilen],
+                     [int(z["kandidat_ns"]) for z in kand], 500_000_000)
+        ist = {i: z["a3_kandidat_id"] for i, z in enumerate(zeilen) if z["a3_kandidat_id"]}
+        assert ist == {i: kand[j]["kandidat_id"] for i, j in soll.items()}, key
+
+
 def test_a3_latenz_sensitivitaet_aendert_nichts():
     """Die Driftvarianten der Latenz sind reine Sensitivitaet: V0 ist die
     Latenz der Zusammenfassung, und die Zahl der Alerts ist in jeder Variante

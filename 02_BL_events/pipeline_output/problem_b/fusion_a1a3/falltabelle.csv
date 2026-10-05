@@ -1,0 +1,60 @@
+auswertung,a1_klasse,A1_B1_trigger,a3_fall,strict,fallback,referenz,roots
+B,motion,motion,motion,motion,motion,ziel:motion,19
+B,motion,motion,unknown,,motion,ziel:motion,1
+B,shock,,restore,,,folge_restore,36
+B,shock,shock,kein_a3,,shock,bericht_2h,12
+B,shock,shock,kein_a3,,shock,ohne_referenz,1
+B,shock,shock,restore,,,folge_restore,6
+B,shock,shock,shock,shock,shock,ziel:shock,19
+B,shock,shock,window_close,window_close,window_close,ziel:window_close,7
+B,shock,shock,window_open,window_open,window_open,ziel:window_open,1
+B,window_close,,restore,,,folge_restore,3
+B,window_close,window_close,followup,,,ziel_unsicher:window_close,1
+B,window_close,window_close,kein_a3,,window_close,ohne_referenz,1
+B,window_close,window_close,shock,shock,shock,ziel:shock,1
+B,window_close,window_close,window_close,window_close,window_close,ziel:window_close,11
+B,window_close,window_close,window_open,window_open,window_open,ziel:window_open,1
+B,window_open,,restore,,,folge_restore,1
+B,window_open,,window_close,window_close,window_close,ziel:window_close,1
+B,window_open,window_open,kein_a3,,window_open,ziel:window_open,1
+B,window_open,window_open,restore,,,folge_restore,1
+B,window_open,window_open,window_open,window_open,window_open,ziel:window_open,16
+B,window_open,window_open,window_open,window_open,window_open,ziel_unsicher:window_open,1
+D,motion,motion,motion,motion,motion,ziel:motion,9
+D,motion,motion,motion,motion,motion,ziel_unsicher:motion,1
+D,shock,,restore,,,folge_restore,18
+D,shock,,restore,,,ohne_referenz,1
+D,shock,,shock,shock,shock,ziel:shock,1
+D,shock,shock,kein_a3,,shock,ziel:shock,1
+D,shock,shock,restore,,,folge_restore,4
+D,shock,shock,shock,shock,shock,ziel:shock,7
+D,shock,shock,window_close,window_close,window_close,ziel:window_close,3
+D,shock,shock,window_open,window_open,window_open,ziel:window_open,2
+D,window_close,,restore,,,folge_restore,1
+D,window_close,window_close,shock,shock,shock,ziel:shock,1
+D,window_close,window_close,window_close,window_close,window_close,ziel:window_close,7
+D,window_open,window_open,window_open,window_open,window_open,ziel:window_open,8
+B+D combined,motion,motion,motion,motion,motion,ziel:motion,28
+B+D combined,motion,motion,motion,motion,motion,ziel_unsicher:motion,1
+B+D combined,motion,motion,unknown,,motion,ziel:motion,1
+B+D combined,shock,,restore,,,folge_restore,53
+B+D combined,shock,,restore,,,ohne_referenz,1
+B+D combined,shock,,shock,shock,shock,ziel:shock,1
+B+D combined,shock,shock,kein_a3,,shock,bericht_2h,12
+B+D combined,shock,shock,kein_a3,,shock,ohne_referenz,2
+B+D combined,shock,shock,kein_a3,,shock,ziel:shock,1
+B+D combined,shock,shock,restore,,,folge_restore,10
+B+D combined,shock,shock,shock,shock,shock,ziel:shock,26
+B+D combined,shock,shock,window_close,window_close,window_close,ziel:window_close,10
+B+D combined,shock,shock,window_open,window_open,window_open,ziel:window_open,3
+B+D combined,window_close,,restore,,,folge_restore,5
+B+D combined,window_close,window_close,followup,,,ziel_unsicher:window_close,1
+B+D combined,window_close,window_close,shock,shock,shock,ziel:shock,2
+B+D combined,window_close,window_close,window_close,window_close,window_close,ziel:window_close,18
+B+D combined,window_close,window_close,window_open,window_open,window_open,ziel:window_open,1
+B+D combined,window_open,,restore,,,folge_restore,1
+B+D combined,window_open,,window_close,window_close,window_close,ziel:window_close,1
+B+D combined,window_open,window_open,kein_a3,,window_open,ziel:window_open,1
+B+D combined,window_open,window_open,restore,,,folge_restore,1
+B+D combined,window_open,window_open,window_open,window_open,window_open,ziel:window_open,24
+B+D combined,window_open,window_open,window_open,window_open,window_open,ziel_unsicher:window_open,1

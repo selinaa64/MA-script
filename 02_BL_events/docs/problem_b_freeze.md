@@ -273,3 +273,75 @@ Alert.
 
 A1+A3, A1+A2, A2, eine Live-Anbindung von A3, der Holdout `E-W-B-GEN`, der
 Stresstest `E-COMBI`.
+
+---
+
+# Teil 3: Fusion A1+A3 (strict und fallback)
+
+**Status: freigegeben und eingefroren am 05.10.2026.** Teil 1 (A1) und Teil 2
+(A3) sind unverändert; die Fusion liest nur ihre Ausgaben. Vollständige
+Beschreibung, Falltabelle und Zahlen für B und D: `docs/problem_b_a1a3.md`.
+
+Fusion gibt es nur mit lokalem Client (Konfiguration B und D). Alle Zahlen
+out of fold am Entwicklungssatz; `E-W-B-GEN`, `E-COMBI` und die Live-Läufe
+wurden nicht verwendet.
+
+## F.1 Eingefrorene Festlegungen
+
+| Stufe | Festlegung | Skript |
+|---|---|---|
+| Ausgangspunkt | der A1-Root (Teil 1). Die Fusion erzeugt keinen eigenen Kandidaten; ein A3-Kandidat ohne Root ergibt keinen Alert | `problem_b/fusion_a1a3.py` |
+| Zuordnung | A3-Block beginnt höchstens ±0,5 s (D6) vom Root; eins zu eins, engstes Zeitpaar zuerst | `problem_b/regeln_fusion.py` (`paare`) |
+| **strict** | klassifizierbares A3 → A3-Klasse; A3 `restore` oder Follow-up → kein Alert; A3 `unknown` → kein Alert; kein A3 → kein Alert | `regeln_fusion.py` (`ausgang`) |
+| **fallback** | klassifizierbares A3 → A3-Klasse; A3 `restore` oder Follow-up → kein Alert; A3 `unknown` → A1-Ausgang nach B1_trigger; kein A3 → A1-Ausgang nach B1_trigger | ebenda |
+| A1 je Auswertung | logistische Regression; B → Schema B, D → Schema D, „B+D combined“ → Schema pooled, nur B- und D-Runs | `fusion_a1a3.py` |
+
+Beide Varianten sind eingefroren und werden berichtet; **keine wird
+ausgewählt**. Keine neu optimierte Toleranz, kein neues Modell und keine neu
+optimierte Schwelle.
+
+Kausal gelesen: Ein A3-Kandidat vor oder beim Root kann sofort genutzt
+werden; sonst wird höchstens bis Root + 0,5 s gewartet; „kein A3“ steht erst
+danach fest. Im Entwicklungssatz gibt es keinen Wettbewerb um Kandidaten (0
+A3-Kandidaten bei mehreren Roots, 0 Roots mit mehreren A3-Kandidaten); die
+Zuordnung in Zeitreihenfolge ist mit der gierigen identisch (0 abweichende
+Runs).
+
+## F.2 Ergebnisse (out of fold, „B+D combined“: 117 Zielereignisse, 26,0 h Baseline)
+
+| Größe | A1, B1_trigger | strict | fallback |
+|---|---|---|---|
+| Macro-F1 der vier Zielklassen | 0,801 | 0,987 | 0,953 |
+| Alerts, davon richtig | 140, 99 | 114, 114 | 131, 117 |
+| Fehlalarme (Alerts, die kein richtig gemeldetes Ziel sind) | 41 | 0 | 14 |
+| Zielereignisse ohne Alert | 2 | 3 | 0 |
+| Alerts auf Baselines je Stunde | 0,46 | 0 | 0,46 |
+| Alerts je Zielereignis | 1,07 | 0,97 | 1,00 |
+| Latenz, Median (robuster Bereich über die Driftvarianten) | 4,6 s | 0,25–0,31 s | 0,25–0,31 s |
+| Latenz, Maximum | 4,6 s (Replay bis 5,1 s) | 0,80–0,85 s | 4,6 s |
+
+B: strict 0,987, fallback 0,932. D (explorativ, ohne 2-h-Bericht): strict
+0,987, fallback 1,000.
+
+A3 korrigiert 16 falsche Klassen von A1 (darunter 10 Schließen als `shock`),
+2 von B1_trigger fälschlich unterdrückte Ziele und 11 Rückstellungen, die
+B1_trigger nicht unterdrückt.
+
+## F.3 Bekannte Grenzen (dokumentiert, nicht nachoptimiert)
+
+- **strict verliert 3 richtige A1-Entscheidungen:** eine Bewegung (A3-Nutzlast
+  1818 `unknown`) und zwei Ereignisse, deren A3-Block 0,98 bzw. 1,11 s nach
+  dem Anker kommt.
+- **fallback behält 14 Fehlalarme:** die 12 2-h-Berichte in B-LONG und 2
+  Roots ohne Referenz. Dort gibt es kein A3.
+- **Nur B und D; D ist explorativ.**
+- **Dichte Bedienung** kommt im Entwicklungssatz nicht vor. Der
+  Live-Stresslauf ist keine Entwicklungsdatenquelle und nicht eingeflossen.
+- Zuordnung und Latenz mischen zwei Uhren (unkorrigiert, D6 unverändert).
+- Die Grenzen von A3 (systemspezifische Nutzlastsignaturen, +781-B-Varianten)
+  gelten weiter.
+
+## F.4 Nicht enthalten
+
+A1+A2, A2, eine Live-Anbindung der Fusion, der Holdout `E-W-B-GEN`, der
+Stresstest `E-COMBI`.

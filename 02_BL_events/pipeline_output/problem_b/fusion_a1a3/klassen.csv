@@ -1,0 +1,49 @@
+auswertung,ausgang,klasse,zielereignisse,richtig_gemeldet,alerts_der_klasse,recall,precision,f1
+B,A1_B0,window_open,19,17,20,0.8947,0.85,0.8718
+B,A1_B0,window_close,19,11,17,0.5789,0.6471,0.6111
+B,A1_B0,motion,20,20,20,1.0,1.0,1.0
+B,A1_B0,shock,20,19,82,0.95,0.2317,0.3725
+B,A1_B1_trigger,window_open,19,17,18,0.8947,0.9444,0.9189
+B,A1_B1_trigger,window_close,19,11,14,0.5789,0.7857,0.6667
+B,A1_B1_trigger,motion,20,20,20,1.0,1.0,1.0
+B,A1_B1_trigger,shock,20,19,46,0.95,0.413,0.5758
+B,strict,window_open,19,18,18,0.9474,1.0,0.973
+B,strict,window_close,19,19,19,1.0,1.0,1.0
+B,strict,motion,20,19,19,0.95,1.0,0.9744
+B,strict,shock,20,20,20,1.0,1.0,1.0
+B,fallback,window_open,19,19,19,1.0,1.0,1.0
+B,fallback,window_close,19,19,20,1.0,0.95,0.9744
+B,fallback,motion,20,20,20,1.0,1.0,1.0
+B,fallback,shock,20,20,33,1.0,0.6061,0.7547
+D,A1_B0,window_open,10,8,8,0.8,1.0,0.8889
+D,A1_B0,window_close,10,7,9,0.7,0.7778,0.7368
+D,A1_B0,motion,9,9,9,1.0,1.0,1.0
+D,A1_B0,shock,10,9,37,0.9,0.2432,0.383
+D,A1_B1_trigger,window_open,10,8,8,0.8,1.0,0.8889
+D,A1_B1_trigger,window_close,10,7,8,0.7,0.875,0.7778
+D,A1_B1_trigger,motion,9,9,9,1.0,1.0,1.0
+D,A1_B1_trigger,shock,10,8,17,0.8,0.4706,0.5926
+D,strict,window_open,10,10,10,1.0,1.0,1.0
+D,strict,window_close,10,10,10,1.0,1.0,1.0
+D,strict,motion,9,9,9,1.0,1.0,1.0
+D,strict,shock,10,9,9,0.9,1.0,0.9474
+D,fallback,window_open,10,10,10,1.0,1.0,1.0
+D,fallback,window_close,10,10,10,1.0,1.0,1.0
+D,fallback,motion,9,9,9,1.0,1.0,1.0
+D,fallback,shock,10,10,10,1.0,1.0,1.0
+B+D combined,A1_B0,window_open,29,25,28,0.8621,0.8929,0.8772
+B+D combined,A1_B0,window_close,29,18,26,0.6207,0.6923,0.6545
+B+D combined,A1_B0,motion,29,29,29,1.0,1.0,1.0
+B+D combined,A1_B0,shock,30,28,119,0.9333,0.2353,0.3758
+B+D combined,A1_B1_trigger,window_open,29,25,26,0.8621,0.9615,0.9091
+B+D combined,A1_B1_trigger,window_close,29,18,21,0.6207,0.8571,0.72
+B+D combined,A1_B1_trigger,motion,29,29,29,1.0,1.0,1.0
+B+D combined,A1_B1_trigger,shock,30,27,64,0.9,0.4219,0.5745
+B+D combined,strict,window_open,29,28,28,0.9655,1.0,0.9825
+B+D combined,strict,window_close,29,29,29,1.0,1.0,1.0
+B+D combined,strict,motion,29,28,28,0.9655,1.0,0.9825
+B+D combined,strict,shock,30,29,29,0.9667,1.0,0.9831
+B+D combined,fallback,window_open,29,29,29,1.0,1.0,1.0
+B+D combined,fallback,window_close,29,29,29,1.0,1.0,1.0
+B+D combined,fallback,motion,29,29,29,1.0,1.0,1.0
+B+D combined,fallback,shock,30,30,44,1.0,0.6818,0.8108

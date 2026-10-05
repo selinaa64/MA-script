@@ -1,0 +1,60 @@
+auswertung,falte,nutzlast_vom,meldungsart,trainingskandidaten
+B,1,1004,window_open,14
+B,1,1006,window_close,14
+B,1,1037,motion,15
+B,1,1054,restore,27
+B,1,1060,shock,31
+B,1,1835,restore,10
+B,1,1841,shock,4
+B,2,1004,window_open,13
+B,2,1006,window_close,14
+B,2,1037,motion,14
+B,2,1054,restore,23
+B,2,1060,shock,30
+B,2,1818,motion,1
+B,2,1835,restore,12
+B,2,1841,shock,4
+B,3,1004,window_open,14
+B,3,1006,window_close,14
+B,3,1037,motion,14
+B,3,1054,restore,26
+B,3,1060,shock,30
+B,3,1818,motion,1
+B,3,1835,restore,10
+B,3,1841,shock,4
+B,4,1004,window_open,13
+B,4,1006,window_close,15
+B,4,1037,motion,14
+B,4,1054,restore,26
+B,4,1060,shock,32
+B,4,1818,motion,1
+B,4,1835,restore,10
+B,4,1841,shock,3
+D,1,1004,window_open,5
+D,1,1006,window_close,5
+D,1,1037,motion,5
+D,1,1054,restore,10
+D,1,1060,shock,12
+D,1,1835,restore,2
+D,2,1004,window_open,5
+D,2,1006,window_close,5
+D,2,1037,motion,4
+D,2,1054,restore,9
+D,2,1060,shock,9
+D,2,1835,restore,2
+D,2,1841,shock,1
+B+D combined,1,1004,window_open,15
+B+D combined,1,1006,window_close,14
+B+D combined,1,1037,motion,15
+B+D combined,1,1054,restore,29
+B+D combined,1,1060,shock,32
+B+D combined,1,1835,restore,8
+B+D combined,1,1841,shock,3
+B+D combined,2,1004,window_open,13
+B+D combined,2,1006,window_close,15
+B+D combined,2,1037,motion,13
+B+D combined,2,1054,restore,24
+B+D combined,2,1060,shock,30
+B+D combined,2,1818,motion,1
+B+D combined,2,1835,restore,10
+B+D combined,2,1841,shock,3

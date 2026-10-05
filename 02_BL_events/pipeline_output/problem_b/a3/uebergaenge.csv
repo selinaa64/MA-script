@@ -1,0 +1,218 @@
+condition,run,kandidat_ns,uebergang,abstand_s,bereich
+E-M-B,run01,1786901079860488770,unknown -> motion,223.986,ueber 34 s
+E-M-B,run01,1786901303868104876,motion -> motion,224.008,ueber 34 s
+E-M-B,run01,1786901526756878499,motion -> motion,222.889,ueber 34 s
+E-M-B,run01,1786901750423675026,motion -> motion,223.667,ueber 34 s
+E-M-B,run02,1787898586997019702,motion -> motion,225.891,ueber 34 s
+E-M-B,run02,1787898812550129689,motion -> motion,225.553,ueber 34 s
+E-M-B,run02,1787899039481534330,motion -> motion,226.931,ueber 34 s
+E-M-B,run02,1787899270319290747,motion -> motion,230.838,ueber 34 s
+E-M-B,run03,1787900952012406980,motion -> motion,224.394,ueber 34 s
+E-M-B,run03,1787901210691390007,motion -> motion,258.679,ueber 34 s
+E-M-B,run03,1787901489420380647,motion -> motion,278.729,ueber 34 s
+E-M-B,run03,1787901725030653466,motion -> motion,235.61,ueber 34 s
+E-M-B,run04,1788032834910291792,motion -> motion,275.05,ueber 34 s
+E-M-B,run04,1788033060162558573,motion -> motion,225.252,ueber 34 s
+E-M-B,run04,1788033309992981090,motion -> motion,249.83,ueber 34 s
+E-M-B,run04,1788033603624916528,motion -> motion,293.632,ueber 34 s
+E-M-D,run01,1786944398602548054,motion -> motion,231.346,ueber 34 s
+E-M-D,run01,1786944620785779237,motion -> motion,222.183,ueber 34 s
+E-M-D,run01,1786944847964918990,motion -> motion,227.179,ueber 34 s
+E-M-D,run01,1786945073745351393,motion -> motion,225.78,ueber 34 s
+E-M-D,run02,1788096072167016823,motion -> motion,224.989,ueber 34 s
+E-M-D,run02,1788096173241500858,motion -> unknown,101.074,ueber 34 s
+E-M-D,run02,1788096325655184732,unknown -> motion,152.414,ueber 34 s
+E-M-D,run02,1788096611076241342,motion -> motion,285.421,ueber 34 s
+E-M-D,run02,1788096846587087824,motion -> motion,235.511,ueber 34 s
+E-S-B,run01,1786940002290156570,shock -> restore,29.996,29 bis 34 s
+E-S-B,run01,1786940040801134311,restore -> shock,38.511,ueber 34 s
+E-S-B,run01,1786940070810503101,shock -> restore,30.009,29 bis 34 s
+E-S-B,run01,1786940107290829941,restore -> shock,36.48,ueber 34 s
+E-S-B,run01,1786940137272378918,shock -> restore,29.982,29 bis 34 s
+E-S-B,run01,1786940170539743529,restore -> shock,33.267,29 bis 34 s
+E-S-B,run01,1786940203030655141,shock -> restore,32.491,29 bis 34 s
+E-S-B,run01,1786940246727482702,restore -> shock,43.697,ueber 34 s
+E-S-B,run01,1786940276727770959,shock -> restore,30.0,29 bis 34 s
+E-S-B,run02,1788093441264451763,shock -> restore,29.897,29 bis 34 s
+E-S-B,run02,1788093474579990434,restore -> shock,33.316,29 bis 34 s
+E-S-B,run02,1788093504586082796,shock -> restore,30.006,29 bis 34 s
+E-S-B,run02,1788093558210358788,restore -> shock,53.624,ueber 34 s
+E-S-B,run02,1788093588216497452,shock -> restore,30.006,29 bis 34 s
+E-S-B,run02,1788093628562466025,restore -> shock,40.346,ueber 34 s
+E-S-B,run02,1788093658555253586,shock -> restore,29.993,29 bis 34 s
+E-S-B,run02,1788093733845464430,restore -> shock,75.29,ueber 34 s
+E-S-B,run02,1788093763856175504,shock -> restore,30.011,29 bis 34 s
+E-S-B,run03,1789472091735210887,shock -> restore,30.012,29 bis 34 s
+E-S-B,run03,1789472156084678966,restore -> shock,64.349,ueber 34 s
+E-S-B,run03,1789472186081695240,shock -> restore,29.997,29 bis 34 s
+E-S-B,run03,1789472220633550562,restore -> shock,34.552,ueber 34 s
+E-S-B,run03,1789472253183206401,shock -> restore,32.55,29 bis 34 s
+E-S-B,run03,1789472336555470269,restore -> shock,83.372,ueber 34 s
+E-S-B,run03,1789472366561906390,shock -> restore,30.006,29 bis 34 s
+E-S-B,run03,1789472413275720807,restore -> shock,46.714,ueber 34 s
+E-S-B,run03,1789472443271997746,shock -> restore,29.996,29 bis 34 s
+E-S-B,run04,1789474010384846924,shock -> restore,30.004,29 bis 34 s
+E-S-B,run04,1789474053053450496,restore -> shock,42.669,ueber 34 s
+E-S-B,run04,1789474083057970983,shock -> restore,30.005,29 bis 34 s
+E-S-B,run04,1789474159721955919,restore -> shock,76.664,ueber 34 s
+E-S-B,run04,1789474193235573727,shock -> restore,33.514,29 bis 34 s
+E-S-B,run04,1789474225672933800,restore -> shock,32.437,29 bis 34 s
+E-S-B,run04,1789474255194803895,shock -> restore,29.522,29 bis 34 s
+E-S-B,run04,1789474315124675961,restore -> shock,59.93,ueber 34 s
+E-S-B,run04,1789474347702869040,shock -> restore,32.578,29 bis 34 s
+E-S-D,run01,1786903878458298623,shock -> restore,29.996,29 bis 34 s
+E-S-D,run01,1786903905659734196,restore -> shock,27.201,"4,5 bis 29 s"
+E-S-D,run01,1786903935661843777,shock -> restore,30.002,29 bis 34 s
+E-S-D,run01,1786903972736638957,restore -> shock,37.075,ueber 34 s
+E-S-D,run01,1786904002736423930,shock -> restore,30.0,29 bis 34 s
+E-S-D,run01,1786904035238239446,restore -> shock,32.502,29 bis 34 s
+E-S-D,run01,1786904064247718583,shock -> restore,29.009,29 bis 34 s
+E-S-D,run01,1786904099420896954,restore -> shock,35.173,ueber 34 s
+E-S-D,run01,1786904129430172624,shock -> restore,30.009,29 bis 34 s
+E-S-D,run02,1788094769329014201,shock -> restore,29.994,29 bis 34 s
+E-S-D,run02,1788094802175442899,restore -> shock,32.846,29 bis 34 s
+E-S-D,run02,1788094832179363559,shock -> restore,30.004,29 bis 34 s
+E-S-D,run02,1788094885398774742,restore -> shock,53.219,ueber 34 s
+E-S-D,run02,1788094915405593541,shock -> restore,30.007,29 bis 34 s
+E-S-D,run02,1788094956558661996,restore -> shock,41.153,ueber 34 s
+E-S-D,run02,1788094986572154615,shock -> restore,30.013,29 bis 34 s
+E-S-D,run02,1788095063753629281,restore -> shock,77.181,ueber 34 s
+E-S-D,run02,1788095093754135581,shock -> restore,30.001,29 bis 34 s
+E-W-B,run01,1787584551931839638,unknown -> shock,1.255,"1 bis 4,5 s"
+E-W-B,run01,1787584556293986599,shock -> window_close,4.362,"1 bis 4,5 s"
+E-W-B,run01,1787584588877929621,window_close -> restore,32.584,29 bis 34 s
+E-W-B,run01,1787584648551766719,restore -> window_open,59.674,ueber 34 s
+E-W-B,run01,1787584650231798085,window_open -> shock,1.68,"1 bis 4,5 s"
+E-W-B,run01,1787584665281487174,shock -> window_close,15.05,"4,5 bis 29 s"
+E-W-B,run01,1787584697831283045,window_close -> restore,32.55,29 bis 34 s
+E-W-B,run01,1787584763279888464,restore -> window_open,65.449,ueber 34 s
+E-W-B,run01,1787584765161789850,window_open -> shock,1.882,"1 bis 4,5 s"
+E-W-B,run01,1787584792604300242,shock -> window_close,27.443,"4,5 bis 29 s"
+E-W-B,run01,1787584825143546907,window_close -> restore,32.539,29 bis 34 s
+E-W-B,run01,1787584884293995172,restore -> window_open,59.15,ueber 34 s
+E-W-B,run01,1787584886002224205,window_open -> shock,1.708,"1 bis 4,5 s"
+E-W-B,run01,1787584916001988933,shock -> restore,30.0,29 bis 34 s
+E-W-B,run01,1787584927583892878,restore -> window_close,11.582,"4,5 bis 29 s"
+E-W-B,run01,1787584929868602974,window_close -> shock,2.285,"1 bis 4,5 s"
+E-W-B,run01,1787584959867174841,shock -> restore,29.999,29 bis 34 s
+E-W-B,run01,1787585019185949288,restore -> window_open,59.319,ueber 34 s
+E-W-B,run01,1787585144345715915,window_open -> window_close,125.16,ueber 34 s
+E-W-B,run01,1787585146811580240,window_close -> shock,2.466,"1 bis 4,5 s"
+E-W-B,run01,1787585176812480394,shock -> restore,30.001,29 bis 34 s
+E-W-B,run02,1787673191837941050,window_open -> shock,2.043,"1 bis 4,5 s"
+E-W-B,run02,1787673209518736122,shock -> window_close,17.681,"4,5 bis 29 s"
+E-W-B,run02,1787673242063294208,window_close -> restore,32.545,29 bis 34 s
+E-W-B,run02,1787673302761167709,restore -> window_open,60.698,ueber 34 s
+E-W-B,run02,1787673304628179780,window_open -> shock,1.867,"1 bis 4,5 s"
+E-W-B,run02,1787673332723629432,shock -> window_close,28.095,"4,5 bis 29 s"
+E-W-B,run02,1787673334636276276,window_close -> restore,1.913,"1 bis 4,5 s"
+E-W-B,run02,1787673335816366283,restore -> shock,1.18,"1 bis 4,5 s"
+E-W-B,run02,1787673365049719599,shock -> restore,29.233,29 bis 34 s
+E-W-B,run02,1787673465479271513,restore -> window_open,100.43,ueber 34 s
+E-W-B,run02,1787673467598647125,window_open -> shock,2.119,"1 bis 4,5 s"
+E-W-B,run02,1787673497607783372,shock -> restore,30.009,29 bis 34 s
+E-W-B,run02,1787673509758665830,restore -> window_close,12.151,"4,5 bis 29 s"
+E-W-B,run02,1787673512158130889,window_close -> shock,2.399,"1 bis 4,5 s"
+E-W-B,run02,1787673542172573482,shock -> restore,30.014,29 bis 34 s
+E-W-B,run02,1787673616472391058,restore -> window_open,74.3,ueber 34 s
+E-W-B,run02,1787673618434726031,window_open -> shock,1.962,"1 bis 4,5 s"
+E-W-B,run02,1787673648437144985,shock -> restore,30.002,29 bis 34 s
+E-W-B,run02,1787673738968186717,restore -> window_close,90.531,ueber 34 s
+E-W-B,run02,1787673741226032686,window_close -> shock,2.258,"1 bis 4,5 s"
+E-W-B,run02,1787673771229569780,shock -> restore,30.004,29 bis 34 s
+E-W-B,run02,1787673890842197641,restore -> window_open,119.613,ueber 34 s
+E-W-B,run02,1787673892558979324,window_open -> shock,1.717,"1 bis 4,5 s"
+E-W-B,run02,1787673897211852415,shock -> window_close,4.653,"4,5 bis 29 s"
+E-W-B,run02,1787673929745817742,window_close -> restore,32.534,29 bis 34 s
+E-W-B,run03,1787734816781014662,window_open -> shock,2.081,"1 bis 4,5 s"
+E-W-B,run03,1787734843662891965,shock -> window_close,26.882,"4,5 bis 29 s"
+E-W-B,run03,1787734876209076761,window_close -> restore,32.546,29 bis 34 s
+E-W-B,run03,1787734986110880880,restore -> window_open,109.902,ueber 34 s
+E-W-B,run03,1787734987348475383,window_open -> shock,1.238,"1 bis 4,5 s"
+E-W-B,run03,1787735017678824379,shock -> restore,30.33,29 bis 34 s
+E-W-B,run03,1787735027633450588,restore -> window_close,9.955,"4,5 bis 29 s"
+E-W-B,run03,1787735029889076917,window_close -> shock,2.256,"1 bis 4,5 s"
+E-W-B,run03,1787735059895073369,shock -> restore,30.006,29 bis 34 s
+E-W-B,run03,1787735124964140029,restore -> window_open,65.069,ueber 34 s
+E-W-B,run03,1787735126657966342,window_open -> shock,1.694,"1 bis 4,5 s"
+E-W-B,run03,1787735156662140215,shock -> restore,30.004,29 bis 34 s
+E-W-B,run03,1787735246938914106,restore -> window_close,90.277,ueber 34 s
+E-W-B,run03,1787735249369600877,window_close -> shock,2.431,"1 bis 4,5 s"
+E-W-B,run03,1787735279365028058,shock -> restore,29.995,29 bis 34 s
+E-W-B,run03,1787735399348822770,restore -> window_open,119.984,ueber 34 s
+E-W-B,run03,1787735401042021450,window_open -> shock,1.693,"1 bis 4,5 s"
+E-W-B,run03,1787735405729325432,shock -> window_close,4.687,"4,5 bis 29 s"
+E-W-B,run03,1787735438260833169,window_close -> restore,32.532,29 bis 34 s
+E-W-B,run03,1787735523092991470,restore -> window_open,84.832,ueber 34 s
+E-W-B,run03,1787735524713242548,window_open -> shock,1.62,"1 bis 4,5 s"
+E-W-B,run03,1787735539405424365,shock -> window_close,14.692,"4,5 bis 29 s"
+E-W-B,run03,1787735571957236647,window_close -> restore,32.552,29 bis 34 s
+E-W-B,run04,1788034873868040114,window_open -> shock,1.24,"1 bis 4,5 s"
+E-W-B,run04,1788034904167783573,shock -> restore,30.3,29 bis 34 s
+E-W-B,run04,1788034911949350764,restore -> window_close,7.782,"4,5 bis 29 s"
+E-W-B,run04,1788034914437703221,window_close -> shock,2.488,"1 bis 4,5 s"
+E-W-B,run04,1788034944436809710,shock -> restore,29.999,29 bis 34 s
+E-W-B,run04,1788035021478195036,restore -> window_open,77.041,ueber 34 s
+E-W-B,run04,1788035023202374097,window_open -> shock,1.724,"1 bis 4,5 s"
+E-W-B,run04,1788035053200639767,shock -> restore,29.998,29 bis 34 s
+E-W-B,run04,1788035144019815790,restore -> window_close,90.819,ueber 34 s
+E-W-B,run04,1788035146477828717,window_close -> shock,2.458,"1 bis 4,5 s"
+E-W-B,run04,1788035176478565376,shock -> restore,30.001,29 bis 34 s
+E-W-B,run04,1788035296507748491,restore -> window_open,120.029,ueber 34 s
+E-W-B,run04,1788035298173058409,window_open -> shock,1.665,"1 bis 4,5 s"
+E-W-B,run04,1788035303025263457,shock -> window_close,4.852,"4,5 bis 29 s"
+E-W-B,run04,1788035335569822474,window_close -> restore,32.545,29 bis 34 s
+E-W-B,run04,1788035394874504532,restore -> window_open,59.305,ueber 34 s
+E-W-B,run04,1788035396658148743,window_open -> shock,1.784,"1 bis 4,5 s"
+E-W-B,run04,1788035411313697551,shock -> window_close,14.656,"4,5 bis 29 s"
+E-W-B,run04,1788035443809048043,window_close -> restore,32.495,29 bis 34 s
+E-W-B,run04,1788035548000353267,restore -> window_open,104.191,ueber 34 s
+E-W-B,run04,1788035549741338741,window_open -> shock,1.741,"1 bis 4,5 s"
+E-W-B,run04,1788035576890432562,shock -> window_close,27.149,"4,5 bis 29 s"
+E-W-B,run04,1788035609416974484,window_close -> restore,32.527,29 bis 34 s
+E-W-D,run01,1787727429237464491,window_open -> shock,1.741,"1 bis 4,5 s"
+E-W-D,run01,1787727459232502993,shock -> restore,29.995,29 bis 34 s
+E-W-D,run01,1787727550164588149,restore -> window_close,90.932,ueber 34 s
+E-W-D,run01,1787727552592697652,window_close -> shock,2.428,"1 bis 4,5 s"
+E-W-D,run01,1787727582594678982,shock -> restore,30.002,29 bis 34 s
+E-W-D,run01,1787727702526880700,restore -> window_open,119.932,ueber 34 s
+E-W-D,run01,1787727703763538988,window_open -> shock,1.237,"1 bis 4,5 s"
+E-W-D,run01,1787727709254769438,shock -> window_close,5.491,"4,5 bis 29 s"
+E-W-D,run01,1787727741780438492,window_close -> restore,32.526,29 bis 34 s
+E-W-D,run01,1787727816711513823,restore -> window_open,74.931,ueber 34 s
+E-W-D,run01,1787727818665714331,window_open -> shock,1.954,"1 bis 4,5 s"
+E-W-D,run01,1787727833362081656,shock -> window_close,14.696,"4,5 bis 29 s"
+E-W-D,run01,1787727865918764657,window_close -> restore,32.557,29 bis 34 s
+E-W-D,run01,1787727971107462992,restore -> window_open,105.189,ueber 34 s
+E-W-D,run01,1787728000623778584,window_open -> window_close,29.516,29 bis 34 s
+E-W-D,run01,1787728002857055578,window_close -> shock,2.233,"1 bis 4,5 s"
+E-W-D,run01,1787728032852678534,shock -> restore,29.996,29 bis 34 s
+E-W-D,run01,1787728092535292314,restore -> window_open,59.683,ueber 34 s
+E-W-D,run01,1787728094233376272,window_open -> shock,1.698,"1 bis 4,5 s"
+E-W-D,run01,1787728124234267227,shock -> restore,30.001,29 bis 34 s
+E-W-D,run01,1787728134048402890,restore -> window_close,9.814,"4,5 bis 29 s"
+E-W-D,run01,1787728136296957154,window_close -> shock,2.249,"1 bis 4,5 s"
+E-W-D,run01,1787728166302997112,shock -> restore,30.006,29 bis 34 s
+E-W-D,run02,1787750155822945311,window_open -> shock,1.954,"1 bis 4,5 s"
+E-W-D,run02,1787750160448555880,shock -> window_close,4.626,"4,5 bis 29 s"
+E-W-D,run02,1787750193038735931,window_close -> restore,32.59,29 bis 34 s
+E-W-D,run02,1787750262404285154,restore -> window_open,69.366,ueber 34 s
+E-W-D,run02,1787750291530056642,window_open -> window_close,29.126,29 bis 34 s
+E-W-D,run02,1787750293876932694,window_close -> shock,2.347,"1 bis 4,5 s"
+E-W-D,run02,1787750323870016220,shock -> restore,29.993,29 bis 34 s
+E-W-D,run02,1787750439144177380,restore -> window_open,115.274,ueber 34 s
+E-W-D,run02,1787750440825059650,window_open -> shock,1.681,"1 bis 4,5 s"
+E-W-D,run02,1787750470824233216,shock -> restore,29.999,29 bis 34 s
+E-W-D,run02,1787750562661484755,restore -> window_close,91.837,ueber 34 s
+E-W-D,run02,1787750565153287036,window_close -> shock,2.492,"1 bis 4,5 s"
+E-W-D,run02,1787750595143098819,shock -> restore,29.99,29 bis 34 s
+E-W-D,run02,1787750684963579857,restore -> window_open,89.82,ueber 34 s
+E-W-D,run02,1787750686691460028,window_open -> shock,1.728,"1 bis 4,5 s"
+E-W-D,run02,1787750701533555242,shock -> window_close,14.842,"4,5 bis 29 s"
+E-W-D,run02,1787750734059117487,window_close -> restore,32.526,29 bis 34 s
+E-W-D,run02,1787750798766628166,restore -> window_open,64.708,ueber 34 s
+E-W-D,run02,1787750800726326228,window_open -> shock,1.96,"1 bis 4,5 s"
+E-W-D,run02,1787750830737901279,shock -> restore,30.012,29 bis 34 s
+E-W-D,run02,1787750840366074308,restore -> window_close,9.628,"4,5 bis 29 s"
+E-W-D,run02,1787750842674004658,window_close -> shock,2.308,"1 bis 4,5 s"
+E-W-D,run02,1787750872673399012,shock -> restore,29.999,29 bis 34 s

@@ -1,0 +1,13 @@
+auswertung,klasse,zielereignisse,richtig_gemeldet,alerts_der_klasse,recall,precision,f1
+B,window_open,19,18,18,0.9474,1.0,0.973
+B,window_close,19,19,20,1.0,0.95,0.9744
+B,motion,20,19,19,0.95,1.0,0.9744
+B,shock,20,20,21,1.0,0.9524,0.9756
+D,window_open,10,10,10,1.0,1.0,1.0
+D,window_close,10,10,10,1.0,1.0,1.0
+D,motion,9,9,9,1.0,1.0,1.0
+D,shock,10,9,9,0.9,1.0,0.9474
+B+D combined,window_open,29,28,28,0.9655,1.0,0.9825
+B+D combined,window_close,29,29,30,1.0,0.9667,0.9831
+B+D combined,motion,29,28,28,0.9655,1.0,0.9825
+B+D combined,shock,30,29,31,0.9667,0.9355,0.9508

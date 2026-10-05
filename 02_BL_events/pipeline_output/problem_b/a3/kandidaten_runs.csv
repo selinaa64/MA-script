@@ -1,0 +1,147 @@
+auswertung,schema,falte,rolle,condition,run,konfiguration,aufnahmeart,dauer_s,kennung_bezug,kandidaten,kandidaten_ohne_sonderintervall,dauer_ohne_sonderintervalle_s
+B,B,1,test,B-B,run01,B,baseline,894.411,de9d9f3fc5,0,0,883.542
+B,B,1,train,B-B,run02,B,baseline,893.444,de9d9f3fc5,0,0,869.707
+B,B,1,train,B-B,run03,B,baseline,887.708,de9d9f3fc5,0,0,887.708
+B,B,1,train,B-B,run04,B,baseline,887.649,de9d9f3fc5,0,0,887.167
+B,B,1,test,B-LONG,run01,B,baseline,86398.014,de9d9f3fc5,78,1,85759.197
+B,B,1,train,B-SESSION,run01,B,baseline,890.656,de9d9f3fc5,1,0,705.716
+B,B,1,train,B-SESSION,run02,B,baseline,891.449,de9d9f3fc5,0,0,707.107
+B,B,1,test,E-M-B,run01,B,ereignis,1309.757,de9d9f3fc5,5,5,1308.899
+B,B,1,train,E-M-B,run02,B,ereignis,1498.339,de9d9f3fc5,5,5,1498.339
+B,B,1,train,E-M-B,run03,B,ereignis,1500.295,de9d9f3fc5,5,5,1500.295
+B,B,1,train,E-M-B,run04,B,ereignis,1498.467,de9d9f3fc5,5,5,1498.467
+B,B,1,test,E-S-B,run01,B,ereignis,480.059,de9d9f3fc5,10,10,480.059
+B,B,1,train,E-S-B,run02,B,ereignis,598.103,de9d9f3fc5,10,10,598.103
+B,B,1,train,E-S-B,run03,B,ereignis,594.849,de9d9f3fc5,10,10,594.849
+B,B,1,train,E-S-B,run04,B,ereignis,604.124,de9d9f3fc5,10,10,604.124
+B,B,1,test,E-W-B,run01,B,ereignis,903.149,de9d9f3fc5,22,22,903.149
+B,B,1,train,E-W-B,run02,B,ereignis,1078.725,de9d9f3fc5,26,26,1078.725
+B,B,1,train,E-W-B,run03,B,ereignis,1080.9,de9d9f3fc5,24,24,1080.405
+B,B,1,train,E-W-B,run04,B,ereignis,1078.371,de9d9f3fc5,24,23,1075.608
+B,B,2,train,B-B,run01,B,baseline,894.411,cda350c30b,0,0,883.542
+B,B,2,test,B-B,run02,B,baseline,893.444,cda350c30b,0,0,869.707
+B,B,2,train,B-B,run03,B,baseline,887.708,cda350c30b,0,0,887.708
+B,B,2,train,B-B,run04,B,baseline,887.649,cda350c30b,0,0,887.167
+B,B,2,train,B-LONG,run01,B,baseline,86398.014,cda350c30b,78,1,85759.197
+B,B,2,test,B-SESSION,run01,B,baseline,890.656,cda350c30b,1,0,705.716
+B,B,2,train,B-SESSION,run02,B,baseline,891.449,cda350c30b,0,0,707.107
+B,B,2,train,E-M-B,run01,B,ereignis,1309.757,cda350c30b,5,5,1308.899
+B,B,2,test,E-M-B,run02,B,ereignis,1498.339,cda350c30b,5,5,1498.339
+B,B,2,train,E-M-B,run03,B,ereignis,1500.295,cda350c30b,5,5,1500.295
+B,B,2,train,E-M-B,run04,B,ereignis,1498.467,cda350c30b,5,5,1498.467
+B,B,2,train,E-S-B,run01,B,ereignis,480.059,cda350c30b,10,10,480.059
+B,B,2,test,E-S-B,run02,B,ereignis,598.103,cda350c30b,10,10,598.103
+B,B,2,train,E-S-B,run03,B,ereignis,594.849,cda350c30b,10,10,594.849
+B,B,2,train,E-S-B,run04,B,ereignis,604.124,cda350c30b,10,10,604.124
+B,B,2,train,E-W-B,run01,B,ereignis,903.149,cda350c30b,22,22,903.149
+B,B,2,test,E-W-B,run02,B,ereignis,1078.725,cda350c30b,26,26,1078.725
+B,B,2,train,E-W-B,run03,B,ereignis,1080.9,cda350c30b,24,24,1080.405
+B,B,2,train,E-W-B,run04,B,ereignis,1078.371,cda350c30b,24,23,1075.608
+B,B,3,train,B-B,run01,B,baseline,894.411,cc2107cddd,0,0,883.542
+B,B,3,train,B-B,run02,B,baseline,893.444,cc2107cddd,0,0,869.707
+B,B,3,test,B-B,run03,B,baseline,887.708,cc2107cddd,0,0,887.708
+B,B,3,train,B-B,run04,B,baseline,887.649,cc2107cddd,0,0,887.167
+B,B,3,train,B-LONG,run01,B,baseline,86398.014,cc2107cddd,78,1,85759.197
+B,B,3,train,B-SESSION,run01,B,baseline,890.656,cc2107cddd,1,0,705.716
+B,B,3,test,B-SESSION,run02,B,baseline,891.449,cc2107cddd,0,0,707.107
+B,B,3,train,E-M-B,run01,B,ereignis,1309.757,cc2107cddd,5,5,1308.899
+B,B,3,train,E-M-B,run02,B,ereignis,1498.339,cc2107cddd,5,5,1498.339
+B,B,3,test,E-M-B,run03,B,ereignis,1500.295,cc2107cddd,5,5,1500.295
+B,B,3,train,E-M-B,run04,B,ereignis,1498.467,cc2107cddd,5,5,1498.467
+B,B,3,train,E-S-B,run01,B,ereignis,480.059,cc2107cddd,10,10,480.059
+B,B,3,train,E-S-B,run02,B,ereignis,598.103,cc2107cddd,10,10,598.103
+B,B,3,test,E-S-B,run03,B,ereignis,594.849,cc2107cddd,10,10,594.849
+B,B,3,train,E-S-B,run04,B,ereignis,604.124,cc2107cddd,10,10,604.124
+B,B,3,train,E-W-B,run01,B,ereignis,903.149,cc2107cddd,22,22,903.149
+B,B,3,train,E-W-B,run02,B,ereignis,1078.725,cc2107cddd,26,26,1078.725
+B,B,3,test,E-W-B,run03,B,ereignis,1080.9,cc2107cddd,24,24,1080.405
+B,B,3,train,E-W-B,run04,B,ereignis,1078.371,cc2107cddd,24,23,1075.608
+B,B,4,train,B-B,run01,B,baseline,894.411,e64ce7e43a,0,0,883.542
+B,B,4,train,B-B,run02,B,baseline,893.444,e64ce7e43a,0,0,869.707
+B,B,4,train,B-B,run03,B,baseline,887.708,e64ce7e43a,0,0,887.708
+B,B,4,test,B-B,run04,B,baseline,887.649,e64ce7e43a,0,0,887.167
+B,B,4,train,B-LONG,run01,B,baseline,86398.014,e64ce7e43a,78,1,85759.197
+B,B,4,train,B-SESSION,run01,B,baseline,890.656,e64ce7e43a,1,0,705.716
+B,B,4,train,B-SESSION,run02,B,baseline,891.449,e64ce7e43a,0,0,707.107
+B,B,4,train,E-M-B,run01,B,ereignis,1309.757,e64ce7e43a,5,5,1308.899
+B,B,4,train,E-M-B,run02,B,ereignis,1498.339,e64ce7e43a,5,5,1498.339
+B,B,4,train,E-M-B,run03,B,ereignis,1500.295,e64ce7e43a,5,5,1500.295
+B,B,4,test,E-M-B,run04,B,ereignis,1498.467,e64ce7e43a,5,5,1498.467
+B,B,4,train,E-S-B,run01,B,ereignis,480.059,e64ce7e43a,10,10,480.059
+B,B,4,train,E-S-B,run02,B,ereignis,598.103,e64ce7e43a,10,10,598.103
+B,B,4,train,E-S-B,run03,B,ereignis,594.849,e64ce7e43a,10,10,594.849
+B,B,4,test,E-S-B,run04,B,ereignis,604.124,e64ce7e43a,10,10,604.124
+B,B,4,train,E-W-B,run01,B,ereignis,903.149,e64ce7e43a,22,22,903.149
+B,B,4,train,E-W-B,run02,B,ereignis,1078.725,e64ce7e43a,26,26,1078.725
+B,B,4,train,E-W-B,run03,B,ereignis,1080.9,e64ce7e43a,24,24,1080.405
+B,B,4,test,E-W-B,run04,B,ereignis,1078.371,e64ce7e43a,24,23,1075.608
+D,D,1,test,B-D,run01,D,baseline,893.146,0b93bcdfc6,0,0,893.146
+D,D,1,train,B-D,run02,D,baseline,894.64,0b93bcdfc6,0,0,894.64
+D,D,1,test,E-M-D,run01,D,ereignis,1320.351,0b93bcdfc6,5,5,1319.851
+D,D,1,train,E-M-D,run02,D,ereignis,1500.706,0b93bcdfc6,6,6,1500.706
+D,D,1,test,E-S-D,run01,D,ereignis,481.932,0b93bcdfc6,10,10,481.449
+D,D,1,train,E-S-D,run02,D,ereignis,602.428,0b93bcdfc6,10,10,602.428
+D,D,1,test,E-W-D,run01,D,ereignis,1077.903,0b93bcdfc6,24,23,1077.405
+D,D,1,train,E-W-D,run02,D,ereignis,1087.274,0b93bcdfc6,24,24,1087.274
+D,D,2,train,B-D,run01,D,baseline,893.146,59e2e8e449,0,0,893.146
+D,D,2,test,B-D,run02,D,baseline,894.64,59e2e8e449,0,0,894.64
+D,D,2,train,E-M-D,run01,D,ereignis,1320.351,59e2e8e449,5,5,1319.851
+D,D,2,test,E-M-D,run02,D,ereignis,1500.706,59e2e8e449,6,6,1500.706
+D,D,2,train,E-S-D,run01,D,ereignis,481.932,59e2e8e449,10,10,481.449
+D,D,2,test,E-S-D,run02,D,ereignis,602.428,59e2e8e449,10,10,602.428
+D,D,2,train,E-W-D,run01,D,ereignis,1077.903,59e2e8e449,24,23,1077.405
+D,D,2,test,E-W-D,run02,D,ereignis,1087.274,59e2e8e449,24,24,1087.274
+B+D combined,pooled_BD,1,test,B-B,run01,B,baseline,894.411,d7b49e03c2,0,0,883.542
+B+D combined,pooled_BD,1,train,B-B,run02,B,baseline,893.444,d7b49e03c2,0,0,869.707
+B+D combined,pooled_BD,1,test,B-B,run03,B,baseline,887.708,d7b49e03c2,0,0,887.708
+B+D combined,pooled_BD,1,train,B-B,run04,B,baseline,887.649,d7b49e03c2,0,0,887.167
+B+D combined,pooled_BD,1,test,B-D,run01,D,baseline,893.146,d7b49e03c2,0,0,893.146
+B+D combined,pooled_BD,1,train,B-D,run02,D,baseline,894.64,d7b49e03c2,0,0,894.64
+B+D combined,pooled_BD,1,test,B-LONG,run01,B,baseline,86398.014,d7b49e03c2,78,1,85759.197
+B+D combined,pooled_BD,1,train,B-SESSION,run01,B,baseline,890.656,d7b49e03c2,1,0,705.716
+B+D combined,pooled_BD,1,test,B-SESSION,run02,B,baseline,891.449,d7b49e03c2,0,0,707.107
+B+D combined,pooled_BD,1,test,E-M-B,run01,B,ereignis,1309.757,d7b49e03c2,5,5,1308.899
+B+D combined,pooled_BD,1,train,E-M-B,run02,B,ereignis,1498.339,d7b49e03c2,5,5,1498.339
+B+D combined,pooled_BD,1,test,E-M-B,run03,B,ereignis,1500.295,d7b49e03c2,5,5,1500.295
+B+D combined,pooled_BD,1,train,E-M-B,run04,B,ereignis,1498.467,d7b49e03c2,5,5,1498.467
+B+D combined,pooled_BD,1,test,E-M-D,run01,D,ereignis,1320.351,d7b49e03c2,5,5,1319.851
+B+D combined,pooled_BD,1,train,E-M-D,run02,D,ereignis,1500.706,d7b49e03c2,6,6,1500.706
+B+D combined,pooled_BD,1,test,E-S-B,run01,B,ereignis,480.059,d7b49e03c2,10,10,480.059
+B+D combined,pooled_BD,1,train,E-S-B,run02,B,ereignis,598.103,d7b49e03c2,10,10,598.103
+B+D combined,pooled_BD,1,test,E-S-B,run03,B,ereignis,594.849,d7b49e03c2,10,10,594.849
+B+D combined,pooled_BD,1,train,E-S-B,run04,B,ereignis,604.124,d7b49e03c2,10,10,604.124
+B+D combined,pooled_BD,1,test,E-S-D,run01,D,ereignis,481.932,d7b49e03c2,10,10,481.449
+B+D combined,pooled_BD,1,train,E-S-D,run02,D,ereignis,602.428,d7b49e03c2,10,10,602.428
+B+D combined,pooled_BD,1,test,E-W-B,run01,B,ereignis,903.149,d7b49e03c2,22,22,903.149
+B+D combined,pooled_BD,1,train,E-W-B,run02,B,ereignis,1078.725,d7b49e03c2,26,26,1078.725
+B+D combined,pooled_BD,1,test,E-W-B,run03,B,ereignis,1080.9,d7b49e03c2,24,24,1080.405
+B+D combined,pooled_BD,1,train,E-W-B,run04,B,ereignis,1078.371,d7b49e03c2,24,23,1075.608
+B+D combined,pooled_BD,1,test,E-W-D,run01,D,ereignis,1077.903,d7b49e03c2,24,23,1077.405
+B+D combined,pooled_BD,1,train,E-W-D,run02,D,ereignis,1087.274,d7b49e03c2,24,24,1087.274
+B+D combined,pooled_BD,2,train,B-B,run01,B,baseline,894.411,f8a10286b7,0,0,883.542
+B+D combined,pooled_BD,2,test,B-B,run02,B,baseline,893.444,f8a10286b7,0,0,869.707
+B+D combined,pooled_BD,2,train,B-B,run03,B,baseline,887.708,f8a10286b7,0,0,887.708
+B+D combined,pooled_BD,2,test,B-B,run04,B,baseline,887.649,f8a10286b7,0,0,887.167
+B+D combined,pooled_BD,2,train,B-D,run01,D,baseline,893.146,f8a10286b7,0,0,893.146
+B+D combined,pooled_BD,2,test,B-D,run02,D,baseline,894.64,f8a10286b7,0,0,894.64
+B+D combined,pooled_BD,2,train,B-LONG,run01,B,baseline,86398.014,f8a10286b7,78,1,85759.197
+B+D combined,pooled_BD,2,test,B-SESSION,run01,B,baseline,890.656,f8a10286b7,1,0,705.716
+B+D combined,pooled_BD,2,train,B-SESSION,run02,B,baseline,891.449,f8a10286b7,0,0,707.107
+B+D combined,pooled_BD,2,train,E-M-B,run01,B,ereignis,1309.757,f8a10286b7,5,5,1308.899
+B+D combined,pooled_BD,2,test,E-M-B,run02,B,ereignis,1498.339,f8a10286b7,5,5,1498.339
+B+D combined,pooled_BD,2,train,E-M-B,run03,B,ereignis,1500.295,f8a10286b7,5,5,1500.295
+B+D combined,pooled_BD,2,test,E-M-B,run04,B,ereignis,1498.467,f8a10286b7,5,5,1498.467
+B+D combined,pooled_BD,2,train,E-M-D,run01,D,ereignis,1320.351,f8a10286b7,5,5,1319.851
+B+D combined,pooled_BD,2,test,E-M-D,run02,D,ereignis,1500.706,f8a10286b7,6,6,1500.706
+B+D combined,pooled_BD,2,train,E-S-B,run01,B,ereignis,480.059,f8a10286b7,10,10,480.059
+B+D combined,pooled_BD,2,test,E-S-B,run02,B,ereignis,598.103,f8a10286b7,10,10,598.103
+B+D combined,pooled_BD,2,train,E-S-B,run03,B,ereignis,594.849,f8a10286b7,10,10,594.849
+B+D combined,pooled_BD,2,test,E-S-B,run04,B,ereignis,604.124,f8a10286b7,10,10,604.124
+B+D combined,pooled_BD,2,train,E-S-D,run01,D,ereignis,481.932,f8a10286b7,10,10,481.449
+B+D combined,pooled_BD,2,test,E-S-D,run02,D,ereignis,602.428,f8a10286b7,10,10,602.428
+B+D combined,pooled_BD,2,train,E-W-B,run01,B,ereignis,903.149,f8a10286b7,22,22,903.149
+B+D combined,pooled_BD,2,test,E-W-B,run02,B,ereignis,1078.725,f8a10286b7,26,26,1078.725
+B+D combined,pooled_BD,2,train,E-W-B,run03,B,ereignis,1080.9,f8a10286b7,24,24,1080.405
+B+D combined,pooled_BD,2,test,E-W-B,run04,B,ereignis,1078.371,f8a10286b7,24,23,1075.608
+B+D combined,pooled_BD,2,train,E-W-D,run01,D,ereignis,1077.903,f8a10286b7,24,23,1077.405
+B+D combined,pooled_BD,2,test,E-W-D,run02,D,ereignis,1087.274,f8a10286b7,24,24,1087.274

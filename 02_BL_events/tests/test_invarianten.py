@@ -521,6 +521,113 @@ def test_live_selbsttest_erwartung_aktuell():
 
 
 # ---------------------------------------------------------------------------
+# Problem B, Sicht A3
+# ---------------------------------------------------------------------------
+
+A3 = PROBLEM_B / "a3"
+
+
+def a3_tabelle(name: str) -> list[dict]:
+    pfad = A3 / name
+    if not pfad.exists():
+        ueberspringen(f"A3: {name} noch nicht erzeugt")
+    with pfad.open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_a3_strom_ohne_referenz_und_ohne_holdout():
+    """Der A3-Kandidatenstrom kennt keine Referenz, nur Aufnahmen mit lokalem
+    Client aus dem Entwicklungssatz, und keine Adresse."""
+    strom = a3_tabelle("kandidaten_roh.csv")
+    assert strom
+    spalten = set(strom[0])
+    assert not {s for s in spalten if s.startswith("gt_") or "label" in s or "api" in s
+                or "event" in s}, spalten
+    assert not spalten & {"src", "dst", "ip", "mac", "wpan_src16", "wpan_dst16"}
+    assert not {z["condition"] for z in strom} & NICHT_IM_ENTWICKLUNGSSATZ
+    assert {z["konfiguration"] for z in strom} <= {"B", "D"}
+    assert {z["auswertung"] for z in strom} == {"B", "D", "B+D combined"}   # nie 'pooled'
+
+
+def test_a3_regeln():
+    """Follow-up-Regel: restore nie Alert, unknown nie Alert, shock nur dann
+    Follow-up, wenn hoechstens 4,5 s davor ein open/close lag (auch mit einem
+    anderen Kandidaten dazwischen); sonst wird nichts unterdrueckt."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "features"))
+    from build_windows import NACH_NS
+    from eval_a3 import FOLGE_NS
+    from regeln_a3 import A3Folge
+    assert FOLGE_NS == NACH_NS == 4_500_000_000
+    s = 10**9
+    r = A3Folge(FOLGE_NS)
+    assert r.schritt(0, "shock")["alert"] == "shock"                       # ohne Fenster davor
+    assert r.schritt(10 * s, "window_close")["alert"] == "window_close"
+    assert r.schritt(12 * s, "restore")["rolle"] == "restore"              # dazwischen
+    assert r.schritt(13 * s, "shock")["rolle"] == "followup"               # 3 s nach close
+    assert r.schritt(14 * s, "window_open")["alert"] == "window_open"      # Naehe allein zaehlt nicht
+    assert r.schritt(int(18.6 * s), "shock")["alert"] == "shock"           # 4,6 s nach open
+    assert r.schritt(19 * s, "unknown") == {"rolle": "abstain", "alert": "",
+                                            "fenster_davor_s": 5.0}
+    assert r.schritt(20 * s, "motion")["alert"] == "motion"
+    assert r.schritt(21 * s, "shock")["alert"] == "shock"                  # motion ist kein Fenster
+
+
+def test_a3_tabelle_nur_aus_training():
+    """Jede Regeltabelle enthaelt genau die Nutzlasten, die in den
+    Trainingsruns ihrer Falte mit Referenz beobachtet wurden - keine
+    abgeleitete und keine aus einem Testrun."""
+    gt = a3_tabelle("kandidaten_gt.csv")
+    tabelle = a3_tabelle("tabelle.csv")
+    gelernt = collections.defaultdict(set)
+    for z in gt:
+        if z["rolle"] == "train" and (z["gt_typ"].startswith("ziel:")
+                                      or z["gt_typ"] in ("folge_induziert", "folge_restore")):
+            gelernt[(z["auswertung"], z["falte"])].add(z["nutzlast_vom"])
+    in_tabelle = collections.defaultdict(set)
+    for z in tabelle:
+        in_tabelle[(z["auswertung"], z["falte"])].add(z["nutzlast_vom"])
+    assert set(in_tabelle) == set(gelernt) and len(in_tabelle) == 8
+    for falte, nutzlasten in in_tabelle.items():
+        assert nutzlasten == gelernt[falte], falte
+    assert "1787" not in {z["nutzlast_vom"] for z in tabelle}              # nichts Synthetisches
+    # Trainings- und Testruns einer Falte sind disjunkt
+    for falte in in_tabelle:
+        rollen = collections.defaultdict(set)
+        for z in gt:
+            if (z["auswertung"], z["falte"]) == falte:
+                rollen[z["rolle"]].add((z["condition"], z["run"]))
+        assert not rollen["train"] & rollen["test"], falte
+
+
+def test_a3_alerts():
+    """Jeder Kandidat der Testruns steht je Auswertung genau einmal; ein
+    Alert ist immer eine Zielklasse; restore und unknown loesen nie aus."""
+    alerts = a3_tabelle("alerts.csv")
+    schluessel = collections.Counter((z["auswertung"], z["condition"], z["run"], z["kandidat_ns"])
+                                     for z in alerts)
+    assert max(schluessel.values()) == 1
+    assert all(z["rolle"] == "test" for z in alerts)
+    for z in alerts:
+        assert z["alert"] in ("", "window_open", "window_close", "motion", "shock")
+        assert (z["alert"] != "") == (z["a3_rolle"] == "alert")
+        if z["meldungsart"] in ("restore", "unknown"):
+            assert z["alert"] == ""
+    # jeder Kandidat des Stroms in den Testruns ist bewertet
+    strom = [z for z in a3_tabelle("kandidaten_roh.csv") if z["rolle"] == "test"]
+    assert len(strom) == len(alerts)
+
+
+def test_a3_zielereignisse_ohne_api_bestimmt():
+    """Die Zielereignisse und ihre Zigbee-Anker ergeben sich auch ohne die
+    API-Meldungen (Label -> Zigbee-Ereignis)."""
+    pruefung = a3_tabelle("label_zigbee_pruefung.csv")
+    assert len(pruefung) == 18
+    assert all(z["identisch"] == "True" for z in pruefung)
+    assert sum(int(z["labels"]) for z in pruefung) == 120
+
+
+# ---------------------------------------------------------------------------
 # Direktaufruf ohne pytest
 # ---------------------------------------------------------------------------
 

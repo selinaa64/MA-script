@@ -1,0 +1,6 @@
+auswertung,herkunft,alert,anzahl
+B,folge_induziert,shock,1
+B,ohne_referenz,window_close,1
+B+D combined,folge_induziert,shock,1
+B+D combined,ohne_referenz,shock,1
+B+D combined,ohne_referenz,window_close,1

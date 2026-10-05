@@ -1,0 +1,167 @@
+auswertung,falte,condition,run,aufnahmeart,kandidat_id,t_rel_s,nutzlast_vom,folge,sonderintervall,gt_typ
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0001,27954.18,1232,4226|1551 > 781|1457 > neu 1232|31,update_download|verbindung_ausser_takt,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0002,27955.458,2005,4226|1551 > neu 2005|1488,update_download|verbindung_ausser_takt,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0003,28046.373,1376,4226|1551 > 781|1457 > neu 1376|31,update_download,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0004,28047.628,2021,4226|1551 > neu 2021|1488,verbindung_ausser_takt,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0005,86305.375,1630,4226|1551 > neu 1630|1488,,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0006,86306.627,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0007,86307.877,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0008,86309.132,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0009,86310.437,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0010,86311.689,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0011,86312.943,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0012,86314.193,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0013,86315.501,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0014,86316.753,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0015,86318.007,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0016,86319.258,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0017,86320.512,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0018,86321.826,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0019,86323.076,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0020,86324.328,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0021,86325.582,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0022,86326.855,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0023,86328.146,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0024,86329.397,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0025,86330.651,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0026,86331.901,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0027,86333.209,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0028,86334.461,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0029,86335.714,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0030,86336.966,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0031,86338.26,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0032,86339.509,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0033,86340.76,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0034,86342.009,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0035,86343.26,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0036,86344.58,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0037,86345.828,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0038,86347.077,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0039,86348.329,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0040,86349.592,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0041,86350.906,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0042,86352.157,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0043,86353.409,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0044,86354.663,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0045,86355.969,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0046,86357.221,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0047,86358.474,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0048,86359.727,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0049,86361.019,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0050,86362.273,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0051,86363.526,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0052,86364.776,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0053,86366.028,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0054,86367.346,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0055,86368.597,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0056,86369.849,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0057,86371.1,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0058,86372.367,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0059,86373.685,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0060,86374.936,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0061,86376.189,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0062,86377.442,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0063,86378.721,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0064,86380.043,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0065,86381.293,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0066,86382.583,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0067,86383.835,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0068,86385.144,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0069,86386.394,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0070,86387.649,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0071,86388.9,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0072,86390.211,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0073,86391.463,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0074,86392.718,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0075,86393.972,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0076,86395.276,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0077,86396.526,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,B-LONG,run01,baseline,B-LONG_run01_a3_0078,86397.777,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B,1,E-M-B,run01,ereignis,E-M-B_run01_a3_0001,47.377,1818,4226|1551 > neu 1818|1488,,ziel:motion
+B,1,E-W-B,run01,ereignis,E-W-B_run01_a3_0001,46.108,1785,4226|1551 > neu 1785|1488,,ohne_referenz
+B,2,B-SESSION,run01,baseline,B-SESSION_run01_a3_0001,64.35,1550,4226|1551 > 781|1457 > neu 1550|31,app_sitzung,baseline
+D,1,E-S-D,run01,ereignis,E-S-D_run01_a3_0007,236.16,1841,4226|1551 > neu 1841|1488,,ohne_referenz
+D,1,E-W-D,run01,ereignis,E-W-D_run01_a3_0008,325.877,1841,4226|1551 > neu 1841|1488,,folge_induziert
+D,2,E-M-D,run02,ereignis,E-M-D_run02_a3_0003,368.714,945,4226|1551 > 781|1457 > neu 945|31,,ohne_referenz
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0001,27954.18,1232,4226|1551 > 781|1457 > neu 1232|31,update_download|verbindung_ausser_takt,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0002,27955.458,2005,4226|1551 > neu 2005|1488,update_download|verbindung_ausser_takt,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0003,28046.373,1376,4226|1551 > 781|1457 > neu 1376|31,update_download,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0004,28047.628,2021,4226|1551 > neu 2021|1488,verbindung_ausser_takt,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0005,86305.375,1630,4226|1551 > neu 1630|1488,,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0006,86306.627,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0007,86307.877,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0008,86309.132,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0009,86310.437,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0010,86311.689,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0011,86312.943,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0012,86314.193,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0013,86315.501,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0014,86316.753,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0015,86318.007,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0016,86319.258,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0017,86320.512,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0018,86321.826,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0019,86323.076,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0020,86324.328,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0021,86325.582,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0022,86326.855,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0023,86328.146,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0024,86329.397,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0025,86330.651,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0026,86331.901,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0027,86333.209,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0028,86334.461,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0029,86335.714,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0030,86336.966,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0031,86338.26,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0032,86339.509,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0033,86340.76,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0034,86342.009,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0035,86343.26,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0036,86344.58,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0037,86345.828,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0038,86347.077,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0039,86348.329,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0040,86349.592,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0041,86350.906,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0042,86352.157,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0043,86353.409,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0044,86354.663,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0045,86355.969,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0046,86357.221,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0047,86358.474,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0048,86359.727,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0049,86361.019,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0050,86362.273,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0051,86363.526,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0052,86364.776,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0053,86366.028,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0054,86367.346,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0055,86368.597,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0056,86369.849,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0057,86371.1,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0058,86372.367,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0059,86373.685,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0060,86374.936,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0061,86376.189,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0062,86377.442,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0063,86378.721,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0064,86380.043,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0065,86381.293,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0066,86382.583,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0067,86383.835,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0068,86385.144,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0069,86386.394,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0070,86387.649,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0071,86388.9,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0072,86390.211,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0073,86391.463,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0074,86392.718,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0075,86393.972,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0076,86395.276,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0077,86396.526,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,B-LONG,run01,baseline,B-LONG_run01_a3_0078,86397.777,1630,4226|1551 > neu 1630|1488,client_fehlerschleife,baseline
+B+D combined,1,E-M-B,run01,ereignis,E-M-B_run01_a3_0001,47.377,1818,4226|1551 > neu 1818|1488,,ziel:motion
+B+D combined,1,E-W-B,run01,ereignis,E-W-B_run01_a3_0001,46.108,1785,4226|1551 > neu 1785|1488,,ohne_referenz
+B+D combined,2,B-SESSION,run01,baseline,B-SESSION_run01_a3_0001,64.35,1550,4226|1551 > 781|1457 > neu 1550|31,app_sitzung,baseline
+B+D combined,2,E-M-D,run02,ereignis,E-M-D_run02_a3_0003,368.714,945,4226|1551 > 781|1457 > neu 945|31,,ohne_referenz

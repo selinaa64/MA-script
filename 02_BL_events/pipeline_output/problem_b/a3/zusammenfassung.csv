@@ -1,0 +1,4 @@
+auswertung,testruns_ereignis,testruns_baseline,baseline_h,zielereignisse,zielereignisse_unsicher,candidate_recall,kandidaten_ereignisruns,kandidaten_baseline,fehlkandidaten_baseline_je_h,fehlkandidaten_baseline_je_h_ohne_sonder,unknown,followup,restore,alerts,alerts_richtig,fehlalarme,macro_f1,alerts_baseline,alerts_baseline_je_h,alerts_baseline_je_h_ohne_sonder,alerts_je_zielereignis,zielereignisse_mit_mehreren_alerts,latenz_median_s,latenz_q90_s,latenz_max_s
+B,12,7,25.48,78,2,0.9872,156,79,3.1,0.04,81,27,48,78,76,2,0.9744,0,0.0,0.0,0.987,0,0.244,0.292,0.799
+D,6,2,0.5,39,1,0.9744,79,0,0.0,0.0,3,13,24,38,38,0,0.9869,0,0.0,0.0,0.974,0,0.25,0.296,0.425
+B+D combined,18,9,25.98,117,3,0.9829,235,79,3.041,0.039,82,41,72,117,114,3,0.9747,0,0.0,0.0,0.983,0,0.248,0.294,0.799

@@ -1,0 +1,7 @@
+auswertung,falte,condition,run,aufnahmeart,kandidat_id,t_rel_s,nutzlast_vom,folge,sonderintervall,gt_typ,meldungsart,a3_rolle,alert,gt_versatz_s
+B,3,E-W-B,run03,ereignis,E-W-B_run03_a3_0001,40.54,1004,4226|1551 > 781|1457 > neu 1004|31,,ziel_unsicher:window_open,window_open,alert,window_open,0.0048
+B,4,E-W-B,run04,ereignis,E-W-B_run04_a3_0005,82.722,1060,4226|1551 > 781|1457 > neu 1060|31,,ziel_unsicher:window_close,shock,followup,,0.0014
+D,1,E-M-D,run01,ereignis,E-M-D_run01_a3_0004,723.872,1037,4226|1551 > 781|1457 > neu 1037|31,,ziel_unsicher:motion,motion,alert,motion,-0.098
+B+D combined,1,E-M-D,run01,ereignis,E-M-D_run01_a3_0004,723.872,1037,4226|1551 > 781|1457 > neu 1037|31,,ziel_unsicher:motion,motion,alert,motion,-0.098
+B+D combined,1,E-W-B,run03,ereignis,E-W-B_run03_a3_0001,40.54,1004,4226|1551 > 781|1457 > neu 1004|31,,ziel_unsicher:window_open,window_open,alert,window_open,0.0048
+B+D combined,2,E-W-B,run04,ereignis,E-W-B_run04_a3_0005,82.722,1060,4226|1551 > 781|1457 > neu 1060|31,,ziel_unsicher:window_close,shock,followup,,0.0014

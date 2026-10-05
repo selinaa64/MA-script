@@ -1,0 +1,55 @@
+auswertung,kennzahl,gruppe,zaehler,nenner,wert
+B,candidate_recall,motion,20,20.0,1.0
+B,candidate_recall,shock,20,20.0,1.0
+B,candidate_recall,window_close,19,19.0,1.0
+B,candidate_recall,window_open,18,19.0,0.9474
+B,candidate_recall,alle,77,78.0,0.9872
+B,kandidaten_ereignisruns,folge_induziert,26,156.0,0.1667
+B,kandidaten_ereignisruns,folge_restore,48,156.0,0.3077
+B,kandidaten_ereignisruns,ohne_referenz,3,156.0,0.0192
+B,kandidaten_ereignisruns,ziel:motion,20,156.0,0.1282
+B,kandidaten_ereignisruns,ziel:shock,20,156.0,0.1282
+B,kandidaten_ereignisruns,ziel:window_close,19,156.0,0.1218
+B,kandidaten_ereignisruns,ziel:window_open,18,156.0,0.1154
+B,kandidaten_ereignisruns,ziel_unsicher:window_close,1,156.0,0.0064
+B,kandidaten_ereignisruns,ziel_unsicher:window_open,1,156.0,0.0064
+B,kandidaten_je_zielereignis,alle Kandidaten der Ereignisruns / Zielereignisse,156,80.0,1.95
+B,fehlkandidaten_ereignisruns_je_h,ohne_referenz,3,3.396,0.8834
+B,fehlkandidaten_baseline_je_h,mit Sonderintervallen,79,25.484,3.1
+B,fehlkandidaten_baseline_je_h,ohne Sonderintervalle,1,25.194,0.0397
+D,candidate_recall,motion,9,9.0,1.0
+D,candidate_recall,shock,9,10.0,0.9
+D,candidate_recall,window_close,10,10.0,1.0
+D,candidate_recall,window_open,10,10.0,1.0
+D,candidate_recall,alle,38,39.0,0.9744
+D,kandidaten_ereignisruns,folge_induziert,13,79.0,0.1646
+D,kandidaten_ereignisruns,folge_restore,23,79.0,0.2911
+D,kandidaten_ereignisruns,ohne_referenz,4,79.0,0.0506
+D,kandidaten_ereignisruns,ziel:motion,9,79.0,0.1139
+D,kandidaten_ereignisruns,ziel:shock,9,79.0,0.1139
+D,kandidaten_ereignisruns,ziel:window_close,10,79.0,0.1266
+D,kandidaten_ereignisruns,ziel:window_open,10,79.0,0.1266
+D,kandidaten_ereignisruns,ziel_unsicher:motion,1,79.0,0.0127
+D,kandidaten_je_zielereignis,alle Kandidaten der Ereignisruns / Zielereignisse,79,40.0,1.975
+D,fehlkandidaten_ereignisruns_je_h,ohne_referenz,4,1.686,2.3725
+D,fehlkandidaten_baseline_je_h,mit Sonderintervallen,0,0.497,0.0
+D,fehlkandidaten_baseline_je_h,ohne Sonderintervalle,0,0.497,0.0
+B+D combined,candidate_recall,motion,29,29.0,1.0
+B+D combined,candidate_recall,shock,29,30.0,0.9667
+B+D combined,candidate_recall,window_close,29,29.0,1.0
+B+D combined,candidate_recall,window_open,28,29.0,0.9655
+B+D combined,candidate_recall,alle,115,117.0,0.9829
+B+D combined,kandidaten_ereignisruns,folge_induziert,39,235.0,0.166
+B+D combined,kandidaten_ereignisruns,folge_restore,71,235.0,0.3021
+B+D combined,kandidaten_ereignisruns,ohne_referenz,7,235.0,0.0298
+B+D combined,kandidaten_ereignisruns,ziel:motion,29,235.0,0.1234
+B+D combined,kandidaten_ereignisruns,ziel:shock,29,235.0,0.1234
+B+D combined,kandidaten_ereignisruns,ziel:window_close,29,235.0,0.1234
+B+D combined,kandidaten_ereignisruns,ziel:window_open,28,235.0,0.1191
+B+D combined,kandidaten_ereignisruns,ziel_unsicher:motion,1,235.0,0.0043
+B+D combined,kandidaten_ereignisruns,ziel_unsicher:window_close,1,235.0,0.0043
+B+D combined,kandidaten_ereignisruns,ziel_unsicher:window_open,1,235.0,0.0043
+B+D combined,kandidaten_je_zielereignis,alle Kandidaten der Ereignisruns / Zielereignisse,235,120.0,1.9583
+B+D combined,fehlkandidaten_ereignisruns_je_h,ohne_referenz,7,5.082,1.3774
+B+D combined,fehlkandidaten_baseline_je_h,mit Sonderintervallen,79,25.981,3.0407
+B+D combined,fehlkandidaten_baseline_je_h,ohne Sonderintervalle,1,25.691,0.0389

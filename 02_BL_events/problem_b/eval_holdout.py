@@ -138,8 +138,17 @@ A2_MERKMAL = "fusion_a2_bei_fokus"
 ZIELKLASSEN = ["window_open", "window_close", "motion", "shock"]
 
 
+TEXTDATEIEN = {".py", ".json", ".csv"}
+
+
 def sha256(pfad: Path) -> str:
-    return hashlib.sha256(Path(pfad).read_bytes()).hexdigest()
+    """Pruefsumme des Inhalts. Bei Textdateien unabhaengig vom Zeilenende:
+    git kann sie beim Auschecken zwischen LF und CRLF umschreiben, und das
+    darf keine Pruefsumme aendern."""
+    daten = Path(pfad).read_bytes()
+    if Path(pfad).suffix in TEXTDATEIEN:
+        daten = daten.replace(b"\r\n", b"\n")
+    return hashlib.sha256(daten).hexdigest()
 
 
 def still(funktion, *argumente):

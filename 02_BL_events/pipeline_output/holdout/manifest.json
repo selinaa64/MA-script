@@ -461,7 +461,7 @@
     "regeln.py": "aa2be6da3a630b9c7736d98d6ac1718366d0a547f04d4bb215752c4d8a64ec1d",
     "regeln_a2.py": "baca00a49a40b0678c731acd31e4b2a9767977a220a2f14d6f38845548c9295c",
     "regeln_a3.py": "a0ad97565b788809504b64e2056affc48ed113e804d4cb742dc694478efb316e",
-    "regeln_fusion.py": "5aae26c62759b05513a11209d96a4399b9a6b4b72ac594c6a663ffcec527384e"
+    "regeln_fusion.py": "6f2ec410c0477a5d8ce735511df6ce4c0688c2a4cb7c2d05249c16b3855dcbea"
   },
   "konstanten": {
     "kopplungstoleranz_d6_s": 0.5,

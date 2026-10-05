@@ -1,6 +1,6 @@
 {
   "bestanden": true,
-  "manifest_sha256": "d8502c966fe121a44dc5950cc4f8e9c35dc0e0309f84139d8f2b2966ff850548",
+  "manifest_sha256": "0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea",
   "wiederholung_bytegleich": true,
   "laeufe": [
     "B-B/run01",
@@ -36,5 +36,5 @@
     "laeufe.csv": "afecf0165c95eac57e6631bfc766a6297b303ecdcc22ab798158f76807773b70",
     "pruefungen.csv": "1d9fbcc4cd0c214f2d52b840fc997724e90f139ef660ad8bdf806214eaad7f8f"
   },
-  "zeit": "2026-10-05T16:50:17"
+  "zeit": "2026-10-05T16:56:51"
 }

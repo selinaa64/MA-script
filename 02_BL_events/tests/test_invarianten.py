@@ -952,7 +952,8 @@ def test_holdout_manifest_und_artefakte():
     """Jedes finale Artefakt hat die Pruefsumme des Manifests und stammt nur
     aus Entwicklungsruns; primary = pooled, secondary = Konfiguration des
     Holdouts; keine Artefakte fuer G2 oder G3."""
-    import hashlib
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from eval_holdout import sha256
     manifest = holdout_manifest()
     assert manifest["holdout"] == {"bedingung": "E-W-B-GEN", "konfiguration": "B"}
     assert set(manifest["nicht_enthalten"]) == NICHT_IM_ENTWICKLUNGSSATZ
@@ -960,7 +961,7 @@ def test_holdout_manifest_und_artefakte():
     gesehen = set()
     for a in manifest["artefakte"]:
         pfad = HOLDOUT_DIR / "artefakte" / a["datei"]
-        assert hashlib.sha256(pfad.read_bytes()).hexdigest() == a["sha256"], a["datei"]
+        assert sha256(pfad) == a["sha256"], a["datei"]
         assert not {r.split("/")[0] for r in a["trainingsruns"]} & NICHT_IM_ENTWICKLUNGSSATZ
         assert a["trainingsruns"]
         gesehen.add((a["sicht"], a["variante"]))
@@ -1011,6 +1012,16 @@ def test_holdout_sperren():
     von, bis = wilson(5, 10)
     assert abs(von - 0.2366) < 1e-4 and abs(bis - 0.7634) < 1e-4
     assert wilson(0, 10)[0] == 0.0 and wilson(10, 10)[1] == 1.0
+    # Pruefsummen von Textdateien haengen nicht am Zeilenende
+    import tempfile
+    from eval_holdout import sha256
+    with tempfile.TemporaryDirectory() as tmp:
+        (Path(tmp) / "a.csv").write_bytes(b"x,y\n1,2\n")
+        (Path(tmp) / "b.csv").write_bytes(b"x,y\r\n1,2\r\n")
+        (Path(tmp) / "a.joblib").write_bytes(b"x\n")
+        (Path(tmp) / "b.joblib").write_bytes(b"x\r\n")
+        assert sha256(Path(tmp) / "a.csv") == sha256(Path(tmp) / "b.csv")
+        assert sha256(Path(tmp) / "a.joblib") != sha256(Path(tmp) / "b.joblib")
 
 
 def test_holdout_trockenlauf_und_ungeoeffnet():
@@ -1018,12 +1029,13 @@ def test_holdout_trockenlauf_und_ungeoeffnet():
     Entwicklungsruns der Konfiguration B und alle eingefrorenen Varianten
     ohne G2 und G3. Solange der Holdout nicht geoeffnet ist, gibt es keine
     Holdout-Ausgabe; danach gehoert sie zum aktuellen Manifest."""
-    import hashlib
     import json
     trocken = HOLDOUT_DIR / "trockenlauf"
     if not (trocken / "protokoll.json").exists():
         ueberspringen("Holdout: Trockenlauf noch nicht gelaufen")
-    manifest_sha = hashlib.sha256((HOLDOUT_DIR / "manifest.json").read_bytes()).hexdigest()
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from eval_holdout import sha256
+    manifest_sha = sha256(HOLDOUT_DIR / "manifest.json")
     protokoll = json.loads((trocken / "protokoll.json").read_text(encoding="utf-8"))
     assert protokoll["bestanden"] and protokoll["manifest_sha256"] == manifest_sha
     assert not {l.split("/")[0] for l in protokoll["laeufe"]} & NICHT_IM_ENTWICKLUNGSSATZ

@@ -24,7 +24,7 @@ seitdem nur noch gefiltert gelesen.
 Stand vor dem Öffnen:
 
 - Problem B ist vollständig eingefroren (`docs/problem_b_freeze.md`).
-- Finale Artefakte, Manifest (SHA-256 `d8502c966fe121a44dc5950cc4f8e9c35dc0e0309f84139d8f2b2966ff850548`) und
+- Finale Artefakte, Manifest (SHA-256 `0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea`) und
   Auswertungsskript sind fertig und nur mit Entwicklungsruns getestet
   (`docs/problem_b_gen_plan.md`, Abschnitt 9).
 - Der Trockenlauf hat 19 Entwicklungsruns der

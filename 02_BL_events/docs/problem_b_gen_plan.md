@@ -211,9 +211,14 @@ eingefrorenen `a3/tabelle_alle_entwicklungsruns.csv`; jedes Artefakt sagt
 nach dem Laden dasselbe vorher.
 
 **Manifest:** `pipeline_output/holdout/manifest.json`, SHA-256
-`d8502c966fe121a44dc5950cc4f8e9c35dc0e0309f84139d8f2b2966ff850548`. Es enthält die Prüfsummen, die Merkmalslisten, die
+`0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea`. Es enthält die Prüfsummen, die Merkmalslisten, die
 Trainingsruns und die Konstanten (D6, Kontext, R1, B1-Fenster,
 A3-Follow-up, Blockpausen, Modellparameter, Versionen).
+
+Die Prüfsummen von Textdateien (`.py`, `.json`, `.csv`) werden unabhängig
+vom Zeilenende gerechnet, weil git sie beim Auschecken zwischen LF und CRLF
+umschreiben kann. Ein zweiter Bau der Artefakte hat alle acht Prüfsummen
+reproduziert.
 
 ### Auswertungsskript
 

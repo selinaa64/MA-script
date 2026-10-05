@@ -535,3 +535,122 @@ streng live-kausal. Daran wurde nichts geändert.
 Eine Folgeregel auf Alert-Ebene, eine weitere Generatorfamilie, eine neue
 Vierklassen-Variante, eine Live-Anbindung, der Holdout `E-W-B-GEN`, der
 Stresstest `E-COMBI`.
+
+---
+
+# Gesamtübersicht Problem B
+
+**Gesamtfreeze am 05.10.2026.** Dieses Dokument enthält damit alle fünf
+eingefrorenen Blöcke von Problem B:
+
+| Teil | Block | eingefroren am | Einzeldokument |
+|---|---|---|---|
+| 1 (Abschnitte 1 bis 6 oben) | A1: Zigbee, B0 und B1_trigger | 02.10.2026 | dieses Dokument |
+| 2 | A3: Long-Poll | 05.10.2026 | `docs/problem_b_a3.md` |
+| 3 | A1+A3: strict und fallback | 05.10.2026 | `docs/problem_b_a1a3.md` |
+| 4 | A1+A2: Negativbefund | 05.10.2026 | `docs/problem_b_a1a2.md` |
+| 5 | A2 allein: G1, G2, G3, RegelA2 | 05.10.2026 | `docs/problem_b_a2.md` |
+
+Die Übersicht fasst nur zusammen. **Sie trifft keine Auswahl und keine
+Tuningentscheidung**; maßgeblich sind die Teile 1 bis 5.
+
+## Ü.1 Fragestellung und eingefrorene Verfahren je Sicht
+
+| Sicht | Fragestellung | Kandidaten | Regeln und Modelle | Konfigurationen |
+|---|---|---|---|---|
+| A1 | Lassen sich die vier Zielaktionen im laufenden Zigbee-Verkehr finden, ohne bekannte Zeitpunkte? | 52-B-Datenframe Sensor → Koordinator; R1 (Root oder `immediate_followup`) | 13 Merkmale; logistische Regression (Hauptmodell), Random Forest, D7; B0 und B1_trigger | A, B, C, D, pooled |
+| A3 | Was leistet der Long-Poll-Seitenkanal allein? | `lp_zyklus` | Nutzlasttabelle (`RegelA3`) je Falte; Follow-up-Regel 4,5 s; unbekannte Nutzlast = kein Alert | B, D, „B+D combined“ |
+| A1+A3 | Was ändert A3 an den A1-Roots? | A1-Root; A3-Kandidat in ±0,5 s, eins zu eins | strict und fallback, beide berichtet | B, D, „B+D combined“ |
+| A1+A2 | Verbessert ein A2-Koinzidenzmerkmal die A1-Roots? | A1-Root | 13 Merkmale + `fusion_a2_bei_fokus`; LR, RF, D7; B0 und B1_trigger | A, B, C, D, pooled, „C+D combined“ |
+| A2 allein | Was leistet der Cloud-Verkehr allein? | G1 `cloud_block`, G2 Taktabweichung, G3 binäre LR | `RegelA2`, keine Folgeregel | G1: alle; G2, G3: C, D, „C+D combined“ |
+
+Für alle Sichten gleich: Kopplungstoleranz D6 = ±0,5 s; Falten strikt nach
+Run; Bezug je Falte aus `fold_bezug.py`; Referenz nur nachträglich zur
+Bewertung (und zum Lernen innerhalb der Trainingsfalten); keine
+Driftkorrektur der Zeitstempel; kein Fensterzustand (D8).
+
+## Ü.2 Wichtigste Entwicklungsergebnisse (out of fold)
+
+Die Zeilen stehen auf verschiedenen Runs und sind nur innerhalb einer
+Zeilengruppe vergleichbar. Fehlalarm = Alert, der kein richtig gemeldetes
+Ziel ist (in Teil 1 Abschnitt 3 zählen falsche Klassen am Ziel nicht dazu;
+daher dort 37 statt 64).
+
+**Alle Konfigurationen (pooled, 197 Zielereignisse, 38,7 h Baseline)**
+
+| Verfahren | Macro-F1 | richtig | Fehlalarme | Alerts auf Baselines je h |
+|---|---|---|---|---|
+| A1, LR, B0 | 0,735 | 169 | 167 | 0,465 |
+| A1, LR, B1_trigger | 0,807 | 168 | 64 | 0,465 |
+| A1+A2, LR, B1_trigger | 0,794 | 166 | 68 | 0,465 |
+| A2 allein, G1 + RegelA2 | 0,210 | 52 | 338 | 2,25 |
+
+**Mit lokalem Client („B+D combined“, 117 Zielereignisse, 26,0 h Baseline)**
+
+| Verfahren | Macro-F1 | richtig | Fehlalarme | Alerts auf Baselines je h |
+|---|---|---|---|---|
+| A1, LR, B1_trigger | 0,801 | 99 | 41 | 0,46 |
+| A3 | 0,975 | 114 | 3 | 0 |
+| A1+A3 strict | 0,987 | 114 | 0 | 0 |
+| A1+A3 fallback | 0,953 | 117 | 14 | 0,46 |
+
+**Mit verbundener App („C+D combined“, 79 Zielereignisse, 0,74 h Baseline;
+Raten je Stunde explorativ)**
+
+| Verfahren | Macro-F1 | richtig | Fehlalarme | Candidate Recall |
+|---|---|---|---|---|
+| A1, LR, B1_trigger | 0,818 | 66 | 19 | (jeder Root ist Kandidat) |
+| A1+A2, LR, B1_trigger | 0,818 | 66 | 19 | (wie A1) |
+| A2 allein, G1 + RegelA2 | 0,329 | 52 | 289 | 75 von 79 |
+| A2 allein, G2 + RegelA2 | 0,449 | 40 | 73 | 57 von 79 |
+| A2 allein, G3 + RegelA2 | 0,410 | 39 | 86 | 58 von 79 |
+
+In einem Satz je Sicht:
+
+- **A1** findet alle Zielereignisse als Kandidaten und benennt 168 von 197
+  richtig; die Fehlalarme kommen von Rückstellungen, 2-h-Berichten und der
+  Verwechslung Schließen/Erschütterung.
+- **A3** trennt die Meldungsarten über die Nutzlast fast vollständig, gibt es
+  aber nur mit lokalem Client.
+- **A1+A3** korrigiert A1 dort, wo ein A3-Kandidat vorliegt; strict und
+  fallback unterscheiden sich darin, was ohne A3 geschieht.
+- **A1+A2** verbessert A1 mit dem festgelegten Merkmal in keiner Sicht.
+- **A2 allein** findet mit G1 fast jedes Ziel bei sehr vielen Kandidaten; G2
+  und G3 sind selektiver und verlieren rund ein Viertel; die Klassenstufe
+  begrenzt das Ergebnis.
+
+## Ü.3 Bekannte Grenzen (übergreifend)
+
+- **Datenbasis:** 13 Baselines und 30 Ereignisruns. A, C und D sind
+  explorativ (je Klasse zwei Runs). Baselines mit App: zusammen 0,74 h, kein
+  2-h-Bericht.
+- **A1:** 2-h-Berichte werden gemeldet (rund 12 je Tag); Schließen ohne
+  zweiten 52-B-Frame wird meist `shock`; 17 Rückstellungen bleiben nach
+  B1_trigger.
+- **A3 und A2:** absolute Nutzlasten sind system- und
+  konfigurationsspezifisch. A3 gibt es nur mit lokalem Client. Im
+  Entwicklungssatz wurden ereignisgekoppelte A2-Kandidaten nur bei
+  verbundener App (C/D) beobachtet; A2-Verkehr selbst existiert auch in A/B.
+- **A2 allein:** Offline-Replay-Auswertung (die Erkennung der
+  Takt-Verbindungen nutzt die ganze Aufnahme); Rückstellung und induzierte
+  Erschütterung sind von der Erschütterung nicht zu trennen.
+- **Zeit:** Zigbee- und eth0-Zeit laufen rund 165 ppm auseinander
+  (`docs/clock_drift_qc.md`); unkorrigiert, D6 unverändert. Keine
+  Schlussfolgerung der Drift-Sensitivität kippt.
+- **Dichte Bedienung** kommt im Entwicklungssatz kaum vor. Der
+  Live-Stresslauf zeigt dafür eine Schwäche von A1
+  (`docs/problem_b_live_beobachtungen.md`); er ist keine Entwicklungsdatenquelle
+  und hat nichts verändert.
+
+## Ü.4 Was nach dem Gesamtfreeze gilt
+
+- Keine Änderung an Kandidaten, Merkmalen, Regeln, Modellen, Schwellen oder
+  Toleranzen von Problem B, auch nicht aufgrund späterer Ergebnisse.
+- **Live-Läufe** (Funktionstest, Smoke-Test, Stresslauf, der offene normale
+  CLOSE-Test und der 12-h-Leerlauf) sind externe Live-Validierung und
+  verändern keine Entwicklungsentscheidung.
+- **`E-W-B-GEN`** ist ungeöffnet und wird genau einmal mit dem vorab am
+  Entwicklungssatz getesteten Auswertungsskript ausgewertet
+  (`docs/problem_b_gen_plan.md`). **`E-COMBI`** bleibt ungeöffnet bis zum
+  Stresstest. Vorfälle: `docs/holdout_protokoll.md`.
+- Nicht enthalten: der Fensterzustand (D8), das IDS.

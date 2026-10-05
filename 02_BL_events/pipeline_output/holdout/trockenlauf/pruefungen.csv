@@ -1,0 +1,16 @@
+pruefung,name,bestanden,einzelheit
+1a,A1-Strom = kandidaten_roh.csv,True,"188 Zeilen, 18 Spalten"
+1b,"A3-Strom = a3/kandidaten_roh.csv (Schema B, Falte 4)",True,"235 Zeilen, 4 Spalten"
+1c,"G1-Kandidaten = a2/bloecke_roh.csv (Sicht B, Falte 4)",True,"46 Zeilen, 5 Spalten"
+1d,fusion_a2_bei_fokus am Root = fusion_a1a2/roots.csv (Falte 4),True,"33 Zeilen, 1 Spalten"
+2a,Ankertabelle = events_anker.csv,True,"156 Zeilen, 8 Spalten"
+2b,A1-Referenz = kandidaten_gt.csv,True,"188 Zeilen, 3 Spalten"
+2c,A3-Referenz = a3/kandidaten_gt.csv,True,"235 Zeilen, 3 Spalten"
+2d,A2-Referenz = a2/kandidaten_gt.csv (gemeinsame G1-Kandidaten der Testruns aller Falten),True,"46 Zeilen, 3 Spalten; eingefroren 60, hier 46"
+2e,Label -> Zigbee ohne API = a3/label_zigbee_pruefung.csv,True,"12 Zeilen, 4 Spalten"
+3a,B0 mit den OOF-Vorhersagen = dedup/meldungen.csv,True,"846 Zeilen, 1 Spalten"
+3a,B1_trigger mit den OOF-Vorhersagen = dedup/meldungen.csv,True,"846 Zeilen, 1 Spalten"
+3b,A3-Follow-up-Regel mit den eingefrorenen Meldungsarten = a3/alerts.csv,True,"235 Zeilen, 2 Spalten"
+3c,strict und fallback mit den eingefrorenen Eingaben = fusion_a1a3/roots.csv,True,"141 Zeilen, 4 Spalten"
+4,"A1 final (pooled, LR) = Live-Modell auf allen Roots",True,141 von 141 Roots
+6,Sperren greifen,True,ohne Protokoll: gesperrt; Trockenlauf nicht bestanden: gesperrt; anderes Manifest: gesperrt; nicht wiederholt: gesperrt; unsauberer Arbeitsstand: gesperrt; ohne Markierung: gesperrt; alles erfuellt: frei; veraendertes Artefakt: erkannt

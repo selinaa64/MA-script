@@ -937,6 +937,195 @@ def test_a2_training_ohne_testruns():
                                    for z in kand if z["gt_event_id"]).values()) == 1
 
 
+HOLDOUT_DIR = FEATURES_DIR.parent / "holdout"
+
+
+def holdout_manifest() -> dict:
+    import json
+    pfad = HOLDOUT_DIR / "manifest.json"
+    if not pfad.exists():
+        ueberspringen("Holdout: Manifest noch nicht erzeugt")
+    return json.loads(pfad.read_text(encoding="utf-8"))
+
+
+def test_holdout_manifest_und_artefakte():
+    """Jedes finale Artefakt hat die Pruefsumme des Manifests und stammt nur
+    aus Entwicklungsruns; primary = pooled, secondary = Konfiguration des
+    Holdouts; keine Artefakte fuer G2 oder G3."""
+    import hashlib
+    manifest = holdout_manifest()
+    assert manifest["holdout"] == {"bedingung": "E-W-B-GEN", "konfiguration": "B"}
+    assert set(manifest["nicht_enthalten"]) == NICHT_IM_ENTWICKLUNGSSATZ
+    assert manifest["varianten"] == {"primary": "pooled", "secondary": "B"}
+    gesehen = set()
+    for a in manifest["artefakte"]:
+        pfad = HOLDOUT_DIR / "artefakte" / a["datei"]
+        assert hashlib.sha256(pfad.read_bytes()).hexdigest() == a["sha256"], a["datei"]
+        assert not {r.split("/")[0] for r in a["trainingsruns"]} & NICHT_IM_ENTWICKLUNGSSATZ
+        assert a["trainingsruns"]
+        gesehen.add((a["sicht"], a["variante"]))
+    assert gesehen == {(s, v) for s in ("A1", "A1+A2", "A2", "A3")
+                       for v in ("primary", "secondary")}
+    assert {p.name for p in (HOLDOUT_DIR / "artefakte").iterdir()} == {
+        a["datei"] for a in manifest["artefakte"]}
+    b = [a for a in manifest["artefakte"] if a["variante"] == "secondary" and a["sicht"] != "A3"]
+    assert all({r.split("/")[0] for r in a["trainingsruns"]}
+               <= {"B-B", "B-SESSION", "B-LONG", "E-W-B", "E-M-B", "E-S-B"} for a in b)
+    assert manifest["konstanten"]["kopplungstoleranz_d6_s"] == 0.5
+    assert manifest["konstanten"]["b1_trigger_ns"] == {"von": 29_900_000_000,
+                                                       "bis": 33_600_000_000}
+
+
+def test_holdout_skript_lernt_nichts():
+    """Der Auswertungspfad passt nichts an: im Quelltext steht kein Aufruf,
+    der ein Modell, eine Regel oder eine Tabelle lernt, und der Holdout ist
+    nur ueber den einen Schalter erreichbar."""
+    quelle = (Path(__file__).resolve().parents[1] / "problem_b" / "eval_holdout.py").read_text(
+        encoding="utf-8")
+    code = quelle.split('"""', 2)[2]                      # ohne den Kopfkommentar
+    for verboten in (".fit(", "lerne(", "Modelle(", "A3Tabelle(", "RegelA2(", "RegelFusion(",
+                     "G3Modell(", "LogisticRegression", "RandomForest", "fit_transform",
+                     "E-COMBI", "E-W-B-GEN"):
+        assert verboten not in code, verboten
+    assert code.count("werte_aus([holdout]") == 1          # der einzige Weg zum Holdout
+    assert "g2" not in code.lower().replace("g23", "") and "g3" not in code.lower()
+
+
+def test_holdout_sperren():
+    """--oeffnen ist gesperrt ohne Trockenlauf-Protokoll, mit anderem
+    Manifest, ohne Wiederholung, mit unsauberem Arbeitsstand oder ohne
+    Markierung; das Wilson-Intervall stimmt an bekannten Werten."""
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from eval_holdout import HOLDOUT_TAG, hindernisse_oeffnung, wilson
+    gut = {"bestanden": True, "manifest_sha256": "a" * 64, "wiederholung_bytegleich": True}
+    assert hindernisse_oeffnung("a" * 64, gut, True, [HOLDOUT_TAG]) == []
+    assert len(hindernisse_oeffnung("a" * 64, None, True, [HOLDOUT_TAG])) == 1
+    assert len(hindernisse_oeffnung("b" * 64, gut, True, [HOLDOUT_TAG])) == 1
+    assert len(hindernisse_oeffnung("a" * 64, gut | {"bestanden": False}, True,
+                                    [HOLDOUT_TAG])) == 1
+    assert len(hindernisse_oeffnung("a" * 64, gut | {"wiederholung_bytegleich": False}, True,
+                                    [HOLDOUT_TAG])) == 1
+    assert len(hindernisse_oeffnung("a" * 64, gut, False, [HOLDOUT_TAG])) == 1
+    assert len(hindernisse_oeffnung("a" * 64, gut, True, ["anderer-tag"])) == 1
+    assert len(hindernisse_oeffnung("b" * 64, None, False, [])) == 3
+    von, bis = wilson(5, 10)
+    assert abs(von - 0.2366) < 1e-4 and abs(bis - 0.7634) < 1e-4
+    assert wilson(0, 10)[0] == 0.0 and wilson(10, 10)[1] == 1.0
+
+
+def test_holdout_trockenlauf_und_ungeoeffnet():
+    """Der Trockenlauf besteht alle Gleichheitspruefungen, enthaelt nur
+    Entwicklungsruns der Konfiguration B und alle eingefrorenen Varianten
+    ohne G2 und G3. Solange der Holdout nicht geoeffnet ist, gibt es keine
+    Holdout-Ausgabe; danach gehoert sie zum aktuellen Manifest."""
+    import hashlib
+    import json
+    trocken = HOLDOUT_DIR / "trockenlauf"
+    if not (trocken / "protokoll.json").exists():
+        ueberspringen("Holdout: Trockenlauf noch nicht gelaufen")
+    manifest_sha = hashlib.sha256((HOLDOUT_DIR / "manifest.json").read_bytes()).hexdigest()
+    protokoll = json.loads((trocken / "protokoll.json").read_text(encoding="utf-8"))
+    assert protokoll["bestanden"] and protokoll["manifest_sha256"] == manifest_sha
+    assert not {l.split("/")[0] for l in protokoll["laeufe"]} & NICHT_IM_ENTWICKLUNGSSATZ
+    pruefungen = rd(trocken / "pruefungen.csv")
+    assert {z["pruefung"] for z in pruefungen} >= {"1a", "1b", "1c", "1d", "2a", "2b", "2c",
+                                                   "2d", "2e", "3a", "3b", "3c", "4", "6"}
+    assert all(z["bestanden"] == "True" for z in pruefungen)
+    laeufe = rd(trocken / "laeufe.csv")
+    assert {z["konfiguration"] for z in laeufe} == {"B"}
+    assert not {z["condition"] for z in laeufe} & NICHT_IM_ENTWICKLUNGSSATZ
+    kz = rd(trocken / "kennzahlen.csv")
+    zeilen = collections.Counter(z["sicht"] for z in kz)
+    assert zeilen == {"A1": 12, "A1+A2": 12, "A3": 2, "A1+A3": 4, "A2": 2}
+    assert {z["ausgang"] for z in kz} == {"B0", "B1_trigger", "A3", "strict", "fallback",
+                                          "G1+RegelA2"}
+    for z in kz:
+        assert z["klassensatz"]
+        assert int(z["fehlalarme"]) == int(z["alerts"]) - int(z["alerts_richtig"])
+        assert int(z["fehlalarme"]) == sum(int(z[s]) for s in z if s.startswith("fehlalarme_"))
+    geoeffnet = HOLDOUT_DIR / "gen" / "oeffnung.json"
+    if geoeffnet.exists():
+        assert json.loads(geoeffnet.read_text(encoding="utf-8"))["manifest_sha256"] == manifest_sha
+    else:
+        assert not [p for p in HOLDOUT_DIR.iterdir() if p.name.startswith("gen")]
+
+
+def test_holdout_oeffnungspfad_mit_stellvertreter():
+    """Der Zweig --oeffnen laeuft mit einer Entwicklungsbedingung als
+    Stellvertreter (E-W-B, ohne Baselines, wie der Holdout) in einem
+    temporaeren Verzeichnis: erste Oeffnung, bytegleiche Reproduktion,
+    technischer Rerun, und die Sperre greift vor dem Laden. Der Holdout
+    selbst wird dabei nicht beruehrt."""
+    import contextlib
+    import io
+    import json
+    import tempfile
+    if not (HOLDOUT_DIR / "trockenlauf" / "protokoll.json").exists():
+        ueberspringen("Holdout: Trockenlauf noch nicht gelaufen")
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    import eval_holdout as eh
+    echt = {n: getattr(eh, n) for n in ("HOLDOUT_DIR", "GEN_DIR", "OEFFNUNG_JSON",
+                                        "pruefe_manifest", "git", "lade")}
+    manifest, manifest_sha = eh.pruefe_manifest()
+    stellvertreter = "E-W-B"
+    assert stellvertreter not in NICHT_IM_ENTWICKLUNGSSATZ
+    manifest = manifest | {"holdout": manifest["holdout"] | {"bedingung": stellvertreter}}
+    geladen = []
+
+    def lade(bedingungen, konfiguration, mit_baselines):
+        assert not set(bedingungen) & NICHT_IM_ENTWICKLUNGSSATZ
+        geladen.append((tuple(bedingungen), mit_baselines))
+        return echt["lade"](bedingungen, konfiguration, mit_baselines)
+
+    def lauf(*argumente, sauber=True):
+        eh.git = lambda *a: ("" if sauber else " M datei") if a[0] == "status" else (
+            "stellvertreter" if a[0] == "rev-parse" else eh.HOLDOUT_TAG)
+        alt = sys.argv
+        sys.argv = ["eval_holdout.py", *argumente]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                eh.main()
+        finally:
+            sys.argv = alt
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        eh.HOLDOUT_DIR, eh.GEN_DIR = tmp, tmp / "gen"
+        eh.OEFFNUNG_JSON = tmp / "gen" / "oeffnung.json"
+        eh.pruefe_manifest = lambda *a, **k: (manifest, manifest_sha)
+        eh.lade = lade
+        try:
+            try:                                           # Sperre: unsauberer Arbeitsstand
+                lauf("--oeffnen", sauber=False)
+                raise AssertionError("Oeffnen trotz unsauberem Arbeitsstand")
+            except SystemExit as e:
+                assert "bleibt zu" in str(e)
+            assert not geladen and not (tmp / "gen").exists()
+            lauf("--oeffnen")                              # erste Oeffnung
+            erste = json.loads((tmp / "gen" / "oeffnung.json").read_text(encoding="utf-8"))
+            assert erste["art"] == "erste Oeffnung" and erste["status"] == "abgeschlossen"
+            assert {l.split("/")[0] for l in erste["laeufe"]} == {stellvertreter}
+            lauf("--oeffnen")                              # Reproduktion, bytegleich
+            zweite = json.loads((tmp / "gen_reproduktion" / "lauf.json").read_text(
+                encoding="utf-8"))
+            assert zweite["art"] == "Reproduktion"
+            assert zweite["ausgaben_sha256"] == erste["ausgaben_sha256"]
+            assert json.loads((tmp / "gen" / "oeffnung.json").read_text(
+                encoding="utf-8")) == erste                # die erste Oeffnung bleibt
+            lauf("--oeffnen", "--technischer-rerun", "probe")
+            dritte = json.loads((tmp / "gen_technischer_rerun_probe" / "lauf.json").read_text(
+                encoding="utf-8"))
+            assert dritte["art"] == "technischer Rerun"
+            assert dritte["ausgaben_sha256"] == erste["ausgaben_sha256"]
+            assert geladen == [((stellvertreter,), False)] * 3
+            kz = rd(tmp / "gen" / "kennzahlen.csv")
+            assert {z["klassensatz"] for z in kz} == {"window_open, window_close"}
+            assert all(z["baseline_h"] in ("0.0", "0") for z in kz)
+        finally:
+            for n, wert in echt.items():
+                setattr(eh, n, wert)
+
+
 def test_a3_latenz_sensitivitaet_aendert_nichts():
     """Die Driftvarianten der Latenz sind reine Sensitivitaet: V0 ist die
     Latenz der Zusammenfassung, und die Zahl der Alerts ist in jeder Variante

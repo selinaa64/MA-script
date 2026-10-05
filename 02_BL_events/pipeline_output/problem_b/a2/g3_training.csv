@@ -1,0 +1,7 @@
+sicht,falte,trainingsruns,testruns,trainingsrun_im_test,berechtigte_bloecke_training,positiv,negativ,nicht_im_training,positiv_ohne_g1,negativ_baseline,achsenabschnitt,koef_rel_abstand,koef_rel_nutzlast_vom,koef_rel_nutzlast_zum,koef_rel_pakete,koef_rel_dauer,koef_rel_tls23
+C,1,E-M-C/run02 E-S-C/run02 E-W-C/run02,B-C/run01 E-M-C/run01 E-S-C/run01 E-W-C/run01,0,468,30,402,36,1,0,-2.5306,-3.6835,1.7926,-0.979,-1.1836,-0.2637,1.0512
+C,2,B-C/run01 E-M-C/run01 E-S-C/run01 E-W-C/run01,E-M-C/run02 E-S-C/run02 E-W-C/run02,0,570,31,506,33,3,125,-2.0098,-2.4407,2.1463,-0.7398,-0.8579,-0.6945,1.5515
+D,1,B-D/run02 E-M-D/run02 E-S-D/run02 E-W-D/run02,B-D/run01 E-M-D/run01 E-S-D/run01 E-W-D/run01,0,598,36,530,32,5,125,-1.5794,-2.3944,0.6939,-1.0196,-1.5423,0.6341,1.0419
+D,2,B-D/run01 E-M-D/run01 E-S-D/run01 E-W-D/run01,B-D/run02 E-M-D/run02 E-S-D/run02 E-W-D/run02,0,548,31,485,32,2,125,-2.1405,-2.6813,0.6339,0.1775,-1.4873,-0.2183,0.824
+C+D combined,1,B-D/run01 E-M-C/run02 E-M-D/run02 E-S-C/run02 E-S-D/run02 E-W-C/run02 E-W-D/run02,B-C/run01 B-D/run02 E-M-C/run01 E-M-D/run01 E-S-C/run01 E-S-D/run01 E-W-C/run01 E-W-D/run01,0,1074,73,933,68,6,125,-1.6169,-2.213,1.3645,-2.2998,-0.4399,-0.3191,1.0576
+C+D combined,2,B-C/run01 B-D/run02 E-M-C/run01 E-M-D/run01 E-S-C/run01 E-S-D/run01 E-W-C/run01 E-W-D/run01,B-D/run01 E-M-C/run02 E-M-D/run02 E-S-C/run02 E-S-D/run02 E-W-C/run02 E-W-D/run02,0,1118,62,991,65,5,250,-2.0997,-2.7159,1.5929,-1.0236,-1.066,-0.3699,1.2311

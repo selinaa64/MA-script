@@ -1,0 +1,49 @@
+sicht,generator,klasse,zielereignisse,richtig_gemeldet,alerts_der_klasse,recall,precision,f1
+A,G1,window_open,10,0,0,0.0,0.0,0.0
+A,G1,window_close,10,0,0,0.0,0.0,0.0
+A,G1,motion,10,0,0,0.0,0.0,0.0
+A,G1,shock,10,0,0,0.0,0.0,0.0
+B,G1,window_open,19,0,0,0.0,0.0,0.0
+B,G1,window_close,19,0,0,0.0,0.0,0.0
+B,G1,motion,20,0,0,0.0,0.0,0.0
+B,G1,shock,20,0,0,0.0,0.0,0.0
+C,G1,window_open,10,6,11,0.6,0.5455,0.5714
+C,G1,window_close,10,6,19,0.6,0.3158,0.4138
+C,G1,motion,10,3,7,0.3,0.4286,0.3529
+C,G1,shock,10,10,44,1.0,0.2273,0.3704
+C,G2,window_open,10,5,5,0.5,1.0,0.6667
+C,G2,window_close,10,6,9,0.6,0.6667,0.6316
+C,G2,motion,10,2,5,0.2,0.4,0.2667
+C,G2,shock,10,8,39,0.8,0.2051,0.3265
+C,G3,window_open,10,5,8,0.5,0.625,0.5556
+C,G3,window_close,10,6,7,0.6,0.8571,0.7059
+C,G3,motion,10,2,6,0.2,0.3333,0.25
+C,G3,shock,10,8,36,0.8,0.2222,0.3478
+D,G1,window_open,10,7,40,0.7,0.175,0.28
+D,G1,window_close,10,9,116,0.9,0.0776,0.1429
+D,G1,motion,9,6,6,0.6667,1.0,0.8
+D,G1,shock,10,7,43,0.7,0.1628,0.2642
+D,G2,window_open,10,3,5,0.3,0.6,0.4
+D,G2,window_close,10,7,15,0.7,0.4667,0.56
+D,G2,motion,9,4,4,0.4444,1.0,0.6154
+D,G2,shock,10,6,30,0.6,0.2,0.3
+D,G3,window_open,10,5,8,0.5,0.625,0.5556
+D,G3,window_close,10,7,21,0.7,0.3333,0.4516
+D,G3,motion,9,4,4,0.4444,1.0,0.6154
+D,G3,shock,10,6,29,0.6,0.2069,0.3077
+pooled,G1,window_open,49,8,85,0.1633,0.0941,0.1194
+pooled,G1,window_close,49,15,200,0.3061,0.075,0.1205
+pooled,G1,motion,49,11,15,0.2245,0.7333,0.3438
+pooled,G1,shock,50,18,90,0.36,0.2,0.2571
+C+D combined,G1,window_open,20,8,73,0.4,0.1096,0.172
+C+D combined,G1,window_close,20,15,166,0.75,0.0904,0.1613
+C+D combined,G1,motion,19,11,15,0.5789,0.7333,0.6471
+C+D combined,G1,shock,20,18,87,0.9,0.2069,0.3364
+C+D combined,G2,window_open,20,5,8,0.25,0.625,0.3571
+C+D combined,G2,window_close,20,13,25,0.65,0.52,0.5778
+C+D combined,G2,motion,19,8,10,0.4211,0.8,0.5517
+C+D combined,G2,shock,20,14,70,0.7,0.2,0.3111
+C+D combined,G3,window_open,20,5,18,0.25,0.2778,0.2632
+C+D combined,G3,window_close,20,12,23,0.6,0.5217,0.5581
+C+D combined,G3,motion,19,8,12,0.4211,0.6667,0.5161
+C+D combined,G3,shock,20,14,72,0.7,0.1944,0.3043

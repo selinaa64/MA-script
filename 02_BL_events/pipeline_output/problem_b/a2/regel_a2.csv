@@ -1,0 +1,13 @@
+schema,falte,trainingsfenster,trainingsruns,testruns,trainingsrun_im_test,fenster_mit_kandidat,klasse_ohne_kandidat,problem_a_vorhersagen_identisch
+A,1,315,4,5,0,0,idle,True
+A,2,8712,5,4,0,0,idle,True
+B,1,1233,14,5,0,7,idle,True
+B,2,17589,14,5,0,3,idle,True
+B,3,17601,14,5,0,10,idle,True
+B,4,17820,15,4,0,10,idle,True
+C,1,147,3,4,0,32,idle,True
+C,2,312,4,3,0,34,idle,True
+D,1,323,4,4,0,26,idle,True
+D,2,268,4,4,0,29,idle,True
+pooled,1,18264,21,22,0,73,idle,True
+pooled,2,9894,22,21,0,60,idle,True

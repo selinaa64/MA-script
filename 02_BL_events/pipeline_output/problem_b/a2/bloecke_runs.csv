@@ -1,0 +1,241 @@
+sicht,schema,falte,rolle,condition,run,konfiguration,aufnahmeart,dauer_s,kennung_bezug,blockpause_s,bloecke,berechtigt,g1,g2,dauer_ohne_sonderintervalle_s
+A,A,1,test,B-A,run01,A,baseline,891.536,bc7752de13,1.0,0,0,0,0,891.536
+A,A,1,train,B-A,run02,A,baseline,890.09,bc7752de13,1.0,0,0,0,0,890.09
+A,A,1,test,B-LONG-A,run01,A,baseline,43193.414,bc7752de13,1.0,15,10,15,1,42992.589
+A,A,1,test,E-M-A,run01,A,ereignis,1315.898,bc7752de13,1.0,0,0,0,0,1315.898
+A,A,1,train,E-M-A,run02,A,ereignis,1497.621,bc7752de13,1.0,2,2,2,1,1497.621
+A,A,1,test,E-S-A,run01,A,ereignis,482.431,bc7752de13,1.0,0,0,0,0,482.431
+A,A,1,train,E-S-A,run02,A,ereignis,600.69,bc7752de13,1.0,1,0,1,0,600.69
+A,A,1,test,E-W-A,run01,A,ereignis,1079.922,bc7752de13,1.0,0,0,0,0,1079.922
+A,A,1,train,E-W-A,run02,A,ereignis,1080.099,bc7752de13,1.0,0,0,0,0,1080.099
+A,A,2,train,B-A,run01,A,baseline,891.536,e64ce7e43a,1.778279,0,0,0,0,891.536
+A,A,2,test,B-A,run02,A,baseline,890.09,e64ce7e43a,1.778279,0,0,0,0,890.09
+A,A,2,train,B-LONG-A,run01,A,baseline,43193.414,e64ce7e43a,1.778279,8,5,8,1,42992.589
+A,A,2,train,E-M-A,run01,A,ereignis,1315.898,e64ce7e43a,1.778279,0,0,0,0,1315.898
+A,A,2,test,E-M-A,run02,A,ereignis,1497.621,e64ce7e43a,1.778279,0,0,0,0,1497.621
+A,A,2,train,E-S-A,run01,A,ereignis,482.431,e64ce7e43a,1.778279,0,0,0,0,482.431
+A,A,2,test,E-S-A,run02,A,ereignis,600.69,e64ce7e43a,1.778279,1,0,1,0,600.69
+A,A,2,train,E-W-A,run01,A,ereignis,1079.922,e64ce7e43a,1.778279,0,0,0,0,1079.922
+A,A,2,test,E-W-A,run02,A,ereignis,1080.099,e64ce7e43a,1.778279,0,0,0,0,1080.099
+B,B,1,test,B-B,run01,B,baseline,894.411,de9d9f3fc5,1.778279,0,0,0,0,883.542
+B,B,1,train,B-B,run02,B,baseline,893.444,de9d9f3fc5,1.778279,4,0,4,0,869.707
+B,B,1,train,B-B,run03,B,baseline,887.708,de9d9f3fc5,1.778279,0,0,0,0,887.708
+B,B,1,train,B-B,run04,B,baseline,887.649,de9d9f3fc5,1.778279,0,0,0,0,887.167
+B,B,1,test,B-LONG,run01,B,baseline,86398.014,de9d9f3fc5,1.778279,35,17,35,0,85759.197
+B,B,1,train,B-SESSION,run01,B,baseline,890.656,de9d9f3fc5,1.778279,11,8,11,2,705.716
+B,B,1,train,B-SESSION,run02,B,baseline,891.449,de9d9f3fc5,1.778279,10,7,10,2,707.107
+B,B,1,test,E-M-B,run01,B,ereignis,1309.757,de9d9f3fc5,1.778279,0,0,0,0,1308.899
+B,B,1,train,E-M-B,run02,B,ereignis,1498.339,de9d9f3fc5,1.778279,0,0,0,0,1498.339
+B,B,1,train,E-M-B,run03,B,ereignis,1500.295,de9d9f3fc5,1.778279,0,0,0,0,1500.295
+B,B,1,train,E-M-B,run04,B,ereignis,1498.467,de9d9f3fc5,1.778279,0,0,0,0,1498.467
+B,B,1,test,E-S-B,run01,B,ereignis,480.059,de9d9f3fc5,1.778279,0,0,0,0,480.059
+B,B,1,train,E-S-B,run02,B,ereignis,598.103,de9d9f3fc5,1.778279,0,0,0,0,598.103
+B,B,1,train,E-S-B,run03,B,ereignis,594.849,de9d9f3fc5,1.778279,0,0,0,0,594.849
+B,B,1,train,E-S-B,run04,B,ereignis,604.124,de9d9f3fc5,1.778279,0,0,0,0,604.124
+B,B,1,test,E-W-B,run01,B,ereignis,903.149,de9d9f3fc5,1.778279,0,0,0,0,903.149
+B,B,1,train,E-W-B,run02,B,ereignis,1078.725,de9d9f3fc5,1.778279,0,0,0,0,1078.725
+B,B,1,train,E-W-B,run03,B,ereignis,1080.9,de9d9f3fc5,1.778279,0,0,0,0,1080.405
+B,B,1,train,E-W-B,run04,B,ereignis,1078.371,de9d9f3fc5,1.778279,0,0,0,0,1075.608
+B,B,2,train,B-B,run01,B,baseline,894.411,cda350c30b,1.778279,0,0,0,0,883.542
+B,B,2,test,B-B,run02,B,baseline,893.444,cda350c30b,1.778279,4,0,4,0,869.707
+B,B,2,train,B-B,run03,B,baseline,887.708,cda350c30b,1.778279,0,0,0,0,887.708
+B,B,2,train,B-B,run04,B,baseline,887.649,cda350c30b,1.778279,0,0,0,0,887.167
+B,B,2,train,B-LONG,run01,B,baseline,86398.014,cda350c30b,1.778279,21,4,21,0,85759.197
+B,B,2,test,B-SESSION,run01,B,baseline,890.656,cda350c30b,1.778279,11,8,11,2,705.716
+B,B,2,train,B-SESSION,run02,B,baseline,891.449,cda350c30b,1.778279,10,7,10,2,707.107
+B,B,2,train,E-M-B,run01,B,ereignis,1309.757,cda350c30b,1.778279,0,0,0,0,1308.899
+B,B,2,test,E-M-B,run02,B,ereignis,1498.339,cda350c30b,1.778279,0,0,0,0,1498.339
+B,B,2,train,E-M-B,run03,B,ereignis,1500.295,cda350c30b,1.778279,0,0,0,0,1500.295
+B,B,2,train,E-M-B,run04,B,ereignis,1498.467,cda350c30b,1.778279,0,0,0,0,1498.467
+B,B,2,train,E-S-B,run01,B,ereignis,480.059,cda350c30b,1.778279,0,0,0,0,480.059
+B,B,2,test,E-S-B,run02,B,ereignis,598.103,cda350c30b,1.778279,0,0,0,0,598.103
+B,B,2,train,E-S-B,run03,B,ereignis,594.849,cda350c30b,1.778279,0,0,0,0,594.849
+B,B,2,train,E-S-B,run04,B,ereignis,604.124,cda350c30b,1.778279,0,0,0,0,604.124
+B,B,2,train,E-W-B,run01,B,ereignis,903.149,cda350c30b,1.778279,0,0,0,0,903.149
+B,B,2,test,E-W-B,run02,B,ereignis,1078.725,cda350c30b,1.778279,0,0,0,0,1078.725
+B,B,2,train,E-W-B,run03,B,ereignis,1080.9,cda350c30b,1.778279,0,0,0,0,1080.405
+B,B,2,train,E-W-B,run04,B,ereignis,1078.371,cda350c30b,1.778279,0,0,0,0,1075.608
+B,B,3,train,B-B,run01,B,baseline,894.411,cc2107cddd,1.778279,0,0,0,0,883.542
+B,B,3,train,B-B,run02,B,baseline,893.444,cc2107cddd,1.778279,4,0,4,0,869.707
+B,B,3,test,B-B,run03,B,baseline,887.708,cc2107cddd,1.778279,0,0,0,0,887.708
+B,B,3,train,B-B,run04,B,baseline,887.649,cc2107cddd,1.778279,0,0,0,0,887.167
+B,B,3,train,B-LONG,run01,B,baseline,86398.014,cc2107cddd,1.778279,21,4,21,0,85759.197
+B,B,3,train,B-SESSION,run01,B,baseline,890.656,cc2107cddd,1.778279,11,8,11,2,705.716
+B,B,3,test,B-SESSION,run02,B,baseline,891.449,cc2107cddd,1.778279,10,7,10,2,707.107
+B,B,3,train,E-M-B,run01,B,ereignis,1309.757,cc2107cddd,1.778279,0,0,0,0,1308.899
+B,B,3,train,E-M-B,run02,B,ereignis,1498.339,cc2107cddd,1.778279,0,0,0,0,1498.339
+B,B,3,test,E-M-B,run03,B,ereignis,1500.295,cc2107cddd,1.778279,0,0,0,0,1500.295
+B,B,3,train,E-M-B,run04,B,ereignis,1498.467,cc2107cddd,1.778279,0,0,0,0,1498.467
+B,B,3,train,E-S-B,run01,B,ereignis,480.059,cc2107cddd,1.778279,0,0,0,0,480.059
+B,B,3,train,E-S-B,run02,B,ereignis,598.103,cc2107cddd,1.778279,0,0,0,0,598.103
+B,B,3,test,E-S-B,run03,B,ereignis,594.849,cc2107cddd,1.778279,0,0,0,0,594.849
+B,B,3,train,E-S-B,run04,B,ereignis,604.124,cc2107cddd,1.778279,0,0,0,0,604.124
+B,B,3,train,E-W-B,run01,B,ereignis,903.149,cc2107cddd,1.778279,0,0,0,0,903.149
+B,B,3,train,E-W-B,run02,B,ereignis,1078.725,cc2107cddd,1.778279,0,0,0,0,1078.725
+B,B,3,test,E-W-B,run03,B,ereignis,1080.9,cc2107cddd,1.778279,0,0,0,0,1080.405
+B,B,3,train,E-W-B,run04,B,ereignis,1078.371,cc2107cddd,1.778279,0,0,0,0,1075.608
+B,B,4,train,B-B,run01,B,baseline,894.411,e64ce7e43a,1.778279,0,0,0,0,883.542
+B,B,4,train,B-B,run02,B,baseline,893.444,e64ce7e43a,1.778279,4,0,4,0,869.707
+B,B,4,train,B-B,run03,B,baseline,887.708,e64ce7e43a,1.778279,0,0,0,0,887.708
+B,B,4,test,B-B,run04,B,baseline,887.649,e64ce7e43a,1.778279,0,0,0,0,887.167
+B,B,4,train,B-LONG,run01,B,baseline,86398.014,e64ce7e43a,1.778279,21,4,21,0,85759.197
+B,B,4,train,B-SESSION,run01,B,baseline,890.656,e64ce7e43a,1.778279,11,8,11,2,705.716
+B,B,4,train,B-SESSION,run02,B,baseline,891.449,e64ce7e43a,1.778279,10,7,10,2,707.107
+B,B,4,train,E-M-B,run01,B,ereignis,1309.757,e64ce7e43a,1.778279,0,0,0,0,1308.899
+B,B,4,train,E-M-B,run02,B,ereignis,1498.339,e64ce7e43a,1.778279,0,0,0,0,1498.339
+B,B,4,train,E-M-B,run03,B,ereignis,1500.295,e64ce7e43a,1.778279,0,0,0,0,1500.295
+B,B,4,test,E-M-B,run04,B,ereignis,1498.467,e64ce7e43a,1.778279,0,0,0,0,1498.467
+B,B,4,train,E-S-B,run01,B,ereignis,480.059,e64ce7e43a,1.778279,0,0,0,0,480.059
+B,B,4,train,E-S-B,run02,B,ereignis,598.103,e64ce7e43a,1.778279,0,0,0,0,598.103
+B,B,4,train,E-S-B,run03,B,ereignis,594.849,e64ce7e43a,1.778279,0,0,0,0,594.849
+B,B,4,test,E-S-B,run04,B,ereignis,604.124,e64ce7e43a,1.778279,0,0,0,0,604.124
+B,B,4,train,E-W-B,run01,B,ereignis,903.149,e64ce7e43a,1.778279,0,0,0,0,903.149
+B,B,4,train,E-W-B,run02,B,ereignis,1078.725,e64ce7e43a,1.778279,0,0,0,0,1078.725
+B,B,4,train,E-W-B,run03,B,ereignis,1080.9,e64ce7e43a,1.778279,0,0,0,0,1080.405
+B,B,4,test,E-W-B,run04,B,ereignis,1078.371,e64ce7e43a,1.778279,0,0,0,0,1075.608
+C,C,1,test,B-C,run01,C,baseline,891.551,119eef2a25,1.778279,134,125,45,2,891.551
+C,C,1,test,E-M-C,run01,C,ereignis,1500.892,119eef2a25,1.778279,225,216,75,2,1500.892
+C,C,1,train,E-M-C,run02,C,ereignis,1500.65,119eef2a25,1.778279,227,218,77,5,1500.65
+C,C,1,test,E-S-C,run01,C,ereignis,474.824,119eef2a25,1.778279,76,67,27,9,474.824
+C,C,1,train,E-S-C,run02,C,ereignis,607.44,119eef2a25,1.778279,97,88,36,10,607.44
+C,C,1,test,E-W-C,run01,C,ereignis,1081.186,119eef2a25,1.778279,171,162,62,18,1081.186
+C,C,1,train,E-W-C,run02,C,ereignis,1082.535,119eef2a25,1.778279,171,162,60,17,1082.535
+C,C,2,train,B-C,run01,C,baseline,891.551,e64ce7e43a,1.778279,134,125,45,2,891.551
+C,C,2,train,E-M-C,run01,C,ereignis,1500.892,e64ce7e43a,1.778279,225,216,75,2,1500.892
+C,C,2,test,E-M-C,run02,C,ereignis,1500.65,e64ce7e43a,1.778279,227,218,77,5,1500.65
+C,C,2,train,E-S-C,run01,C,ereignis,474.824,e64ce7e43a,1.778279,76,67,27,9,474.824
+C,C,2,test,E-S-C,run02,C,ereignis,607.44,e64ce7e43a,1.778279,97,88,36,10,607.44
+C,C,2,train,E-W-C,run01,C,ereignis,1081.186,e64ce7e43a,1.778279,171,162,62,18,1081.186
+C,C,2,test,E-W-C,run02,C,ereignis,1082.535,e64ce7e43a,1.778279,171,162,60,17,1082.535
+D,D,1,test,B-D,run01,D,baseline,893.146,0b93bcdfc6,1.778279,134,125,42,0,893.146
+D,D,1,train,B-D,run02,D,baseline,894.64,0b93bcdfc6,1.778279,133,125,41,0,894.64
+D,D,1,test,E-M-D,run01,D,ereignis,1320.351,0b93bcdfc6,1.778279,201,192,67,5,1319.851
+D,D,1,train,E-M-D,run02,D,ereignis,1500.706,0b93bcdfc6,1.778279,229,220,72,6,1500.706
+D,D,1,test,E-S-D,run01,D,ereignis,481.932,0b93bcdfc6,1.778279,77,68,27,9,481.449
+D,D,1,train,E-S-D,run02,D,ereignis,602.428,0b93bcdfc6,1.778279,95,86,33,10,602.428
+D,D,1,test,E-W-D,run01,D,ereignis,1077.903,0b93bcdfc6,1.778279,172,163,63,17,1077.405
+D,D,1,train,E-W-D,run02,D,ereignis,1087.274,0b93bcdfc6,1.778279,176,167,58,18,1087.274
+D,D,2,train,B-D,run01,D,baseline,893.146,59e2e8e449,1.778279,134,125,44,0,893.146
+D,D,2,test,B-D,run02,D,baseline,894.64,59e2e8e449,1.778279,133,125,44,0,894.64
+D,D,2,train,E-M-D,run01,D,ereignis,1320.351,59e2e8e449,1.778279,201,192,69,5,1319.851
+D,D,2,test,E-M-D,run02,D,ereignis,1500.706,59e2e8e449,1.778279,229,220,78,6,1500.706
+D,D,2,train,E-S-D,run01,D,ereignis,481.932,59e2e8e449,1.778279,77,68,28,9,481.449
+D,D,2,test,E-S-D,run02,D,ereignis,602.428,59e2e8e449,1.778279,95,86,34,10,602.428
+D,D,2,train,E-W-D,run01,D,ereignis,1077.903,59e2e8e449,1.778279,172,163,64,17,1077.405
+D,D,2,test,E-W-D,run02,D,ereignis,1087.274,59e2e8e449,1.778279,176,167,66,18,1087.274
+pooled,pooled,1,test,B-A,run01,A,baseline,891.536,89f6111c5d,1.0,0,0,0,0,891.536
+pooled,pooled,1,train,B-A,run02,A,baseline,890.09,89f6111c5d,1.0,0,0,0,0,890.09
+pooled,pooled,1,test,B-B,run01,B,baseline,894.411,89f6111c5d,1.0,0,0,0,0,883.542
+pooled,pooled,1,train,B-B,run02,B,baseline,893.444,89f6111c5d,1.0,6,0,6,0,869.707
+pooled,pooled,1,test,B-B,run03,B,baseline,887.708,89f6111c5d,1.0,0,0,0,0,887.708
+pooled,pooled,1,train,B-B,run04,B,baseline,887.649,89f6111c5d,1.0,0,0,0,0,887.167
+pooled,pooled,1,test,B-C,run01,C,baseline,891.551,89f6111c5d,1.0,45,41,45,2,891.551
+pooled,pooled,1,train,B-D,run01,D,baseline,893.146,89f6111c5d,1.0,44,40,44,0,893.146
+pooled,pooled,1,test,B-D,run02,D,baseline,894.64,89f6111c5d,1.0,44,40,44,0,894.64
+pooled,pooled,1,train,B-LONG,run01,B,baseline,86398.014,89f6111c5d,1.0,37,14,37,6,85759.197
+pooled,pooled,1,test,B-LONG-A,run01,A,baseline,43193.414,89f6111c5d,1.0,15,10,15,1,42992.589
+pooled,pooled,1,train,B-SESSION,run01,B,baseline,890.656,89f6111c5d,1.0,11,8,11,2,705.716
+pooled,pooled,1,test,B-SESSION,run02,B,baseline,891.449,89f6111c5d,1.0,11,8,11,3,707.107
+pooled,pooled,1,test,E-M-A,run01,A,ereignis,1315.898,89f6111c5d,1.0,0,0,0,0,1315.898
+pooled,pooled,1,train,E-M-A,run02,A,ereignis,1497.621,89f6111c5d,1.0,2,2,2,1,1497.621
+pooled,pooled,1,test,E-M-B,run01,B,ereignis,1309.757,89f6111c5d,1.0,0,0,0,0,1308.899
+pooled,pooled,1,train,E-M-B,run02,B,ereignis,1498.339,89f6111c5d,1.0,0,0,0,0,1498.339
+pooled,pooled,1,test,E-M-B,run03,B,ereignis,1500.295,89f6111c5d,1.0,0,0,0,0,1500.295
+pooled,pooled,1,train,E-M-B,run04,B,ereignis,1498.467,89f6111c5d,1.0,0,0,0,0,1498.467
+pooled,pooled,1,test,E-M-C,run01,C,ereignis,1500.892,89f6111c5d,1.0,76,72,76,3,1500.892
+pooled,pooled,1,train,E-M-C,run02,C,ereignis,1500.65,89f6111c5d,1.0,77,73,77,5,1500.65
+pooled,pooled,1,test,E-M-D,run01,D,ereignis,1320.351,89f6111c5d,1.0,69,65,69,5,1319.851
+pooled,pooled,1,train,E-M-D,run02,D,ereignis,1500.706,89f6111c5d,1.0,78,74,78,6,1500.706
+pooled,pooled,1,test,E-S-A,run01,A,ereignis,482.431,89f6111c5d,1.0,0,0,0,0,482.431
+pooled,pooled,1,train,E-S-A,run02,A,ereignis,600.69,89f6111c5d,1.0,1,0,1,0,600.69
+pooled,pooled,1,test,E-S-B,run01,B,ereignis,480.059,89f6111c5d,1.0,0,0,0,0,480.059
+pooled,pooled,1,train,E-S-B,run02,B,ereignis,598.103,89f6111c5d,1.0,0,0,0,0,598.103
+pooled,pooled,1,test,E-S-B,run03,B,ereignis,594.849,89f6111c5d,1.0,0,0,0,0,594.849
+pooled,pooled,1,train,E-S-B,run04,B,ereignis,604.124,89f6111c5d,1.0,0,0,0,0,604.124
+pooled,pooled,1,test,E-S-C,run01,C,ereignis,474.824,89f6111c5d,1.0,28,24,28,9,474.824
+pooled,pooled,1,train,E-S-C,run02,C,ereignis,607.44,89f6111c5d,1.0,36,32,36,10,607.44
+pooled,pooled,1,test,E-S-D,run01,D,ereignis,481.932,89f6111c5d,1.0,28,24,28,9,481.449
+pooled,pooled,1,train,E-S-D,run02,D,ereignis,602.428,89f6111c5d,1.0,34,30,34,10,602.428
+pooled,pooled,1,test,E-W-A,run01,A,ereignis,1079.922,89f6111c5d,1.0,0,0,0,0,1079.922
+pooled,pooled,1,train,E-W-A,run02,A,ereignis,1080.099,89f6111c5d,1.0,0,0,0,0,1080.099
+pooled,pooled,1,test,E-W-B,run01,B,ereignis,903.149,89f6111c5d,1.0,0,0,0,0,903.149
+pooled,pooled,1,train,E-W-B,run02,B,ereignis,1078.725,89f6111c5d,1.0,0,0,0,0,1078.725
+pooled,pooled,1,test,E-W-B,run03,B,ereignis,1080.9,89f6111c5d,1.0,0,0,0,0,1080.405
+pooled,pooled,1,train,E-W-B,run04,B,ereignis,1078.371,89f6111c5d,1.0,0,0,0,0,1075.608
+pooled,pooled,1,test,E-W-C,run01,C,ereignis,1081.186,89f6111c5d,1.0,70,66,70,21,1081.186
+pooled,pooled,1,train,E-W-C,run02,C,ereignis,1082.535,89f6111c5d,1.0,67,63,67,20,1082.535
+pooled,pooled,1,test,E-W-D,run01,D,ereignis,1077.903,89f6111c5d,1.0,68,64,68,20,1077.405
+pooled,pooled,1,train,E-W-D,run02,D,ereignis,1087.274,89f6111c5d,1.0,69,65,69,21,1087.274
+pooled,pooled,2,train,B-A,run01,A,baseline,891.536,7186df191e,1.778279,0,0,0,0,891.536
+pooled,pooled,2,test,B-A,run02,A,baseline,890.09,7186df191e,1.778279,0,0,0,0,890.09
+pooled,pooled,2,train,B-B,run01,B,baseline,894.411,7186df191e,1.778279,0,0,0,0,883.542
+pooled,pooled,2,test,B-B,run02,B,baseline,893.444,7186df191e,1.778279,4,0,4,0,869.707
+pooled,pooled,2,train,B-B,run03,B,baseline,887.708,7186df191e,1.778279,0,0,0,0,887.708
+pooled,pooled,2,test,B-B,run04,B,baseline,887.649,7186df191e,1.778279,0,0,0,0,887.167
+pooled,pooled,2,train,B-C,run01,C,baseline,891.551,7186df191e,1.778279,45,41,45,2,891.551
+pooled,pooled,2,test,B-D,run01,D,baseline,893.146,7186df191e,1.778279,42,38,42,0,893.146
+pooled,pooled,2,train,B-D,run02,D,baseline,894.64,7186df191e,1.778279,41,37,41,0,894.64
+pooled,pooled,2,test,B-LONG,run01,B,baseline,86398.014,7186df191e,1.778279,35,17,35,0,85759.197
+pooled,pooled,2,train,B-LONG-A,run01,A,baseline,43193.414,7186df191e,1.778279,8,5,8,1,42992.589
+pooled,pooled,2,test,B-SESSION,run01,B,baseline,890.656,7186df191e,1.778279,11,8,11,2,705.716
+pooled,pooled,2,train,B-SESSION,run02,B,baseline,891.449,7186df191e,1.778279,10,7,10,2,707.107
+pooled,pooled,2,train,E-M-A,run01,A,ereignis,1315.898,7186df191e,1.778279,0,0,0,0,1315.898
+pooled,pooled,2,test,E-M-A,run02,A,ereignis,1497.621,7186df191e,1.778279,0,0,0,0,1497.621
+pooled,pooled,2,train,E-M-B,run01,B,ereignis,1309.757,7186df191e,1.778279,0,0,0,0,1308.899
+pooled,pooled,2,test,E-M-B,run02,B,ereignis,1498.339,7186df191e,1.778279,0,0,0,0,1498.339
+pooled,pooled,2,train,E-M-B,run03,B,ereignis,1500.295,7186df191e,1.778279,0,0,0,0,1500.295
+pooled,pooled,2,test,E-M-B,run04,B,ereignis,1498.467,7186df191e,1.778279,0,0,0,0,1498.467
+pooled,pooled,2,train,E-M-C,run01,C,ereignis,1500.892,7186df191e,1.778279,75,71,75,2,1500.892
+pooled,pooled,2,test,E-M-C,run02,C,ereignis,1500.65,7186df191e,1.778279,77,73,77,5,1500.65
+pooled,pooled,2,train,E-M-D,run01,D,ereignis,1320.351,7186df191e,1.778279,67,63,67,5,1319.851
+pooled,pooled,2,test,E-M-D,run02,D,ereignis,1500.706,7186df191e,1.778279,72,70,72,6,1500.706
+pooled,pooled,2,train,E-S-A,run01,A,ereignis,482.431,7186df191e,1.778279,0,0,0,0,482.431
+pooled,pooled,2,test,E-S-A,run02,A,ereignis,600.69,7186df191e,1.778279,1,0,1,0,600.69
+pooled,pooled,2,train,E-S-B,run01,B,ereignis,480.059,7186df191e,1.778279,0,0,0,0,480.059
+pooled,pooled,2,test,E-S-B,run02,B,ereignis,598.103,7186df191e,1.778279,0,0,0,0,598.103
+pooled,pooled,2,train,E-S-B,run03,B,ereignis,594.849,7186df191e,1.778279,0,0,0,0,594.849
+pooled,pooled,2,test,E-S-B,run04,B,ereignis,604.124,7186df191e,1.778279,0,0,0,0,604.124
+pooled,pooled,2,train,E-S-C,run01,C,ereignis,474.824,7186df191e,1.778279,27,23,27,9,474.824
+pooled,pooled,2,test,E-S-C,run02,C,ereignis,607.44,7186df191e,1.778279,36,32,36,10,607.44
+pooled,pooled,2,train,E-S-D,run01,D,ereignis,481.932,7186df191e,1.778279,27,23,27,9,481.449
+pooled,pooled,2,test,E-S-D,run02,D,ereignis,602.428,7186df191e,1.778279,33,29,33,10,602.428
+pooled,pooled,2,train,E-W-A,run01,A,ereignis,1079.922,7186df191e,1.778279,0,0,0,0,1079.922
+pooled,pooled,2,test,E-W-A,run02,A,ereignis,1080.099,7186df191e,1.778279,0,0,0,0,1080.099
+pooled,pooled,2,train,E-W-B,run01,B,ereignis,903.149,7186df191e,1.778279,0,0,0,0,903.149
+pooled,pooled,2,test,E-W-B,run02,B,ereignis,1078.725,7186df191e,1.778279,0,0,0,0,1078.725
+pooled,pooled,2,train,E-W-B,run03,B,ereignis,1080.9,7186df191e,1.778279,0,0,0,0,1080.405
+pooled,pooled,2,test,E-W-B,run04,B,ereignis,1078.371,7186df191e,1.778279,0,0,0,0,1075.608
+pooled,pooled,2,train,E-W-C,run01,C,ereignis,1081.186,7186df191e,1.778279,62,58,62,18,1081.186
+pooled,pooled,2,test,E-W-C,run02,C,ereignis,1082.535,7186df191e,1.778279,60,56,60,17,1082.535
+pooled,pooled,2,train,E-W-D,run01,D,ereignis,1077.903,7186df191e,1.778279,63,59,63,17,1077.405
+pooled,pooled,2,test,E-W-D,run02,D,ereignis,1087.274,7186df191e,1.778279,58,54,58,18,1087.274
+C+D combined,pooled,1,test,B-C,run01,C,baseline,891.551,89f6111c5d,1.0,135,126,45,2,891.551
+C+D combined,pooled,1,train,B-D,run01,D,baseline,893.146,89f6111c5d,1.0,134,125,44,0,893.146
+C+D combined,pooled,1,test,B-D,run02,D,baseline,894.64,89f6111c5d,1.0,133,125,44,0,894.64
+C+D combined,pooled,1,test,E-M-C,run01,C,ereignis,1500.892,89f6111c5d,1.0,226,217,76,3,1500.892
+C+D combined,pooled,1,train,E-M-C,run02,C,ereignis,1500.65,89f6111c5d,1.0,227,218,77,5,1500.65
+C+D combined,pooled,1,test,E-M-D,run01,D,ereignis,1320.351,89f6111c5d,1.0,201,192,69,5,1319.851
+C+D combined,pooled,1,train,E-M-D,run02,D,ereignis,1500.706,89f6111c5d,1.0,229,220,78,6,1500.706
+C+D combined,pooled,1,test,E-S-C,run01,C,ereignis,474.824,89f6111c5d,1.0,76,67,28,9,474.824
+C+D combined,pooled,1,train,E-S-C,run02,C,ereignis,607.44,89f6111c5d,1.0,97,88,36,10,607.44
+C+D combined,pooled,1,test,E-S-D,run01,D,ereignis,481.932,89f6111c5d,1.0,77,68,28,9,481.449
+C+D combined,pooled,1,train,E-S-D,run02,D,ereignis,602.428,89f6111c5d,1.0,95,86,34,10,602.428
+C+D combined,pooled,1,test,E-W-C,run01,C,ereignis,1081.186,89f6111c5d,1.0,179,170,70,21,1081.186
+C+D combined,pooled,1,train,E-W-C,run02,C,ereignis,1082.535,89f6111c5d,1.0,176,167,67,20,1082.535
+C+D combined,pooled,1,test,E-W-D,run01,D,ereignis,1077.903,89f6111c5d,1.0,176,167,68,20,1077.405
+C+D combined,pooled,1,train,E-W-D,run02,D,ereignis,1087.274,89f6111c5d,1.0,179,170,69,21,1087.274
+C+D combined,pooled,2,train,B-C,run01,C,baseline,891.551,7186df191e,1.778279,134,125,45,2,891.551
+C+D combined,pooled,2,test,B-D,run01,D,baseline,893.146,7186df191e,1.778279,134,125,42,0,893.146
+C+D combined,pooled,2,train,B-D,run02,D,baseline,894.64,7186df191e,1.778279,133,125,41,0,894.64
+C+D combined,pooled,2,train,E-M-C,run01,C,ereignis,1500.892,7186df191e,1.778279,225,216,75,2,1500.892
+C+D combined,pooled,2,test,E-M-C,run02,C,ereignis,1500.65,7186df191e,1.778279,227,218,77,5,1500.65
+C+D combined,pooled,2,train,E-M-D,run01,D,ereignis,1320.351,7186df191e,1.778279,201,192,67,5,1319.851
+C+D combined,pooled,2,test,E-M-D,run02,D,ereignis,1500.706,7186df191e,1.778279,229,220,72,6,1500.706
+C+D combined,pooled,2,train,E-S-C,run01,C,ereignis,474.824,7186df191e,1.778279,76,67,27,9,474.824
+C+D combined,pooled,2,test,E-S-C,run02,C,ereignis,607.44,7186df191e,1.778279,97,88,36,10,607.44
+C+D combined,pooled,2,train,E-S-D,run01,D,ereignis,481.932,7186df191e,1.778279,77,68,27,9,481.449
+C+D combined,pooled,2,test,E-S-D,run02,D,ereignis,602.428,7186df191e,1.778279,95,86,33,10,602.428
+C+D combined,pooled,2,train,E-W-C,run01,C,ereignis,1081.186,7186df191e,1.778279,171,162,62,18,1081.186
+C+D combined,pooled,2,test,E-W-C,run02,C,ereignis,1082.535,7186df191e,1.778279,171,162,60,17,1082.535
+C+D combined,pooled,2,train,E-W-D,run01,D,ereignis,1077.903,7186df191e,1.778279,172,163,63,17,1077.405
+C+D combined,pooled,2,test,E-W-D,run02,D,ereignis,1087.274,7186df191e,1.778279,176,167,58,18,1087.274

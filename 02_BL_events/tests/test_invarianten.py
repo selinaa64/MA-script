@@ -804,6 +804,139 @@ def test_fusion_a1a2_roots():
                if z["konfiguration"] in ("C", "D"))
 
 
+def a2_tabelle(name: str) -> list[dict]:
+    pfad = PROBLEM_B / "a2" / name
+    if not pfad.exists():
+        ueberspringen(f"A2: {name} noch nicht erzeugt")
+    with pfad.open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_a2_historie_regeln():
+    """Die Historie sieht nur fruehere Bloecke: jedes Merkmal an der Stelle i
+    ist dasselbe, wenn alle spaeteren Bloecke fehlen oder anders sind.
+    Berechtigt ab drei frueheren Abstaenden; G2 bei Quotient < 0,95."""
+    import numpy as np
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    from regeln_a2 import G3_MERKMALE, historienmedian, verbindungsmerkmale
+    median, anzahl = historienmedian(np.array([np.nan, 20, 20, 10, 20, 20, 20, 5.0]))
+    assert list(anzahl) == [0, 0, 1, 2, 3, 4, 5, 5]
+    assert np.isnan(median[0]) and np.isnan(median[1]) and median[4] == 20 and median[7] == 20
+    rng = np.random.default_rng(1)
+    von = np.cumsum(rng.uniform(5, 25, 30) * 1e9).astype("int64")
+    gr = {s: rng.integers(0, 2000, 30).astype(float)
+          for s in ("nutzlast_vom", "nutzlast_zum", "pakete", "dauer_s", "tls23_bytes")}
+    ganz = verbindungsmerkmale(von, gr)
+    spalten = ["abstand_s", "n_hist", "berechtigt", "g2"] + G3_MERKMALE
+    for i in range(30):
+        teil = verbindungsmerkmale(von[:i + 1], {s: v[:i + 1] for s, v in gr.items()})
+        anders = {s: np.concatenate([v[:i + 1], v[i + 1:] * 7 + 3]) for s, v in gr.items()}
+        spaeter = verbindungsmerkmale(np.concatenate([von[:i + 1], von[i + 1:] + 10**9]), anders)
+        for s in spalten:
+            for vergleich in (teil, spaeter):
+                assert np.array_equal(ganz[s][i:i + 1], vergleich[s][i:i + 1], equal_nan=True), (s, i)
+    assert list(ganz["berechtigt"][:5]) == [False, False, False, False, True]
+    # Takt 20 s, dann ein Block nach 9 s, dann wieder 20 s; Grenze 19,0 s zaehlt nicht
+    von = (np.array([0, 20, 40, 60, 80, 89, 109, 128, 147.0]) * 1e9).astype("int64")
+    eins = {s: np.ones(len(von)) for s in gr}
+    m = verbindungsmerkmale(von, eins)
+    assert list(m["g2"]) == [False] * 5 + [True, False, False, False]
+    assert abs(m["rel_abstand"][5] - 0.45) < 1e-9 and abs(m["rel_abstand"][7] - 0.95) < 1e-9
+    null = verbindungsmerkmale(von, eins | {"tls23_bytes": np.zeros(len(von))})
+    assert np.isnan(null["rel_tls23"]).all()            # Median 0 -> nicht definiert
+
+
+def test_a2_strom_ohne_referenz_und_historie_je_verbindung():
+    """Der Blockstrom enthaelt keine Referenz, keine Adresse und keinen
+    Holdout. Die Historie ist aus dem Strom nachrechenbar: nur fruehere
+    Bloecke derselben Verbindung desselben Runs."""
+    import statistics
+    strom = a2_tabelle("bloecke_roh.csv")
+    assert not {z["condition"] for z in strom} & NICHT_IM_ENTWICKLUNGSSATZ
+    verboten = ("gt_", "anker", "label", "api", "event", "ip", "port", "adresse", "stream",
+                "klasse_wahr")
+    assert not [s for s in strom[0] if s.startswith(verboten) or s in ("verbindung", "mac")]
+    assert {z["sicht"] for z in strom} == {"A", "B", "C", "D", "pooled", "C+D combined"}
+    g23 = ("C", "D", "C+D combined")
+    assert all(z["g1"] == "True" for z in strom if z["sicht"] not in g23)
+    assert {z["konfiguration"] for z in strom if z["sicht"] == "C+D combined"} == {"C", "D"}
+    je = collections.defaultdict(list)
+    for z in strom:
+        if z["sicht"] in g23:
+            je[(z["sicht"], z["falte"], z["condition"], z["run"], z["verbindung_im_run"])].append(z)
+    assert je
+    for key, zeilen in je.items():
+        zeilen.sort(key=lambda z: int(z["kandidat_ns"]))
+        zeiten = [int(z["kandidat_ns"]) for z in zeilen]
+        abstaende = [None] + [(b - a) / 1e9 for a, b in zip(zeiten, zeiten[1:])]
+        for i, z in enumerate(zeilen):
+            assert int(z["lage"]) == i, key
+            davor = abstaende[1:i][-5:]                  # nur fruehere Abstaende
+            assert int(z["n_hist"]) == len(davor) == min(5, max(0, i - 1))
+            assert (z["berechtigt"] == "True") == (len(davor) >= 3) == (i >= 4)
+            if i:
+                assert abs(float(z["abstand_s"]) - abstaende[i]) < 1e-5
+            if len(davor) >= 3:
+                soll = abstaende[i] / statistics.median(davor)
+                assert abs(float(z["rel_abstand"]) - soll) < 1e-4, key
+                if abs(soll - 0.95) > 1e-5:              # die Tabelle ist auf 6 Stellen gerundet
+                    assert (z["g2"] == "True") == (soll < 0.95)
+            else:
+                assert z["rel_abstand"] == "" and z["g2"] == "False"
+
+
+def test_a2_g1_ist_der_generator_des_kerns():
+    """G1 ist der unveraenderte Generator cloud_block: mit dem Bezug aller
+    Baselines (Schema C, Falte 2) sind es die Kandidaten der Analyse."""
+    bezug = [z for z in rd(FEATURES_DIR / "_folds" / "folds.csv")
+             if z["schema"] == "C" and z["falte"] == "2" and z["art"] == "baseline"]
+    assert bezug and all(z["fit_bezug"] == "True" for z in bezug)
+    ist = collections.defaultdict(set)
+    for z in a2_tabelle("bloecke_roh.csv"):
+        if z["sicht"] == "C" and z["falte"] == "2" and z["g1"] == "True":
+            ist[(z["condition"], z["run"])].add(int(z["kandidat_ns"]))
+    analyse = FEATURES_DIR.parent / "analysis_new"
+    soll = collections.defaultdict(set)
+    for ordner in ("baseline", "events"):
+        for z in rd(analyse / ordner / f"{ordner}_kandidaten_zeitpunkte.csv"):
+            if z["generator"] == "cloud_block" and (z["condition"], z["run"]) in ist:
+                soll[(z["condition"], z["run"])].add(int(z["von_ns"]))
+    assert ist and ist == soll
+
+
+def test_a2_training_ohne_testruns():
+    """G3 und RegelA2 lernen nur aus Trainingsruns der Falte; RegelA2 ist die
+    eingefrorene Regel aus Problem A."""
+    for z in a2_tabelle("g3_training.csv"):
+        assert z["trainingsrun_im_test"] == "0"
+        assert not set(z["trainingsruns"].split()) & set(z["testruns"].split())
+        assert int(z["positiv"]) > 0 and int(z["negativ"]) > 0
+    regel = a2_tabelle("regel_a2.csv")
+    assert len(regel) == 12
+    for z in regel:
+        assert z["trainingsrun_im_test"] == "0"
+        assert z["problem_a_vorhersagen_identisch"] == "True"
+    rolle = {(z["sicht"], z["falte"], z["condition"], z["run"]): z["rolle"]
+             for z in a2_tabelle("bloecke_runs.csv")}
+    kand = a2_tabelle("kandidaten_gt.csv")
+    assert not {z["condition"] for z in kand} & NICHT_IM_ENTWICKLUNGSSATZ
+    for z in kand:
+        assert rolle[(z["sicht"], z["falte"], z["condition"], z["run"])] == "test" == z["rolle"]
+        assert z["generator"] in ("G1", "G2", "G3")
+        if z["generator"] != "G1":
+            assert z["sicht"] in ("C", "D", "C+D combined") and z["berechtigt"] == "True"
+        assert z[z["generator"]] == "True"
+        assert z["alert"] in ("", "window_open", "window_close", "motion", "shock")
+        assert (z["alert"] == "") == (z["regel_a2"] == "idle")
+        if z["gt_versatz_s"] != "":
+            assert abs(float(z["gt_versatz_s"])) <= 0.5
+    # jeder Block je Sicht und Generator hoechstens einmal, jeder Anker hoechstens einmal
+    assert max(collections.Counter((z["sicht"], z["generator"], z["block_id"])
+                                   for z in kand).values()) == 1
+    assert max(collections.Counter((z["sicht"], z["generator"], z["gt_event_id"])
+                                   for z in kand if z["gt_event_id"]).values()) == 1
+
+
 def test_a3_latenz_sensitivitaet_aendert_nichts():
     """Die Driftvarianten der Latenz sind reine Sensitivitaet: V0 ist die
     Latenz der Zusammenfassung, und die Zahl der Alerts ist in jeder Variante

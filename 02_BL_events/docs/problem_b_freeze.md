@@ -345,3 +345,91 @@ B1_trigger nicht unterdrückt.
 
 A1+A2, A2, eine Live-Anbindung der Fusion, der Holdout `E-W-B-GEN`, der
 Stresstest `E-COMBI`.
+
+---
+
+# Teil 4: Fusion A1+A2 (Negativbefund)
+
+**Status: freigegeben und eingefroren am 05.10.2026.** Teile 1 bis 3 sind
+unverändert. Vollständige Beschreibung, Falltabelle und alle Zahlen:
+`docs/problem_b_a1a2.md`.
+
+Alle Zahlen out of fold am Entwicklungssatz; `E-W-B-GEN`, `E-COMBI` und die
+Live-Läufe wurden nicht verwendet. Nichts wurde anhand der Ergebnisse
+angepasst.
+
+## G.1 Kernaussage
+
+Das vorab festgelegte Merkmal `fusion_a2_bei_fokus` verbessert A1 mit dem
+primären LR-Modell in keiner Sicht. In A/B ist es praktisch immer 0, in C/D
+fast immer 1, auch bei Restores. Im Entwicklungssatz korreliert es damit
+stark mit dem App-/Konfigurationszustand und liefert keine zusätzliche
+Ereignistrennung.
+
+Der Negativbefund gilt nur für dieses eine Koinzidenzmerkmal an A1-Roots. Er
+ist keine Aussage über A2 insgesamt.
+
+## G.2 Eingefrorene Festlegungen
+
+| Stufe | Festlegung | Skript |
+|---|---|---|
+| Ausgangspunkt | der A1-Root (Teil 1). A2 erzeugt keinen eigenen Kandidaten und keinen eigenen Alert | `problem_b/fusion_a1a2.py` |
+| Merkmale | die 13 A1-Merkmale (Kern + Abstand) und genau ein A2-Merkmal, `fusion_a2_bei_fokus`: ein Kandidat des Generators G1 (`cloud_block`, Bezug der Falte) beginnt höchstens ±0,5 s (D6) vom Root | ebenda |
+| Modelle | logistische Regression (Hauptmodell), Random Forest (sekundär), D7 = `RegelFusion` aus Problem A; je Falte neu angepasst mit dem eingefrorenen Verfahren von Problem A | ebenda |
+| Ausgang | B0 und B1_trigger (Teil 1) auf der Fusionsvorhersage | ebenda |
+| Sichten | A, B, C, D, pooled (A+B+C+D); „C+D combined“ = Schema pooled, nur Roots der C- und D-Runs | ebenda |
+
+G2 und G3 kommen in dieser Fusion nicht vor und ändern sie nicht. Die
+Problem-A-Modelle sind nicht gespeichert, und die eingefrorene
+Problem-A-Auswertung der Fusion lief mit der Variante `kern`; deshalb die
+Neuanpassung. Selbsttests: Dieselbe Anpassung mit der Variante `kern` gibt
+die eingefrorenen Problem-A-Vorhersagen in 12 von 12 Falten wieder; das
+A2-Merkmal am Root gleicht in 424 von 424 Fällen dem Wert des
+Problem-A-Fensters am selben Ankerframe.
+
+## G.3 Ergebnisse (out of fold)
+
+Roots mit `fusion_a2_bei_fokus = 1` / alle Roots (Schema pooled):
+
+| Referenz | A | B | C | D |
+|---|---|---|---|---|
+| Zielereignisse | 0/40 | 0/78 | 37/40 | 38/39 |
+| Rückstellung | 0/24 | 0/47 | 24/24 | 23/23 |
+| 2-h-Bericht | 0/6 | 0/12 | – | – |
+
+Logistische Regression nach B1_trigger:
+
+| Sicht | Macro-F1 A1 | Macro-F1 Fusion | richtig A1 → Fusion | Fehlalarme A1 → Fusion |
+|---|---|---|---|---|
+| A | 0,728 | 0,728 | 31 → 31 | 20 → 20 |
+| B | 0,790 | 0,790 | 67 → 67 | 31 → 31 |
+| C | 0,859 | 0,859 | 35 → 35 | 6 → 6 |
+| D | 0,815 | 0,815 | 32 → 32 | 10 → 10 |
+| C+D combined | 0,818 | 0,818 | 66 → 66 | 19 → 19 |
+| pooled | 0,807 | 0,794 | 168 → 166 | 64 → 68 |
+
+A2 korrigiert keinen A1-Fehler. Im Schema pooled werden zwei richtig
+gemeldete Erschütterungen in B zu `window_close`, und zwei Rückstellungen
+werden danach von B1_trigger nicht mehr unterdrückt. Alle 7 geänderten Roots
+im Schema pooled haben A2-Kontext 0 (A und B); an den 124 Roots mit Kontext 1
+ändert sich nichts.
+
+D7: keine Vorhersage ändert sich. Random Forest (sekundär): D 0,679 → 0,741,
+pooled 0,760 → 0,782, B 0,769 → 0,763; er bleibt in jeder Sicht unter der
+logistischen Regression von A1 allein und wird nicht nachträglich bevorzugt.
+
+## G.4 Bekannte Grenzen (dokumentiert, nicht nachoptimiert)
+
+- **2-h-Berichte mit aktiver App sind nicht prüfbar.** In C und D gibt es im
+  Entwicklungssatz keinen 2-h-Bericht und zusammen nur 0,74 h Baseline. Ob
+  das Merkmal dort einen Bericht ohne Cloud-Block von einem Ereignis mit
+  Cloud-Block trennen würde, bleibt offen.
+- **Nur dieses eine Merkmal.** Andere A2-Merkmale oder Generatoren an den
+  A1-Roots wurden nicht untersucht.
+- C und D: je 2 Falten, je rund 40 Zielereignisse; D explorativ.
+- Merkmal und Root mischen zwei Uhren (unkorrigiert, D6 unverändert).
+
+## G.5 Nicht enthalten
+
+A2 als eigenständige Sicht, eine Live-Anbindung der Fusion, der Holdout
+`E-W-B-GEN`, der Stresstest `E-COMBI`.

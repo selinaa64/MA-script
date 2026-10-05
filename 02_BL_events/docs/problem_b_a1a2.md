@@ -1,10 +1,23 @@
 # Problem B: Fusion A1+A2
 
-**Status: Entwurf vom 05.10.2026, wartet auf Entscheidung.** A1 (Teil 1 von
+**Status: FROZEN, eingefroren am 05.10.2026 als Negativbefund.** Ab jetzt
+werden Merkmal, Verfahren und Auswertung nicht mehr geändert, auch nicht
+aufgrund von Live-Läufen oder des Holdouts. A1 (Teil 1 von
 `problem_b_freeze.md`), A3 und A1+A3 sind eingefroren und unverändert. Alle
 Zahlen out of fold am Entwicklungssatz; `E-W-B-GEN`, `E-COMBI` und die
 Live-Läufe wurden nicht verwendet. Nichts wurde anhand der Ergebnisse
 angepasst.
+
+**Kernaussage.** Das vorab festgelegte Merkmal `fusion_a2_bei_fokus`
+verbessert A1 mit dem primären LR-Modell in keiner Sicht. In A/B ist es
+praktisch immer 0, in C/D fast immer 1, auch bei Restores. Im
+Entwicklungssatz korreliert es damit stark mit dem App-/Konfigurationszustand
+und liefert keine zusätzliche Ereignistrennung.
+
+Der Negativbefund gilt nur für dieses eine Koinzidenzmerkmal an A1-Roots. Er
+ist keine Aussage über A2 insgesamt. Die logistische Regression bleibt das
+Hauptmodell, der Random Forest sekundär; er wird nicht nachträglich
+bevorzugt.
 
 Skript: `problem_b/fusion_a1a2.py`, Ausgabe:
 `pipeline_output/problem_b/fusion_a1a2/`.

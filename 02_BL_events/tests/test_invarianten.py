@@ -1229,8 +1229,216 @@ def test_holdout_gen_eingefroren():
     assert erste["art"] == "erste Oeffnung" and erste["status"] == "begonnen"
     assert erste["manifest_sha256"] == lauf["manifest_sha256"]
     assert not list((HOLDOUT_DIR / "gen").glob("*.csv"))
-    # kein Lauf auf dem Stresstest
-    assert not [p for p in HOLDOUT_DIR.iterdir() if "combi" in p.name.lower()]
+
+
+def test_combi_skript_lernt_nichts_und_laesst_gen_unberuehrt():
+    """Der Stresstest-Pfad passt nichts an, kennt den Holdout nicht, rechnet
+    kein G2 und kein G3, und E-COMBI ist nur ueber den einen Schalter
+    erreichbar. eval_holdout.py kennt E-COMBI weiterhin nicht."""
+    ordner = Path(__file__).resolve().parents[1] / "problem_b"
+    code = (ordner / "eval_combi.py").read_text(encoding="utf-8").split('"""', 2)[2]
+    for verboten in (".fit(", "lerne(", "Modelle(", "A3Tabelle(", "RegelA2(", "RegelFusion(",
+                     "G3Modell(", "LogisticRegression", "RandomForest", "fit_transform",
+                     "E-W-B-GEN", "joblib"):
+        assert verboten not in code, verboten
+    assert code.count('"E-COMBI"') == 1 and code.count("werte_aus([COMBI]") == 1
+    assert "E-COMBI" not in (ordner / "eval_holdout.py").read_text(encoding="utf-8").split(
+        '"""', 2)[2]
+    sys.path.insert(0, str(ordner))
+    import eval_combi as ec
+    assert ec.COMBI == "E-COMBI" and ec.ERWARTETE_RUNS == ("run01",) and ec.KONFIGURATION == "B"
+    assert ec.ABSTAND_GRENZEN_S == (4.5, 34.0)
+    assert set(ec.SICHTEN) == {"A1", "A1+A2", "A3", "A1+A3", "A2"}
+    assert ec.SICHTEN["A2"]["ausgaenge"] == ["G1+RegelA2"]
+    assert all(s["varianten"] == ["primary", "secondary"] for s in ec.SICHTEN.values())
+    assert ec.SICHTEN["A1+A3"]["ausgaenge"] == ["strict", "fallback"]
+
+
+def test_combi_sperren_und_zusatzanalysen():
+    """Die Sperren des Stresstests; die Vorpruefung erkennt falsche Runs und
+    einen fehlenden lokalen Client; Abstand und Vibrationszustand der
+    Zusatzanalysen an einem kleinen Beispiel (Abstand zur vorigen
+    Zielhandlung gleich welchen Sensors, feste Grenzen 4,5 s und 34 s)."""
+    import pandas as pd
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    import eval_combi as ec
+    a = {"x": 1}
+    gut = {"bestanden": True, "combi_manifest": a, "wiederholung_bytegleich": True}
+    assert ec.hindernisse_oeffnung(a, a, gut, True, [ec.COMBI_TAG]) == []
+    assert len(ec.hindernisse_oeffnung(a, None, gut, True, [ec.COMBI_TAG])) == 1
+    assert len(ec.hindernisse_oeffnung(a, {"x": 2}, gut, True, [ec.COMBI_TAG])) == 1
+    assert len(ec.hindernisse_oeffnung(a, a, None, True, [ec.COMBI_TAG])) == 1
+    assert len(ec.hindernisse_oeffnung(a, a, gut | {"bestanden": False}, True,
+                                       [ec.COMBI_TAG])) == 1
+    assert len(ec.hindernisse_oeffnung(a, a, gut | {"combi_manifest": {"x": 2}}, True,
+                                       [ec.COMBI_TAG])) == 1
+    assert len(ec.hindernisse_oeffnung(a, a, gut | {"wiederholung_bytegleich": False}, True,
+                                       [ec.COMBI_TAG])) == 1
+    assert len(ec.hindernisse_oeffnung(a, a, gut, False, [ec.COMBI_TAG])) == 1
+    assert len(ec.hindernisse_oeffnung(a, a, gut, True, ["holdout-gen-bereit"])) == 1
+    # Vorpruefung und Konfiguration an Entwicklungsruns als Stellvertreter
+    echt = (ec.COMBI, ec.ERWARTETE_RUNS)
+    try:
+        ec.COMBI, ec.ERWARTETE_RUNS = "E-W-B", ("run01", "run02", "run03", "run04")
+        assert ec.vorpruefung() == []
+        ec.ERWARTETE_RUNS = ("run01",)
+        assert len(ec.vorpruefung()) == 1                 # andere Runs als erwartet
+        ec.COMBI, ec.ERWARTETE_RUNS = "E-W-A", ("run01", "run02")
+        assert ec.vorpruefung() and all("Long-Poll" in h for h in ec.vorpruefung())
+    finally:
+        ec.COMBI, ec.ERWARTETE_RUNS = echt
+    assert ec.hat_lokalen_client("E-W-B", "run01") and not ec.hat_lokalen_client("E-W-A", "run01")
+    # Zusatzanalysen 1 und 2
+    s = 10**9
+
+    def zeile(i, t, klasse, rolle="single", status="ok"):
+        return {"condition": "X", "run": "r", "event_id": f"e{i}", "event_class": klasse,
+                "event_role": rolle, "anchor_status": status, "anker_ns": str(int(t * s)),
+                "t_rel_s": str(t), "ist_ziel": klasse in ("window_open", "window_close", "motion"),
+                "klasse": klasse}
+    anker = pd.DataFrame([
+        zeile(1, 100.0, "window_open"),                   # erste Handlung
+        zeile(2, 101.5, "shock_from_open", "onset"),      # Vibration beginnt
+        zeile(3, 104.4, "motion"),                        # 4,4 s nach OPEN, anderer Sensor
+        zeile(4, 108.9, "window_close"),                  # genau 4,5 s nach MOTION
+        zeile(5, 133.6, "shock_from_open", "restore"),    # Vibration endet
+        zeile(6, 142.9, "window_open"),                   # genau 34,0 s nach CLOSE
+        zeile(7, 177.0, "motion"),                        # 34,1 s danach
+    ])
+    z = ec.zielereignisse(anker).set_index("event_id")
+    assert list(z["abstand_gruppe"]) == ["erste Handlung", "unter 4,5 s", "4,5 bis 34 s",
+                                         "4,5 bis 34 s", "ueber 34 s"]
+    assert list(z["vibration_aktiv"]) == [False, True, True, False, False]
+    assert z.loc["e3", "abstand_vorige_zielhandlung_s"] == 4.4
+
+
+def test_combi_trockenlauf_und_ungeoeffnet():
+    """Der Trockenlauf des Stresstest-Pfads besteht alle Pruefungen (unter
+    anderem: Basistabellen bytegleich mit dem eingefrorenen Trockenlauf des
+    Holdout-Pfads), gehoert zum aktuellen Code und hat nur Entwicklungsruns
+    geladen. Solange E-COMBI nicht geoeffnet ist, gibt es keine Ausgabe."""
+    import json
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    import eval_combi as ec
+    if not ec.PROTOKOLL_JSON.exists():
+        ueberspringen("COMBI: Trockenlauf noch nicht gelaufen")
+    aktuell = ec.combi_manifest(ec.sha256(HOLDOUT_DIR / "manifest.json"))
+    assert json.loads(ec.COMBI_MANIFEST_JSON.read_text(encoding="utf-8")) == aktuell
+    protokoll = json.loads(ec.PROTOKOLL_JSON.read_text(encoding="utf-8"))
+    assert protokoll["bestanden"] and protokoll["wiederholung_bytegleich"]
+    assert protokoll["combi_manifest"] == aktuell
+    assert not {l.split("/")[0] for l in protokoll["laeufe"]} & NICHT_IM_ENTWICKLUNGSSATZ
+    assert protokoll["ausgaben_sha256"] == ec.ausgaben_summen(ec.TROCKEN_DIR)
+    pruefungen = rd(ec.TROCKEN_DIR / "pruefungen.csv")
+    assert {z["pruefung"] for z in pruefungen} == {"K1", "K2", "K3a", "K3b", "K3c", "K4", "K5",
+                                                   "K6", "K7", "K8"}
+    assert all(z["bestanden"] == "True" for z in pruefungen)
+    # dieselben neun Tabellen wie der eingefrorene Trockenlauf des Holdout-Pfads
+    eingefroren = json.loads((HOLDOUT_DIR / "trockenlauf" / "protokoll.json").read_text(
+        encoding="utf-8"))["ausgaben_sha256"]
+    for name, summe in eingefroren.items():
+        if name != "pruefungen.csv":
+            assert protokoll["ausgaben_sha256"][name] == summe, name
+    assert not {z["condition"] for z in rd(ec.TROCKEN_DIR / "laeufe.csv")} \
+        & NICHT_IM_ENTWICKLUNGSSATZ
+    if ec.OEFFNUNG_JSON.exists():
+        erste = json.loads(ec.OEFFNUNG_JSON.read_text(encoding="utf-8"))
+        assert erste["basis_manifest_sha256"] == aktuell["basis_manifest_sha256"]
+    else:
+        assert not [p for p in HOLDOUT_DIR.iterdir()
+                    if p.name.startswith("combi") and p.name not in ("combi_trockenlauf",
+                                                                     "combi_manifest.json")]
+
+
+def test_combi_oeffnungspfad_mit_stellvertreter():
+    """Der Zweig --oeffnen des Stresstest-Pfads mit E-W-B als Stellvertreter
+    in einem temporaeren Verzeichnis: Sperren vor dem Laden, erste Oeffnung
+    mit Zusatztabellen, bytegleiche Reproduktion, technischer Rerun. Weder
+    E-COMBI noch der Holdout wird beruehrt."""
+    import contextlib
+    import io
+    import json
+    import tempfile
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    import eval_combi as ec
+    import eval_holdout as eh
+    if not ec.PROTOKOLL_JSON.exists():
+        ueberspringen("COMBI: Trockenlauf noch nicht gelaufen")
+    echt_ec = {n: getattr(ec, n) for n in ("COMBI", "ERWARTETE_RUNS", "AUSGABE_WURZEL",
+                                           "COMBI_DIR", "OEFFNUNG_JSON", "combi_manifest")}
+    echt_eh = {n: getattr(eh, n) for n in ("git", "lade")}
+    gespeichert = json.loads(ec.COMBI_MANIFEST_JSON.read_text(encoding="utf-8"))
+    stellvertreter, runs = "E-W-B", ("run01", "run02", "run03", "run04")
+    geladen = []
+
+    def lade(bedingungen, konfiguration, mit_baselines):
+        assert not set(bedingungen) & NICHT_IM_ENTWICKLUNGSSATZ
+        geladen.append((tuple(bedingungen), mit_baselines))
+        return echt_eh["lade"](bedingungen, konfiguration, mit_baselines)
+
+    def lauf(*argumente, sauber=True):
+        eh.git = lambda *a: ("" if sauber else " M datei") if a[0] == "status" else (
+            "stellvertreter" if a[0] == "rev-parse" else ec.COMBI_TAG)
+        alt = sys.argv
+        sys.argv = ["eval_combi.py", *argumente]
+        try:
+            with contextlib.redirect_stdout(io.StringIO()):
+                ec.main()
+        finally:
+            sys.argv = alt
+
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp = Path(tmp)
+        ec.COMBI, ec.ERWARTETE_RUNS = stellvertreter, runs
+        ec.AUSGABE_WURZEL, ec.COMBI_DIR = tmp, tmp / "combi"
+        ec.OEFFNUNG_JSON = tmp / "combi" / "oeffnung.json"
+        ec.combi_manifest = lambda basis_sha: gespeichert
+        eh.lade = lade
+        try:
+            for fall in ({"sauber": False}, {"runs": ("run01",)}):
+                ec.ERWARTETE_RUNS = fall.get("runs", runs)
+                try:
+                    lauf("--oeffnen", sauber=fall.get("sauber", True))
+                    raise AssertionError(f"Oeffnen trotz Hindernis: {fall}")
+                except SystemExit as e:
+                    assert "bleibt zu" in str(e)
+                assert not geladen and not (tmp / "combi").exists()
+            ec.ERWARTETE_RUNS = runs
+            lauf("--oeffnen")                              # erste Oeffnung
+            erste = json.loads((tmp / "combi" / "oeffnung.json").read_text(encoding="utf-8"))
+            assert erste["art"] == "erste Oeffnung" and erste["status"] == "abgeschlossen"
+            assert erste["laeufe"] == [f"{stellvertreter}/{r}" for r in runs]
+            erwartet = {"laeufe", "anker", "a1_roots", "a3_kandidaten", "a1a3_roots",
+                        "a2_kandidaten", "kennzahlen", "klassen", "fehlalarme", "ziele",
+                        "ziel_ausgaenge", "zusatz_abstand", "zusatz_vibration", "zusatz_r1",
+                        "zusatz_b1", "zusatz_fusion_zuordnung", "zusatz_a3_folge"}
+            assert {n.removesuffix(".csv") for n in erste["ausgaben_sha256"]} == erwartet
+            lauf("--oeffnen")                              # Reproduktion, bytegleich
+            zweite = json.loads((tmp / "combi_reproduktion" / "lauf.json").read_text(
+                encoding="utf-8"))
+            assert zweite["art"] == "Reproduktion"
+            assert zweite["ausgaben_sha256"] == erste["ausgaben_sha256"]
+            lauf("--oeffnen", "--technischer-rerun", "probe")
+            dritte = json.loads((tmp / "combi_technischer_rerun_probe" / "lauf.json").read_text(
+                encoding="utf-8"))
+            assert dritte["art"] == "technischer Rerun"
+            assert dritte["ausgaben_sha256"] == erste["ausgaben_sha256"]
+            assert geladen == [((stellvertreter,), False)] * 3
+            kz = {tuple(z[s] for s in ("sicht", "variante", "modell", "ausgang")): z
+                  for z in rd(tmp / "combi" / "kennzahlen.csv")}
+            assert len(kz) == 32 and not [k for k in kz if "G2" in k[3] or "G3" in k[3]]
+            # die Zusatzanalysen zerlegen die Kennzahlen
+            for name in ("zusatz_abstand", "zusatz_vibration"):
+                summe = collections.Counter()
+                for z in rd(tmp / "combi" / f"{name}.csv"):
+                    summe[tuple(z[s] for s in ("sicht", "variante", "modell", "ausgang"))] += \
+                        int(z["richtig"])
+                assert all(summe[k] == int(z["alerts_richtig"]) for k, z in kz.items()), name
+        finally:
+            for n, wert in echt_ec.items():
+                setattr(ec, n, wert)
+            for n, wert in echt_eh.items():
+                setattr(eh, n, wert)
 
 
 def test_a3_latenz_sensitivitaet_aendert_nichts():

@@ -1,0 +1,14 @@
+condition,run,roots,a3_kandidaten,zugeordnet,a3_kandidaten_bei_mehreren_roots,roots_im_wettbewerb_um_einen_a3_kandidaten,roots_mit_mehreren_a3_kandidaten,kausal_abweichend,kausal_sofort_abweichend
+B-LONG,run01,12,78,0,0,0,0,False,False
+E-M-B,run01,5,5,5,0,0,0,False,False
+E-M-B,run02,5,5,5,0,0,0,False,False
+E-M-B,run03,6,5,5,0,0,0,False,False
+E-M-B,run04,6,5,5,0,0,0,False,False
+E-S-B,run01,10,10,10,0,0,0,False,False
+E-S-B,run02,10,10,10,0,0,0,False,False
+E-S-B,run03,10,10,10,0,0,0,False,False
+E-S-B,run04,10,10,10,0,0,0,False,False
+E-W-B,run01,16,22,15,0,0,0,False,False
+E-W-B,run02,17,26,17,0,0,0,False,False
+E-W-B,run03,17,24,17,0,0,0,False,False
+E-W-B,run04,17,24,17,0,0,0,False,False

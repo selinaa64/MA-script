@@ -1,0 +1,91 @@
+{
+  "zweck": "Stresstest E-COMBI; keine Modellwahl, nichts wird gelernt",
+  "basis_manifest_sha256": "0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea",
+  "code_sha256": {
+    "eval_combi.py": "ccedaf58fa83a5f818a6d25129a6aaf1823df6e8df4e8711c8d9261931dd8783",
+    "eval_holdout.py": "ea859be3615e3d237b05124b32908bb6819dc12ca46f53e9f4caf4d26aebcae0"
+  },
+  "bedingung": "E-COMBI",
+  "erwartete_runs": [
+    "run01"
+  ],
+  "konfiguration": "B",
+  "abstand_grenzen_s": [
+    4.5,
+    34.0
+  ],
+  "sichten": {
+    "A1": {
+      "varianten": [
+        "primary",
+        "secondary"
+      ],
+      "modelle": [
+        "lr",
+        "rf",
+        "d7"
+      ],
+      "ausgaenge": [
+        "B0",
+        "B1_trigger"
+      ]
+    },
+    "A1+A2": {
+      "varianten": [
+        "primary",
+        "secondary"
+      ],
+      "modelle": [
+        "lr",
+        "rf",
+        "d7"
+      ],
+      "ausgaenge": [
+        "B0",
+        "B1_trigger"
+      ]
+    },
+    "A3": {
+      "varianten": [
+        "primary",
+        "secondary"
+      ],
+      "modelle": [
+        "regel"
+      ],
+      "ausgaenge": [
+        "A3"
+      ]
+    },
+    "A1+A3": {
+      "varianten": [
+        "primary",
+        "secondary"
+      ],
+      "modelle": [
+        "lr"
+      ],
+      "ausgaenge": [
+        "strict",
+        "fallback"
+      ]
+    },
+    "A2": {
+      "varianten": [
+        "primary",
+        "secondary"
+      ],
+      "modelle": [
+        "regel"
+      ],
+      "ausgaenge": [
+        "G1+RegelA2"
+      ]
+    }
+  },
+  "nicht_gerechnet": [
+    "A2: G2",
+    "A2: G3"
+  ],
+  "markierung": "problem-b-combi-bereit"
+}

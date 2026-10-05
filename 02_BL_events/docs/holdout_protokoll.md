@@ -151,3 +151,30 @@ Eingabedateien vorhanden sind (Run-Index-Eintrag, aufbereitete Dateien,
 `E-COMBI`: weiterhin ungeöffnet; kein neuer Vorfall. Plan für die spätere
 Auswertung: `docs/problem_b_combi_plan.md`.
 
+## Vorbereitung des Stresstests `E-COMBI` (05.10.2026)
+
+Stand vor dem Öffnen:
+
+- Entscheidungen C1 bis C7 festgelegt (`docs/problem_b_combi_plan.md`). Die
+  Angaben zur Aufnahme (Konfiguration B, ein Run `run01`, 4 Trials mit
+  OPEN, MOTION, CLOSE) stammen aus der Versuchsplanung und
+  Aufnahmedokumentation, nicht aus einer Einsicht in die Daten.
+- Eigenes Skript `problem_b/eval_combi.py`; `eval_holdout.py` ist seit dem
+  GEN-Lauf unverändert. Artefakte und Manifest (SHA-256
+  `0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea`)
+  unverändert; nichts trainiert.
+- Der Trockenlauf hat die 19 Entwicklungsruns der Konfiguration B geladen
+  und keine ausgeschlossene Aufnahme
+  (`pipeline_output/holdout/combi_trockenlauf/protokoll.json`). Der
+  Öffnungszweig wurde nur mit einem Entwicklungsrun als Stellvertreter in
+  einem temporären Verzeichnis ausgeführt.
+- `E-COMBI` ist **ungeöffnet**: Es gibt kein Verzeichnis
+  `pipeline_output/holdout/combi/` und keine `oeffnung.json`. Am Stresstest
+  wurde nichts gelesen, auch nicht das Vorhandensein von Dateien.
+- Die eingefrorenen GEN-Dateien und ihre Prüfsummen sind unverändert; GEN
+  wurde nicht erneut gerechnet.
+- Der Vorfall vom 04.10.2026 (eine Zeile von `E-COMBI` versehentlich
+  angezeigt) bleibt oben unverändert dokumentiert.
+
+Die Öffnung wird hier mit Zeit, Commit und Manifest eingetragen.
+

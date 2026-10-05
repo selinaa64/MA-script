@@ -1,0 +1,137 @@
+{
+  "bestanden": true,
+  "combi_manifest": {
+    "zweck": "Stresstest E-COMBI; keine Modellwahl, nichts wird gelernt",
+    "basis_manifest_sha256": "0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea",
+    "code_sha256": {
+      "eval_combi.py": "ccedaf58fa83a5f818a6d25129a6aaf1823df6e8df4e8711c8d9261931dd8783",
+      "eval_holdout.py": "ea859be3615e3d237b05124b32908bb6819dc12ca46f53e9f4caf4d26aebcae0"
+    },
+    "bedingung": "E-COMBI",
+    "erwartete_runs": [
+      "run01"
+    ],
+    "konfiguration": "B",
+    "abstand_grenzen_s": [
+      4.5,
+      34.0
+    ],
+    "sichten": {
+      "A1": {
+        "varianten": [
+          "primary",
+          "secondary"
+        ],
+        "modelle": [
+          "lr",
+          "rf",
+          "d7"
+        ],
+        "ausgaenge": [
+          "B0",
+          "B1_trigger"
+        ]
+      },
+      "A1+A2": {
+        "varianten": [
+          "primary",
+          "secondary"
+        ],
+        "modelle": [
+          "lr",
+          "rf",
+          "d7"
+        ],
+        "ausgaenge": [
+          "B0",
+          "B1_trigger"
+        ]
+      },
+      "A3": {
+        "varianten": [
+          "primary",
+          "secondary"
+        ],
+        "modelle": [
+          "regel"
+        ],
+        "ausgaenge": [
+          "A3"
+        ]
+      },
+      "A1+A3": {
+        "varianten": [
+          "primary",
+          "secondary"
+        ],
+        "modelle": [
+          "lr"
+        ],
+        "ausgaenge": [
+          "strict",
+          "fallback"
+        ]
+      },
+      "A2": {
+        "varianten": [
+          "primary",
+          "secondary"
+        ],
+        "modelle": [
+          "regel"
+        ],
+        "ausgaenge": [
+          "G1+RegelA2"
+        ]
+      }
+    },
+    "nicht_gerechnet": [
+      "A2: G2",
+      "A2: G3"
+    ],
+    "markierung": "problem-b-combi-bereit"
+  },
+  "wiederholung_bytegleich": true,
+  "laeufe": [
+    "B-B/run01",
+    "B-B/run02",
+    "B-B/run03",
+    "B-B/run04",
+    "B-LONG/run01",
+    "B-SESSION/run01",
+    "B-SESSION/run02",
+    "E-M-B/run01",
+    "E-M-B/run02",
+    "E-M-B/run03",
+    "E-M-B/run04",
+    "E-S-B/run01",
+    "E-S-B/run02",
+    "E-S-B/run03",
+    "E-S-B/run04",
+    "E-W-B/run01",
+    "E-W-B/run02",
+    "E-W-B/run03",
+    "E-W-B/run04"
+  ],
+  "ausgaben_sha256": {
+    "a1_roots.csv": "b056eb6fc93b007bdabff46181fa030502ece8874cb5b2266e06070f8189227c",
+    "a1a3_roots.csv": "0d234693796409098e1c03ee2d25612173d5358c31b5b2791d21a1a52f28e342",
+    "a2_kandidaten.csv": "5cfb1c90bdb83f1c00099f4018bebc963344d176d5d7650a79efdb88269c726a",
+    "a3_kandidaten.csv": "ccf24ea6b11708fcdff06d8de7cbb1f8fd68aab34fcf18d70c8edbd69a858a58",
+    "anker.csv": "60c3764256af7954ea6c9d4017d7668867501e0cddf4ffc37a7b94983036c307",
+    "fehlalarme.csv": "2fd94082d1b42cb7071d17197f11f0da876df434e232d621893f29993149b262",
+    "kennzahlen.csv": "6fd3e19702a7d71d60c818ebae33b31fe7c95078a68b53856fe6b153b70cc3dd",
+    "klassen.csv": "5a56f48be70fd8709640aec791e34052248a71c9f826b12a8ca89965ae6d73ce",
+    "laeufe.csv": "afecf0165c95eac57e6631bfc766a6297b303ecdcc22ab798158f76807773b70",
+    "pruefungen.csv": "836ceff233ee5c886cd03217d48167d89494f3b5181ae94ea9c00b888743fecd",
+    "ziel_ausgaenge.csv": "dcb352edd8f2af1b4a1db73654ff0122d346e6cfde5fa7f705917aec4f48ea5a",
+    "ziele.csv": "08e472e572399cc468c741c9da6147f020737ba8018a1d1ea061d19298ab1847",
+    "zusatz_a3_folge.csv": "2a751c5bcff1d807fceca9b340e5ae11c71663b436844295bc89f2abc4740ea0",
+    "zusatz_abstand.csv": "d9428618847161b6b58c0b00c1c42f05f5cd6770ca247c4f7ffe415d0bc90938",
+    "zusatz_b1.csv": "a279110adef72fbeb484fbee176aac19006f47263d9ce387e0cbeb95bffccdaa",
+    "zusatz_fusion_zuordnung.csv": "b79588b6ed70c183ff9576346df4226ecfcd81d72d50cac3712ed7e3873cde34",
+    "zusatz_r1.csv": "203fe78bbca1d79719687b155396f3b7979787517c12dd720b18b2b15e9e9ec4",
+    "zusatz_vibration.csv": "9f5dcabff332517d0a3b941783e9251984d655c83992bd2c3a3fa100f4f9caf5"
+  },
+  "zeit": "2026-10-05T19:08:12"
+}

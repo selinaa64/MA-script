@@ -1,0 +1,11 @@
+pruefung,name,bestanden,einzelheit
+K1,"Basistabellen bytegleich mit dem eingefrorenen Trockenlauf des Holdout-Pfads (Stroeme, Regeln, Artefakte, Vorhersagen, Kennzahlen)",True,9 von 9 Tabellen
+K2,Pruefungen des Holdout-Pfads gegen die eingefrorenen Entwicklungstabellen,True,16 von 16 bestanden
+K3a,zusatz_abstand: Summe ueber die Gruppen = Kennzahlen jeder Ergebniszeile,True,32 von 32 Ergebniszeilen
+K3b,zusatz_vibration: Summe ueber die Gruppen = Kennzahlen jeder Ergebniszeile,True,32 von 32 Ergebniszeilen
+K3c,"Abstand: je Run genau eine erste Handlung, Gruppen nach den festen Grenzen",True,"80 Zielereignisse, Gruppen {'ueber 34 s': 56, 'erste Handlung': 12, '4,5 bis 34 s': 12}"
+K4,R1: Zielereignisse als immediate_followup wie in kandidaten_gt.csv; jedes Ziel hat einen A1-Kandidaten am Anker,True,"immediate_followup 0 (eingefroren 0), ohne Kandidat 0 von 80"
+K5,B1_trigger: einzeln gelistete nicht unterdrueckte Rueckstellungen = Kennzahlen,True,12 von 12 Zeilen; unterdrueckte Ziele gelistet: 14
+K6,A1+A3: Wettbewerb und kausale Zuordnung = fusion_a1a3/zuordnung_qc.csv,True,"{""runs"": 13, ""roots"": 141, ""a3_kandidaten"": 234, ""zugeordnet"": 126, ""a3_kandidaten_bei_mehreren_roots"": 0, ""roots_im_wettbewerb_um_einen_a3_kandidaten"": 0, ""roots_mit_mehreren_a3_kandidaten"": 0, ""runs_kausal_abweichend"": 0, ""runs_kausal_sofort_abweichend"": 0}"
+K7,A3-Follow-up gegen Referenz: jeder Kandidat genau einmal,True,466 Kandidaten
+K8,Sperren greifen,True,ohne Protokollmanifest: gesperrt; geaenderter Stand: gesperrt; ohne Protokoll: gesperrt; nicht bestanden: gesperrt; Protokoll zu anderem Stand: gesperrt; nicht wiederholt: gesperrt; unsauberer Arbeitsstand: gesperrt; ohne Markierung: gesperrt; alles erfuellt: frei

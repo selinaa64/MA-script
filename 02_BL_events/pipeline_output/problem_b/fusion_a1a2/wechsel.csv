@@ -1,0 +1,98 @@
+schema,modell,regel,a1,fusion,zielereignisse
+A,d7,B0,falsche_klasse,falsche_klasse,11
+A,d7,B0,richtig,richtig,29
+A,d7,B1_trigger,falsche_klasse,falsche_klasse,11
+A,d7,B1_trigger,richtig,richtig,29
+A,lr,B0,falsche_klasse,falsche_klasse,9
+A,lr,B0,richtig,richtig,31
+A,lr,B1_trigger,falsche_klasse,falsche_klasse,9
+A,lr,B1_trigger,richtig,richtig,31
+A,rf,B0,falsche_klasse,falsche_klasse,10
+A,rf,B0,richtig,richtig,30
+A,rf,B1_trigger,falsche_klasse,falsche_klasse,10
+A,rf,B1_trigger,kein_alert,kein_alert,1
+A,rf,B1_trigger,richtig,richtig,29
+B,d7,B0,falsche_klasse,falsche_klasse,20
+B,d7,B0,richtig,richtig,58
+B,d7,B1_trigger,falsche_klasse,falsche_klasse,19
+B,d7,B1_trigger,kein_alert,kein_alert,1
+B,d7,B1_trigger,richtig,richtig,58
+B,lr,B0,falsche_klasse,falsche_klasse,11
+B,lr,B0,richtig,richtig,67
+B,lr,B1_trigger,falsche_klasse,falsche_klasse,10
+B,lr,B1_trigger,kein_alert,kein_alert,1
+B,lr,B1_trigger,richtig,richtig,67
+B,rf,B0,falsche_klasse,falsche_klasse,12
+B,rf,B0,richtig,falsche_klasse,1
+B,rf,B0,richtig,richtig,65
+B,rf,B1_trigger,falsche_klasse,falsche_klasse,11
+B,rf,B1_trigger,kein_alert,kein_alert,1
+B,rf,B1_trigger,richtig,falsche_klasse,1
+B,rf,B1_trigger,richtig,richtig,65
+C,d7,B0,falsche_klasse,falsche_klasse,10
+C,d7,B0,richtig,richtig,30
+C,d7,B1_trigger,falsche_klasse,falsche_klasse,10
+C,d7,B1_trigger,richtig,richtig,30
+C,lr,B0,falsche_klasse,falsche_klasse,5
+C,lr,B0,richtig,richtig,35
+C,lr,B1_trigger,falsche_klasse,falsche_klasse,5
+C,lr,B1_trigger,richtig,richtig,35
+C,rf,B0,falsche_klasse,falsche_klasse,9
+C,rf,B0,richtig,richtig,31
+C,rf,B1_trigger,falsche_klasse,falsche_klasse,9
+C,rf,B1_trigger,richtig,richtig,31
+D,d7,B0,falsche_klasse,falsche_klasse,12
+D,d7,B0,richtig,richtig,27
+D,d7,B1_trigger,falsche_klasse,falsche_klasse,12
+D,d7,B1_trigger,richtig,richtig,27
+D,lr,B0,falsche_klasse,falsche_klasse,6
+D,lr,B0,richtig,richtig,33
+D,lr,B1_trigger,falsche_klasse,falsche_klasse,6
+D,lr,B1_trigger,kein_alert,kein_alert,1
+D,lr,B1_trigger,richtig,richtig,32
+D,rf,B0,falsche_klasse,falsche_klasse,9
+D,rf,B0,falsche_klasse,richtig,2
+D,rf,B0,richtig,richtig,28
+D,rf,B1_trigger,falsche_klasse,falsche_klasse,9
+D,rf,B1_trigger,falsche_klasse,richtig,2
+D,rf,B1_trigger,kein_alert,kein_alert,1
+D,rf,B1_trigger,richtig,richtig,27
+pooled,d7,B0,falsche_klasse,falsche_klasse,53
+pooled,d7,B0,richtig,richtig,144
+pooled,d7,B1_trigger,falsche_klasse,falsche_klasse,52
+pooled,d7,B1_trigger,kein_alert,kein_alert,1
+pooled,d7,B1_trigger,richtig,richtig,144
+pooled,lr,B0,falsche_klasse,falsche_klasse,28
+pooled,lr,B0,richtig,falsche_klasse,2
+pooled,lr,B0,richtig,richtig,167
+pooled,lr,B1_trigger,falsche_klasse,falsche_klasse,27
+pooled,lr,B1_trigger,kein_alert,kein_alert,2
+pooled,lr,B1_trigger,richtig,falsche_klasse,2
+pooled,lr,B1_trigger,richtig,richtig,166
+pooled,rf,B0,falsche_klasse,falsche_klasse,31
+pooled,rf,B0,falsche_klasse,richtig,5
+pooled,rf,B0,richtig,falsche_klasse,1
+pooled,rf,B0,richtig,richtig,160
+pooled,rf,B1_trigger,falsche_klasse,falsche_klasse,30
+pooled,rf,B1_trigger,falsche_klasse,richtig,5
+pooled,rf,B1_trigger,kein_alert,kein_alert,3
+pooled,rf,B1_trigger,richtig,falsche_klasse,1
+pooled,rf,B1_trigger,richtig,richtig,158
+C+D combined,d7,B0,falsche_klasse,falsche_klasse,22
+C+D combined,d7,B0,richtig,richtig,57
+C+D combined,d7,B1_trigger,falsche_klasse,falsche_klasse,22
+C+D combined,d7,B1_trigger,richtig,richtig,57
+C+D combined,lr,B0,falsche_klasse,falsche_klasse,12
+C+D combined,lr,B0,richtig,richtig,67
+C+D combined,lr,B1_trigger,falsche_klasse,falsche_klasse,12
+C+D combined,lr,B1_trigger,kein_alert,kein_alert,1
+C+D combined,lr,B1_trigger,richtig,richtig,66
+C+D combined,rf,B0,falsche_klasse,falsche_klasse,13
+C+D combined,rf,B0,falsche_klasse,richtig,2
+C+D combined,rf,B0,richtig,falsche_klasse,1
+C+D combined,rf,B0,richtig,richtig,63
+C+D combined,rf,B1_trigger,falsche_klasse,falsche_klasse,13
+C+D combined,rf,B1_trigger,falsche_klasse,richtig,2
+C+D combined,rf,B1_trigger,kein_alert,kein_alert,2
+C+D combined,rf,B1_trigger,richtig,falsche_klasse,1
+C+D combined,rf,B1_trigger,richtig,richtig,61

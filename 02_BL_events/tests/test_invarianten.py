@@ -746,6 +746,64 @@ def test_fusion_roots():
         assert ist == {i: kand[j]["kandidat_id"] for i, j in soll.items()}, key
 
 
+def a1a2_tabelle(name: str) -> list[dict]:
+    pfad = PROBLEM_B / "fusion_a1a2" / name
+    if not pfad.exists():
+        ueberspringen(f"Fusion A1+A2: {name} noch nicht erzeugt")
+    with pfad.open(newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def test_fusion_a1a2_selbsttest():
+    """Das Verfahren der Fusion A1+A2 ist das eingefrorene von Problem A: mit
+    der Variante 'kern' gibt es in jeder Falte die eingefrorenen
+    Problem-A-Vorhersagen wieder, und das A2-Merkmal am Root gleicht dem des
+    Fensters am selben Ankerframe."""
+    import json
+    st = a1a2_tabelle("selbsttest.csv")
+    assert {z["schema"] for z in st} == {"A", "B", "C", "D", "pooled"}
+    assert all(z["problem_a_vorhersagen_identisch"] == "True" for z in st)
+    assert all(z["a2_merkmal_wie_im_fenster"] == z["roots_an_fensteranker"] for z in st)
+    assert sum(int(z["roots_an_fensteranker"]) for z in st) > 0
+    for schema in ("A", "B", "C", "D", "pooled"):
+        with (FEATURES_DIR / f"fusion_a1a2_{schema}" / "manifest.json").open(
+                encoding="utf-8") as fh:
+            spalten = json.load(fh)["varianten"]["kern+abstand"]
+        assert len(spalten) == 14 and spalten.count("fusion_a2_bei_fokus") == 1
+        assert not [s for s in spalten if s.startswith(("a2_", "a3_", "fusion_"))
+                    and s != "fusion_a2_bei_fokus"]
+
+
+def test_fusion_a1a2_roots():
+    """Die Fusion A1+A2 bewertet genau die Roots von A1, jeden einmal je
+    Schema und Modell; die A1-Spalten sind die eingefrorene A1-Ausgabe; der
+    Ausgang folgt aus der Fusionsvorhersage nach B0 und B1_trigger."""
+    roots = a1a2_tabelle("roots.csv")
+    assert {z["schema"] for z in roots} == {"A", "B", "C", "D", "pooled"}
+    assert {z["modell"] for z in roots} == {"lr", "rf", "d7"}
+    assert not {z["condition"] for z in roots} & NICHT_IM_ENTWICKLUNGSSATZ
+    assert max(collections.Counter((z["schema"], z["modell"], z["kandidat_id"])
+                                   for z in roots).values()) == 1
+    a1 = {}
+    for z in problem_b("dedup/meldungen.csv"):
+        a1[(z["schema"], z["modell"], z["kandidat_id"], z["variante"])] = z
+    assert len(roots) == sum(1 for k in a1 if k[3] == "B0")
+    for z in roots:
+        assert z["fusion_a2_bei_fokus"] in ("0.0", "1.0", "0", "1")
+        for regel in ("B0", "B1_trigger"):
+            soll = a1[(z["schema"], z["modell"], z["kandidat_id"], regel)]
+            assert z["a1_klasse"] == soll["vorhersage"]
+            assert z[f"A1_{regel}"] == (soll["vorhersage"] if truthy(soll["gemeldet"]) else "")
+            assert z["gt_typ"] == soll["gt_typ"] and z["gt_klasse"] == soll["gt_klasse"]
+        assert z["Fusion_B0"] == ("" if z["fusion_klasse"] == "idle" else z["fusion_klasse"])
+        assert z["Fusion_B1_trigger"] in ("", z["Fusion_B0"])
+        if z["Fusion_B1_trigger"] != z["Fusion_B0"]:
+            assert z["b1_unterdrueckt"] == "True"
+    # ohne A2-Kontext in der ganzen Konfiguration kann das Merkmal nichts tragen
+    assert any(z["fusion_a2_bei_fokus"] in ("1.0", "1") for z in roots
+               if z["konfiguration"] in ("C", "D"))
+
+
 def test_a3_latenz_sensitivitaet_aendert_nichts():
     """Die Driftvarianten der Latenz sind reine Sensitivitaet: V0 ist die
     Latenz der Zusammenfassung, und die Zahl der Alerts ist in jeder Variante

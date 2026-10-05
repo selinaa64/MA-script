@@ -1,0 +1,372 @@
+schema,modell,ausgang,herkunft,alert,anzahl
+A,d7,A1_B0,bericht_2h,shock,6
+A,d7,A1_B0,folge_restore,shock,24
+A,d7,A1_B0,ziel_falsche_klasse,shock,6
+A,d7,A1_B0,ziel_falsche_klasse,window_open,5
+A,d7,A1_B1_trigger,bericht_2h,shock,6
+A,d7,A1_B1_trigger,ziel_falsche_klasse,shock,6
+A,d7,A1_B1_trigger,ziel_falsche_klasse,window_open,5
+A,d7,Fusion_B0,bericht_2h,shock,6
+A,d7,Fusion_B0,folge_restore,shock,24
+A,d7,Fusion_B0,ziel_falsche_klasse,shock,6
+A,d7,Fusion_B0,ziel_falsche_klasse,window_open,5
+A,d7,Fusion_B1_trigger,bericht_2h,shock,6
+A,d7,Fusion_B1_trigger,ziel_falsche_klasse,shock,6
+A,d7,Fusion_B1_trigger,ziel_falsche_klasse,window_open,5
+A,lr,A1_B0,bericht_2h,shock,6
+A,lr,A1_B0,folge_restore,shock,17
+A,lr,A1_B0,folge_restore,window_close,7
+A,lr,A1_B0,ziel_falsche_klasse,shock,6
+A,lr,A1_B0,ziel_falsche_klasse,window_close,3
+A,lr,A1_B1_trigger,bericht_2h,shock,6
+A,lr,A1_B1_trigger,folge_restore,shock,3
+A,lr,A1_B1_trigger,folge_restore,window_close,2
+A,lr,A1_B1_trigger,ziel_falsche_klasse,shock,6
+A,lr,A1_B1_trigger,ziel_falsche_klasse,window_close,3
+A,lr,Fusion_B0,bericht_2h,shock,6
+A,lr,Fusion_B0,folge_restore,shock,17
+A,lr,Fusion_B0,folge_restore,window_close,7
+A,lr,Fusion_B0,ziel_falsche_klasse,shock,6
+A,lr,Fusion_B0,ziel_falsche_klasse,window_close,3
+A,lr,Fusion_B1_trigger,bericht_2h,shock,6
+A,lr,Fusion_B1_trigger,folge_restore,shock,3
+A,lr,Fusion_B1_trigger,folge_restore,window_close,2
+A,lr,Fusion_B1_trigger,ziel_falsche_klasse,shock,6
+A,lr,Fusion_B1_trigger,ziel_falsche_klasse,window_close,3
+A,rf,A1_B0,bericht_2h,shock,4
+A,rf,A1_B0,bericht_2h,window_close,2
+A,rf,A1_B0,folge_restore,shock,14
+A,rf,A1_B0,folge_restore,window_close,10
+A,rf,A1_B0,ziel_falsche_klasse,shock,4
+A,rf,A1_B0,ziel_falsche_klasse,window_close,5
+A,rf,A1_B0,ziel_falsche_klasse,window_open,1
+A,rf,A1_B1_trigger,bericht_2h,shock,4
+A,rf,A1_B1_trigger,bericht_2h,window_close,2
+A,rf,A1_B1_trigger,folge_restore,shock,5
+A,rf,A1_B1_trigger,folge_restore,window_close,3
+A,rf,A1_B1_trigger,ziel_falsche_klasse,shock,4
+A,rf,A1_B1_trigger,ziel_falsche_klasse,window_close,5
+A,rf,A1_B1_trigger,ziel_falsche_klasse,window_open,1
+A,rf,Fusion_B0,bericht_2h,shock,4
+A,rf,Fusion_B0,bericht_2h,window_close,2
+A,rf,Fusion_B0,folge_restore,shock,14
+A,rf,Fusion_B0,folge_restore,window_close,10
+A,rf,Fusion_B0,ziel_falsche_klasse,shock,4
+A,rf,Fusion_B0,ziel_falsche_klasse,window_close,5
+A,rf,Fusion_B0,ziel_falsche_klasse,window_open,1
+A,rf,Fusion_B1_trigger,bericht_2h,shock,4
+A,rf,Fusion_B1_trigger,bericht_2h,window_close,2
+A,rf,Fusion_B1_trigger,folge_restore,shock,5
+A,rf,Fusion_B1_trigger,folge_restore,window_close,3
+A,rf,Fusion_B1_trigger,ziel_falsche_klasse,shock,4
+A,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_close,5
+A,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_open,1
+B,d7,A1_B0,bericht_2h,shock,12
+B,d7,A1_B0,folge_restore,shock,47
+B,d7,A1_B0,ohne_referenz,shock,2
+B,d7,A1_B0,ziel_falsche_klasse,shock,12
+B,d7,A1_B0,ziel_falsche_klasse,window_open,8
+B,d7,A1_B1_trigger,bericht_2h,shock,12
+B,d7,A1_B1_trigger,folge_restore,shock,1
+B,d7,A1_B1_trigger,ohne_referenz,shock,2
+B,d7,A1_B1_trigger,ziel_falsche_klasse,shock,12
+B,d7,A1_B1_trigger,ziel_falsche_klasse,window_open,7
+B,d7,Fusion_B0,bericht_2h,shock,12
+B,d7,Fusion_B0,folge_restore,shock,47
+B,d7,Fusion_B0,ohne_referenz,shock,2
+B,d7,Fusion_B0,ziel_falsche_klasse,shock,12
+B,d7,Fusion_B0,ziel_falsche_klasse,window_open,8
+B,d7,Fusion_B1_trigger,bericht_2h,shock,12
+B,d7,Fusion_B1_trigger,folge_restore,shock,1
+B,d7,Fusion_B1_trigger,ohne_referenz,shock,2
+B,d7,Fusion_B1_trigger,ziel_falsche_klasse,shock,12
+B,d7,Fusion_B1_trigger,ziel_falsche_klasse,window_open,7
+B,lr,A1_B0,bericht_2h,shock,12
+B,lr,A1_B0,folge_restore,shock,42
+B,lr,A1_B0,folge_restore,window_close,3
+B,lr,A1_B0,folge_restore,window_open,2
+B,lr,A1_B0,ohne_referenz,shock,1
+B,lr,A1_B0,ohne_referenz,window_close,1
+B,lr,A1_B0,ziel_falsche_klasse,shock,8
+B,lr,A1_B0,ziel_falsche_klasse,window_close,2
+B,lr,A1_B0,ziel_falsche_klasse,window_open,1
+B,lr,A1_B1_trigger,bericht_2h,shock,12
+B,lr,A1_B1_trigger,folge_restore,shock,6
+B,lr,A1_B1_trigger,folge_restore,window_open,1
+B,lr,A1_B1_trigger,ohne_referenz,shock,1
+B,lr,A1_B1_trigger,ohne_referenz,window_close,1
+B,lr,A1_B1_trigger,ziel_falsche_klasse,shock,8
+B,lr,A1_B1_trigger,ziel_falsche_klasse,window_close,2
+B,lr,Fusion_B0,bericht_2h,shock,12
+B,lr,Fusion_B0,folge_restore,shock,41
+B,lr,Fusion_B0,folge_restore,window_close,4
+B,lr,Fusion_B0,folge_restore,window_open,2
+B,lr,Fusion_B0,ohne_referenz,shock,1
+B,lr,Fusion_B0,ohne_referenz,window_close,1
+B,lr,Fusion_B0,ziel_falsche_klasse,shock,8
+B,lr,Fusion_B0,ziel_falsche_klasse,window_close,2
+B,lr,Fusion_B0,ziel_falsche_klasse,window_open,1
+B,lr,Fusion_B1_trigger,bericht_2h,shock,12
+B,lr,Fusion_B1_trigger,folge_restore,shock,6
+B,lr,Fusion_B1_trigger,folge_restore,window_open,1
+B,lr,Fusion_B1_trigger,ohne_referenz,shock,1
+B,lr,Fusion_B1_trigger,ohne_referenz,window_close,1
+B,lr,Fusion_B1_trigger,ziel_falsche_klasse,shock,8
+B,lr,Fusion_B1_trigger,ziel_falsche_klasse,window_close,2
+B,rf,A1_B0,bericht_2h,shock,11
+B,rf,A1_B0,bericht_2h,window_close,1
+B,rf,A1_B0,folge_restore,shock,38
+B,rf,A1_B0,folge_restore,window_close,6
+B,rf,A1_B0,folge_restore,window_open,2
+B,rf,A1_B0,ohne_referenz,shock,2
+B,rf,A1_B0,ziel_falsche_klasse,shock,5
+B,rf,A1_B0,ziel_falsche_klasse,window_close,6
+B,rf,A1_B0,ziel_falsche_klasse,window_open,1
+B,rf,A1_B1_trigger,bericht_2h,shock,11
+B,rf,A1_B1_trigger,bericht_2h,window_close,1
+B,rf,A1_B1_trigger,folge_restore,shock,9
+B,rf,A1_B1_trigger,folge_restore,window_close,1
+B,rf,A1_B1_trigger,folge_restore,window_open,1
+B,rf,A1_B1_trigger,ohne_referenz,shock,2
+B,rf,A1_B1_trigger,ziel_falsche_klasse,shock,5
+B,rf,A1_B1_trigger,ziel_falsche_klasse,window_close,6
+B,rf,Fusion_B0,bericht_2h,shock,11
+B,rf,Fusion_B0,bericht_2h,window_close,1
+B,rf,Fusion_B0,folge_restore,shock,38
+B,rf,Fusion_B0,folge_restore,window_close,7
+B,rf,Fusion_B0,folge_restore,window_open,1
+B,rf,Fusion_B0,ohne_referenz,shock,2
+B,rf,Fusion_B0,ziel_falsche_klasse,shock,6
+B,rf,Fusion_B0,ziel_falsche_klasse,window_close,6
+B,rf,Fusion_B0,ziel_falsche_klasse,window_open,1
+B,rf,Fusion_B1_trigger,bericht_2h,shock,11
+B,rf,Fusion_B1_trigger,bericht_2h,window_close,1
+B,rf,Fusion_B1_trigger,folge_restore,shock,8
+B,rf,Fusion_B1_trigger,folge_restore,window_close,2
+B,rf,Fusion_B1_trigger,ohne_referenz,shock,2
+B,rf,Fusion_B1_trigger,ziel_falsche_klasse,shock,6
+B,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_close,6
+C,d7,A1_B0,folge_restore,shock,24
+C,d7,A1_B0,ziel_falsche_klasse,shock,6
+C,d7,A1_B0,ziel_falsche_klasse,window_open,4
+C,d7,A1_B1_trigger,ziel_falsche_klasse,shock,6
+C,d7,A1_B1_trigger,ziel_falsche_klasse,window_open,4
+C,d7,Fusion_B0,folge_restore,shock,24
+C,d7,Fusion_B0,ziel_falsche_klasse,shock,6
+C,d7,Fusion_B0,ziel_falsche_klasse,window_open,4
+C,d7,Fusion_B1_trigger,ziel_falsche_klasse,shock,6
+C,d7,Fusion_B1_trigger,ziel_falsche_klasse,window_open,4
+C,lr,A1_B0,folge_restore,shock,24
+C,lr,A1_B0,ziel_falsche_klasse,shock,5
+C,lr,A1_B1_trigger,folge_restore,shock,1
+C,lr,A1_B1_trigger,ziel_falsche_klasse,shock,5
+C,lr,Fusion_B0,folge_restore,shock,24
+C,lr,Fusion_B0,ziel_falsche_klasse,shock,5
+C,lr,Fusion_B1_trigger,folge_restore,shock,1
+C,lr,Fusion_B1_trigger,ziel_falsche_klasse,shock,5
+C,rf,A1_B0,folge_restore,shock,19
+C,rf,A1_B0,folge_restore,window_close,5
+C,rf,A1_B0,ziel_falsche_klasse,shock,6
+C,rf,A1_B0,ziel_falsche_klasse,window_close,2
+C,rf,A1_B0,ziel_falsche_klasse,window_open,1
+C,rf,A1_B1_trigger,folge_restore,shock,1
+C,rf,A1_B1_trigger,folge_restore,window_close,1
+C,rf,A1_B1_trigger,ziel_falsche_klasse,shock,6
+C,rf,A1_B1_trigger,ziel_falsche_klasse,window_close,2
+C,rf,A1_B1_trigger,ziel_falsche_klasse,window_open,1
+C,rf,Fusion_B0,folge_restore,shock,19
+C,rf,Fusion_B0,folge_restore,window_close,5
+C,rf,Fusion_B0,ziel_falsche_klasse,shock,6
+C,rf,Fusion_B0,ziel_falsche_klasse,window_close,2
+C,rf,Fusion_B0,ziel_falsche_klasse,window_open,1
+C,rf,Fusion_B1_trigger,folge_restore,shock,1
+C,rf,Fusion_B1_trigger,folge_restore,window_close,1
+C,rf,Fusion_B1_trigger,ziel_falsche_klasse,shock,6
+C,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_close,2
+C,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_open,1
+D,d7,A1_B0,folge_restore,shock,23
+D,d7,A1_B0,ohne_referenz,shock,1
+D,d7,A1_B0,ziel_falsche_klasse,shock,7
+D,d7,A1_B0,ziel_falsche_klasse,window_open,5
+D,d7,A1_B1_trigger,ziel_falsche_klasse,shock,7
+D,d7,A1_B1_trigger,ziel_falsche_klasse,window_open,5
+D,d7,Fusion_B0,folge_restore,shock,23
+D,d7,Fusion_B0,ohne_referenz,shock,1
+D,d7,Fusion_B0,ziel_falsche_klasse,shock,7
+D,d7,Fusion_B0,ziel_falsche_klasse,window_open,5
+D,d7,Fusion_B1_trigger,ziel_falsche_klasse,shock,7
+D,d7,Fusion_B1_trigger,ziel_falsche_klasse,window_open,5
+D,lr,A1_B0,folge_restore,shock,22
+D,lr,A1_B0,folge_restore,window_close,1
+D,lr,A1_B0,ohne_referenz,shock,1
+D,lr,A1_B0,ziel_falsche_klasse,shock,5
+D,lr,A1_B0,ziel_falsche_klasse,window_close,1
+D,lr,A1_B1_trigger,folge_restore,shock,4
+D,lr,A1_B1_trigger,ziel_falsche_klasse,shock,5
+D,lr,A1_B1_trigger,ziel_falsche_klasse,window_close,1
+D,lr,Fusion_B0,folge_restore,shock,21
+D,lr,Fusion_B0,folge_restore,window_close,1
+D,lr,Fusion_B0,folge_restore,window_open,1
+D,lr,Fusion_B0,ohne_referenz,shock,1
+D,lr,Fusion_B0,ziel_falsche_klasse,shock,5
+D,lr,Fusion_B0,ziel_falsche_klasse,window_close,1
+D,lr,Fusion_B1_trigger,folge_restore,shock,4
+D,lr,Fusion_B1_trigger,ziel_falsche_klasse,shock,5
+D,lr,Fusion_B1_trigger,ziel_falsche_klasse,window_close,1
+D,rf,A1_B0,folge_restore,shock,18
+D,rf,A1_B0,folge_restore,window_close,5
+D,rf,A1_B0,ohne_referenz,shock,1
+D,rf,A1_B0,ziel_falsche_klasse,shock,6
+D,rf,A1_B0,ziel_falsche_klasse,window_close,3
+D,rf,A1_B0,ziel_falsche_klasse,window_open,2
+D,rf,A1_B1_trigger,folge_restore,shock,4
+D,rf,A1_B1_trigger,ohne_referenz,shock,1
+D,rf,A1_B1_trigger,ziel_falsche_klasse,shock,6
+D,rf,A1_B1_trigger,ziel_falsche_klasse,window_close,3
+D,rf,A1_B1_trigger,ziel_falsche_klasse,window_open,2
+D,rf,Fusion_B0,folge_restore,shock,17
+D,rf,Fusion_B0,folge_restore,window_close,6
+D,rf,Fusion_B0,ohne_referenz,shock,1
+D,rf,Fusion_B0,ziel_falsche_klasse,shock,6
+D,rf,Fusion_B0,ziel_falsche_klasse,window_close,3
+D,rf,Fusion_B1_trigger,folge_restore,shock,4
+D,rf,Fusion_B1_trigger,ohne_referenz,shock,1
+D,rf,Fusion_B1_trigger,ziel_falsche_klasse,shock,6
+D,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_close,3
+pooled,d7,A1_B0,bericht_2h,shock,18
+pooled,d7,A1_B0,folge_restore,shock,118
+pooled,d7,A1_B0,ohne_referenz,shock,3
+pooled,d7,A1_B0,ziel_falsche_klasse,shock,31
+pooled,d7,A1_B0,ziel_falsche_klasse,window_open,22
+pooled,d7,A1_B1_trigger,bericht_2h,shock,18
+pooled,d7,A1_B1_trigger,folge_restore,shock,1
+pooled,d7,A1_B1_trigger,ohne_referenz,shock,2
+pooled,d7,A1_B1_trigger,ziel_falsche_klasse,shock,31
+pooled,d7,A1_B1_trigger,ziel_falsche_klasse,window_open,21
+pooled,d7,Fusion_B0,bericht_2h,shock,18
+pooled,d7,Fusion_B0,folge_restore,shock,118
+pooled,d7,Fusion_B0,ohne_referenz,shock,3
+pooled,d7,Fusion_B0,ziel_falsche_klasse,shock,31
+pooled,d7,Fusion_B0,ziel_falsche_klasse,window_open,22
+pooled,d7,Fusion_B1_trigger,bericht_2h,shock,18
+pooled,d7,Fusion_B1_trigger,folge_restore,shock,1
+pooled,d7,Fusion_B1_trigger,ohne_referenz,shock,2
+pooled,d7,Fusion_B1_trigger,ziel_falsche_klasse,shock,31
+pooled,d7,Fusion_B1_trigger,ziel_falsche_klasse,window_open,21
+pooled,lr,A1_B0,bericht_2h,shock,17
+pooled,lr,A1_B0,bericht_2h,window_close,1
+pooled,lr,A1_B0,folge_restore,shock,110
+pooled,lr,A1_B0,folge_restore,window_close,6
+pooled,lr,A1_B0,folge_restore,window_open,2
+pooled,lr,A1_B0,ohne_referenz,shock,3
+pooled,lr,A1_B0,ziel_falsche_klasse,shock,21
+pooled,lr,A1_B0,ziel_falsche_klasse,window_close,5
+pooled,lr,A1_B0,ziel_falsche_klasse,window_open,2
+pooled,lr,A1_B1_trigger,bericht_2h,shock,17
+pooled,lr,A1_B1_trigger,bericht_2h,window_close,1
+pooled,lr,A1_B1_trigger,folge_restore,shock,16
+pooled,lr,A1_B1_trigger,folge_restore,window_open,1
+pooled,lr,A1_B1_trigger,ohne_referenz,shock,2
+pooled,lr,A1_B1_trigger,ziel_falsche_klasse,shock,21
+pooled,lr,A1_B1_trigger,ziel_falsche_klasse,window_close,5
+pooled,lr,A1_B1_trigger,ziel_falsche_klasse,window_open,1
+pooled,lr,Fusion_B0,bericht_2h,shock,15
+pooled,lr,Fusion_B0,bericht_2h,window_close,3
+pooled,lr,Fusion_B0,folge_restore,shock,109
+pooled,lr,Fusion_B0,folge_restore,window_close,7
+pooled,lr,Fusion_B0,folge_restore,window_open,2
+pooled,lr,Fusion_B0,ohne_referenz,shock,3
+pooled,lr,Fusion_B0,ziel_falsche_klasse,shock,21
+pooled,lr,Fusion_B0,ziel_falsche_klasse,window_close,7
+pooled,lr,Fusion_B0,ziel_falsche_klasse,window_open,2
+pooled,lr,Fusion_B1_trigger,bericht_2h,shock,15
+pooled,lr,Fusion_B1_trigger,bericht_2h,window_close,3
+pooled,lr,Fusion_B1_trigger,folge_restore,shock,18
+pooled,lr,Fusion_B1_trigger,folge_restore,window_open,1
+pooled,lr,Fusion_B1_trigger,ohne_referenz,shock,2
+pooled,lr,Fusion_B1_trigger,ziel_falsche_klasse,shock,21
+pooled,lr,Fusion_B1_trigger,ziel_falsche_klasse,window_close,7
+pooled,lr,Fusion_B1_trigger,ziel_falsche_klasse,window_open,1
+pooled,rf,A1_B0,bericht_2h,shock,16
+pooled,rf,A1_B0,bericht_2h,window_close,2
+pooled,rf,A1_B0,folge_restore,shock,88
+pooled,rf,A1_B0,folge_restore,window_close,29
+pooled,rf,A1_B0,ohne_referenz,shock,3
+pooled,rf,A1_B0,ziel_falsche_klasse,shock,20
+pooled,rf,A1_B0,ziel_falsche_klasse,window_close,15
+pooled,rf,A1_B0,ziel_falsche_klasse,window_open,1
+pooled,rf,A1_B1_trigger,bericht_2h,shock,16
+pooled,rf,A1_B1_trigger,bericht_2h,window_close,2
+pooled,rf,A1_B1_trigger,folge_restore,shock,20
+pooled,rf,A1_B1_trigger,folge_restore,window_close,5
+pooled,rf,A1_B1_trigger,ohne_referenz,shock,3
+pooled,rf,A1_B1_trigger,ziel_falsche_klasse,shock,20
+pooled,rf,A1_B1_trigger,ziel_falsche_klasse,window_close,15
+pooled,rf,Fusion_B0,bericht_2h,shock,16
+pooled,rf,Fusion_B0,bericht_2h,window_close,2
+pooled,rf,Fusion_B0,folge_restore,shock,97
+pooled,rf,Fusion_B0,folge_restore,window_close,20
+pooled,rf,Fusion_B0,ohne_referenz,shock,3
+pooled,rf,Fusion_B0,ziel_falsche_klasse,shock,19
+pooled,rf,Fusion_B0,ziel_falsche_klasse,window_close,12
+pooled,rf,Fusion_B0,ziel_falsche_klasse,window_open,1
+pooled,rf,Fusion_B1_trigger,bericht_2h,shock,16
+pooled,rf,Fusion_B1_trigger,bericht_2h,window_close,2
+pooled,rf,Fusion_B1_trigger,folge_restore,shock,20
+pooled,rf,Fusion_B1_trigger,folge_restore,window_close,1
+pooled,rf,Fusion_B1_trigger,ohne_referenz,shock,3
+pooled,rf,Fusion_B1_trigger,ziel_falsche_klasse,shock,19
+pooled,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_close,12
+C+D combined,d7,A1_B0,folge_restore,shock,47
+C+D combined,d7,A1_B0,ohne_referenz,shock,1
+C+D combined,d7,A1_B0,ziel_falsche_klasse,shock,13
+C+D combined,d7,A1_B0,ziel_falsche_klasse,window_open,9
+C+D combined,d7,A1_B1_trigger,ziel_falsche_klasse,shock,13
+C+D combined,d7,A1_B1_trigger,ziel_falsche_klasse,window_open,9
+C+D combined,d7,Fusion_B0,folge_restore,shock,47
+C+D combined,d7,Fusion_B0,ohne_referenz,shock,1
+C+D combined,d7,Fusion_B0,ziel_falsche_klasse,shock,13
+C+D combined,d7,Fusion_B0,ziel_falsche_klasse,window_open,9
+C+D combined,d7,Fusion_B1_trigger,ziel_falsche_klasse,shock,13
+C+D combined,d7,Fusion_B1_trigger,ziel_falsche_klasse,window_open,9
+C+D combined,lr,A1_B0,folge_restore,shock,44
+C+D combined,lr,A1_B0,folge_restore,window_close,2
+C+D combined,lr,A1_B0,folge_restore,window_open,1
+C+D combined,lr,A1_B0,ohne_referenz,shock,1
+C+D combined,lr,A1_B0,ziel_falsche_klasse,shock,9
+C+D combined,lr,A1_B0,ziel_falsche_klasse,window_close,2
+C+D combined,lr,A1_B0,ziel_falsche_klasse,window_open,1
+C+D combined,lr,A1_B1_trigger,folge_restore,shock,7
+C+D combined,lr,A1_B1_trigger,ziel_falsche_klasse,shock,9
+C+D combined,lr,A1_B1_trigger,ziel_falsche_klasse,window_close,2
+C+D combined,lr,A1_B1_trigger,ziel_falsche_klasse,window_open,1
+C+D combined,lr,Fusion_B0,folge_restore,shock,44
+C+D combined,lr,Fusion_B0,folge_restore,window_close,2
+C+D combined,lr,Fusion_B0,folge_restore,window_open,1
+C+D combined,lr,Fusion_B0,ohne_referenz,shock,1
+C+D combined,lr,Fusion_B0,ziel_falsche_klasse,shock,9
+C+D combined,lr,Fusion_B0,ziel_falsche_klasse,window_close,2
+C+D combined,lr,Fusion_B0,ziel_falsche_klasse,window_open,1
+C+D combined,lr,Fusion_B1_trigger,folge_restore,shock,7
+C+D combined,lr,Fusion_B1_trigger,ziel_falsche_klasse,shock,9
+C+D combined,lr,Fusion_B1_trigger,ziel_falsche_klasse,window_close,2
+C+D combined,lr,Fusion_B1_trigger,ziel_falsche_klasse,window_open,1
+C+D combined,rf,A1_B0,folge_restore,shock,37
+C+D combined,rf,A1_B0,folge_restore,window_close,10
+C+D combined,rf,A1_B0,ohne_referenz,shock,1
+C+D combined,rf,A1_B0,ziel_falsche_klasse,shock,9
+C+D combined,rf,A1_B0,ziel_falsche_klasse,window_close,6
+C+D combined,rf,A1_B1_trigger,folge_restore,shock,10
+C+D combined,rf,A1_B1_trigger,folge_restore,window_close,1
+C+D combined,rf,A1_B1_trigger,ohne_referenz,shock,1
+C+D combined,rf,A1_B1_trigger,ziel_falsche_klasse,shock,9
+C+D combined,rf,A1_B1_trigger,ziel_falsche_klasse,window_close,6
+C+D combined,rf,Fusion_B0,folge_restore,shock,38
+C+D combined,rf,Fusion_B0,folge_restore,window_close,9
+C+D combined,rf,Fusion_B0,ohne_referenz,shock,1
+C+D combined,rf,Fusion_B0,ziel_falsche_klasse,shock,8
+C+D combined,rf,Fusion_B0,ziel_falsche_klasse,window_close,6
+C+D combined,rf,Fusion_B1_trigger,folge_restore,shock,10
+C+D combined,rf,Fusion_B1_trigger,ohne_referenz,shock,1
+C+D combined,rf,Fusion_B1_trigger,ziel_falsche_klasse,shock,8
+C+D combined,rf,Fusion_B1_trigger,ziel_falsche_klasse,window_close,6

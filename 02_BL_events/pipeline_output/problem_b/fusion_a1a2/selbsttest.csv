@@ -1,0 +1,13 @@
+schema,falte,kennung,problem_a_vorhersagen_identisch,roots,roots_an_fensteranker,a2_merkmal_wie_im_fenster
+A,1,bc7752de13,True,38,26,26
+A,2,e64ce7e43a,True,32,20,20
+B,1,de9d9f3fc5,True,43,31,31
+B,2,cda350c30b,True,32,20,20
+B,3,cc2107cddd,True,33,19,19
+B,4,e64ce7e43a,True,33,19,19
+C,1,119eef2a25,True,32,20,20
+C,2,e64ce7e43a,True,32,20,20
+D,1,0b93bcdfc6,True,32,17,17
+D,2,59e2e8e449,True,32,20,20
+pooled,1,89f6111c5d,True,166,101,101
+pooled,2,7186df191e,True,173,111,111

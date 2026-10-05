@@ -1,0 +1,112 @@
+schema,a1_klasse,A1_B1_trigger,a2_kontext,fusion_klasse,Fusion_B1_trigger,gt_typ,roots
+A,motion,motion,0,motion,motion,ziel:motion,8
+A,shock,,0,shock,,folge_restore,14
+A,shock,shock,0,shock,shock,bericht_2h,6
+A,shock,shock,0,shock,shock,folge_restore,3
+A,shock,shock,0,shock,shock,ziel:motion,2
+A,shock,shock,0,shock,shock,ziel:shock,7
+A,shock,shock,0,shock,shock,ziel:window_close,3
+A,shock,shock,0,shock,shock,ziel:window_open,1
+A,window_close,,0,window_close,,folge_restore,5
+A,window_close,window_close,0,window_close,window_close,folge_restore,2
+A,window_close,window_close,0,window_close,window_close,ziel:shock,3
+A,window_close,window_close,0,window_close,window_close,ziel:window_close,7
+A,window_open,window_open,0,window_open,window_open,ziel:window_open,9
+B,motion,motion,0,motion,motion,ziel:motion,20
+B,shock,,0,shock,,folge_restore,35
+B,shock,,0,window_close,,folge_restore,1
+B,shock,shock,0,shock,shock,bericht_2h,12
+B,shock,shock,0,shock,shock,folge_restore,6
+B,shock,shock,0,shock,shock,ohne_referenz,1
+B,shock,shock,0,shock,shock,ziel:shock,19
+B,shock,shock,0,shock,shock,ziel:window_close,7
+B,shock,shock,0,shock,shock,ziel:window_open,1
+B,window_close,,0,window_close,,folge_restore,3
+B,window_close,window_close,0,window_close,window_close,ohne_referenz,1
+B,window_close,window_close,0,window_close,window_close,ziel:shock,1
+B,window_close,window_close,0,window_close,window_close,ziel:window_close,11
+B,window_close,window_close,0,window_close,window_close,ziel:window_open,1
+B,window_close,window_close,0,window_close,window_close,ziel_unsicher:window_close,1
+B,window_open,,0,window_open,,folge_restore,1
+B,window_open,,0,window_open,,ziel:window_close,1
+B,window_open,window_open,0,window_open,window_open,folge_restore,1
+B,window_open,window_open,0,window_open,window_open,ziel:window_open,17
+B,window_open,window_open,0,window_open,window_open,ziel_unsicher:window_open,1
+C,motion,motion,0,motion,motion,ziel:motion,4
+C,motion,motion,1,motion,motion,ziel:motion,6
+C,shock,,1,shock,,folge_restore,23
+C,shock,shock,1,shock,shock,folge_restore,1
+C,shock,shock,1,shock,shock,ziel:shock,10
+C,shock,shock,1,shock,shock,ziel:window_close,5
+C,window_close,window_close,1,window_close,window_close,ziel:window_close,5
+C,window_open,window_open,0,window_open,window_open,ziel:window_open,1
+C,window_open,window_open,1,window_open,window_open,ziel:window_open,9
+C+D combined,motion,motion,0,motion,motion,ziel:motion,3
+C+D combined,motion,motion,1,motion,motion,ziel:motion,16
+C+D combined,motion,motion,1,motion,motion,ziel_unsicher:motion,1
+C+D combined,shock,,1,shock,,folge_restore,37
+C+D combined,shock,,1,shock,,ohne_referenz,1
+C+D combined,shock,,1,shock,,ziel:shock,1
+C+D combined,shock,shock,0,shock,shock,ziel:shock,1
+C+D combined,shock,shock,1,shock,shock,folge_restore,7
+C+D combined,shock,shock,1,shock,shock,ziel:shock,16
+C+D combined,shock,shock,1,shock,shock,ziel:window_close,7
+C+D combined,shock,shock,1,shock,shock,ziel:window_open,2
+C+D combined,window_close,,1,window_close,,folge_restore,2
+C+D combined,window_close,window_close,1,window_close,window_close,ziel:shock,2
+C+D combined,window_close,window_close,1,window_close,window_close,ziel:window_close,12
+C+D combined,window_open,,1,window_open,,folge_restore,1
+C+D combined,window_open,window_open,1,window_open,window_open,ziel:window_close,1
+C+D combined,window_open,window_open,1,window_open,window_open,ziel:window_open,18
+D,motion,motion,1,motion,motion,ziel:motion,9
+D,motion,motion,1,motion,motion,ziel_unsicher:motion,1
+D,shock,,1,shock,,folge_restore,17
+D,shock,,1,shock,,ohne_referenz,1
+D,shock,,1,shock,,ziel:shock,1
+D,shock,,1,window_open,,folge_restore,1
+D,shock,shock,0,shock,shock,ziel:shock,1
+D,shock,shock,1,shock,shock,folge_restore,4
+D,shock,shock,1,shock,shock,ziel:shock,7
+D,shock,shock,1,shock,shock,ziel:window_close,3
+D,shock,shock,1,shock,shock,ziel:window_open,2
+D,window_close,,1,window_close,,folge_restore,1
+D,window_close,window_close,1,window_close,window_close,ziel:shock,1
+D,window_close,window_close,1,window_close,window_close,ziel:window_close,7
+D,window_open,window_open,1,window_open,window_open,ziel:window_open,8
+pooled,motion,motion,0,motion,motion,ziel:motion,33
+pooled,motion,motion,1,motion,motion,ziel:motion,16
+pooled,motion,motion,1,motion,motion,ziel_unsicher:motion,1
+pooled,shock,,0,shock,,folge_restore,54
+pooled,shock,,0,shock,shock,folge_restore,2
+pooled,shock,,0,window_close,,folge_restore,1
+pooled,shock,,1,shock,,folge_restore,37
+pooled,shock,,1,shock,,ohne_referenz,1
+pooled,shock,,1,shock,,ziel:shock,1
+pooled,shock,shock,0,shock,shock,bericht_2h,15
+pooled,shock,shock,0,shock,shock,folge_restore,9
+pooled,shock,shock,0,shock,shock,ohne_referenz,2
+pooled,shock,shock,0,shock,shock,ziel:shock,27
+pooled,shock,shock,0,shock,shock,ziel:window_close,10
+pooled,shock,shock,0,shock,shock,ziel:window_open,2
+pooled,shock,shock,0,window_close,window_close,bericht_2h,2
+pooled,shock,shock,0,window_close,window_close,ziel:shock,2
+pooled,shock,shock,1,shock,shock,folge_restore,7
+pooled,shock,shock,1,shock,shock,ziel:shock,16
+pooled,shock,shock,1,shock,shock,ziel:window_close,7
+pooled,shock,shock,1,shock,shock,ziel:window_open,2
+pooled,window_close,,0,window_close,,folge_restore,4
+pooled,window_close,,1,window_close,,folge_restore,2
+pooled,window_close,window_close,0,window_close,window_close,bericht_2h,1
+pooled,window_close,window_close,0,window_close,window_close,ziel:shock,2
+pooled,window_close,window_close,0,window_close,window_close,ziel:window_close,18
+pooled,window_close,window_close,0,window_close,window_close,ziel:window_open,1
+pooled,window_close,window_close,0,window_close,window_close,ziel_unsicher:window_close,1
+pooled,window_close,window_close,1,window_close,window_close,ziel:shock,2
+pooled,window_close,window_close,1,window_close,window_close,ziel:window_close,12
+pooled,window_open,,0,window_open,,ziel:window_close,1
+pooled,window_open,,1,window_open,,folge_restore,1
+pooled,window_open,window_open,0,window_open,window_open,folge_restore,1
+pooled,window_open,window_open,0,window_open,window_open,ziel:window_open,26
+pooled,window_open,window_open,0,window_open,window_open,ziel_unsicher:window_open,1
+pooled,window_open,window_open,1,window_open,window_open,ziel:window_close,1
+pooled,window_open,window_open,1,window_open,window_open,ziel:window_open,18

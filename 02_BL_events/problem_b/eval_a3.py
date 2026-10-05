@@ -30,6 +30,15 @@ REFERENZ UND ZUORDNUNG
                   beginnt. Gierig nach dem kleinsten Abstand; jeder Kandidat
                   und jeder Anker hoechstens einmal. Die API-Zeit geht nicht
                   ein.
+    Folgemeldungen (induzierte Erschuetterung, Rueckstellung): Die
+                  Ankertabelle bestimmt ihre Art in B und D aus der Folge der
+                  API-Meldungen. Dieselbe Bestimmung wird hier allein aus den
+                  entschluesselten Zigbee-Ereignissen wiederholt (dieselbe
+                  Funktion classify_episodes aus build_eval_reference.py, die
+                  in A und C ohnehin die Referenz bildet) und Frame fuer
+                  Frame verglichen (folge_zigbee_pruefung.csv).
+    Stimmt die Zuordnung Label -> Zigbee nicht in jedem Run mit der
+    Ankertabelle ueberein, bricht die Auswertung ab.
     gt_typ je Kandidat: ziel:<klasse> | ziel_unsicher:<klasse> (Anker mit
     unsicherem Zeitpunkt) | folge_induziert | folge_restore | ohne_referenz
     (Ereignisaufnahme, kein Anker in der Toleranz) | baseline.
@@ -48,9 +57,15 @@ KANDIDATEN- UND ALERT-QUALITAET SIND GETRENNT
                   Fehlalarme nach Herkunft, Alerts je Stunde auf den
                   Baselines, Alerts je Zielereignis, Latenz.
     Latenz        entscheidbar_ns minus Zigbee-Anker: vom Funkframe bis der
-                  Block des Long-Polls abgeschlossen ist. Beide Uhren
-                  verschieden (Drift der Zigbee-Zeit bis rund 0,2 s je Run,
-                  docs/clock_drift_qc.md); nicht korrigiert.
+                  Block des Long-Polls abgeschlossen ist. Das ist eine
+                  UNKORRIGIERTE Latenz ueber zwei Uhren: entscheidbar_ns
+                  liegt auf der Systemzeit des Pi, der Anker auf der Zeit des
+                  Sniffers, die der Systemzeit vorauslaeuft
+                  (docs/clock_drift_qc.md). Die Kennzahlen bleiben
+                  unkorrigiert. Als reine Sensitivitaet steht in
+                  latenz_drift.csv dieselbe Latenz mit den Varianten V0 bis
+                  V3 der Drift-QC (Anker auf Systemzeit umgerechnet); an
+                  Kandidaten, Zuordnung und Alerts aendert das nichts.
 
 AUSGABE unter pipeline_output/problem_b/a3/
     kandidaten_gt.csv          Strom mit den Spalten gt_*
@@ -66,6 +81,8 @@ AUSGABE unter pipeline_output/problem_b/a3/
     uebergaenge.csv            Paare aufeinanderfolgender Kandidaten
     unsicher.csv               Kandidaten an Ankern mit unsicherem Zeitpunkt
     label_zigbee_pruefung.csv  Label -> Zigbee-Ereignis ohne API
+    folge_zigbee_pruefung.csv  Art der Folgemeldungen allein aus Zigbee
+    latenz_drift.csv           Latenz mit den Driftvarianten V0 bis V3
     zusammenfassung.csv        je Auswertung die wichtigsten Zahlen
 """
 
@@ -82,9 +99,14 @@ from utils.configs import DATASET_ROOT, OUTPUT_ROOT, PREPARED_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 from analyse_kern import KOPPLUNG_TOLERANZ_S, lies_tabelle
+from analyse_drift_sensitivitaet import lade_varianten, zu_systemzeit
+from analyze_events import ereignisart
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "prepare"))
+from build_eval_reference import classify_episodes
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "features"))
-from build_windows import AUSGESCHLOSSEN, NACH_NS, ZIELKLASSE
+from build_windows import AUSGESCHLOSSEN, NACH_NS, ZIELKLASSE, lade_runs
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_candidates_a3 import A3_DIR, AUSWERTUNG, KANDIDATEN_CSV, RUNS_CSV
@@ -104,6 +126,7 @@ ART_AUS_GT = {"ziel:window_open": "window_open", "ziel:window_close": "window_cl
               "ziel:motion": "motion", "ziel:shock": "shock", "folge_induziert": "shock",
               "folge_restore": "restore"}
 REIHENFOLGE = list(AUSWERTUNG.values())
+DRIFT_VARIANTEN = ("V0", "V1", "V2", "V3")
 
 
 def gierig(paare: list[tuple[float, int, int]]) -> dict[int, int]:
@@ -144,6 +167,38 @@ def pruefe_label_zigbee(anker: pd.DataFrame) -> pd.DataFrame:
                        "labels_mit_zigbee_ereignis": len(zuordnung),
                        "gleicher_frame_wie_ankertabelle": len(direkt & tabelle),
                        "identisch": direkt == tabelle and len(labels) == len(g)})
+    return pd.DataFrame(zeilen)
+
+
+def pruefe_folgen_zigbee(anker: pd.DataFrame) -> pd.DataFrame:
+    """Art jeder Meldung allein aus den entschluesselten Zigbee-Ereignissen
+    (classify_episodes), verglichen mit der Ankertabelle am selben Frame.
+    Eine Zeile je Anker mit Frame."""
+    zb = pd.DataFrame(lies_tabelle(ZIGBEE_EVENTS_CSV))
+    zb = zb[~zb["condition"].isin(AUSGESCHLOSSEN) & (zb["kind"] == "sensor_report")]
+    zeilen = []
+    for (cond, run), g in anker[anker["anker_ns"] != ""].groupby(["condition", "run"]):
+        z = zb[(zb["condition"] == cond) & (zb["run"] == run)].copy()
+        z["t"] = z["frame_epoch_ns"].astype("int64")
+        z = z.sort_values("t")
+        meldungen = [{"service": s, "state_value": v, "received_epoch_ns": t}
+                     for s, v, t in zip(z["service"], z["state_value"], z["t"])]
+        je_frame = {}
+        for m, e in zip(meldungen, classify_episodes(meldungen)):
+            je_frame.setdefault(m["received_epoch_ns"], []).append(
+                (e["event_class"], e["event_role"]))
+        for a in g.itertuples(index=False):
+            aus_zigbee = je_frame.get(int(a.anker_ns), [])
+            zeilen.append({
+                "condition": cond, "run": run, "event_id": a.event_id,
+                "anker_ns": a.anker_ns, "anchor_status": a.anchor_status,
+                "ereignisart_ankertabelle": a.ereignisart,
+                "klasse_ankertabelle": f"{a.event_class}:{a.event_role}",
+                "klasse_aus_zigbee": "|".join(f"{k}:{r}" for k, r in aus_zigbee),
+                "ereignisart_aus_zigbee": "|".join(sorted({ereignisart(k, r)
+                                                           for k, r in aus_zigbee})),
+                "frame_in_zigbee_referenz": bool(aus_zigbee),
+                "gleich": (a.event_class, a.event_role) in aus_zigbee})
     return pd.DataFrame(zeilen)
 
 
@@ -231,6 +286,16 @@ def main() -> None:
     # --- 0. Zielereignisse: Label -> Zigbee ohne API ---
     pruefung = pruefe_label_zigbee(anker)
     pruefung.to_csv(A3_DIR / "label_zigbee_pruefung.csv", index=False, lineterminator="\n")
+    if not pruefung["identisch"].all():
+        raise SystemExit(
+            "ABBRUCH: Die Zuordnung Label -> Zigbee-Ereignis ohne API weicht von der "
+            "Ankertabelle ab in "
+            + ", ".join(f"{r.condition}/{r.run}" for r in pruefung[~pruefung["identisch"]]
+                        .itertuples())
+            + ". Die Zielereignisse sind damit nicht unabhaengig von der API bestimmt; "
+              "siehe label_zigbee_pruefung.csv.")
+    folgen = pruefe_folgen_zigbee(anker)
+    folgen.to_csv(A3_DIR / "folge_zigbee_pruefung.csv", index=False, lineterminator="\n")
 
     # --- 1. Referenz anhaengen (nichts erzeugt, verschoben oder geloescht) ---
     k = haenge_referenz_an(strom, anker)
@@ -377,6 +442,30 @@ def main() -> None:
             "latenz_median_s": round(float(latenz.median()), 3),
             "latenz_q90_s": round(float(latenz.quantile(0.9)), 3),
             "latenz_max_s": round(float(latenz.max()), 3)})
+    # --- Latenz mit den Driftvarianten (reine Sensitivitaet) ---
+    alle_runs = lade_runs()
+    alle_runs = alle_runs[alle_runs["rolle"] == "entwicklung"]
+    drift, _, _ = lade_varianten(alle_runs)
+    erster = {(r.condition, r.run): int(r.zigbee_first_ns) for r in alle_runs.itertuples()}
+    latenz_drift = []
+    for name in REIHENFOLGE:
+        m = alerts[(alerts["auswertung"] == name) & (alerts["alert"] != "")
+                   & alerts["gt_typ"].str.startswith("ziel:")]
+        m = m[m["alert"] == m["gt_typ"].str.removeprefix("ziel:")]
+        for variante in DRIFT_VARIANTEN:
+            anker_system = np.array([
+                int(zu_systemzeit(int(a), erster[(c, r)], drift[(c, r)][variante]))
+                for c, r, a in zip(m["condition"], m["run"], m["gt_anker_ns"])])
+            latenz = (m["entscheidbar_ns"].astype("int64").to_numpy() - anker_system) / 1e9
+            latenz_drift.append({
+                "auswertung": name, "variante": variante, "alerts": len(latenz),
+                "latenz_median_s": round(float(np.median(latenz)), 3),
+                "latenz_q90_s": round(float(np.quantile(latenz, 0.9)), 3),
+                "latenz_max_s": round(float(latenz.max()), 3),
+                "latenz_min_s": round(float(latenz.min()), 3)})
+    latenz_drift = pd.DataFrame(latenz_drift)
+    latenz_drift.to_csv(A3_DIR / "latenz_drift.csv", index=False, lineterminator="\n")
+
     generator = pd.DataFrame(generator)
     generator["wert"] = (generator["zaehler"] / generator["nenner"].where(
         generator["nenner"] != 0)).round(4)
@@ -400,6 +489,11 @@ def main() -> None:
           f"{int(pruefung['identisch'].sum())} von {len(pruefung)} Runs identisch "
           f"({int(pruefung['labels'].sum())} Labels, "
           f"{int(pruefung['gleicher_frame_wie_ankertabelle'].sum())} mit demselben Frame)")
+    print("   Art der Meldung allein aus den Zigbee-Ereignissen, gegen die Ankertabelle "
+          "(Anker mit Frame):")
+    drucke(folgen.groupby("ereignisart_ankertabelle").agg(
+        anker=("gleich", "size"), frame_in_zigbee_referenz=("frame_in_zigbee_referenz", "sum"),
+        gleiche_klasse_und_rolle=("gleich", "sum")))
     t = pd.DataFrame(tabellen)
     print("\n1. Regeltabelle (Nutzlast -> Meldungsart), in wie vielen der 8 Falten vorhanden")
     drucke(t.groupby(["nutzlast_vom", "meldungsart"]).agg(
@@ -438,6 +532,11 @@ def main() -> None:
               "alerts_baseline_je_h", "alerts_baseline_je_h_ohne_sonder",
               "alerts_je_zielereignis", "zielereignisse_mit_mehreren_alerts",
               "latenz_median_s", "latenz_q90_s", "latenz_max_s"]].T)
+    print("   Latenz mit den Driftvarianten (nur Sensitivitaet; Median | 90 % | Maximum, s)")
+    ld = latenz_drift.assign(zelle=lambda x: x["latenz_median_s"].map("{:.3f}".format) + " | "
+                             + x["latenz_q90_s"].map("{:.3f}".format) + " | "
+                             + x["latenz_max_s"].map("{:.3f}".format))
+    drucke(ld.pivot(index="variante", columns="auswertung", values="zelle")[REIHENFOLGE])
     print("\n6. Fehlalarme nach Herkunft")
     f = pd.DataFrame(fehl)
     drucke(f.pivot_table(index=["herkunft", "alert"], columns="auswertung", values="anzahl",

@@ -625,6 +625,34 @@ def test_a3_zielereignisse_ohne_api_bestimmt():
     assert len(pruefung) == 18
     assert all(z["identisch"] == "True" for z in pruefung)
     assert sum(int(z["labels"]) for z in pruefung) == 120
+    # die Auswertung selbst bricht ab, wenn das nicht gilt
+    quelle = (Path(__file__).resolve().parents[1] / "problem_b" / "eval_a3.py").read_text(
+        encoding="utf-8")
+    assert 'if not pruefung["identisch"].all():\n        raise SystemExit(' in quelle
+
+
+def test_a3_folgemeldungen_allein_aus_zigbee():
+    """Art jeder Referenzmeldung in B und D (Ziel, induzierte Erschuetterung,
+    Rueckstellung) ergibt sich auch allein aus den entschluesselten
+    Zigbee-Ereignissen, am selben Frame."""
+    pruefung = a3_tabelle("folge_zigbee_pruefung.csv")
+    assert all(z["gleich"] == "True" and z["frame_in_zigbee_referenz"] == "True"
+               for z in pruefung)
+    zahl = collections.Counter(z["ereignisart_ankertabelle"] for z in pruefung)
+    assert zahl["folge_induziert"] and zahl["folge_restore"] and zahl["primaer"] == 120
+
+
+def test_a3_latenz_sensitivitaet_aendert_nichts():
+    """Die Driftvarianten der Latenz sind reine Sensitivitaet: V0 ist die
+    Latenz der Zusammenfassung, und die Zahl der Alerts ist in jeder Variante
+    dieselbe."""
+    latenz = a3_tabelle("latenz_drift.csv")
+    zusammen = {z["auswertung"]: z for z in a3_tabelle("zusammenfassung.csv")}
+    for z in latenz:
+        assert z["alerts"] == zusammen[z["auswertung"]]["alerts_richtig"]
+        if z["variante"] == "V0":
+            for s in ("latenz_median_s", "latenz_q90_s", "latenz_max_s"):
+                assert float(z[s]) == float(zusammen[z["auswertung"]][s])
 
 
 # ---------------------------------------------------------------------------

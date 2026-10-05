@@ -197,3 +197,79 @@ ist keine Evaluation; die Güte steht in Abschnitt 3 (out of fold).
 D8 (Fensterzustand OPEN/CLOSE), eine Regel für den 2-h-Bericht, A2, A3,
 Fusion, Schwellen auf Modellwahrscheinlichkeiten, der Holdout `E-W-B-GEN`,
 der Stresstest `E-COMBI`.
+
+---
+
+# Teil 2: Sicht A3 (Long-Poll, tcp_8444)
+
+**Status: freigegeben und eingefroren am 05.10.2026.** Der Teil oben (A1) ist
+unverändert. Vollständige Beschreibung, Zahlen und Fehlerfälle:
+`docs/problem_b_a3.md`.
+
+A3 gibt es nur mit lokalem Client (Konfiguration B und D). Alle Zahlen out
+of fold am Entwicklungssatz; `E-W-B-GEN`, `E-COMBI` und die Live-Läufe wurden
+nicht verwendet.
+
+## A3.1 Eingefrorene Festlegungen
+
+| Stufe | Festlegung | Skript |
+|---|---|---|
+| Kandidat | `lp_zyklus` unverändert (Kern, `kr_kandidatenrate`): vollständige 8444-Verbindung, deren Blockfolge vom Leerlaufzyklus abweicht, verankert am ersten abweichenden Block. Unbekannte Nutzlasten bleiben Kandidaten; nichts wird herausgefiltert, auch nicht die Fehlerschleife in B-LONG | `problem_b/build_candidates_a3.py` |
+| Bezug | vorhandene Bezüge je Falte (`fold_bezug.py`), nur angewandt | ebenda |
+| Tabelle | Nutzlast → Meldungsart mit `RegelA3` aus Problem A, je Falte aus den Trainingsruns. Nur beobachtete Nutzlasten; keine abgeleitete oder ergänzte Signatur (kein 1785, kein 1787). Nicht in der Tabelle = `unknown`: Kandidat ja, Alert nein | `problem_b/regeln_a3.py` (`A3Tabelle`) |
+| Follow-up | `restore` nie Alert. `shock` ist Follow-up, wenn höchstens 4,5 s davor ein `window_open` oder `window_close` lag, nicht notwendig der unmittelbar vorige Kandidat. Sonst wird nichts allein wegen zeitlicher Nähe unterdrückt | `problem_b/regeln_a3.py` (`A3Folge`) |
+| Zuordnung zur Referenz | gelabelte Zielhandlung → Zigbee-Anker → Kandidat in ±0,5 s (D6); die API ist keine Referenz | `problem_b/eval_a3.py` |
+| Auswertung | B, D, „B+D combined“; `pooled` bleibt für A+B+C+D reserviert | ebenda |
+
+Kein ML-Modell und keine neu optimierte Schwelle: ±0,5 s ist D6, 4,5 s die
+Kontextlänge von R1. Tabelle für den Einsatz nach dem Freeze (aus allen
+Entwicklungsruns, `pipeline_output/problem_b/a3/tabelle_alle_entwicklungsruns.csv`):
+1004 `window_open`, 1006 `window_close`, 1037 und 1818 `motion`, 1060 und
+1841 `shock`, 1054 und 1835 `restore`.
+
+## A3.2 Ergebnisse (out of fold)
+
+| Größe | B | D (explorativ) | B+D combined |
+|---|---|---|---|
+| Zielereignisse (Anker ok) | 78 | 39 | 117 |
+| Candidate Recall | 77 von 78 | 38 von 39 | 115 von 117 |
+| Kandidaten je Zielereignis | 1,95 | 1,98 | 1,96 |
+| Fehlkandidaten je Stunde, Baselines, mit / ohne Sonderintervalle | 3,10 / 0,04 | 0 / 0 | 3,04 / 0,04 |
+| Macro-F1 der vier Zielklassen | 0,974 | 0,987 | 0,975 |
+| Alerts, davon richtig | 78, 76 | 38, 38 | 117, 114 |
+| Fehlalarme | 2 | 0 | 3 |
+| Alerts auf Baselines | 0 | 0 | 0 |
+| Alerts je Zielereignis | 0,99 | 0,97 | 0,98 |
+| Latenz Median (robuster Bereich über die Driftvarianten) | 0,24–0,31 s | 0,25–0,31 s | 0,25–0,31 s |
+
+Kandidaten- und Alert-Qualität sind getrennt: Die 79 Baseline-Kandidaten (73
+aus der Fehlerschleife des Clients in B-LONG) lösen keinen Alert aus, bleiben
+aber Fehlkandidaten des Generators.
+
+Follow-up: 38 von 39 induzierten Erschütterungen erkannt, 71 von 71
+Rückstellungen ohne Alert, 29 von 29 eigenständigen Erschütterungen als
+Alert.
+
+## A3.3 Bekannte Grenzen (dokumentiert, nicht nachoptimiert)
+
+- **Absolute Nutzlastsignaturen sind systemspezifisch** (vermutlich
+  Gerätenamen, Firmware, API-Version).
+- **Nutzlasten mit +781 B** (28 von 235 Kandidaten) sind selten und kommen
+  später. 1785 und 1787 stehen nicht in der Tabelle: ein Öffnen oder
+  Schließen in dieser Form wird nicht gemeldet, und seine induzierte
+  Erschütterung erscheint als `shock`.
+- **Alle drei verfehlten Ziele und alle drei Fehlalarme** hängen an diesen
+  Nutzlasten, an der Toleranz ±0,5 s (zwei Blöcke 0,98 und 1,11 s nach dem
+  Anker) oder an einem Anker mit unsicherem Zeitpunkt. Zwei der drei
+  Fehlalarme sind echte Zielereignisse.
+- **D ist explorativ** (0,5 h Baseline, zwei Runs je Klasse).
+- **Latenz** ist über zwei Uhren gemessen; unkorrigiert 0,25 s im Median,
+  mit Driftvarianten bis 0,31 s.
+- **Referenz:** Zielereignisse und Folgemeldungen sind allein aus Labels und
+  entschlüsseltem Zigbee bestimmbar (120 von 120, 41 von 41, 71 von 71).
+  Zwei API-Meldungen ohne Zigbee-Frame (E-W-D/run01) haben keine Referenz.
+
+## A3.4 Nicht enthalten
+
+A1+A3, A1+A2, A2, eine Live-Anbindung von A3, der Holdout `E-W-B-GEN`, der
+Stresstest `E-COMBI`.

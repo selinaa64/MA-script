@@ -178,3 +178,32 @@ Stand vor dem Öffnen:
 
 Die Öffnung wird hier mit Zeit, Commit und Manifest eingetragen.
 
+## Öffnung von `E-COMBI` am 06.10.2026: abgeschlossen
+
+| | |
+|---|---|
+| Zeit | 06.10.2026, 09:45:19 (`pipeline_output/holdout/combi/oeffnung.json`) |
+| Art, Status | erste Öffnung, `abgeschlossen` |
+| Commit, Markierung | `f0f7beeb64bd9706ad96ed6eb2aa8aeb4cfcee2a`, `problem-b-combi-bereit` |
+| Basis-Manifest | `0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea` |
+| Code | `eval_combi.py` `ccedaf58fa83a5f818a6d25129a6aaf1823df6e8df4e8711c8d9261931dd8783`, `eval_holdout.py` `ea859be3615e3d237b05124b32908bb6819dc12ca46f53e9f4caf4d26aebcae0` |
+| Geladen | `E-COMBI/run01`, Konfiguration B |
+
+- Die Öffnung lief ohne technischen Vorfall in einem Durchgang; alle
+  Sperren und Vorprüfungen (genau `run01`, Eingabedateien,
+  Long-Poll-Mitschnitt, Verkehr auf tcp_8444) waren erfüllt.
+- Die Prüfsummen der 17 Ergebnistabellen stimmen mit `oeffnung.json` überein
+  und stehen in `docs/problem_b_combi.md`, Abschnitt 1.
+- Der Stresstest wird nicht erneut gerechnet. Nach Sichtung wurde keine
+  methodische Entscheidung geändert: keine Merkmale, Modelle, Regeln,
+  Schwellen, Toleranzen, Artefakte, keine Auswahl eines Verfahrens
+  (`docs/problem_b_combi.md`, Abschnitt 9).
+- Der Vorfall vom 04.10.2026 (eine Zeile von `E-COMBI` versehentlich
+  angezeigt) bleibt oben unverändert dokumentiert; er hatte keinen Einfluss
+  auf Entwicklung, Holdout oder Stresstest.
+- Stand eingefroren mit der Markierung `event-classifier-abgeschlossen`.
+
+Damit sind alle zurückgehaltenen Aufnahmen genau einmal ausgewertet:
+`E-W-B-GEN` (technischer Rerun `rohdatenpfad`, 05.10.2026) und `E-COMBI`
+(erste Öffnung, 06.10.2026).
+

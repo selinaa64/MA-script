@@ -1,0 +1,129 @@
+sicht,variante,modell,ausgang,abstand_gruppe,zielereignisse,mit_kandidat,richtig,recall,recall_wilson_von,recall_wilson_bis,alert_falsche_klasse,kein_alert
+A1,primary,d7,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,primary,d7,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,primary,d7,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,primary,d7,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,primary,d7,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,primary,d7,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,primary,d7,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,primary,d7,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,primary,lr,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,primary,lr,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,primary,lr,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,primary,lr,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,primary,lr,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,primary,lr,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,primary,lr,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,primary,lr,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,primary,rf,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,primary,rf,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,primary,rf,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,primary,rf,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,primary,rf,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,primary,rf,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,primary,rf,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,primary,rf,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,secondary,d7,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,secondary,d7,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,secondary,d7,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,secondary,d7,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,secondary,d7,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,secondary,d7,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,secondary,d7,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,secondary,d7,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,secondary,lr,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,secondary,lr,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,secondary,lr,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,secondary,lr,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,secondary,lr,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,secondary,lr,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,secondary,lr,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,secondary,lr,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,secondary,rf,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,secondary,rf,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,secondary,rf,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,secondary,rf,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1,secondary,rf,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1,secondary,rf,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1,secondary,rf,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1,secondary,rf,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,primary,d7,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,primary,d7,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,primary,d7,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,primary,d7,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,primary,d7,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,primary,d7,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,primary,d7,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,primary,d7,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,primary,lr,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,primary,lr,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,primary,lr,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,primary,lr,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,primary,lr,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,primary,lr,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,primary,lr,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,primary,lr,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,primary,rf,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,primary,rf,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,primary,rf,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,primary,rf,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,primary,rf,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,primary,rf,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,primary,rf,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,primary,rf,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,secondary,d7,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,secondary,d7,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,secondary,d7,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,secondary,d7,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,secondary,d7,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,secondary,d7,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,secondary,d7,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,secondary,d7,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,secondary,lr,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,secondary,lr,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,secondary,lr,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,secondary,lr,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,secondary,lr,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,secondary,lr,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,secondary,lr,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,secondary,lr,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,secondary,rf,B0,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,secondary,rf,B0,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,secondary,rf,B0,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,secondary,rf,B0,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A2,secondary,rf,B1_trigger,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A2,secondary,rf,B1_trigger,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A2,secondary,rf,B1_trigger,"4,5 bis 34 s",5,5,1,0.2,0.0362,0.6245,4,0
+A1+A2,secondary,rf,B1_trigger,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A3,primary,regel,A3,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A3,primary,regel,A3,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A3,primary,regel,A3,"4,5 bis 34 s",5,5,5,1.0,0.5655,1.0,0,0
+A3,primary,regel,A3,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A3,secondary,regel,A3,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A3,secondary,regel,A3,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A3,secondary,regel,A3,"4,5 bis 34 s",5,5,5,1.0,0.5655,1.0,0,0
+A3,secondary,regel,A3,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A3,primary,lr,strict,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A3,primary,lr,strict,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A3,primary,lr,strict,"4,5 bis 34 s",5,5,5,1.0,0.5655,1.0,0,0
+A1+A3,primary,lr,strict,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A3,primary,lr,fallback,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A3,primary,lr,fallback,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A3,primary,lr,fallback,"4,5 bis 34 s",5,5,5,1.0,0.5655,1.0,0,0
+A1+A3,primary,lr,fallback,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A3,secondary,lr,strict,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A3,secondary,lr,strict,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A3,secondary,lr,strict,"4,5 bis 34 s",5,5,5,1.0,0.5655,1.0,0,0
+A1+A3,secondary,lr,strict,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A1+A3,secondary,lr,fallback,erste Handlung,1,1,1,1.0,0.2065,1.0,0,0
+A1+A3,secondary,lr,fallback,"unter 4,5 s",2,2,2,1.0,0.3424,1.0,0,0
+A1+A3,secondary,lr,fallback,"4,5 bis 34 s",5,5,5,1.0,0.5655,1.0,0,0
+A1+A3,secondary,lr,fallback,ueber 34 s,3,3,3,1.0,0.4385,1.0,0,0
+A2,primary,regel,G1+RegelA2,erste Handlung,1,0,0,0.0,0.0,0.7935,0,1
+A2,primary,regel,G1+RegelA2,"unter 4,5 s",2,0,0,0.0,0.0,0.6576,0,2
+A2,primary,regel,G1+RegelA2,"4,5 bis 34 s",5,0,0,0.0,0.0,0.4345,0,5
+A2,primary,regel,G1+RegelA2,ueber 34 s,3,0,0,0.0,0.0,0.5615,0,3
+A2,secondary,regel,G1+RegelA2,erste Handlung,1,0,0,0.0,0.0,0.7935,0,1
+A2,secondary,regel,G1+RegelA2,"unter 4,5 s",2,0,0,0.0,0.0,0.6576,0,2
+A2,secondary,regel,G1+RegelA2,"4,5 bis 34 s",5,0,0,0.0,0.0,0.4345,0,5
+A2,secondary,regel,G1+RegelA2,ueber 34 s,3,0,0,0.0,0.0,0.5615,0,3

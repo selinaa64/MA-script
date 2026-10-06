@@ -1441,6 +1441,34 @@ def test_combi_oeffnungspfad_mit_stellvertreter():
                 setattr(eh, n, wert)
 
 
+def test_combi_eingefroren():
+    """Der Stresstest ist eingefroren: Die Ergebnistabellen der ersten
+    Oeffnung haben die Pruefsummen aus oeffnung.json und aus
+    docs/problem_b_combi.md, der Lauf gehoert zum aktuellen Manifest und zum
+    Code des Trockenlaufs. Liest nur die Ausgaben; nichts wird neu gerechnet."""
+    import json
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
+    import eval_combi as ec
+    if not ec.OEFFNUNG_JSON.exists():
+        ueberspringen("COMBI: noch nicht geoeffnet")
+    lauf = json.loads(ec.OEFFNUNG_JSON.read_text(encoding="utf-8"))
+    assert lauf["art"] == "erste Oeffnung" and lauf["status"] == "abgeschlossen"
+    assert lauf["laeufe"] == ["E-COMBI/run01"] and lauf["konfiguration"] == "B"
+    assert lauf["basis_manifest_sha256"] == ec.sha256(HOLDOUT_DIR / "manifest.json")
+    aktuell = ec.combi_manifest(lauf["basis_manifest_sha256"])
+    assert lauf["code_sha256"] == aktuell["code_sha256"]
+    summen = ec.ausgaben_summen(ec.COMBI_DIR)
+    assert summen == lauf["ausgaben_sha256"] and len(summen) == 17
+    assert summen["kennzahlen.csv"] == \
+        "63c81e36f58b37b96355d66cec994388585b2076d9e7bf481b8820208f09e68c"
+    doku = (Path(__file__).resolve().parents[1] / "docs" / "problem_b_combi.md").read_text(
+        encoding="utf-8")
+    assert all(summe in doku for summe in summen.values())
+    laeufe = rd(ec.COMBI_DIR / "laeufe.csv")
+    assert [(z["condition"], z["run"], z["konfiguration"]) for z in laeufe] == [
+        ("E-COMBI", "run01", "B")]
+
+
 def test_a3_latenz_sensitivitaet_aendert_nichts():
     """Die Driftvarianten der Latenz sind reine Sensitivitaet: V0 ist die
     Latenz der Zusammenfassung, und die Zahl der Alerts ist in jeder Variante

@@ -1,0 +1,13 @@
+condition,run,event_id,klasse,anchor_status,t_rel_s,abstand_vorige_zielhandlung_s,abstand_gruppe,vibration_aktiv,seit_beginn_erschuetterung_s
+E-COMBI,run01,E-COMBI_run01_0001,window_open,ok,50.495,,erste Handlung,False,
+E-COMBI,run01,E-COMBI_run01_0002,motion,ok,52.524,2.029,"unter 4,5 s",False,
+E-COMBI,run01,E-COMBI_run01_0004,window_close,ok,66.321,13.797,"4,5 bis 34 s",True,13.738
+E-COMBI,run01,E-COMBI_run01_0006,motion,ok,350.605,284.285,ueber 34 s,False,
+E-COMBI,run01,E-COMBI_run01_0007,window_open,ok,353.377,2.772,"unter 4,5 s",False,
+E-COMBI,run01,E-COMBI_run01_0009,window_close,ok,365.989,12.611,"4,5 bis 34 s",True,10.552
+E-COMBI,run01,E-COMBI_run01_0011,window_open,ok,591.863,225.874,ueber 34 s,False,
+E-COMBI,run01,E-COMBI_run01_0013,motion,zeit_unsicher,601.84,9.978,"4,5 bis 34 s",True,8.093
+E-COMBI,run01,E-COMBI_run01_0014,window_close,ok,608.012,6.172,"4,5 bis 34 s",True,14.265
+E-COMBI,run01,E-COMBI_run01_0016,motion,ok,833.227,225.214,ueber 34 s,False,
+E-COMBI,run01,E-COMBI_run01_0017,window_open,ok,841.23,8.003,"4,5 bis 34 s",False,
+E-COMBI,run01,E-COMBI_run01_0019,window_close,ok,854.118,12.888,"4,5 bis 34 s",True,11.166

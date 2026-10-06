@@ -1,0 +1,13 @@
+variante,meldungsart,gt_typ,a3_rolle,kandidaten
+primary,motion,ziel:motion,alert,3
+primary,restore,folge_restore,restore,4
+primary,shock,folge_induziert,followup,3
+primary,shock,ohne_referenz,followup,1
+primary,window_close,ziel:window_close,alert,4
+primary,window_open,ziel:window_open,alert,4
+secondary,motion,ziel:motion,alert,3
+secondary,restore,folge_restore,restore,4
+secondary,shock,folge_induziert,followup,3
+secondary,shock,ohne_referenz,followup,1
+secondary,window_close,ziel:window_close,alert,4
+secondary,window_open,ziel:window_open,alert,4

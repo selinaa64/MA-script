@@ -1,0 +1,13 @@
+condition,run,event_id,klasse,anchor_status,t_rel_s,a1_kandidat_am_anker,r1_rolle
+E-COMBI,run01,E-COMBI_run01_0001,window_open,ok,50.495,True,root
+E-COMBI,run01,E-COMBI_run01_0002,motion,ok,52.524,True,root
+E-COMBI,run01,E-COMBI_run01_0004,window_close,ok,66.321,True,root
+E-COMBI,run01,E-COMBI_run01_0006,motion,ok,350.605,True,root
+E-COMBI,run01,E-COMBI_run01_0007,window_open,ok,353.377,True,root
+E-COMBI,run01,E-COMBI_run01_0009,window_close,ok,365.989,True,root
+E-COMBI,run01,E-COMBI_run01_0011,window_open,ok,591.863,True,root
+E-COMBI,run01,E-COMBI_run01_0013,motion,zeit_unsicher,601.84,True,root
+E-COMBI,run01,E-COMBI_run01_0014,window_close,ok,608.012,True,root
+E-COMBI,run01,E-COMBI_run01_0016,motion,ok,833.227,True,root
+E-COMBI,run01,E-COMBI_run01_0017,window_open,ok,841.23,True,root
+E-COMBI,run01,E-COMBI_run01_0019,window_close,ok,854.118,True,root

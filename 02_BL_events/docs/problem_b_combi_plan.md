@@ -170,3 +170,12 @@ Ausgabe nach `pipeline_output/holdout/combi/`. Danach: Eintrag in
 „Stresstest E-COMBI“ in `docs/problem_b_freeze.md`. Bis dahin den
 Trockenlauf nicht erneut starten (er schreibt sein Protokoll neu, der
 Arbeitsstand wäre nicht mehr sauber).
+
+### Nachtrag: COMBI abgeschlossen (06.10.2026)
+
+`E-COMBI` wurde am 06.10.2026 um 09:45:19 auf Commit `f0f7bee` einmal
+geöffnet; alle Sperren und Vorprüfungen waren erfüllt, der Lauf ist
+abgeschlossen. Ergebnisse: `docs/problem_b_combi.md`; Ablauf:
+`docs/holdout_protokoll.md`. Der Plan ist abgearbeitet; nach dem Lauf wurde
+nichts an Verfahren oder Artefakten geändert.
+

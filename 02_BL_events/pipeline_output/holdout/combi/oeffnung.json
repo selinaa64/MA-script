@@ -1,0 +1,41 @@
+{
+  "art": "erste Oeffnung",
+  "bedingung": "E-COMBI",
+  "erwartete_runs": [
+    "run01"
+  ],
+  "konfiguration": "B",
+  "commit": "f0f7beeb64bd9706ad96ed6eb2aa8aeb4cfcee2a",
+  "tags": [
+    "problem-b-combi-bereit"
+  ],
+  "basis_manifest_sha256": "0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea",
+  "code_sha256": {
+    "eval_combi.py": "ccedaf58fa83a5f818a6d25129a6aaf1823df6e8df4e8711c8d9261931dd8783",
+    "eval_holdout.py": "ea859be3615e3d237b05124b32908bb6819dc12ca46f53e9f4caf4d26aebcae0"
+  },
+  "zeit": "2026-10-06T09:45:19",
+  "status": "abgeschlossen",
+  "laeufe": [
+    "E-COMBI/run01"
+  ],
+  "ausgaben_sha256": {
+    "a1_roots.csv": "356980ddca684d67dfecc67c882090446a969d8b1d450cd5c5e9560d14dafc9b",
+    "a1a3_roots.csv": "edec0d90fc71ad2c4892b2294c24c7cc511cc00248f8ec9cbddbe29dcb5831ca",
+    "a2_kandidaten.csv": "b8bba9bd702fc5a8f8e400e261b1e0900597e55f617e955283e627f2beb421a3",
+    "a3_kandidaten.csv": "4f478a60d4bb7ae9c1ef82ceeefb120ad13be8bc6cf95baf0296e79919799d32",
+    "anker.csv": "1bd516949fffe03d995608e1c7da2838bb505e581c5cde31f6cc722de2ca8fc5",
+    "fehlalarme.csv": "977666ed2d7634ea6fc455b510b821713815e0323e12eaaa6422797c5ac3b9ff",
+    "kennzahlen.csv": "63c81e36f58b37b96355d66cec994388585b2076d9e7bf481b8820208f09e68c",
+    "klassen.csv": "0c7407efc827f30762869620b7d9fe6069ce297879b2e1f823492f4ca9626a0f",
+    "laeufe.csv": "fccf63046614a85e994391b5b30512b05ad7169ea277c76eb204d39a640d6fdd",
+    "ziel_ausgaenge.csv": "411ed3aa1540538f15e2a71ac29ca4c8c62eb45e39f2b44b6493a2022452c86e",
+    "ziele.csv": "6294f620a76209e0b680b7ef5d43be37e9db737be23a24e0f0862998257d824b",
+    "zusatz_a3_folge.csv": "80cd797602cd33c7dcc8b42aa46aedd5434feead8e5cb10948ba8b700f391e37",
+    "zusatz_abstand.csv": "67ddb2261d59e093132da829b525ea0dd479d04f0158a9a9d869b66d774d8d59",
+    "zusatz_b1.csv": "235ec04a1dbc20873b0c89429bab83120b95ed2415c6e43f422a82bb9aac4ede",
+    "zusatz_fusion_zuordnung.csv": "bcb411041bb15c5e44cab2a4583c7fe1bee7b672392eaf6291ce21142e9c5fea",
+    "zusatz_r1.csv": "447b20fcc2f64158a216a2bab06a76b1eb6b1c685af06db1a1c7bdb4fd87aef5",
+    "zusatz_vibration.csv": "544a0a904232ffa8b8db179f2b7126551f1d9caac4809a2de96d3ffb8ffcfb43"
+  }
+}

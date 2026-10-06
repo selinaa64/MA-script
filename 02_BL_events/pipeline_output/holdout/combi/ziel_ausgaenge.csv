@@ -1,0 +1,353 @@
+sicht,variante,modell,ausgang,condition,run,event_id,klasse,abstand_gruppe,vibration_aktiv,hat_kandidat,alert,richtig
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,primary,d7,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,primary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,primary,lr,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,primary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,primary,rf,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,primary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,secondary,d7,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,secondary,d7,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,secondary,lr,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,secondary,lr,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,secondary,rf,B0,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,shock,False
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A2,secondary,rf,B1_trigger,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,shock,False
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,window_close,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,window_close,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,window_close,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A3,primary,regel,A3,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,window_close,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,window_close,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,window_close,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,window_close,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A3,secondary,regel,A3,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A3,primary,lr,strict,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A3,primary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A3,secondary,lr,strict,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,True,window_open,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,True,motion,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,True,motion,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,True,window_open,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,True,window_open,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,True,window_close,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,True,motion,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,True,window_open,True
+A1+A3,secondary,lr,fallback,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,True,window_close,True
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,False,,False
+A2,primary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0001,window_open,erste Handlung,False,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0002,motion,"unter 4,5 s",False,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0004,window_close,"4,5 bis 34 s",True,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0006,motion,ueber 34 s,False,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0007,window_open,"unter 4,5 s",False,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0009,window_close,"4,5 bis 34 s",True,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0011,window_open,ueber 34 s,False,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0014,window_close,"4,5 bis 34 s",True,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0016,motion,ueber 34 s,False,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0017,window_open,"4,5 bis 34 s",False,False,,False
+A2,secondary,regel,G1+RegelA2,E-COMBI,run01,E-COMBI_run01_0019,window_close,"4,5 bis 34 s",True,False,,False

@@ -723,3 +723,61 @@ Zielereignis von zehn.
 D, Fehlalarmraten je Stunde, A2 mit verbundener App. `E-COMBI` ist
 ungeöffnet.
 
+---
+
+# Stresstest E-COMBI
+
+**COMBI abgeschlossen am 06.10.2026.** Getrennt von Entwicklungssatz und
+Holdout; keine Zahl oben wurde verändert, und Development, GEN und COMBI
+werden nicht zu einer gemeinsamen Kennzahl vermischt. Vollständige
+Auswertung, Fallanalyse und Prüfsummen: `docs/problem_b_combi.md`; Ablauf
+der Öffnung: `docs/holdout_protokoll.md`.
+
+**Datengrundlage:** `E-COMBI/run01`, Konfiguration B, ein Run, 0,37 h, 4
+Trials je OPEN → MOTION → CLOSE in dichter Folge; 11 sichere Zielereignisse
+(4 `window_open`, 4 `window_close`, 3 `motion`; eine weitere Bewegung
+`zeit_unsicher`), keine eigenständige Erschütterung, keine Baseline.
+`Macro-F1_observed` über (open, close, motion); nicht mit dem Macro-F1 über
+vier Klassen und nicht mit GEN vergleichbar.
+
+| Verfahren (vorab eingefroren) | richtig | Fehlalarme | Macro-F1_observed |
+|---|---|---|---|
+| A1, alle Varianten und Modelle (pooled und B; LR, RF, D7), B0 | 7/11 | 8 | 0,6667 |
+| A1, alle Varianten und Modelle, B1_trigger | 7/11 | 4 | 0,6667 |
+| A1+A2 | wie A1 | wie A1 | 0,6667 |
+| A2 allein, G1 + RegelA2 | 0/11 (kein Kandidat) | 0 | 0 |
+| A3 (primary = secondary) | 11/11 | 0 | 1,0000 |
+| A1+A3 strict und fallback (primary = secondary) | 11/11 | 0 | 1,0000 |
+
+**Befund, mit den Grenzen eines Runs und n = 11:**
+
+- A1: OPEN 4/4, MOTION 3/3, CLOSE 0/4; alle vier Schließen werden `shock`.
+  Gemeinsames Muster: Jedes Schließen folgt 12,6 bis 16,1 s auf das Öffnen
+  desselben Fensters, liegt im aktiven Vibrationszustand der dadurch
+  ausgelösten Erschütterung und hat keinen zweiten 52-B-Frame. Pooled- und
+  B-Variante, LR, RF und D7 entscheiden an allen 11 Zielen identisch; das
+  Ergebnis hängt nicht an der Modellwahl, sondern an der Metadatensignatur
+  der dichten Schließen (dasselbe Muster wie im Live-Stresslauf).
+- B1_trigger unterdrückt 4/4 Rückstellungen und verliert kein Ziel; an den
+  vier CLOSE-Fehlern ändert es nichts.
+- A2: 0 Kandidaten in Konfiguration B.
+- A3 und A1+A3 (strict und fallback): 11/11, 0 Fehlalarme; kein Wettbewerb
+  in der Zuordnung, fallback musste nie auf A1 zurückfallen. Latenz von A3
+  und Fusion Median 0,24 s, Maximum 0,38 s (unkorrigiert über zwei Uhren).
+
+**Keine nachträgliche Auswahl.** COMBI ändert keine eingefrorene Wahl:
+Hauptmodell pooled-LR, beide Fusionsvarianten, A2, A3-Tabelle, D6, R1,
+B1_trigger und Follow-up-Regel bleiben unverändert. Aus den vier Schließen
+wird keine Regel abgeleitet.
+
+---
+
+# Abschluss des Ereignisklassifikators
+
+**Stand 06.10.2026, Markierung `event-classifier-abgeschlossen`.**
+Problem A (eingefroren), Problem B mit den Teilen 1 bis 5, der Holdout
+`E-W-B-GEN` und der Stresstest `E-COMBI` sind ausgewertet, dokumentiert und
+eingefroren. Beide zurückgehaltenen Aufnahmen wurden genau einmal
+ausgewertet. Es folgt keine weitere Entwicklung des Klassifikators; der
+nächste Arbeitsschritt ist das IDS.
+

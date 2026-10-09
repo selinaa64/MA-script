@@ -41,10 +41,10 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import OUTPUT_ROOT, PREPARED_DIR, PREPARED_ETH_DIR
+from utils.configs import ANALYSIS_DIR, PREPARED_DIR, PREPARED_ETH_DIR
 
 GT = PREPARED_DIR / "ground_truth"
-AUSGABE = OUTPUT_ROOT / "analysis" / "eth_structure.json"
+AUSGABE = ANALYSIS_DIR / "eth_structure.json"
 
 NS = 1_000_000_000
 

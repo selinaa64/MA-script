@@ -35,21 +35,27 @@ from datetime import datetime, timezone
 # capture_application beschreibt die Aufnahme (im pcapng gespeichert, vom Capture-Host geschrieben)
 # capinfos_version beschreibt die Auswertung (zur Laufzeit von Stufe 0 ermittelt).
 KEEP = {
+    # Dateiformat und Interpretation
     "File type": "file_type",
     "File encapsulation": "encapsulation",
     "File time precision": "time_precision",
     "Packet size limit": "snaplen",
+
+    # Umfang der Aufnahme
     "Number of packets": "packet_count",
     "File size (bytes)": "file_size",
     "Capture duration (seconds)": "duration_s",
+
+    # Zeitliche Einordnung
     "Start time": "start_time_local",
     "End time": "end_time_local",
-    "SHA256": "sha256",
     "Strict time order": "strict_time_order",
+
+    # Integrität und Reproduzierbarkeit
+    "SHA256": "sha256",
     "Capture oper-sys": "capture_os",
     "Capture application": "capture_application",
 }
-
 
 COLUMNS = [
     "group",
@@ -98,11 +104,6 @@ def idb_snaplen(pcap: Path) -> str:
             fh.seek(blocklen - 8, 1)
 
 
-# Einmal beim Start ermitteln und an jede Zeile hängen.
-CAPINFOS_VERSION = tool_version("capinfos")
-EXTRACTED_AT = datetime.now(timezone.utc).isoformat(timespec="seconds")
-
-
 # ---------------------------------------------------------------------------
 # capinfos
 # ---------------------------------------------------------------------------
@@ -148,6 +149,14 @@ def main() -> None:
     # Ausgabeordner erzeugen
     ensure_dirs()
 
+    # Einmal beim Start ermitteln und an jede Zeile hängen. Erst hier und
+    # nicht beim Import, und vor dem Öffnen der CSV: ohne Version bleibt
+    # die vorhandene capture_meta.csv unangetastet (wie in Stufe 1).
+    capinfos_version = tool_version("capinfos")
+    if not capinfos_version:
+        raise SystemExit("capinfos-Version nicht ermittelbar ('capinfos -v'), Abbruch.")
+    extracted_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+
     # Alle .pcap und .pcapng finden.
     # Der tatsächliche interne Dateityp wird von capinfos erkannt.
     captures = sorted(
@@ -174,20 +183,15 @@ def main() -> None:
 
         for pcap in captures:
 
-            source_file = (
-                pcap
-                .relative_to(DATASET_ROOT)
-                .as_posix()
-            )
-
+            # identify_capture liefert auch source_file (Pfad relativ zu dataset/).
             row = identify_capture(pcap)
             row.update(read_meta(pcap))
             row.update(snaplen_interface=idb_snaplen(pcap))
-            row.update(capinfos_version=CAPINFOS_VERSION)
-            row.update(extracted_at=EXTRACTED_AT)
+            row.update(capinfos_version=capinfos_version)
+            row.update(extracted_at=extracted_at)
             writer.writerow(row)
 
-            print(f"[ADD]  {source_file}")
+            print(f"[ADD]  {row['source_file']}")
 
     print(f"\n{len(captures)} Dateien -> {CAPTURE_META_CSV}")
 

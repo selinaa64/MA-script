@@ -59,12 +59,12 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from utils.configs import (DATASET_ROOT, OUTPUT_ROOT, PREPARED_DIR,
-                           PREPARED_ETH_DIR, PREPARED_ZIGBEE_DIR)
+from utils.configs import (ANALYSIS_DIR, DATASET_ROOT, PREPARED_DIR, PREPARED_ETH_DIR,
+                           PREPARED_ZIGBEE_DIR)
 
 
 RUN_INDEX_CSV = PREPARED_DIR / "run_index.csv"
-TRAFFIC_VOLUME_CSV = OUTPUT_ROOT / "analysis" / "traffic_volume.csv"
+TRAFFIC_VOLUME_CSV = ANALYSIS_DIR / "traffic_volume.csv"
 
 # Ground Truth: nur S2 und S3 lesen sie. Keine Kennzahl dieses Skripts darf
 # aus diesen Dateien gerechnet werden.

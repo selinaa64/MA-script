@@ -41,9 +41,9 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import OUTPUT_ROOT
+from utils.configs import PROBLEM_B_DIR
 
-PARAMETER_JSON = OUTPUT_ROOT / "problem_b" / "live_modell" / "lr_kern_abstand_parameter.json"
+PARAMETER_JSON = PROBLEM_B_DIR / "live_modell" / "lr_kern_abstand_parameter.json"
 
 
 class LiveModell:

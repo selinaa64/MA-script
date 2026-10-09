@@ -5,8 +5,8 @@ from pathlib import Path
 # PROJEKTPFADE
 # =============================================================================
 
-# config.py liegt unter:
-# 02_BL_events/utils/config.py
+# configs.py liegt unter:
+# 02_BL_events/utils/configs.py
 #
 # -> parents[1] = 02_BL_events
 # 02_BL_events/
@@ -27,14 +27,8 @@ DATASET_ROOT = PROJECT_ROOT / "dataset"
 # PIPELINE-AUSGABEN
 # =============================================================================
 
-# Bewusst außerhalb von OneDrive:
-#
-# Die extrahierten Paketdaten können schnell mehrere hundert MB groß werden.
-# Würden sie innerhalb des Projekts/OneDrive erzeugt, würde OneDrive jede
-# Änderung synchronisieren und könnte während Schreibvorgängen zusätzlich
-# Probleme verursachen.
-#
-# Diesen Pfad einmal passend zum Rechner setzen.
+# Alle Ausgaben der Pipeline. Darf nie innerhalb von dataset/ liegen
+# (validate_paths prüft das).
 OUTPUT_ROOT = PROJECT_ROOT / "pipeline_output"
 
 
@@ -79,28 +73,32 @@ PREPARED_ZIGBEE_DIR = PREPARED_DIR / "zigbee"
 
 
 # -------------------------------------------------------------------------
-# Stufe 3: Feature-Datensätze
+# Verkehrsanalysen
 # -------------------------------------------------------------------------
 #
-# Ab hier werden Ergebnisse versioniert.
+# analysis/      traffic_volume.csv aus analyze_traffic.py (Schritt 4a).
+#                Die Archiv-Skripte analysis_pipeline/_analyze_*.py
+#                schreiben ihre *.json ebenfalls hierhin.
+# analysis_new/  baseline/ (analyze_baseline.py) und events/
+#                (analyze_events.py), z. B. events/events_anker.csv.
+ANALYSIS_DIR = OUTPUT_ROOT / "analysis"
+ANALYSIS_NEW_DIR = OUTPUT_ROOT / "analysis_new"
+
+
+# -------------------------------------------------------------------------
+# Stufe 5: Feature-Datensätze
+# -------------------------------------------------------------------------
 #
-# Beispiel:
+# Zwischenstufen mit Unterstrich, danach ein Ordner je Feature-Set:
 #
 # features/
-# ├── event_v01/
-# │   ├── features.csv
-# │   └── manifest.json
-# │
-# └── event_v02/
-#     ├── features.csv
+# ├── _windows/          windows.csv (build_windows.py)
+# ├── _roh/              merkmale_roh.csv (build_features.py)
+# ├── _folds/            Falten und Kandidatenbezug (build_folds.py, fold_bezug.py)
+# └── <sicht>_<konfig>/  z. B. a1_A, a2_pooled, fusion_a1a3_pooled_BD
+#     ├── features.csv   (make_feature_set.py)
+#     ├── fenster.csv
 #     └── manifest.json
-#
-# In manifest.json sollte später dokumentiert werden:
-# - verwendete Features
-# - Fensterdefinition
-# - verwendete Runs
-# - Filter/Ablationen
-# - weitere Parameter
 FEATURES_DIR = OUTPUT_ROOT / "features"
 
 
@@ -113,11 +111,7 @@ FEATURES_DIR = OUTPUT_ROOT / "features"
 # metadata = Was liegt als Eingabe vor?
 # qc       = Sind die erzeugten Daten korrekt/plausibel?
 #
-# Beispiele:
-# - stage1_check.csv
-# - Vergleich capinfos packet_count vs. Extraktion
-# - Frame-Counter-Lücken
-# - Zeitabdeckung ETH0/Zigbee
+# Unterordner: windows/, features/, feature_sets/, folds/, clock_drift/
 QC_DIR = OUTPUT_ROOT / "qc"
 
 
@@ -125,13 +119,11 @@ QC_DIR = OUTPUT_ROOT / "qc"
 # Modelle
 # -------------------------------------------------------------------------
 #
-# Ebenfalls nach Feature-/Dataset-Version strukturieren:
-#
-# models/
-# └── event_v01/
-#     ├── random_forest/
-#     ├── svm/
-#     └── ...
+# Derzeit leer. Nur Archiv-Skripte (_models/,
+# tests/archiv_test_invarianten_v01.py) benutzen den Pfad. Problem A
+# speichert keine Modelle; die Problem-B-Artefakte liegen unter
+# problem_b/live_modell/ (train_final.py) und holdout/artefakte/
+# (train_final_holdout.py).
 MODELS_DIR = OUTPUT_ROOT / "models"
 
 
@@ -139,14 +131,32 @@ MODELS_DIR = OUTPUT_ROOT / "models"
 # Evaluation
 # -------------------------------------------------------------------------
 #
-# Analog zur verwendeten Dataset-Version strukturieren.
-#
 # evaluation/
-# └── event_v01/
-#     ├── metrics.csv
-#     ├── predictions.csv
-#     └── ...
+# └── problem_a/         train_eval.py, robustheit.py
+#     ├── metriken_*.csv, konfusion.csv, vorhersagen.csv, lauf.json
+#     ├── ablation_*/
+#     └── robustheit/
 EVALUATION_DIR = OUTPUT_ROOT / "evaluation"
+
+
+# -------------------------------------------------------------------------
+# Problem B und Holdout
+# -------------------------------------------------------------------------
+#
+# problem_b/  Kandidatenströme, Auswertungen und Live-Modell
+#             (Entwicklungssatz).
+# holdout/    Holdout E-W-B-GEN und Stresstest E-COMBI: Manifest,
+#             Artefakte, Trockenläufe, Ergebnisse. Eingefroren.
+PROBLEM_B_DIR = OUTPUT_ROOT / "problem_b"
+HOLDOUT_DIR = OUTPUT_ROOT / "holdout"
+
+
+# -------------------------------------------------------------------------
+# Thesis
+# -------------------------------------------------------------------------
+#
+# zahlen.tex: LaTeX-Makros aus make_thesis_numbers.py
+THESIS_DIR = OUTPUT_ROOT / "thesis"
 
 
 # -------------------------------------------------------------------------
@@ -159,6 +169,7 @@ EVALUATION_DIR = OUTPUT_ROOT / "evaluation"
 # - Laufprotokolle
 #
 # Damit QC-Ergebnisse und technische Logs getrennt bleiben.
+# Derzeit von keinem Skript benutzt, logs/ ist leer.
 LOGS_DIR = OUTPUT_ROOT / "logs"
 
 
@@ -171,11 +182,11 @@ def ensure_dirs() -> None:
     Legt die benötigten Ausgabeordner an.
 
     Wird bewusst aus main() eines Skripts aufgerufen und NICHT bereits
-    beim Import von config.py.
+    beim Import von configs.py.
 
     Dadurch hat
 
-        from utils.config import DATASET_ROOT
+        from utils.configs import DATASET_ROOT
 
     keine Nebenwirkungen auf das Dateisystem.
     """
@@ -191,10 +202,18 @@ def ensure_dirs() -> None:
         PREPARED_ETH_DIR,
         PREPARED_ZIGBEE_DIR,
 
+        ANALYSIS_DIR,
+        ANALYSIS_NEW_DIR,
+
         FEATURES_DIR,
         QC_DIR,
         MODELS_DIR,
         EVALUATION_DIR,
+
+        PROBLEM_B_DIR,
+        HOLDOUT_DIR,
+        THESIS_DIR,
+
         LOGS_DIR,
     )
 

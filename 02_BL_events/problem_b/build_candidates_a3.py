@@ -63,7 +63,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import OUTPUT_ROOT
+from utils.configs import ANALYSIS_NEW_DIR, PROBLEM_B_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 import analyse_kern as kern
@@ -75,11 +75,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "models"))
 import fold_bezug as fb
 from build_folds import FOLDS_CSV
 
-A3_DIR = OUTPUT_ROOT / "problem_b" / "a3"
+A3_DIR = PROBLEM_B_DIR / "a3"
 ARBEIT_DIR = A3_DIR / "arbeit"
 KANDIDATEN_CSV = A3_DIR / "kandidaten_roh.csv"
 RUNS_CSV = A3_DIR / "kandidaten_runs.csv"
-ANALYSE = OUTPUT_ROOT / "analysis_new"
+ANALYSE = ANALYSIS_NEW_DIR
 
 GENERATOR = "lp_zyklus"
 DIENST = "tcp_8444"

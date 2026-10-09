@@ -168,7 +168,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import FEATURES_DIR, OUTPUT_ROOT, PREPARED_ZIGBEE_DIR, QC_DIR
+from utils.configs import ANALYSIS_NEW_DIR, FEATURES_DIR, PREPARED_ZIGBEE_DIR, QC_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 from analyse_kern import (ACK_FRIST_NS, KANDIDAT_LAENGEN_B, KOORDINATOR, KOPPLUNG_TOLERANZ_S,
@@ -177,7 +177,7 @@ from analyse_kern import (ACK_FRIST_NS, KANDIDAT_LAENGEN_B, KOORDINATOR, KOPPLUN
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_windows import VOR_NS, WINDOWS_CSV
 
-ANALYSE = OUTPUT_ROOT / "analysis_new"
+ANALYSE = ANALYSIS_NEW_DIR
 KANDIDATEN_CSV = [ANALYSE / "baseline" / "baseline_kandidaten_zeitpunkte.csv",
                   ANALYSE / "events" / "events_kandidaten_zeitpunkte.csv"]
 BLOECKE_CSV = [ANALYSE / "baseline" / "baseline_eth_bloecke.csv",

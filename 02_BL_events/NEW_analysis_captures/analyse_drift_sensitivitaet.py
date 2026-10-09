@@ -91,7 +91,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import FEATURES_DIR, OUTPUT_ROOT, PREPARED_DIR, PREPARED_ZIGBEE_DIR, QC_DIR
+from utils.configs import ANALYSIS_NEW_DIR, FEATURES_DIR, PREPARED_DIR, PREPARED_ZIGBEE_DIR, QC_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import analyse_kern as kern
@@ -106,7 +106,7 @@ import build_windows as bw
 DRIFT_DIR = QC_DIR / "clock_drift"
 AUS_DIR = DRIFT_DIR / "sensitivitaet"
 ARBEIT_DIR = AUS_DIR / "arbeit"
-ANALYSE = OUTPUT_ROOT / "analysis_new"
+ANALYSE = ANALYSIS_NEW_DIR
 GT_DIR = PREPARED_DIR / "ground_truth"
 
 HAUPTVARIANTEN = ("V0", "V1", "V2", "V3")

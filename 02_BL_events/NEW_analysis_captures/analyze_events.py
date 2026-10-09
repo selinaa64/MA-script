@@ -118,7 +118,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import (DATASET_ROOT, OUTPUT_ROOT, PREPARED_ETH_DIR,
+from utils.configs import (ANALYSIS_NEW_DIR, DATASET_ROOT, PREPARED_ETH_DIR,
                            PREPARED_ZIGBEE_DIR)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -135,10 +135,10 @@ from analyse_kern import (
 
 EREIGNIS_ROHDATEN = DATASET_ROOT / "events"
 
-OUT_DIR = OUTPUT_ROOT / "analysis_new" / "events"
+OUT_DIR = ANALYSIS_NEW_DIR / "events"
 EREIGNIS_RUNS_CSV = OUT_DIR / "events_runs.csv"
 BEOBACHTUNGEN_CSV = OUT_DIR / "events_beobachtungen.csv"
-BEZUG_JSON = OUTPUT_ROOT / "analysis_new" / "baseline" / "baseline_bezug.json"
+BEZUG_JSON = ANALYSIS_NEW_DIR / "baseline" / "baseline_bezug.json"
 
 # Alle Schritte des Kerns schreiben in dieses Verzeichnis, mit diesem Vorsatz.
 setze_ausgabe(OUT_DIR, "events_")

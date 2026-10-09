@@ -57,8 +57,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.configs import (
+    ANALYSIS_DIR,
     CAPTURE_META_CSV,
-    OUTPUT_ROOT,
     PREPARED_DIR,
     PREPARED_ETH_DIR,
     PREPARED_ZIGBEE_DIR,
@@ -66,9 +66,6 @@ from utils.configs import (
     validate_paths,
 )
 
-# Liegt bewusst hier und nicht in configs.py, solange nur dieses Skript sie
-# benutzt. Sobald ein zweiter Analyseteil dazukommt, gehoert sie in die Config.
-ANALYSIS_DIR = OUTPUT_ROOT / "analysis"
 TRAFFIC_VOLUME_CSV = ANALYSIS_DIR / "traffic_volume.csv"
 
 RUN_INDEX_CSV = PREPARED_DIR / "run_index.csv"

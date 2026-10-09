@@ -73,7 +73,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import OUTPUT_ROOT
+from utils.configs import ANALYSIS_NEW_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 from analyse_kern import lies_tabelle, schreibe_csv
@@ -84,7 +84,7 @@ from build_windows import AUSGESCHLOSSEN, NACH_NS, ZIELKLASSE
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_candidates import AUS_DIR, KANDIDATEN_CSV
 
-ANKER_CSV = OUTPUT_ROOT / "analysis_new" / "events" / "events_anker.csv"
+ANKER_CSV = ANALYSIS_NEW_DIR / "events" / "events_anker.csv"
 GT_CSV = AUS_DIR / "kandidaten_gt.csv"
 RECALL_CSV = AUS_DIR / "kandidaten_recall.csv"
 D2_CSV = AUS_DIR / "kandidaten_d2.csv"

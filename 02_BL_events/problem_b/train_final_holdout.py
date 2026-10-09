@@ -67,7 +67,7 @@ import pandas as pd
 import sklearn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import FEATURES_DIR, OUTPUT_ROOT
+from utils.configs import FEATURES_DIR, HOLDOUT_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 import analyse_kern as kern
@@ -92,7 +92,6 @@ from live_modell import LiveModell
 from regeln import RESTORE_BIS_NS, RESTORE_VON_NS
 from regeln_a3 import A3Tabelle
 
-HOLDOUT_DIR = OUTPUT_ROOT / "holdout"
 ARTEFAKT_DIR = HOLDOUT_DIR / "artefakte"
 ARBEIT_DIR = HOLDOUT_DIR / "arbeit"
 MANIFEST_JSON = HOLDOUT_DIR / "manifest.json"

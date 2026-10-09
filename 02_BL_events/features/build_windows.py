@@ -134,7 +134,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import FEATURES_DIR, OUTPUT_ROOT, PREPARED_DIR, PREPARED_ZIGBEE_DIR, QC_DIR
+from utils.configs import ANALYSIS_NEW_DIR, FEATURES_DIR, PREPARED_DIR, PREPARED_ZIGBEE_DIR, QC_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 from analyse_kern import (AUSTAUSCH_LUECKE_NS, KANDIDAT_LAENGEN_B, KOORDINATOR, lade_kanal,
@@ -148,9 +148,9 @@ API_EVENTS_CSV = GT_DIR / "api_events.csv"
 BUSY_INTERVALS_CSV = GT_DIR / "busy_intervals.csv"
 ZIGBEE_GAPS_CSV = GT_DIR / "zigbee_counter_gaps.csv"
 
-ANKER_CSV = OUTPUT_ROOT / "analysis_new" / "events" / "events_anker.csv"
-BEOBACHTUNGEN_CSV = OUTPUT_ROOT / "analysis_new" / "events" / "events_beobachtungen.csv"
-BASELINE_SONDERINTERVALLE_CSV = (OUTPUT_ROOT / "analysis_new" / "baseline"
+ANKER_CSV = ANALYSIS_NEW_DIR / "events" / "events_anker.csv"
+BEOBACHTUNGEN_CSV = ANALYSIS_NEW_DIR / "events" / "events_beobachtungen.csv"
+BASELINE_SONDERINTERVALLE_CSV = (ANALYSIS_NEW_DIR / "baseline"
                                  / "baseline_sonderintervalle.csv")
 
 WINDOWS_CSV = FEATURES_DIR / "_windows" / "windows.csv"

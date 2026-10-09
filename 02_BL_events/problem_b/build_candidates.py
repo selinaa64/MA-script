@@ -95,7 +95,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import FEATURES_DIR, OUTPUT_ROOT, PREPARED_ZIGBEE_DIR
+from utils.configs import FEATURES_DIR, PREPARED_ZIGBEE_DIR, PROBLEM_B_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 from analyse_kern import KANDIDAT_LAENGEN_B, KOORDINATOR, lade_kanal, schreibe_csv
@@ -107,7 +107,7 @@ from build_windows import AUSGESCHLOSSEN, NACH_NS, VOR_NS, lade_runs
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regeln import R1Knoten
 
-AUS_DIR = OUTPUT_ROOT / "problem_b"
+AUS_DIR = PROBLEM_B_DIR
 KANDIDATEN_CSV = AUS_DIR / "kandidaten_roh.csv"
 RUNS_CSV = AUS_DIR / "kandidaten_runs.csv"
 

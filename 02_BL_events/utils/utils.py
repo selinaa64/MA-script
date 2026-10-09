@@ -35,10 +35,13 @@ def identify_capture(pcap: Path) -> dict:
     Beispiel:
         dataset/events/E-W-D/run02/E-W-D_run02_ETH0.pcap
         -> group='events', condition='E-W-D', run='run02', channel='ETH0'
+
+    Erwartet genau dataset/<group>/<condition>/<run>/<datei>. Eine tiefer
+    liegende Datei bekäme sonst stillschweigend falsche condition/run.
     """
     rel = pcap.relative_to(DATASET_ROOT)
 
-    if len(rel.parts) < 4:
+    if len(rel.parts) != 4:
         raise ValueError(f"Unerwartete Verzeichnisstruktur: {rel}")
 
     group = rel.parts[0]

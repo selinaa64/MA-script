@@ -95,7 +95,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import DATASET_ROOT, OUTPUT_ROOT, PREPARED_DIR
+from utils.configs import ANALYSIS_NEW_DIR, DATASET_ROOT, PREPARED_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 from analyse_kern import KOPPLUNG_TOLERANZ_S, lies_tabelle
@@ -112,7 +112,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_candidates_a3 import A3_DIR, AUSWERTUNG, KANDIDATEN_CSV, RUNS_CSV
 from regeln_a3 import UNKNOWN, ZIELALERTS, A3Folge, A3Tabelle
 
-ANKER_CSV = OUTPUT_ROOT / "analysis_new" / "events" / "events_anker.csv"
+ANKER_CSV = ANALYSIS_NEW_DIR / "events" / "events_anker.csv"
 ZIGBEE_EVENTS_CSV = PREPARED_DIR / "ground_truth" / "zigbee_events.csv"
 TOLERANZ_NS = int(KOPPLUNG_TOLERANZ_S * 1e9)
 FOLGE_NS = NACH_NS                 # 4,5 s, die Kontextlaenge von R1 (regeln_a3.py)

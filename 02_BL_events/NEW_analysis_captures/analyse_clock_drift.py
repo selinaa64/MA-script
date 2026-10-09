@@ -123,7 +123,7 @@ import pandas as pd
 from scipy.stats import theilslopes
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import DATASET_ROOT, EXTRACTED_ZIGBEE_DIR, OUTPUT_ROOT, QC_DIR
+from utils.configs import ANALYSIS_NEW_DIR, DATASET_ROOT, EXTRACTED_ZIGBEE_DIR, QC_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from analyse_kern import lies_tabelle, plt, schreibe_csv
@@ -131,7 +131,7 @@ from analyse_kern import lies_tabelle, plt, schreibe_csv
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "features"))
 from build_windows import AUSGESCHLOSSEN, lade_runs
 
-EREIGNIS_DIR = OUTPUT_ROOT / "analysis_new" / "events"
+EREIGNIS_DIR = ANALYSIS_NEW_DIR / "events"
 LIVE_DIR = Path(__file__).resolve().parents[1] / "live_logs"
 AUS_DIR = QC_DIR / "clock_drift"
 

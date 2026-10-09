@@ -34,7 +34,7 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import PREPARED_DIR, PREPARED_ZIGBEE_DIR, OUTPUT_ROOT, EVALUATION_DIR
+from utils.configs import PREPARED_DIR, PREPARED_ZIGBEE_DIR, ANALYSIS_DIR, THESIS_DIR, EVALUATION_DIR
 from prepare.build_eval_reference import COUPLING_WINDOW_S, MATCH_TOLERANCE_S
 from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
 from prepare.build_zigbee_ground_truth import DEVICES as ZIGBEE_GERAETE
@@ -492,7 +492,7 @@ if zb_dateien:
 # ---------------------------------------------------------------- Verkehrsanalyse (Teil 1)
 # Kennzahlen aus analyze_traffic.py fuer das Kapitel "Analyse des
 # Netzwerkverkehrs" (Umfang und Qualitaet). Ergaenzt 25.09.
-traffic = read(OUTPUT_ROOT / "analysis" / "traffic_volume.csv")
+traffic = read(ANALYSIS_DIR / "traffic_volume.csv")
 if traffic:
     setze("NPaketeBeschnitten", sum(int(r["cut_total"]) for r in traffic))
 
@@ -565,7 +565,7 @@ if traffic:
 # ---------------------------------------------------------------- Verkehrsanalyse (Teil 2)
 # Zusammensetzung und Zeitkonstanten aus analyze_event_structure.py.
 # Ergaenzt 25.09.
-struktur_json = OUTPUT_ROOT / "analysis" / "event_structure.json"
+struktur_json = ANALYSIS_DIR / "event_structure.json"
 if struktur_json.exists():
     with struktur_json.open(encoding="utf-8") as fh:
         es = json.load(fh)
@@ -605,7 +605,7 @@ if struktur_json.exists():
 # Der 443-Burst-Abstand bekommt BEWUSST kein Makro: er haengt stark an der
 # Blockbildungs-Konvention; die Aussage der Arbeit ("kein sauberer
 # 300-s-Takt") ist qualitativ.
-eth_json = OUTPUT_ROOT / "analysis" / "eth_structure.json"
+eth_json = ANALYSIS_DIR / "eth_structure.json"
 if eth_json.exists():
     with eth_json.open(encoding="utf-8") as fh:
         et = json.load(fh)
@@ -631,7 +631,7 @@ if eth_json.exists():
 
 # ---------------------------------------------------------------- Verkehrsanalyse (Teil 4)
 # Signaturen/Anker-Abdeckung aus analyze_signatures.py. Ergaenzt 25.09.
-sig_json = OUTPUT_ROOT / "analysis" / "signatures.json"
+sig_json = ANALYSIS_DIR / "signatures.json"
 if sig_json.exists():
     with sig_json.open(encoding="utf-8") as fh:
         sg = json.load(fh)
@@ -701,7 +701,7 @@ if gen_json.exists():
 
 # ---------------------------------------------------------------- schreiben
 ap = argparse.ArgumentParser()
-ap.add_argument("ziel", nargs="?", default=str(OUTPUT_ROOT / "thesis" / "zahlen.tex"))
+ap.add_argument("ziel", nargs="?", default=str(THESIS_DIR / "zahlen.tex"))
 ap.add_argument("--alte-behalten", action="store_true",
                 help="nicht berechnete Makros aus der vorhandenen Zieldatei uebernehmen")
 args = ap.parse_args()

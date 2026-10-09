@@ -100,7 +100,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import (DATASET_ROOT, OUTPUT_ROOT, PREPARED_ETH_DIR,
+from utils.configs import (ANALYSIS_NEW_DIR, DATASET_ROOT, PREPARED_ETH_DIR,
                            PREPARED_ZIGBEE_DIR)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -117,7 +117,7 @@ from analyse_kern import (schreibe_bezug, setze_ausgabe, API_EVENTS_CSV, Aufnahm
 BASELINE_ROHDATEN = DATASET_ROOT / "baselines"
 LONGPOLL_DATEI = "longpoll_events_baseline.jsonl"
 
-OUT_DIR = OUTPUT_ROOT / "analysis_new" / "baseline"
+OUT_DIR = ANALYSIS_NEW_DIR / "baseline"
 BASELINE_RUNS_CSV = OUT_DIR / "baseline_runs.csv"
 KONFIGURATION_RUNS_CSV = OUT_DIR / "baseline_konfiguration_runs.csv"
 BEZUG_JSON = OUT_DIR / "baseline_bezug.json"

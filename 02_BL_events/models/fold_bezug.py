@@ -53,7 +53,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import FEATURES_DIR, OUTPUT_ROOT, QC_DIR
+from utils.configs import ANALYSIS_NEW_DIR, FEATURES_DIR, QC_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 import analyse_kern as kern
@@ -72,7 +72,7 @@ BEZUG_DIR = FOLDS_DIR / "bezug"
 MATRIX_DIR = FOLDS_DIR / "matrix"
 ZUORDNUNG_CSV = FOLDS_DIR / "bezug_zuordnung.csv"
 QC_BEZUG_CSV = QC_DIR / "folds" / "folds_bezug.csv"
-GLOBALER_BEZUG_JSON = OUTPUT_ROOT / "analysis_new" / "baseline" / "baseline_bezug.json"
+GLOBALER_BEZUG_JSON = ANALYSIS_NEW_DIR / "baseline" / "baseline_bezug.json"
 
 FOLD_FIT_SPALTEN = [s for g in sorted(bf.REQUIRES_FOLD_FIT, key=list(bf.MERKMALE).index)
                     for s in bf.MERKMALE[g]]

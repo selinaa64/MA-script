@@ -1,3 +1,41 @@
+## configs
+### Pfade
+Alles hängt an `PROJECT_ROOT` = `02_BL_events/` (aus der Lage von `utils/configs.py` abgeleitet). Pfade unten relativ zu `02_BL_events/`.
+
+| Konstante | Pfad | Inhalt / Erzeuger |
+| --- | --- | --- |
+| `DATASET_ROOT` | `dataset/` | Rohdaten (PCAPs, Labels, Long-Poll-Logs), wird nur gelesen |
+| `OUTPUT_ROOT` | `pipeline_output/` | alle Ausgaben, nie innerhalb von `dataset/` |
+| `EXTRACTED_DIR` | `pipeline_output/extracted/` | Schritt 0 und 1 |
+| `METADATA_DIR` | `extracted/metadata/` | Metadaten der Eingabedateien |
+| `CAPTURE_META_CSV` | `extracted/metadata/capture_meta.csv` | Schritt 0 |
+| `EXTRACTION_MANIFEST_CSV` | `extracted/metadata/extraction_manifest.csv` | Schritt 1, Herkunft je Paket-CSV |
+| `EXTRACTED_ETH_DIR` / `EXTRACTED_ZIGBEE_DIR` | `extracted/eth/`, `extracted/zigbee/` | Paket-CSVs aus Schritt 1 |
+| `PREPARED_DIR` | `pipeline_output/prepared/` | Schritt 2–3: `run_index.csv`, `ground_truth/` |
+| `PREPARED_ETH_DIR` / `PREPARED_ZIGBEE_DIR` | `prepared/eth/`, `prepared/zigbee/` | sortierte, beschnittene Paket-CSVs (2b) |
+| `ANALYSIS_DIR` | `pipeline_output/analysis/` | `traffic_volume.csv` (4a) |
+| `ANALYSIS_NEW_DIR` | `pipeline_output/analysis_new/` | `baseline/`, `events/` (u. a. `events_anker.csv`) |
+| `FEATURES_DIR` | `pipeline_output/features/` | Stufe 5: `_windows/`, `_roh/`, `_folds/`, je Feature-Set ein Ordner |
+| `QC_DIR` | `pipeline_output/qc/` | Prüfergebnisse (windows, features, folds, clock_drift …) |
+| `EVALUATION_DIR` | `pipeline_output/evaluation/` | `problem_a/` |
+| `PROBLEM_B_DIR` | `pipeline_output/problem_b/` | Kandidatenströme, Auswertungen, Live-Modell |
+| `HOLDOUT_DIR` | `pipeline_output/holdout/` | GEN und COMBI, eingefroren |
+| `THESIS_DIR` | `pipeline_output/thesis/` | `zahlen.tex` |
+| `MODELS_DIR` | `pipeline_output/models/` | leer, nur Archiv-Skripte |
+| `LOGS_DIR` | `pipeline_output/logs/` | leer, ungenutzt |
+
+### `validate_paths() -> None`
+- ob die erwarteten Eingabedaten vorhanden sind
+  
+### `ensure_dirs() -> None`
+- Legt die benötigten Ausgabeordner an
+## utils
+### `identify_capture(pcap: Path) -> dict`
+- group, condition, run und channel aus dem PCAP-Dateipfad
+### `tool_version(tool: str)-> str`
+- Automatische Ermittlung der Version eines externen Werkzeugs zb capinfos
+
+
 ## schritt 0 extract meta_data
 - Inputs: alle *.pcap und *.pcapng unter dataset/, also 90 Dateien (45 Runs × ETH0 + ZIGBEE)
 - Für jede Datei läuft capinfos -T -m -Q -K -P

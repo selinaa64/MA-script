@@ -64,7 +64,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import OUTPUT_ROOT
+from utils.configs import ANALYSIS_NEW_DIR, PROBLEM_B_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 import analyse_kern as kern
@@ -79,11 +79,11 @@ from build_folds import FOLDS_CSV
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regeln_a2 import G3_MERKMALE, verbindungsmerkmale
 
-A2_DIR = OUTPUT_ROOT / "problem_b" / "a2"
+A2_DIR = PROBLEM_B_DIR / "a2"
 ARBEIT_DIR = A2_DIR / "arbeit"
 BLOECKE_CSV = A2_DIR / "bloecke_roh.csv"
 RUNS_CSV = A2_DIR / "bloecke_runs.csv"
-ANALYSE = OUTPUT_ROOT / "analysis_new"
+ANALYSE = ANALYSIS_NEW_DIR
 
 GENERATOR = "cloud_block"
 DIENST = "tcp_443"

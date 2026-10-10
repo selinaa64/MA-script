@@ -38,6 +38,7 @@ SCHRITTE = [
 PRUEFUNGEN = [
     "analysis_pipeline/extract_metadata/check_capture_meta.py",
     "analysis_pipeline/extract_metadata/helper_analysis.py",
+    "analysis_pipeline/extract_fields/helper.py",
     "analysis_pipeline/prepare/helper_run_index.py",
     "analysis_pipeline/prepare/helper_prepared_packets.py",
     "analysis_pipeline/prepare/helper_ground_truth.py",

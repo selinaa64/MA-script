@@ -335,13 +335,53 @@ Eine Zeile je Frame mit genau den Klartext-Metadaten, die ein passiver Beobachte
 #### 4. Automatisierte Prüfung
 - Im Skript selbst: Zeilen je CSV = `packet_count` aus capinfos (Konsistenz, keine unabhängige Verifikation).
 - `tests/test_invarianten.py`: `test_extraktion_ohne_schluessel` (Profil `angreifer` im Code **und** `zbee_nwk_cmd_id` in allen extracted- und prepared-Zigbee-CSVs leer), `test_extraktion_einheitlich` (jede CSV hat Manifesteintrag, Kommandozeile endet auf die aktuellen `build_args`, genau eine Version).
-- `analysis_pipeline/extract_fields/helper.py`: Struktur (eine Kopfzeile je Kanal, Feldzahl je Zeile, `frame_number` 1…n), Füllgrade und durchgehend leere Spalten, Inhaltsverteilungen, PAN-IDs und Kurzadressen, Frame-Counter-Lücken je Gerät, Zeitordnung aus CSV, Gültigkeitsbereiche. **Kein Exit-Code**, nicht in `run_pipeline.PRUEFUNGEN`.
+- `analysis_pipeline/extract_fields/helper.py` (umgebaut 10.10.2026, in `run_pipeline.py --pruefen`, Exit 1 bei Abweichung): [1] je Kanal eine CSV je Rohdatei, Kopfzeile = aktuelle Feldliste, keine verrutschten Zeilen, `frame_number` 1…n, Zeilen = `packet_count`, Provenienz je Zeile = `capture_meta.csv`; [2] durchgehend leer genau `tls_record_opaque_type` bzw. `wpan_src64`, `wpan_dst64`, `zbee_nwk_cmd_id`; [3] genau ein TLS-Record Typ 25, INFO Records (133 040), Pakete mit mehreren Records (14 172), Retransmissions je Aufnahme (1 178 in 17); [4] genau eine PAN-ID, genau drei Quell-Kurzadressen, max. Framelänge ≤ 127 B, alle 50 206 ACKs 3 B; [5] Vergleich mit `_archiv/extracted_zigbee_mit_schluessel`: alle Spalten außer `zbee_nwk_cmd_id` identisch (45/45), dort 22 111 Zellen befüllt. Frame-Counter-Lücken, Zeitordnung und Gültigkeitsfenster sind entfernt (Stufe 2 und `helper_analysis.py`).
 
 #### 5. Manuelle Stichprobe
 ```bash
 tshark -r dataset/events/E-W-B/run01/E-W-B_run01_ETH0.pcap -C angreifer -o tcp.desegment_tcp_streams:FALSE -T fields -e frame.number | wc -l   # 2448
 tshark -r dataset/events/E-W-B/run01/E-W-B_run01_ZIGBEE.pcap -C angreifer -c 1 -T fields -e frame.time_epoch -e frame.len -e wpan.src16 -e zbee_nwk.cmd.id -e zbee.sec.counter -e zbee.sec.src64
 ```
+```bash
+PS C:\Users\selin\OneDrive\masterarbeit\00-doku-oder-so\MA-script> tshark -r C:\Users\selin\OneDrive\masterarbeit\00-doku-oder-so\MA-script\02_BL_events\dataset\baselines\B-A\run01\B-A_run01_ZIGBEE.pcap `
+>> -C zigbee_gt `
+>> -T fields `
+>> -E 'header=n' `
+>> -E 'separator=,' `
+>> -E 'quote=d' `
+>> -E 'occurrence=a' `
+>> -E 'aggregator=|' `
+>> -e frame.number `
+>> -e frame.time_epoch `
+>> -e frame.len `
+>> -e wpan.frame_length `
+>> -e wpan.frame_type `
+>> -e wpan.cmd `
+>> -e wpan.security `
+>> -e wpan.ack_request `
+>> -e wpan.pending `
+>> -e wpan.pan_id_compression `
+>> -e wpan.version `
+>> -e wpan.src_addr_mode `
+>> -e wpan.dst_addr_mode `
+>> -e wpan.seq_no `
+>> -e wpan.dst_pan `
+>> -e wpan.src16 `
+>> -e wpan.dst16 `
+>> -e wpan.src64 `
+>> -e wpan.dst64 `
+>> -e zbee_nwk.frame_type `
+>> -e zbee_nwk.cmd.id `
+>> -e zbee_nwk.radius `
+>> -e zbee_nwk.seqno `
+>> -e zbee_nwk.src `
+>> -e zbee_nwk.dst `
+>> -e zbee.sec.counter `
+>> -e zbee.sec.src64 `
+>> -e zbee.sec.key_id `
+>> | Select-Object -First 10 > test2.csv 
+```
+
 Erwartet (durchgeführt 09.10.2026): 2448 bzw. 988 Zeilen = CSV-Datenzeilen; Zeile 1 der Zigbee-CSV `1787584504.568873000 | 45 | 0x0000 | (leer) | 1828672 | f0:82:c0:ff:fe:25:21:17`. Profilprüfung nur per `ls %APPDATA%\Wireshark\profiles\angreifer` (darf keine `zigbee_pc_keys` enthalten); **nicht** `tshark -G currentprefs` benutzen, das könnte bei falschem Profil den Schlüssel ausgeben.
 
 #### 6. Befunde
@@ -365,8 +405,9 @@ Abschnitt „Paketextraktion“ (sec:extraktion): Profil ohne Schlüssel und Geg
 - [x] Zeilen = capinfos für alle 90 Dateien (Skript, Exit 0)
 - [x] Tests `test_extraktion_*` bestanden (58/58 am 06.10.2026)
 - [x] Stichprobe E-W-B/run01 durchgeführt (09.10.2026)
-- [ ] `helper.py` mit Exit-Code versehen und in `--pruefen` aufnehmen (offen)
-- [ ] veraltete Kommentare im Skriptkopf (Stufe-2-Notizen, Z. 1–15, 27) entfernen (offen)
+- [x] `helper.py` mit Exit-Code versehen und in `--pruefen` aufgenommen (10.10.2026, alle Prüfungen bestanden)
+- [x] veraltete Kommentare im Skriptkopf entfernt, Docstring und Importe bereinigt (10.10.2026; Lauf danach: 90 × SKIP, Manifest unverändert)
+- [ ] Commit der Änderungen (offen)
 
 
 ## Schritt 2A
@@ -432,9 +473,8 @@ Je Aufnahme den Zeitbereich festlegen, den beide Kanäle tatsächlich decken; ni
 - Umrechnung `int(Decimal(text) * 10**9)`, exakt; Ausgabe auf 6 Dezimalen gerundet.
 
 #### 4. Automatisierte Prüfung
-- `helper_run_index.py`: einzige Prüfung ist die Identität `loss_start + loss_end = eth_duration − valid_duration` (Toleranz 1e-5), gegen die eigene Datei.
+- `helper_run_index.py` (umgebaut 10.10.2026, OK/FEHLT mit Exit-Code, in `--pruefen`): [2] Kennzahlen als Quelle der Textzahlen (Verlust max/Median, Runs ohne Verlust, Zigbee-Zeit außerhalb max/Median, 25/27, Versatzbereiche, Zigbee-Framerate Median 0,88, 0,61–1,22); [3] Identität `loss_start + loss_end = eth_duration − valid_duration` (Toleranz 1e-5); [4] gegen die Quellen: erste/letzte Zeile jeder extrahierten CSV = Minimum/Maximum (Annahme der Fensterbestimmung), Run-Index-Grenzen = erste/letzte Zeile ns-genau, Paketzahl und Dauer je Datei = capinfos (±1e-6 s); [5] `valid_from = max(erste)`, `valid_to = min(letzte)`, kein leeres Fenster. Lauf 10.10.2026: alle Prüfungen bestanden, 90 Dateien gelesen.
 - Indirekt: `helper_ground_truth.py` I5/J6 (Randabstände der Labels/Meldungen = `valid_duration_s`), `helper_prepared_packets.py` P7 (jedes Paket im Fenster).
-- **Fehlt:** `eth/zigbee_first/last_ns` gegen `capture_meta.csv` (capinfos earliest/latest) und die Annahme „erste Zeile = Minimum“. Beides am 09.10.2026 einmalig per Skript geprüft: alle 90 Werte ns-genau identisch.
 
 #### 5. Manuelle Stichprobe
 ```bash
@@ -458,7 +498,8 @@ Unterabschnitt „Gültigkeitsfenster“ (sec:gueltigkeitsfenster): Regel, Versa
 
 #### 9. Abschlusscheck
 - [x] Skript und Helper laufen (28.09.2026); Zahlen am 09.10.2026 gegen capinfos nachgerechnet
-- [ ] Helper um Prüfung first/last gegen `capture_meta.csv` erweitern (offen)
+- [x] Helper um Prüfung first/last gegen CSVs und capinfos sowie Kennzahlen erweitert (10.10.2026, bestanden)
+- [ ] Thesis-Satz „rund 14 Sekunden je Tag“ trägt die QC-Zahl direkt; Makro `\UhrDriftSekundenProTag` erst nach P0-3 wieder verwenden
 - [ ] `notes_run_index.md` ist auf dem Stand 32 Runs und nicht mehr Quelle
 
 

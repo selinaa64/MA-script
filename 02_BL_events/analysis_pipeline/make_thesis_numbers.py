@@ -105,6 +105,13 @@ if run_index:
     setze("VerlustMax", max(verlust), 2)
     setze("VerlustMedian", statistics.median(verlust), 2)
     setze("NRunsOhneVerlust", sum(1 for v in verlust if v == 0))
+    # Relativ, damit kurze und lange Aufnahmen vergleichbar sind (sec:gueltigkeitsfenster):
+    # je Aufnahme als Anteil der Ethernet-Dauer, gesamt als Anteil der Summe aller Dauern.
+    anteil = [100 * v / float(r["eth_duration_s"]) for v, r in zip(verlust, nutzbar)]
+    setze("VerlustAnteilMedian", statistics.median(anteil), 1)
+    setze("VerlustAnteilMax", max(anteil), 1)
+    setze("VerlustAnteilGesamt",
+          100 * sum(verlust) / sum(float(r["eth_duration_s"]) for r in nutzbar), 1)
     # Getrennt davon: was vom Zigbee-Mitschnitt ausserhalb des Fensters liegt.
     verlust_zb = [float(r["zigbee_duration_s"]) - float(r["valid_duration_s"])
                   for r in nutzbar]
@@ -495,6 +502,9 @@ if zb_dateien:
 traffic = read(ANALYSIS_DIR / "traffic_volume.csv")
 if traffic:
     setze("NPaketeBeschnitten", sum(int(r["cut_total"]) for r in traffic))
+    setze("NPaketeBeschnittenAnteil",
+          100 * sum(int(r["cut_total"]) for r in traffic)
+          / sum(int(r["pcap_packets"]) for r in traffic), 1)
 
     zigbee = [r for r in traffic if r["channel"] == "ZIGBEE"]
     eth = [r for r in traffic if r["channel"] == "ETH0"]

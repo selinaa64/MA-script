@@ -169,8 +169,12 @@ for key in sorted(je_run):
               f"{e.get('n_nach_fenster', 0):>10}{z.get('n_vor_fenster', 0):>9}"
               f"{z.get('n_nach_fenster', 0):>9}")
 ein = sum(int(m["n_eingelesen"]) for m in manifest)
+je_kanal = {k: sum(int(m["n_vor_fenster"]) + int(m["n_nach_fenster"])
+                   for m in manifest if m["channel"] == k) for k in ("eth0", "zigbee")}
 print(f"\n   {ein} Pakete eingelesen, {geschrieben_gesamt} geschrieben, "
-      f"{verworfen} verworfen ({100 * verworfen / ein:.3f} %)")
+      f"{verworfen} verworfen ({100 * verworfen / ein:.3f} %)"
+      f"   -> \\NPaketeGesamt, \\NPaketeAufbereitet, \\NPaketeBeschnitten, \\NPaketeBeschnittenAnteil")
+print(f"   davon eth0 {je_kanal['eth0']}, zigbee {je_kanal['zigbee']}")
 
 je_run_anteil = []
 for key, kanaele in je_run.items():

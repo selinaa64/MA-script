@@ -1,35 +1,26 @@
-#Umsetzung in Stufe 2: nach dem Einlesen jeder Paket-CSV sort_values("frame_time_epoch", kind="stable"), danach erst IAT und Fensterzuordnung.
-## -->  alle Kanäle, nicht nur die fünf auffälligen Dateien 
+#!/usr/bin/env python3
+"""Stufe 1: Paketextraktion ohne Netzwerkschluessel.
 
-##Umsetzung: frame_time_epoch als Text einlesen und in Integer-Nanosekunden umrechnen, oder mit Decimal arbeiten. Für pandas ist pd.to_datetime(..., unit=None) mit datetime64[ns] ebenfalls exakt.
+Je Rohaufnahme eine CSV mit einer Zeile je Paket (tshark, Profil "angreifer",
+Feldlisten aus utils/fields.py). Zeilenzahl wird gegen packet_count aus
+capture_meta.csv geprueft; jede Extraktion wird im Manifest festgehalten.
 
-##Für jeden Run gilt:
+Aufruf aus 02_BL_events/:
+    python extract_fields/extract_packets.py
+Exit 0 ok, 1 keine tshark-Version ermittelbar, 2 Zeilenzahl weicht ab.
+"""
+from __future__ import annotations
 
-##gueltig_von  = max(erster ETH0-Zeitstempel, erster Zigbee-Zeitstempel)
-##gueltig_bis  = min(letzter ETH0-Zeitstempel, letzter Zigbee-Zeitstempel##)
-##Dieses Fenster wird in Stufe 2 als zwei Spalten je Run geführt und in der QC ausgegeben. Alle Fenster für Ereignisse und für die Nullverteilung werden darauf beschnitten.
-
-
-##Grundgesamtheit nicht die ETH0-Dauer sein, sondern der gemeinsame Bereich. Sonst entstehen Fenster ohne Zigbee-Abdeckung, in denen zigbee-basierte Merkmale strukturell leer sind — das Modell würde „kein Zigbee-Frame" als Signal lernen, obwohl es ein Aufnahmeartefakt ist.
-
-#Betroffene Runlängen: 0,0–7,5 s Abzug je Run, bei B-LONG 1,9 s von 86 400 s.
-
-
+import csv
 import re
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import CAPTURE_META_CSV, DATASET_ROOT
 from utils.utils import identify_capture, tool_version
-
-# Die Feldlisten aus deiner bisherigen Datei hierher kopieren.
 from utils.fields import ETH0_FIELDS, ZIGBEE_FIELDS
-import csv
-
-from datetime import datetime, timezone
-
 from utils.configs import (
     DATASET_ROOT,
     CAPTURE_META_CSV,

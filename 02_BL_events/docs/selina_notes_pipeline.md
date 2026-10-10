@@ -36,19 +36,151 @@ Alles hängt an `PROJECT_ROOT` = `02_BL_events/` (aus der Lage von `utils/config
 - Automatische Ermittlung der Version eines externen Werkzeugs zb capinfos
 
 
-## schritt 0 extract meta_data
-- Inputs: alle *.pcap und *.pcapng unter dataset/, also 90 Dateien (45 Runs × ETH0 + ZIGBEE)
-- Für jede Datei läuft capinfos -T -m -Q -K -P
-  - -T → Tabellenformat
-  - -m → trennt die Spalten mit Kommas. Zusammen mit -T entsteht also CSV-artige Ausgabe
-  - -Q → setzt die einzelnen Werte in doppelte Anführungszeichen. Das macht die CSV-Ausgabe robuster, falls Werte selbst Kommas oder Leerzeichen enthalten
-  - -K → unterdrückt den Capture-Kommentar. Kommentare können freie Texte und sogar Zeilenumbrüche enthalten und würden die maschinelle Verarbeitung unnötig erschweren
-  - -P → unterdrückt individuelle Paketkommentare
-- 13 Spalten werden behalten und umbenannt.
-- Dezimalkommas werden zu Punkten, damit die CSV auf jedem Rechner gleich aussieht.
-- Die Zahlenspalten werden als int bzw. float eingelesen. Ist die capinfos-Ausgabe kaputt, bricht der Schritt sofort ab.
-- idb_snaplen() liest in der pcapng-Datei den Snaplen aus dem ersten Interface Description Block. capinfos meldet bei pcapng nur „(not set)", weil der Wert dort je Schnittstelle steht und nicht im Dateikopf.
-- capture_meta.csv wird bei jedem Lauf komplett neu geschrieben. Ein zweiter Lauf erzeugt also keine doppelten Zeilen.
+
+## Schritt 0 – Extraktion der Aufnahmemetadaten
+
+### 1. Ziel
+
+Erfassung der technischen Eigenschaften sämtlicher Rohaufnahmen vor der weiteren Verarbeitung.
+
+Die Metadaten dienen dazu, Unterschiede zwischen den Aufnahmekanälen zu identifizieren, die spätere Datenaufbereitung zu begründen und die Integrität der Rohdateien überprüfbar zu machen.
+
+### 2. Eingaben und Ausgaben
+
+- **Skript:** `extract_fields/extract_metadata.py`
+- **Input:** Alle `.pcap`- und `.pcapng`-Dateien unter `dataset/` (rekursive Suche)
+- **Umfang:** 90 Dateien (45 Runs × Ethernet und Zigbee)
+- **Output:** `pipeline_output/extracted/metadata/capture_meta.csv`
+- **Umfang der Ausgabe:** 90 Zeilen, eine je Rohaufnahme
+
+### 3. Verarbeitung
+
+Für jede Rohdatei wird folgender Befehl ausgeführt:
+
+```bash
+capinfos -T -m -Q -K -P <dateipfad>
+```
+
+- `-T`: tabellarische Ausgabe
+- `-m`: Komma als Feldtrennzeichen
+- `-Q`: Werte in doppelte Anführungszeichen setzen
+- `-K`, `-P`: Capture- und Paketkommentare unterdrücken
+
+Anschließend erfolgen folgende Schritte:
+
+1. Auswahl und Umbenennung von 13 `capinfos`-Metadatenfeldern.
+2. Ergänzung der Messzuordnung (`group`, `condition`, `run`, `channel`, `source_file`).
+3. Ermittlung des Snaplen-Werts aus dem ersten Interface Description Block bei PCAPNG-Dateien (`idb_snaplen()`). Bei klassischen PCAP-Dateien steht dieser Wert im Dateikopf.
+4. Normalisierung der Dezimaltrennzeichen und Konvertierung numerischer Werte.
+5. Ergänzung der Werkzeugversion (`capinfos_version`) und des Extraktionszeitpunkts (`extracted_at`).
+6. Schreiben der `capture_meta.csv`. Die Datei wird bei jedem Lauf vollständig neu erstellt, sodass keine doppelten Zeilen durch wiederholte Ausführung entstehen.
+
+Ungültige numerische Werte führen zum Abbruch, statt unbemerkt übernommen zu werden.
+
+### 4. Automatisierte Prüfung
+
+**Prüfskript:** `analysis_pipeline/extract_metadata/check_capture_meta.py`
+
+Geprüft werden (Exit-Code 1 bei mindestens einer Abweichung, sonst Schlusszeile „Alle Pruefungen bestanden.“):
+
+- Vollständigkeit: 90 Metadatensätze für 90 Rohdateien; `source_file` ist genau die Menge der PCAP-Dateien in `dataset/` (keine fehlende, keine fremde Zeile)
+- Eindeutigkeit: keine doppelten Datei-Einträge
+- Ablage: `group/condition/run/channel` passen zu Ordner und Dateiname; je Run genau ein ETH0- und ein ZIGBEE-Eintrag
+- SHA-256: keine identischen Datei-Hashes
+- Einheitlichkeit der verwendeten `capinfos`-Version und des Extraktionszeitpunkts
+- Erwartete technische Eigenschaften je Aufnahmekanal (ETH0: pcapng, ether, nanoseconds, snaplen „(not set)“; ZIGBEE: pcap, wpan-nofcs, microseconds, snaplen 255); `capture_os`/`capture_application` nur bei ETH0 und je ein Wert
+- `duration_s` = `end_time_local` − `start_time_local` (Toleranz 1 ms)
+- Übereinstimmung mit den festgelegten Referenzwerten (12 Paketzahl/Dauer-Paare aus Einzelanalysen)
+- INFO: Liste der Dateien mit `strict_time_order = False` (derzeit 5, alle ETH0) und Summe `packet_count` (445 446)
+
+**Zweites Prüfskript:** `analysis_pipeline/extract_metadata/helper_analysis.py` (seit 09.10.2026 in `run_pipeline.py --pruefen` enthalten; Exit-Code 1 bei Abweichung; Laufzeit etwa 15 s). Jede Behauptung des Thesis-Abschnitts ist dort eine eigene Prüfung:
+
+1. Zeitordnung: tshark liest die 5 nicht strikt geordneten ETH0-Dateien neu; jede hat Rücksprünge oder Gleichstände; alle Rücksprünge < 3,5 µs; Rücksprünge je Datei = `extract_unsorted_packets` in `pipeline_output/analysis/traffic_volume.csv`
+2. Kanalabdeckung: Start/Ende beider Kanäle für alle 45 Runs vorhanden (Versatz nur beschreibend)
+3. IDB-Snaplen: `snaplen_interface` = 262144 in allen ETH0-Dateien; Gegenprobe `capinfos -I` (genau eine Schnittstelle, gleiche Capture length)
+4. Ethernet-Kürzung: alle 322 773 ETH0-Pakete gelesen; `frame_len == frame_cap_len` überall; längstes Paket 2962 Byte; Pakete > 1514 Byte gezählt
+5. Zigbee-Längen: alle 122 673 Frames gelesen; max ≤ 127 Byte; jeder ACK-Frame genau 3 Byte und kein anderer Frame ≤ 3 Byte (Beleg für wpan-nofcs)
+6. SHA-256 aller 90 Rohdateien neu gerechnet und gegen `capture_meta.csv` verglichen
+
+### 5. Manuelle Stichprobenprüfung
+
+Exemplarischer Vergleich einer Ethernet-Rohdatei mit der erzeugten CSV:
+
+```bash
+capinfos -T -m -Q -K -P dataset/events/E-W-B/run01/E-W-B_run01_ETH0.pcap
+```
+
+Zusätzlicher Hash-Abgleich:
+
+```bash
+sha256sum dataset/events/E-W-B/run01/E-W-B_run01_ETH0.pcap
+```
+
+Die ausgegebenen Werte werden mit der entsprechenden Zeile in `capture_meta.csv` verglichen. Der Vergleich sollte mindestens eine Ethernet- und eine Zigbee-Aufnahme umfassen.
+
+Durchgeführt am 09.10.2026 für E-W-B/run01 (beide Kanäle): capinfos-Werte (Format, Kapselung, Auflösung, Snaplen, Paketzahl 2448 bzw. 988, Dauer 904,835 s bzw. 903,149 s, Aufnahmewerkzeug) und `sha256sum` beider Dateien stimmen mit `capture_meta.csv` überein. Hinweis: capinfos gibt die Zeiten in Lokalzeit aus, die CSV ebenfalls (`start/end_time_local`); für die Dauer ist das unerheblich.
+
+### 6. Analyse und wissenschaftlich relevante Befunde
+
+**Analyseskript:** `analysis_pipeline/extract_metadata/check_capture_meta.py` und `helper_analysis.py`
+
+Für das Thesis-Kapitel relevante Befunde:
+
+| Eigenschaft | Ethernet | Zigbee |
+|---|---|---|
+| Dateiformat | PCAPNG | PCAP |
+| Kapselung | Ethernet | IEEE 802.15.4 ohne gespeicherte FCS |
+| Zeitstempelauflösung | Nanosekunden | Mikrosekunden |
+| Snaplen | 262144 Byte (IDB) | 255 Byte (Dateikopf) |
+
+Weitere Befunde (Stand 09.10.2026, `helper_analysis.py` und `check_capture_meta.py` beide bestanden):
+
+- In 5 von 45 Ethernet-Aufnahmen (B-B/run04, B-D/run01, B-LONG/run01, E-M-B/run04, E-S-B/run02) treten insgesamt 20 Zeitstempelrücksprünge auf, davon 15 in B-LONG; größter Rücksprung 3,426 µs; keine identischen Zeitstempel. Alle Zigbee-Dateien sind strikt aufsteigend.
+- Alle 90 Rohdateien besitzen unterschiedliche SHA-256-Prüfsummen; die Re-Verifikation nach der Aufbereitung ergibt dieselben Werte.
+- Aufnahme mit `Dumpcap (Wireshark) 4.4.15` unter `Linux 6.12.75+rpt-rpi-v8` (nur in den pcapng-Dateien hinterlegt); Auswertung mit capinfos/tshark 4.6.6.
+- Keine Kürzung: `frame_len == frame_cap_len` in allen 322 773 Ethernet-Paketen. Zwei Pakete sind länger als 1514 Byte (maximal 2962 Byte, B-B/run02); Erklärung Kernel-Offloading, nicht am Pi verifiziert (`ethtool -k eth0` wurde nicht erfasst).
+- Zigbee: 122 673 Frames, Längen 3–57 Byte; 50 206 ACK-Frames haben genau 3 Byte (5-Byte-ACK ohne 2-Byte-FCS), kein anderer Frame ist so kurz.
+- Kette der Makros `\NDateienUnsortiert` = 5 und `\NPaketeUnsortiert` = 20: `build_prepared_packets.py` zählt `n_rueckwaertsschritte` je Datei in `prepare_manifest.csv` → `analyze_traffic.py` (Schritt 4a) übernimmt sie als `extract_unsorted_packets` in `pipeline_output/analysis/traffic_volume.csv` → `make_thesis_numbers.py` summiert. `helper_analysis.py` [1] prüft diese Werte unabhängig mit tshark auf den PCAPs.
+
+**Konsequenzen für die Pipeline:**
+
+- Einheitliche interne Zeitdarstellung in ganzzahligen Nanosekunden.
+- Stabile chronologische Sortierung der Pakete vor zeitabhängigen Analysen.
+- Berücksichtigung der unterschiedlichen Link-Layer-Formate.
+- Keine zusätzliche Snaplen-bedingte Korrektur erforderlich, sofern die Prüfung auf abgeschnittene Pakete erfolgreich ist.
+
+### 7. Grenzen
+
+- SHA-256 ermöglicht die Überprüfung der Dateiintegrität, belegt jedoch weder die Vollständigkeit noch die Qualität der Aufzeichnung.
+- Die Zeitstempelauflösung entspricht nicht automatisch der tatsächlichen Zeitmessgenauigkeit.
+- Die Snaplen-Extraktion berücksichtigt bei PCAPNG den ersten Interface Description Block. Die Eignung setzt voraus, dass dieser für die jeweilige Aufnahme maßgeblich ist.
+- Eine Prüfung mit `capinfos` und `tshark` ist keine vollständig unabhängige Validierung, da beide Werkzeuge zur Wireshark-Werkzeugfamilie gehören.
+- Die Spalte `snaplen` aus capinfos ist bei pcapng „(not set)“; der wirksame Wert steht je Schnittstelle in `snaplen_interface` (IDB). Bei klassischem pcap steht er im Dateikopf (Spalte `snaplen`).
+- `duration_s` ist die Spanne erster bis letzter Paketzeit der Datei, nicht die gemeinsame Fensterdauer (Schritt 2a). Raten in der Thesis nutzen das Fenster.
+- Die Offloading-Erklärung der zwei Pakete > 1514 Byte ist eine plausible Deutung; die NIC-Einstellungen des Pi wurden nicht gesichert.
+
+### 8. Bezug zur Thesis
+
+**Abschnitt:** `Technische Eigenschaften der Rohaufnahmen`
+
+Zu dokumentieren sind:
+- Auswahl und Zweck der technischen Metadaten
+- Unterschiede zwischen Ethernet- und Zigbee-Aufnahmen
+- Ergebnisse der Prüfung auf zeitliche Reihenfolge und Paketkürzung
+- Konsequenzen für die nachfolgende Datenaufbereitung
+
+Implementierungsdetails wie Dezimaltrennzeichen, CSV-Parsing und Byteorder-Verarbeitung bleiben Bestandteil der technischen Dokumentation.
+
+### 9. Abschlusscheck
+
+- [ ] Code verstanden und fachlich überprüft
+- [ ] Extraktionsskript erfolgreich ausgeführt
+- [ ] Automatisierte Prüfungen erfolgreich
+- [ ] Manuelle Stichproben dokumentiert
+- [ ] Alle quantitativen Aussagen reproduzierbar
+- [ ] Befunde mit den aktuellen Analyseergebnissen abgeglichen
+- [ ] Thesis-Abschnitt fertiggestellt
+- [ ] Git-Commit und verwendete Werkzeugversion dokumentiert
 
 ### Warum der Schritt nötig ist:
 
@@ -67,7 +199,7 @@ Alles hängt an `PROJECT_ROOT` = `02_BL_events/` (aus der Lage von `utils/config
 | `time_precision`                              | nanoseconds bzw. microseconds         | 4a; Text `sec:zeitaufloesung` (zwischen den Kanälen gilt die µs-Auflösung)                                         |
 | `strict_time_order`                           | 5 ETH0-Dateien `False`                | begründet das Sortieren (K1)                                                                                       |
 | `encapsulation`                               | `ether` / `wpan-nofcs`                | Text: ohne FCS, ohne RSSI/LQI                                                                                      |
-| `snaplen` / `snaplen_interface`               | Zigbee 255 / ETH0 262144              | Text: keine Kürzung                                                                                                |
+| `snaplen` / `snaplen_interface`               | Zigbee 255 (Dateikopf) / ETH0 „(not set)“ im Dateikopf, 262144 je Schnittstelle (IDB) | Text: keine Kürzung; `helper_analysis.py` [3]/[4]                                                                 |
 | `duration_s`                                  | letzte minus erste Paketzeit          | 4a, nur zum Abgleich mit Wireshark. **Die Raten in der Thesis nutzen die Fensterdauer aus 2a, nicht diese Spalte** |
 | `start/end_time_local`                        | Lokalzeit (08:56 CEST = 06:56 UTC)    | nirgends; nicht als UTC zitieren                                                                                   |
 | `sha256`                                      | Fingerabdruck der Datei               | Prüfung auf Dubletten und auf unveränderte Rohdaten                                                                |
@@ -184,6 +316,59 @@ Die Herkunft der Short-Adressen: `0x0000` gehört zur EUI `f0:82:…:21:17`, `0x
 
 Wichtig für die Weiterarbeit: Spalten mit | dürfen nicht blind in Zahlen umgewandelt werden. Das betrifft tls_*, dns_qry_name und das eine ICMP-Paket.
 
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Eine Zeile je Frame mit genau den Klartext-Metadaten, die ein passiver Beobachter ohne Schlüssel sieht; reproduzierbar über ein Manifest.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `extract_fields/extract_packets.py`, Feldlisten `utils/fields.py` (24 ETH0-, 28 Zigbee-Felder), Pfade `utils/configs.py`
+- **Input:** `dataset/*/*/*/*.pcap(ng)` (genau Tiefe 4; Schritt 0 sucht rekursiv, Schritt 1 nicht), `capture_meta.csv` (Sollwert `packet_count`)
+- **Output:** `pipeline_output/extracted/{eth,zigbee}/<cond>/<run>/<cond>_<run>_<KANAL>.csv` (90 Dateien) und `extracted/metadata/extraction_manifest.csv` (Append, eine Zeile je Extraktion: `rows`, `expected_packets`, `tshark_version`, `tshark_cmd` wörtlich)
+- **Stand:** 90 Zeilen im Manifest, eine Version (TShark 4.6.6), `extracted_at` 28.09.2026
+
+#### 3. Verarbeitung
+- `tshark -r <pcap> -C angreifer [-o tcp.desegment_tcp_streams:FALSE nur ETH0] -T fields -E header=n -E separator=, -E quote=d -E occurrence=a -E aggregator=| -e …` (`build_args`, Z. 57–85); Kopfzeile schreibt das Skript selbst (5 Provenienzspalten + Feldnamen).
+- Überspringlogik (`reextract_reason`, Z. 178–214): neu extrahiert wird bei abweichender Kopfzeile, abweichender Zeilenzahl, fehlendem Manifesteintrag, anderer tshark-Version, anderem Profil oder anderer Kommandozeile (Pfad ausgenommen); sonst `SKIP`.
+- Exit 1, wenn keine tshark-Version ermittelbar; Exit 2 bei Zeilenzahl ≠ `packet_count` oder fehlendem Sollwert.
+
+#### 4. Automatisierte Prüfung
+- Im Skript selbst: Zeilen je CSV = `packet_count` aus capinfos (Konsistenz, keine unabhängige Verifikation).
+- `tests/test_invarianten.py`: `test_extraktion_ohne_schluessel` (Profil `angreifer` im Code **und** `zbee_nwk_cmd_id` in allen extracted- und prepared-Zigbee-CSVs leer), `test_extraktion_einheitlich` (jede CSV hat Manifesteintrag, Kommandozeile endet auf die aktuellen `build_args`, genau eine Version).
+- `analysis_pipeline/extract_fields/helper.py`: Struktur (eine Kopfzeile je Kanal, Feldzahl je Zeile, `frame_number` 1…n), Füllgrade und durchgehend leere Spalten, Inhaltsverteilungen, PAN-IDs und Kurzadressen, Frame-Counter-Lücken je Gerät, Zeitordnung aus CSV, Gültigkeitsbereiche. **Kein Exit-Code**, nicht in `run_pipeline.PRUEFUNGEN`.
+
+#### 5. Manuelle Stichprobe
+```bash
+tshark -r dataset/events/E-W-B/run01/E-W-B_run01_ETH0.pcap -C angreifer -o tcp.desegment_tcp_streams:FALSE -T fields -e frame.number | wc -l   # 2448
+tshark -r dataset/events/E-W-B/run01/E-W-B_run01_ZIGBEE.pcap -C angreifer -c 1 -T fields -e frame.time_epoch -e frame.len -e wpan.src16 -e zbee_nwk.cmd.id -e zbee.sec.counter -e zbee.sec.src64
+```
+Erwartet (durchgeführt 09.10.2026): 2448 bzw. 988 Zeilen = CSV-Datenzeilen; Zeile 1 der Zigbee-CSV `1787584504.568873000 | 45 | 0x0000 | (leer) | 1828672 | f0:82:c0:ff:fe:25:21:17`. Profilprüfung nur per `ls %APPDATA%\Wireshark\profiles\angreifer` (darf keine `zigbee_pc_keys` enthalten); **nicht** `tshark -G currentprefs` benutzen, das könnte bei falschem Profil den Schlüssel ausgeben.
+
+#### 6. Befunde
+- 322 773 ETH0- und 122 673 Zigbee-Zeilen; `zbee_nwk_cmd_id` in 0 Zellen befüllt (pandas-Zählung über alle 45 Zigbee-CSVs; direkt am pcap mit `-C angreifer` ebenfalls 0).
+- Durchgehend leer: ETH `tls_record_opaque_type` (kein TLS 1.3); Zigbee `wpan_src64`, `wpan_dst64` (nur Kurzadressen), `zbee_nwk_cmd_id` (ohne Schlüssel).
+- `tcp_analysis_retransmission`: 1 178 Pakete in 17 ETH0-Dateien (B-LONG-A 800, B-LONG 234) mit tshark 4.6.6; mit 4.2.2 waren es 997 → Grund für die Versionsprotokollierung im Manifest.
+- TLS: 133 040 Records, genau 1 mit undefiniertem Typ 25 (Folge der abgeschalteten Desegmentierung).
+- Profilordner `angreifer` enthält keine `zigbee_pc_keys`; `zigbee_gt` enthält sie (nur Dateinamen geprüft).
+- Bytegleiche Neuextraktion auf einem zweiten System mit derselben Version (Thesis-Aussage, Abschnitt Extraktion).
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Provenienzspalten `group/condition/run` stehen in jeder CSV; `condition` kodiert die Versuchsbedingung und darf nie Merkmal werden (geprüft erst in Stufe 3/Problem B, nicht in Stufe 1).
+- `tcp_analysis_retransmission` ist ein Analysefeld von tshark, kein Header; versionsabhängig.
+- Verwaiste CSVs (pcap entfernt) werden nie gelöscht; Manifest-Kopfzeile wird nur beim Anlegen geschrieben.
+- Installationsunabhängig; nur der Profilname ist lokal. Kein Zugriff auf Labels, Long-Poll oder Schlüssel (Eingabe sind nur pcaps). Archiv `pipeline_output/_archiv/*_mit_schluessel` enthält die alte Extraktion mit Schlüssel und ist nicht Teil des aktiven Pfads.
+
+#### 8. Bezug zur Thesis
+Abschnitt „Paketextraktion“ (sec:extraktion): Profil ohne Schlüssel und Gegenprobe (nur `zbee_nwk_cmd_id` unterscheidet sich), Feldgruppen-Tabelle, Desegmentierung mit Typ-25-Artefakt, leere Spalten, Manifest und bytegleiche Neuextraktion. Nicht in die Thesis: Separator/Quote/Header-Optionen, Überspringlogik, absolute Pfade im Manifest.
+
+#### 9. Abschlusscheck
+- [x] Zeilen = capinfos für alle 90 Dateien (Skript, Exit 0)
+- [x] Tests `test_extraktion_*` bestanden (58/58 am 06.10.2026)
+- [x] Stichprobe E-W-B/run01 durchgeführt (09.10.2026)
+- [ ] `helper.py` mit Exit-Code versehen und in `--pruefen` aufnehmen (offen)
+- [ ] veraltete Kommentare im Skriptkopf (Stufe-2-Notizen, Z. 1–15, 27) entfernen (offen)
+
+
 ## Schritt 2A
 ### Inputs
 - Die 90 extrahierten Paket-CSVs aus Schritt 1, also extracted/{eth,zigbee}/< cond>/< run>/*.csv.
@@ -228,6 +413,54 @@ end_offset = zigbee_last − eth_last beantwortet „wer hörte zuerst auf?" —
 
 ### was in thesis anpassen
 sec:gueltigkeitsfenster
+
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Je Aufnahme den Zeitbereich festlegen, den beide Kanäle tatsächlich decken; nichts wird beschnitten, nur Grenzen werden bestimmt.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `prepare/build_run_index.py`; **Prüfung:** `analysis_pipeline/prepare/helper_run_index.py`
+- **Input:** `extracted/{eth,zigbee}/*/*/*.csv`, nur Spalte `frame_time_epoch`
+- **Output:** `pipeline_output/prepared/run_index.csv`, 45 Zeilen, alle `usable = True`, `note` leer
+- **Einzelaufruf:** `python prepare/build_run_index.py` → „45 Runs, davon 45 auswertbar“, „Verlust an gemeinsamer Dauer: 0.0-7.5 s“, „Zigbee endet früher in 27 von 45 Runs“; dann `python analysis_pipeline/prepare/helper_run_index.py` → „Konsistenz … 45/45 OK“
+
+#### 3. Verarbeitung (exakt)
+- Grenzen je Datei = erste und letzte **Datenzeile in Dateireihenfolge** (`file_bounds`, Z. 59–70), nicht Minimum/Maximum. Annahme im Kommentar: Rücksprünge im µs-Bereich ändern erste/letzte Zeile nicht. Empirisch für alle 90 Dateien wahr; kein Helper prüft es.
+- `valid_from = max(eth_first, zigbee_first)`, `valid_to = min(eth_last, zigbee_last)`; `usable = False` nur bei fehlendem Kanal oder `valid_to <= valid_from` (kein Mindestdauer- oder Verlustkriterium).
+- `start_offset = zigbee_first − eth_first`, `end_offset = zigbee_last − eth_last` (positiv = Zigbee später); `loss_start = max(0, start_offset)`, `loss_end = max(0, −end_offset)`; Verlust ist immer verlorene **ETH0**-Zeit. Zigbee-Zeit außerhalb des ETH0-Mitschnitts zählt nicht als Verlust (`zigbee_duration_s − valid_duration_s` liefert sie).
+- Umrechnung `int(Decimal(text) * 10**9)`, exakt; Ausgabe auf 6 Dezimalen gerundet.
+
+#### 4. Automatisierte Prüfung
+- `helper_run_index.py`: einzige Prüfung ist die Identität `loss_start + loss_end = eth_duration − valid_duration` (Toleranz 1e-5), gegen die eigene Datei.
+- Indirekt: `helper_ground_truth.py` I5/J6 (Randabstände der Labels/Meldungen = `valid_duration_s`), `helper_prepared_packets.py` P7 (jedes Paket im Fenster).
+- **Fehlt:** `eth/zigbee_first/last_ns` gegen `capture_meta.csv` (capinfos earliest/latest) und die Annahme „erste Zeile = Minimum“. Beides am 09.10.2026 einmalig per Skript geprüft: alle 90 Werte ns-genau identisch.
+
+#### 5. Manuelle Stichprobe
+```bash
+capinfos -a -e -c -u dataset/events/E-W-B/run01/E-W-B_run01_ETH0.pcap
+capinfos -a -e -c -u dataset/events/E-W-B/run01/E-W-B_run01_ZIGBEE.pcap
+```
+Erwartet: ETH0 2448 Pakete, 904,835 s, 17:15:03,075 bis 17:30:07,910 lokal; ZIGBEE 988 Pakete, 903,149 s, 17:15:04,569 bis 17:30:07,718. In `run_index.csv` stehen dieselben Grenzen als ns-UTC (lokal −2 h); `valid_from` = Zigbee-Start (+1,494 s), `valid_to` = Zigbee-Ende (−0,193 s), `loss_total` 1,686 s.
+
+#### 6. Befunde (45 Runs)
+- Versatz Start −6,597 … +5,944 s, Ende −5,215 … +11,851 s; Verlust 0 … 7,514 s (E-M-B/run01), Median 2,183 s; größter Anteil 1,33 % (E-S-A/run01); 8 Runs ohne Verlust (B-A/run02, B-C/run01, E-M-C/run02, E-S-B/run01, E-S-D/run01, E-W-A/run02, E-W-C/run01, E-W-C/run02).
+- Zigbee startet später in 25/45, endet früher in 27/45 Runs.
+- Zigbee-Seite außerhalb des Fensters bis 11,85 s (B-LONG, Drift), Median 1,80 s.
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Grenzen liegen auf zwei driftenden Uhren; bei 12/24 h bis 7/14 s Drift (nur für Langzeit relevant, Fensterlage trotzdem unkritisch).
+- Weil Zigbee im Mittel nur etwa ein Frame pro Sekunde liefert, enthält der Versatz auf dieser Seite die Zeit bis zum ersten/nach dem letzten Frame.
+- Installationsunabhängig; liest nur Zeitstempel. Kein Zugriff auf Labels, Long-Poll, Schlüssel.
+
+#### 8. Bezug zur Thesis
+Unterabschnitt „Gültigkeitsfenster“ (sec:gueltigkeitsfenster): Regel, Versatz vs. Verlust, Zahlen oben, „alle 45 auswertbar“, Hinweis auf Drift bei Langzeitaufnahmen. Nicht in die Thesis: utc-Anzeigespalten, Rundung, Flags.
+
+#### 9. Abschlusscheck
+- [x] Skript und Helper laufen (28.09.2026); Zahlen am 09.10.2026 gegen capinfos nachgerechnet
+- [ ] Helper um Prüfung first/last gegen `capture_meta.csv` erweitern (offen)
+- [ ] `notes_run_index.md` ist auf dem Stand 32 Runs und nicht mehr Quelle
+
 
 ## schritt 2B build_prepared_packets.py
 ### Inputs
@@ -277,6 +510,56 @@ sec:gueltigkeitsfenster
 | **Manifest:** `max_iat_s` | größter Interarrival-Abstand innerhalb der aufbereiteten Datei | **4a** / Thesis → `\EthPauseMax` |
 | **Manifest:** `erstes_t_rel_s`, `letztes_t_rel_s` | relative Zeit des ersten bzw. letzten geschriebenen Pakets innerhalb des Gültigkeitsfensters | Prüfung der zeitlichen Abdeckung / Nachvollziehbarkeit |
 
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Einheitliche, zeitgeordnete Pakettabelle je Aufnahme und Kanal im Gültigkeitsfenster; keine Merkmale, keine inhaltliche Filterung.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `prepare/build_prepared_packets.py`; **Prüfung:** `analysis_pipeline/prepare/helper_prepared_packets.py` (P1–P13, Exit 1 bei Verstoß, läuft auf Modulebene)
+- **Input:** `run_index.csv` (`condition, run, usable, valid_from_ns, valid_to_ns`), extracted-CSVs (genutzt: `frame_time_epoch`, bei Zigbee zusätzlich `zbee_sec_counter`, `wpan_src16`; alles andere wird durchgereicht)
+- **Output:** `prepared/{eth,zigbee}/<cond>/<run>/*.csv` (Originalspalten + `epoch_ns, t_rel_s, iat_s, pkt_index` [+ `is_retransmission` nur Zigbee]), `prepared/prepare_manifest.csv`
+- **Einzelaufruf:** `python prepare/build_prepared_packets.py` → 90 Zeilen „kanal cond/run n -> n“, Summe „445446 Pakete eingelesen, 444914 geschrieben (532 ausserhalb …)“; dann `python analysis_pipeline/prepare/helper_prepared_packets.py` → P1–P13 OK, Retrans `{0x0000: 57, 0x748c: 7, 0x7995: 9} Summe 73`, max. eth0-Pause 9,99 s, Maximum verworfen 1,93 % (B-B/run04), „Alle Invarianten erfuellt.“
+
+#### 3. Verarbeitung (exakt)
+- ns: `int(Decimal(text) * 10**9)`; ETH0 hat 9, Zigbee 6 Nachkommastellen (ns enden auf `000`).
+- Rücksprünge werden **vor** der Sortierung über die ganze ungekürzte Datei gezählt (`n_rueckwaertsschritte`).
+- Sortierung `list.sort(key=epoch_ns)`: stabil, einziger Schlüssel; Gleichstand behält Dateireihenfolge.
+- Beschnitt inklusiv `valid_from <= epoch_ns <= valid_to`; `n_vor_fenster`, `n_nach_fenster` gezählt.
+- `t_rel_s = (epoch_ns − valid_from)/1e9` (9 Dezimalen); `iat_s` = Abstand zum vorherigen Paket **derselben Datei**, geräte- und richtungsübergreifend, erstes Paket leer; `pkt_index` 0-basiert.
+- `is_retransmission` (nur Zigbee, nach dem Beschnitt): Schlüssel `(wpan_src16, zbee_sec_counter)` je Datei; zweites und jedes weitere Vorkommen `True`, erstes `False`, Frames ohne Counter (ACKs, Data Requests, Beacons) leer. MAC-Ebene (`wpan_seq_no`) wird nicht betrachtet.
+- Counter-**Lücken** werden hier nicht bestimmt (erst 3b').
+
+#### 4. Automatisierte Prüfung
+- P1 Manifestzeilen = 2 × usable-Runs; **P2** `n_eingelesen` = `packet_count` aus `capture_meta.csv` (einzige Prüfung gegen Rohdaten); P3 `geschrieben + vor + nach = eingelesen` (manifest-intern); P4 ns aufsteigend; P5 `iat_s ≥ 0`; P6 `epoch_ns = int(Decimal(frame_time_epoch)·1e9)` aus der prepared-Datei selbst; P7 im Fenster (gegen run_index); P8 `t_rel_s` ±1e-9; P9 `pkt_index` lückenlos; P10 Summe Zeilen = Σ `n_geschrieben`; P11 max. eth0-`iat_s` ≤ 10,5 s (`ETH_MAX_PAUSE_S`, aus Daten + Marge); P12 `retrans_gesamt > 0`; P13 verworfen je Run < 5 % (`MAX_VERWORFEN_JE_RUN`, aus Daten: Maximum 1,93 %).
+- **Der Docstring sagt „gegen die Stufe-1-CSVs“; tatsächlich liest der Helper keine Stufe-1-CSV.** Fehlende Prüfungen: Zeilen prepared = extracted − vor − nach; Σ `is_retransmission == True` je Datei = Manifest `n_retransmissions`; `zbee_nwk_cmd_id` leer (nur der Test prüft es); Zigbee-Pausen (max. Zigbee-`iat_s` 7,50–7,77 s, Ausreißer E-S-B/run02 9,58 s und B-LONG-A 9,88 s, ungeprüft).
+- Am 09.10.2026 einmalig per Skript geprüft: alle 90 prepared-Dateien sind in allen Stufe-1-Spalten identisch mit den beschnittenen, sortierten extracted-Dateien vom 28.09.
+
+#### 5. Manuelle Stichprobe
+- Zeilenbilanz E-W-B/run01: extracted ETH0 2448 − 8 vor − 2 nach = 2438 = prepared (`wc -l` = 2439 inkl. Kopf); ZIGBEE 988 − 0 − 0 = 988. Prepared ETH0 beginnt bei `frame_number 9`, `t_rel_s 2.233833746`, `iat_s` leer, `pkt_index 0`; max `iat_s` 9.978760321 = Manifest.
+- Eine Retransmission: zwei Zeilen gleicher `(wpan_src16, zbee_sec_counter)`, Abstand 2,7–26 ms, gleiche `wpan_seq_no` und Länge.
+
+#### 6. Befunde
+- 445 446 eingelesen, 532 beschnitten (0,119 %), 444 914 geschrieben; 20 Rücksprünge in 5 ETH0-Dateien (B-B/run04 1, B-D/run01 1, B-LONG 15, E-M-B/run04 1, E-S-B/run02 2), Zigbee 0.
+- 73 Retransmissions (0x0000 57, 0x748c 7, 0x7995 9), alle 2,7–26 ms nach dem Original; 52 Originale: 41 einmal, 1 zweimal, 10 dreimal wiederholt (max 3 = macMaxFrameRetries).
+- Datenlage: 0 Frames mit Counter ohne `wpan_src16`, `wpan_src16 == zbee_nwk_src` überall (Single-Hop), nur `zbee_sec_key_id = 0x01`.
+- **Zeitstempel der Ausgaben:** prepared/Manifest 26.09.2026, extracted und run_index 28.09.2026. Inhaltlich identisch (geprüft), formal sollte 2b einmal neu laufen (`python run_pipeline.py --ab 2b`), danach `git diff --stat pipeline_output/prepared` ansehen.
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Wiederholungen von ACKs/Data Requests (ohne Counter) bleiben unmarkiert (in E-W-B/run01 812 von 988 Frames ohne Counter). Ein Original vor `valid_from` würde die Wiederholung im Fenster als Original erscheinen lassen.
+- `iat_s` ist dateiweit, nicht je Gerät; Abstände je Gerät/Verbindung entstehen erst später.
+- Installationsunabhängig; setzt 16-Bit-Kurzadressen voraus. Keine GT-Eingaben. 2b reicht `zbee_nwk_cmd_id` ungeprüft durch; wäre Stufe 1 mit Schlüssel gelaufen, fiele es nur im Test auf.
+
+#### 8. Bezug zur Thesis
+Abschnitt „Aufbereitete Paketdaten“ (sec:prepared) und Unterabschnitt „Zeitordnung“: ns-Darstellung, stabile Sortierung, Beschnitt, Definition von `iat`, Retransmission-Regel und Plausibilisierung (Abstände, gleiche MAC-Sequenznummer, max 3), Vollständigkeitsbilanz. Nicht in die Thesis: `pkt_index`, Manifestspalten, Toleranzen.
+
+#### 9. Abschlusscheck
+- [x] Skript und Helper bestanden (26./28.09.2026), Bilanz nachgerechnet (09.10.2026)
+- [ ] 2b neu laufen lassen und Bytegleichheit per `git diff` zeigen (offen)
+- [ ] Helper um P14–P17 (prepared vs. extracted, Retrans-Summe, cmd_id leer, Zigbee-Pause) erweitern; Docstring korrigieren (offen)
+- [ ] `notes_prepared_packets.md` (Stand 64 Dateien) nicht mehr als Quelle verwenden
+
+
 ## Schritt 3a: build_ground_truth.py
 ### Inputs
 - dataset/*/*/*/labels.csv: 45 Dateien in zwei Formaten.
@@ -322,6 +605,50 @@ Das Ereignisfenster [Anker−5 s, Anker+35 s] würde 15 s über valid_to hinausr
 
 Welche Fehler holt man sich mit Label-verankerten Fenstern ins Training?
 Drei Schichten: (a) Jitter — Labels streuen um Reaktionszeit (hier +0,25 s, teils Sekunden), die Fenster lägen uneinheitlich relativ zum echten Frame-Burst, zeitaufgelöste Merkmale (Teilfenster-Profile!) verschmieren. (b) Systematik — das Modell lernt Eigenheiten deines Protokollierverhaltens statt Sensorphysik. (c) Am wichtigsten: Train/Deploy-Mismatch — im Live-Betrieb gibt es keine Labels; der Anker muss aus dem Verkehr selbst kommen. Trainiert man auf Label-Ankern, evaluiert man ein anderes System als das, das später läuft. Deine Pipeline hat das sogar quantifiziert: Das anker_validierung-Experiment misst Label- vs. Frame-Anker mit ΔF1 = \AnkerDelta{} (0,009) bei Median-Versatz 0,07 s — Frame-Anker sind der Standard, und die Zahl belegt, dass die Entscheidung wenig kostet und Konsistenz kauft. -->
+
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Handlungsebene als Tabelle: jede protokollierte Handlung mit exakter ns-Zeit, Durchgang und Lage im Gültigkeitsfenster.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `prepare/build_ground_truth.py`; **Prüfung:** `analysis_pipeline/prepare/helper_ground_truth.py` (I1–I10 Labels, J1–J10 API, Exit 1)
+- **Input:** `dataset/*/*/*/labels.csv` (45; 30 im langen, 15 im kurzen Format: 13 Baselines + die Baseline-Formate von B-SESSION/B-LONG), `run_index.csv`
+- **Output:** `ground_truth/events.csv` (226 = 222 `sensor_event` + 4 `context_marker`), `ground_truth/run_gt.csv` (`has_longpoll_gt` über Glob `longpoll_events*.jsonl`; **keine** Spalte `has_zigbee_gt`, obwohl `notes_zigbee_ground_truth.md` §7 sie ankündigt)
+- **Einzelaufruf:** `python prepare/build_ground_truth.py` → „222 Sensorereignisse und 4 Kontextmarker in 45 Runs“, 0 außerhalb; `python analysis_pipeline/prepare/helper_ground_truth.py`
+
+#### 3. Verarbeitung (exakt)
+- Nur `action`, `epoch`, `trial` werden gelesen; `id`, `run`, `config` ignoriert; `run` kommt aus dem Ordnernamen.
+- `epoch → ns` über `Decimal`, exakt (Stichprobe `1787584549.309067790` → `1787584549309067790`).
+- `capture_start/end` und leere `epoch` übersprungen; vier Sensoraktionen → `sensor_event`; `app_open/close` → `context_marker`; sonst `unknown` + Exit 2 (nach dem Schreiben).
+- `margin_start/end` in s (3 Dezimalen), `in_valid_window` = beide ≥ 0; Runs ohne Fenster bekommen leere Felder, keinen Fehler.
+- `trial`: reine Durchreichung (1–4 je 45, 5: 42, leer: 4). **Nicht** für die Trainings-/Testaufteilung benutzt; die Falten gehen nach Aufnahme (`models/build_folds.py`).
+
+#### 4. Automatisierte Prüfung
+- I1 Rohzeilen aller labels.csv = events + Marker + leere epoch (**gegen Rohdaten**); I7 `epoch_ns` exakt aus labels.csv reproduzierbar (**gegen Rohdaten**); I8 `run_gt` deckt genau die Runs mit labels.csv (**gegen Rohdaten**); I2/I3 Zählsummen; I4 Ereignis-Runs im Run-Index; I5 `margin_start + margin_end = valid_duration_s` (±1 ms); I6 Flag ⇔ Margins; I9 jeder Ereignis-Run hat Fenster; I10 keine Dubletten.
+- Kommentar I1 „32 Runs × 2 = 64“ ist veraltet (45 Runs).
+
+#### 5. Manuelle Stichprobe
+Label E-W-B/run01, Durchgang 1, `window_open`, `epoch 1787584549.309067790` → `events.csv` `epoch_ns 1787584549309067790`, `margin_start 44.74`, `margin_end 858.409`; mit `run_index` nachgerechnet 44,7402 / 858,4085 s (durchgeführt 09.10.2026).
+
+#### 6. Befunde
+- Alle 222 Sensorereignisse im Fenster; kleinster Randabstand 37,82 s (Anfang), 160,815 s (Ende) → `\LabelRandabstandMin` = 37,8.
+- Long-Poll vorhanden in 29/45 Runs (inkl. GEN und COMBI), fehlt in 16 (B-A ×2, B-C, B-LONG-A, alle A/C-Ereignisruns).
+- Zeitstempel entsteht beim ENTER nach der Handlung (`capture_event_final.sh`, `date +%s.%N`) auf der Pi-Uhr; Versatz zur Meldung bis 8,6 s (Erschütterung), siehe 3c.
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Labels ohne Meldung werden in 3a nicht erkannt (erst W15 in 3c als Zählgleichheit).
+- Keine Prüfung auf Vollständigkeit je Durchgang (z. B. 5 Durchgänge × 2 Handlungen bei Fenster).
+- Nur Referenzpfad. `events.csv` wird von `build_windows.py` nicht gelesen; `trial`, `label_*`, `epoch_ns` stehen in `VERBOTEN_IMMER` (`tests/test_invarianten.py:42`).
+
+#### 8. Bezug zur Thesis
+Unterabschnitt „Manuelles Handlungsprotokoll“: zwei Dateiformate, Aktionen (Verweis auf Kapitel-4-Tabelle), Marker nie Klasse, Tastendruck/Pi-Uhr/Nachlauf, alle im Fenster, 37,8 s. **Streichen:** Satz „Durchgangsnummer für Trainings-/Testaufteilung“ (03b Z. 598, falsch).
+
+#### 9. Abschlusscheck
+- [x] Skript und Helper bestanden; Stichprobe durchgeführt
+- [ ] `run_gt.csv` um `has_zigbee_gt` ergänzen oder die Ankündigung in `notes_zigbee_ground_truth.md` streichen (offen)
+- [ ] GT-Dateien sind vom 26.09., `run_index.csv` vom 28.09.: nach `--ab 2b` erneut I5/J6 prüfen (offen)
+
 
 
 ## Schritt 3b: build_api_ground_truth.py
@@ -375,6 +702,52 @@ Der VibrationSensor meldet immer paarweise: einmal VIBRATION_DETECTED (Start) un
 Schritt 3: Rechnung.
 48 Episoden × 2 Meldungen = 96.
 
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Meldungsebene aus der lokalen Schnittstelle: welche Zustandsmeldungen die Zentrale wann an den Client zugestellt hat.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `prepare/build_api_ground_truth.py`; **Prüfungen:** `helper_ground_truth.py` J1–J10, `helper_compare_api_with_labels.py` V1–V4
+- **Input:** `dataset/*/*/*/longpoll_events*.jsonl` (29 Runs; der Glob trifft auch `longpoll_events_baseline.jsonl`, der Name kommt auch in Ereignisruns vor), `run_index.csv`
+- **Output:** `api_events.csv` (283: 276 `sensor_report`, 4 `system_message`, 3 `unknown`), `api_run_gt.csv`
+- **Einzelaufruf:** `python prepare/build_api_ground_truth.py` → Zählungen je Dienst, Liste unbekannter Kennungen; dann beide Helper
+
+#### 3. Verarbeitung (exakt)
+- Je JSONL-Zeile `received_epoch` (Pi-Uhr, `time.time()` beim Empfang), dann alle `response[*].result[*]`: `id` → `service`, `deviceId` → `device_id`, `state.value` → `state_value`; `LatestMotion` aus `state.latestMotionDetected` → `MOTION` + `device_event_utc` (Gerätezeit der Zentrale); andere Zustände als JSON-String (SoftwareUpdate-Zeilen enthalten Firmwareversionen).
+- Dienstklassen: Sensor `ShutterContact`, `VibrationSensor`, `LatestMotion`; System `SoftwareUpdate`, `BatteryLevel`; sonst `unknown` (3 UUID-Kennungen: B-LONG ×2, B-SESSION ×1).
+- `received_epoch_ns = int(Decimal(str(received)) * 1e9)`; Quelle hat 6–7 Dezimalen.
+- **Keine Deduplikation** im Builder; J8 fängt nur identische (Run, Dienst, Zustand, Empfangszeit).
+- Unbekannte Dienste führen nicht zu Abbruch oder Fehlercode.
+
+#### 4. Automatisierte Prüfung
+- J1 Zeilen = `result`-Objekte in den JSONL (**gegen Rohdaten**); J2 `api_run_gt` = Runs mit JSONL (**gegen Rohdaten**); J3–J5 Zählsummen; J6 Margins = Fensterdauer; J7 Flag ⇔ Margins; J8 keine identischen Doppelmeldungen; J9/J10 ShutterContact bzw. VibrationSensor alternieren.
+- V1 kein Run mit API-Meldungen ohne labels.csv; V2 Anzahlen (LatestMotion = motion, ShutterContact = open + close, VibrationSensor gerade); V3 jede Handlung außer shock hat API-Meldung des richtigen Dienstes innerhalb 15 s; V4 Zustand passt. shock wird bewusst nicht zeitlich gematcht.
+- **Fehlt:** Prüfung `deviceId`-Suffix (`hdm:ZigBee:18fc2600000e1c50`) = EUI-64 aus `build_zigbee_ground_truth.DEVICES`.
+
+#### 5. Manuelle Stichprobe
+`dataset/events/E-W-B/run01/longpoll_events.jsonl`, erste nicht leere Zeile: `received_epoch 1787584550.861063`, `id ShutterContact`, `state.value OPEN`, `deviceId hdm:ZigBee:18fc2600000e1c50` → `api_events.csv` `received_epoch_ns 1787584550861063000`, Dienst/Zustand/Gerät identisch (durchgeführt 09.10.2026).
+
+#### 6. Befunde
+- 283 Meldungen in 29 Runs; alle im Fenster; Sensormeldungen nur in Ereignisaufnahmen, 0 in Baselines mit Client.
+- Systemmeldungen: SoftwareUpdate ×3 in B-LONG (+7,77 h), BatteryLevel ×1 in E-M-D/run02; unbekannt: 2 bei der Firmwareaktualisierung, 1 in B-SESSION 5,3 s nach `app_open` (in run02 nicht; nicht entscheidbar).
+- Zustellnachlauf LatestMotion (`received − device_event_utc`, n = 34): 0,116 / 0,151 / 0,626 s. **Achtung, drei verschiedene Verzögerungen in den Notizen:** gegen Gerätezeit 0,151 s; gegen Zigbee-Frame 0,001/0,080/0,637 s; Abnahme Frame → Zustellung über alle Dienste Median 0,107 s (3b'). In der Thesis jeweils sagen, welche Differenz gemeint ist.
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Zeitbasis = Zustellung beim Client, nicht Ereignis; Nachlauf wie oben.
+- Nicht rückwirkungsfrei: der Client erzeugt selbst Verkehr auf Port 8444 (Begründung des Faktors steht in Kapitel 4.1; hier nur als Grenze nennen).
+- Bosch-API-Vokabular ist herstellerspezifisch; nur Referenzpfad. `api_events` wird von `build_windows.py` nur zum Sperren/Prüfen gelesen, nie als Merkmal.
+- Mehrfachzustellung derselben Meldung würde zwei Zeilen erzeugen (J8 greift nur bei gleicher Zeit).
+
+#### 8. Bezug zur Thesis
+Unterabschnitt „Sensormeldungen der lokalen API“: Long-Poll, Dienste/Zustände, Empfangszeit auf Pi-Uhr, Systemmeldungen und unbekannte, 283/276/4/3, Nachlauf 0,116–0,626 s (gegen Gerätezeit), 16 Runs ohne Client → Funkquelle. Rückwirkung nur als Verweis auf Kapitel 4.
+
+#### 9. Abschlusscheck
+- [x] Skript und Helper bestanden; Stichprobe durchgeführt
+- [ ] J11 `deviceId` ↔ EUI ergänzen (offen)
+- [ ] Docstring Z. 15 „26 von 32 Runs“ und `notes_api_ground_truth.md` (241/26, 68 Kontaktwechsel) veraltet
+
+
 ## Schritt 3b': build_zigbee_ground_truth.py
 ### Inputs
 - Die 45 *_ZIGBEE.pcap direkt, nicht die CSVs aus Schritt 1.
@@ -404,6 +777,55 @@ run_index.csv aus 2a.
 ### Warum der Schritt nötig ist
 
 In den 16 Runs ohne API-Client, also A und C, gab es vorher keine Meldungsreferenz. Die 12 A/C-Ereignisaufnahmen mussten deshalb komplett für Negativbeispiele gesperrt werden, und die durch Fensterbewegung ausgelösten Erschütterungen dort waren unbekannt. Die Meldungen stehen aber auch im Funkverkehr selbst. Sie sind nur mit dem Schlüssel des eigenen Netzes lesbar, und der Schlüssel wird ausschließlich hier verwendet.
+
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Dieselbe Meldungsebene für die 16 Runs ohne Long-Poll, abgeleitet aus dem entschlüsselten IAS-Zone-Status; einziger Schlüsselzugriff der Pipeline.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `prepare/build_zigbee_ground_truth.py`; **Prüfung:** `helper_zigbee_ground_truth.py` Z1–Z7
+- **Input:** alle 45 `*_ZIGBEE.pcap` direkt (nicht die CSVs), tshark mit Profil aus `ZIGBEE_GT_PROFILE` (Default `zigbee_gt`), `run_index.csv`
+- **Output:** `zigbee_events.csv` (430), `zigbee_counter_gaps.csv` (12), `zigbee_run_gt.csv` (45)
+- **Einzelaufruf:** `python prepare/build_zigbee_ground_truth.py` → je Run „gesichert / entschl. / Meldungen / Luecken“, Summen; `python analysis_pipeline/prepare/helper_zigbee_ground_truth.py`
+
+#### 3. Verarbeitung (exakt)
+- tshark-Filter `zbee.sec.counter && wpan.src16 != 0x0000`, Felder `frame.number, frame.time_epoch, wpan.src16, zbee.sec.src64, zbee.sec.counter, zbee_aps.type, zbee_aps.cluster, zbee_zcl.type, zbee_zcl_ias.zone.status`; keine Nutzdaten, kein Schlüssel in der Ausgabe.
+- Gerät über **EUI-64** (`DEVICES`: `18:fc:26:…:1c:50` contact_vibration, `00:0d:6f:…:cb:e4` motion); Kurzadresse nur als Rückfall. Unbekanntes Gerät → Exit 2.
+- Meldung = Bitwechsel gegenüber dem vorherigen Statusframe desselben Geräts, nur APS-Typ 0x00, Cluster 0x0500, nicht leerer Zonenstatus. Bits: Fenster Bit 0 (OPEN/CLOSED), Bit 1 (VIBRATION_DETECTED/NO_VIBRATION); Bewegung Bit 0 nur 0→1 = MOTION (1→0 gezählt als `n_motion_rueckstellung`, keine Meldung). Bits 4/5 ignoriert. Beobachtete Statuswerte 0x0030, 0x0032, 0x0031, 0x0021, 0x0033.
+- Start = Ruhezustand 0; Wechsel am ersten Frame → `startannahme = True` (abweichend vom Plan in `notes_zigbee` §6).
+- Dedup `(EUI, counter)` (16 Retransmissions). Lücke `counter > prev + 1` (`luecke`; `sprung` bei > `COUNTER_JUMP` = 100; `rueckwaerts`); danach `zeit_unsicher = True` bis zum nächsten Statusframe (auch ohne Wechsel).
+- Abbruch, wenn gesicherte Frames vorhanden, aber keiner entschlüsselt („Schlüssel fehlt“); teilweise Entschlüsselung bricht nicht ab (Z2 fängt sie).
+
+#### 4. Automatisierte Prüfung
+- Z1 jeder usable Run hat Zigbee-GT; Z2 `n_aps_entschluesselt == n_frames_gesichert` (2652/2652); Z3 keine fremden Geräte, keine Sprünge; Z4 keine Meldung in Baselines; Abnahme Z5–Z7 in Runs mit Long-Poll: Toleranz −0,1 … 1,5 s, gierige 1:1-Zuordnung je (Run, Dienst, Zustand); Z5 API ohne Frame nur bei Counter-Lücke innerhalb 65 s; Z6 abgeleitet ohne API nur bei `zeit_unsicher`; Z7 keine Startannahme ohne API.
+- Tests: `test_zigbee_gt_vollstaendig_entschluesselt`, `test_zigbee_gt_ohne_nutzdaten` (erlaubte Spaltenmenge), `test_baselines_ereignisfrei`.
+- **Referenzruns der Abnahme = `has_longpoll_gt` und nicht in `HOLDOUT = {E-W-B-GEN}`; E-COMBI ist enthalten (28 Runs).** Ohne COMBI: 27 Runs, 234/232/231, kein offener Fall in COMBI. Docstring-Zählung „Z4 = Abnahme“ ist falsch (Z4 = Baselines, Abnahme = Z5–Z7).
+
+#### 5. Manuelle Stichprobe
+```bash
+tshark -r dataset/events/E-W-B/run01/E-W-B_run01_ZIGBEE.pcap -C zigbee_gt -Y "zbee.sec.counter && wpan.src16 != 0x0000" -T fields -e frame.number -e wpan.src16 -e zbee.sec.counter -e zbee_zcl_ias.zone.status
+```
+Erwartet (durchgeführt 09.10.2026): 29 Frames = `n_frames_gesichert`; #26 counter 46331 status 0x0031 (OPEN), #36 46332 0x0033 (VIBRATION_DETECTED), #63 46333 0x0032 (CLOSED), #105 46334 0x0030 (NO_VIBRATION) = erste vier Zeilen von `zigbee_events.csv`. Mit `-C angreifer` sind die APS-Felder leer. Nie den Schlüssel ausgeben lassen (nur die obige Feldliste verwenden).
+
+#### 6. Befunde
+- 430 Meldungen in 45 Runs, alle `change_notification`; 422 Statusframes ohne Wechsel (Supervision, 171 in B-LONG); 32 Startannahmen (19 in Referenzruns); 12 Lücken à 1 Frame (9 Bewegungsmelder, 3 Fensterknoten); 5 `zeit_unsicher` (E-M-D/run01 MOTION, E-W-B/run03 OPEN, E-W-B/run04 CLOSED + VIBRATION_DETECTED, 1 in E-COMBI).
+- Abnahme (28 Runs): 254 API / 252 abgeleitet / 251 zugeordnet; Verzug Frame → Zustellung −0,020 / 0,107 / 1,314 s. Offene Fälle: E-W-B/run04 CLOSED (Lücke, +2,4 s), E-W-D/run01 Erschütterung + Rückstellung in der Lücke.
+- Baselines: 0 Meldungen (auch B-A, B-C, B-LONG-A ohne Client). A/C-Ereignisruns: jede Handlung hat eine Meldung; zusätzlich 28 nicht protokollierte Erschütterungen durch Fensterbewegung.
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Quelle ist unabhängig vom Long-Poll, nicht vom Zigbee-Kanal: ein nicht empfangener Frame fehlt Referenz und Erkennung gleichermaßen (A/C-Leistung auf Zigbee kann leicht zu günstig ausfallen).
+- Puls in einer Lücke bleibt unsichtbar (E-W-D/run01); teilweiser Schlüsselverlust nur über Z2 erkennbar; `deviceId` ↔ EUI nicht geprüft.
+- EUI-64 und Bitbelegung sind installations- und gerätespezifisch (Bosch-Firmware); nur Referenzpfad. `zigbee_events.csv` enthält Dienst, Zustand, Zonenstatus-Hex, Counter, Zeit; Spaltenmenge durch Test fixiert.
+
+#### 8. Bezug zur Thesis
+Unterabschnitt „Meldungen aus dem entschlüsselten Funkverkehr“ (sec:zigbee_gt): Profiltrennung, Bitbelegung (Tabelle), Ableitung, Startannahme, Dedup, Lücken/`zeit_unsicher`, Abnahme **ohne COMBI** (27 Runs, 234/232/231) oder mit Offenlegung, Verzug, Grenzen. **Anpassen:** 03b Z. 785 „Generalisierungsaufnahme bleibt ausgenommen“.
+
+#### 9. Abschlusscheck
+- [x] Skript und Helper bestanden; tshark-Stichprobe durchgeführt
+- [ ] `HOLDOUT` im Helper um E-COMBI ergänzen, Zahlen neu ausgeben, Vermerk in `docs/holdout_protokoll.md` (offen, Codeänderung)
+- [ ] `notes_zigbee_ground_truth.md` §5/§6/§7 (Schlüsselort, Startannahme, `has_zigbee_gt`) nachziehen
+
 
 ## schritt 3c build_eval_reference.py
 
@@ -470,6 +892,56 @@ Die 32 Schließvorgänge erzeugen keine eigene Erschütterungsmeldung, sondern v
 
 Konsequenz für die Klassifikation: Wird das Fenster innerhalb von etwa 30 s nach dem Öffnen geschlossen, entsteht keine shock_from_close-Episode. Die Makros \NKopplung… (80/32/6) rechnen bereits über alle 118 Kontaktwechsel beider Quellen. Die offene Frage im Kommentar Z. 950 ist damit erledigt.
 
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Je Sensormeldung eine Zeile mit zugeordneter Handlung, Episode, Klasse und Herkunft; Grundlage ist die Meldung, weil bewertet wird, was im Verkehr sichtbar ist.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `prepare/build_eval_reference.py`; **Prüfung:** `helper_eval_reference.py` W1–W18 (liest zusätzlich `extracted/zigbee/…` für W16/W17)
+- **Input:** `events.csv` (nur `sensor_event`), `api_events.csv` (nur `sensor_report`), `zigbee_events.csv` (nur Runs ohne Long-Poll), `run_gt.csv`
+- **Output:** `eval_events.csv`, 23 Spalten, 432 Zeilen (390 ohne GEN/COMBI)
+- **Einzelaufruf:** `python prepare/build_eval_reference.py` → Zeilenzahl, Kreuztabellen Klasse × Rolle × gelabelt; `python analysis_pipeline/prepare/helper_eval_reference.py` → W1–W18, Funkkanal-Tabelle je Run
+
+#### 3. Verarbeitung (exakt)
+- Quelle je Run: `api`, wenn `run_gt.has_longpoll_gt`, sonst `zigbee` (nicht nach Vorhandensein von API-Zeilen); Mischung → `SystemExit`. Zigbee-Zeilen werden auf API-Spalten abgebildet (`received_epoch_ns := frame_epoch_ns`).
+- Zuordnung `ACTION_OF_REPORT`: (ShutterContact, OPEN) → window_open; (ShutterContact, CLOSED) → window_close; (LatestMotion, MOTION) → motion; (VibrationSensor, VIBRATION_DETECTED) → shock; NO_VIBRATION ohne Handlung.
+- Paarung: `MATCH_TOLERANCE_S = 15.0`, beidseitig; alle zulässigen Paare nach |Δ| sortiert, global gierig, jede Seite höchstens einmal; Gleichstand nach Sortierreihenfolge (kein Tie-Break-Kommentar).
+- Episoden: Kontakt/Bewegung je `single`; VIBRATION_DETECTED `onset`, NO_VIBRATION `restore` (erbt `episode_id`, `event_class`); Restore ohne offene Episode bleibt ohne Episode/Klasse.
+- Herkunft: letzter ShutterContact-Wechsel ≤ `COUPLING_WINDOW_S = 5.0` s zurück → `shock_from_open`/`shock_from_close` (nach Zustand des Kontakts), sonst `shock_standalone`; nur rückwärts.
+- Flags: `in_valid_window` 1:1 aus der Quelle (nicht gefiltert, alle True); `zeit_unsicher` wird **nicht** übernommen (erst `analyze_events.a_ankertabelle` als `anchor_status`). System-/unbekannte Meldungen und Kontextmarker spielen in 3c keine Rolle.
+- Zeitbasis: API-Zustellung (B/D) bzw. Funkframe (A/C), je Run konsistent; absolut ~0,1 s Unterschied.
+
+#### 4. Automatisierte Prüfung
+- W1/W2/W18 gegen Quellen (Zeilenzahl, Multiset Dienst/Zustand, eine Quelle je Run); W3 Klasse gültig; W4–W8 Episodenstruktur (Dauer 28–61 s, Abwechslung); W9 Herkunft rückwärts nachgerechnet (**importiert dieselbe Konstante**, prüft nur die Implementierung); W10–W15 Labels ↔ Klassen (jede standalone gelabelt, keine induzierte gelabelt, Zählgleichheit); W16 jede Meldung ohne 52-B-Frame hat Counter-Lücke (gegen extracted-Zigbee); W17 Bewegungsmelder 2 Frames je Meldung (±1).
+- Tests: `test_eval_reference_eine_quelle_je_run`, `test_kein_run_mit_ereignissen_ohne_referenz`.
+- **Fehlt:** Ausgabe der `match_delta_s`-Spanne je Handlung (Thesis-Zahlen); Prüfung einzelner Labels ohne Meldung (nur Zählgleichheit).
+
+#### 5. Manuelle Stichprobe
+- E-W-B/run01 Label `window_open` 1787584549309067790 → `E-W-B_run01_0001` ShutterContact/OPEN, `event_epoch_ns 1787584550861063000`, `match_delta_s 1.552` (nachgerechnet 1,552 s); Folgezeile `E-W-B_run01_0002` VibrationSensor `onset`, `shock_from_open`, `prev_contact_delta_s 1.251`, `origin unlabeled`.
+- Zigbee-Quelle: E-S-A/run01 `shock` Durchgang 1 → `E-S-A_run01_0001` `shock_standalone`, `reference_source zigbee`, `match_delta_s 1.966`; Rückstellung `_0002` `restore`, Episodendauer 30,016 s.
+
+#### 6. Befunde (Entwicklungssatz, ohne GEN/COMBI)
+- 390 Zeilen: 18 Runs `api`, 12 Runs `zigbee`; 200 Labels, 200 `origin = labeled`; 0 Rückstellungen ohne Episode; alle `in_valid_window = True`.
+- `match_delta_s` −2,94 … +8,64 s; Maxima |Δ| motion 7,46, shock 8,64, window_close 2,51, window_open 3,26 s. Kleinster Abstand gleicher Handlungen je Run 60,9 s.
+- Herkunft: 50 standalone (alle gelabelt), 70 induziert (Kopplung 1,251–3,142 s); über alle 45 Runs 130/80 (1,25–3,25 s). Lücke zwischen Kopplung und „kein Kontakt“ ist real; 5 s liegt darin.
+- Episodendauer standalone 28,9–33,5 s; verlängert bis 60,1 s bei Schließen innerhalb der laufenden Episode (32 Fälle über alle Runs).
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Labels ohne Meldung erscheinen nicht in der Datei; Herkunft nur rückwärts (Erschütterung vor dem Kontakt bliebe standalone); 15 s und 5 s sind aus den Daten mit Marge gesetzt (15 ≈ 1,7 × Maximum, unbegründeter Faktor).
+- Dienstnamen herstellerspezifisch, 5 s gerätespezifisch (30-s-Timer). Nur Referenzpfad.
+- `reference_source` korreliert mit der Konfiguration und ist in `VERBOTEN_IMMER`; `event_class/episode/origin` werden nur als Label benutzt. Die Fensterverankerung an Zigbee-Frames (Problem A) ist gewollte Referenznutzung und in Kapitel 7 zu benennen.
+- `LABEL_TOLERANZ_S = 15` und `LABEL_ZU_ZIGBEE` in `problem_b/eval_a3.py` sind Kopien, kein Import (Doppelpflege).
+
+#### 8. Bezug zur Thesis
+Unterabschnitt „Zusammenführung zur Bewertungsreferenz“ (sec:eval_reference): Meldung als Grundlage, eine Quelle je Run, Zuordnungstabelle, 15 s/5 s mit Begründung, Episoden, Herkunft, Ergebniszahlen, Grenzen. **Anpassen:** Zahlen auf Entwicklungssatz (390/200/50/70) oder ausdrücklich „alle 45 Aufnahmen“; `notes_eval_reference.md` ist komplett auf dem Stand 32 Runs (234 Zeilen) und keine Quelle; K28 (`zigbee_frame_missing`) existiert nicht.
+
+#### 9. Abschlusscheck
+- [x] Skript und Helper bestanden; zwei Stichproben nachgerechnet
+- [ ] Helper um Ausgabe der Δ-Spanne je Handlung erweitern (offen)
+- [ ] Docstring-Zahlen (46 ungelabelt, 34 LatestMotion, 130/80) auf Umfang kennzeichnen
+
+
 ## Stufe 3d: build_busy_intervals.py
 ### Inputs
 - run_index.csv aus 2a: die Fenster.
@@ -532,6 +1004,89 @@ Baselines B/D (B-B, B-D, B-LONG, B-SESSION)	ja	freie Zeit + API-Referenz bestät
 Baselines A/C — inkl. B-LONG-A (12 h!) und B-A	ja	keine gelabelten Ereignisse → kein no_api_reference-Block; dort wurde nichts ausgelöst, und es läuft kein Client, dessen Fehlen etwas verbergen würde… genauer: es gibt schlicht keine Ereignisse laut Protokoll
 Event-Runs B/D	ja, Restzeit	Ereignisse + Ränder (−60/+150) sind gesperrt, die Lücken dazwischen sind belegt frei (API-Referenz vorhanden)
 Event-Runs A/C	nein, komplett gesperrt	no_api_reference: dort ist bekannt, wann gelabelt wurde, aber nicht, ob der Sensor zusätzlich ungelabelt ausgelöst hat — „keine Ereignisse bekannt" ≠ „keine vorhanden" -->
+
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Zeitbereiche festlegen, aus denen nie Negativbeispiele gezogen werden: um jede Meldung und um jede Mitschnittlücke eines Sensorknotens.
+
+#### 2. Eingaben und Ausgaben
+- **Skript:** `prepare/build_busy_intervals.py`; **Prüfung:** `helper_busy_intervals.py` B1–B9
+- **Input:** `run_index.csv` (usable, Fenster), `eval_events.csv`, `run_gt.csv`, `zigbee_run_gt.csv`, `zigbee_counter_gaps.csv`
+- **Output:** `busy_intervals.csv` (444 = 432 `sensor_report` + 12 `sniffer_loss`; Entwicklungssatz 401 = 390 + 11), Spalten `condition, run, interval_id, from_ns, to_ns, from_utc, to_utc, duration_s, reason, source_event_id, source_event_class`
+- **Einzelaufruf:** `python prepare/build_busy_intervals.py` → Anzahl je `reason`; `python analysis_pipeline/prepare/helper_busy_intervals.py` → B1–B9, freie Zeit je Run
+
+#### 3. Verarbeitung (exakt)
+- `PRE_ROLL_S = 60`, `POST_ROLL_S = 150` (Z. 72–73): um **jede** Zeile von `eval_events.csv` `[t − 60, t + 150]` (inkl. Rückstellungen und induzierter Erschütterungen; nur die je Run gewählte Quelle).
+- Counter-Lücken: `[t_vorher − 60, t_nachher + 150]` in allen Runs (auch B/D, auch Baselines), `source_event_id = device_role:counter_vorher-counter_nachher`.
+- Vollsperrung `no_reference`: Run mit `n_sensor_events > 0` ohne Long-Poll- und ohne Zigbee-GT; aktuell 0 Fälle.
+- Beschnitt auf das Fenster, leere Intervalle verworfen; keine Vereinigung in der Datei (Vereinigung erst beim Verbraucher: `helper_busy_intervals`, `build_windows.py`).
+- System-/unbekannte Meldungen erzeugen keine Sperre (sie sind nicht in `eval_events`).
+
+#### 4. Automatisierte Prüfung
+- B1 positive Dauer; B2 im Fenster; B3 Länge = 210 s oder am Rand beschnitten (344 exakt 210 s, 46 beschnitten); B4 #sensor_report = #eval-Zeilen; B5 no_reference-Runs = Soll; **B6** kein Label in freier Zeit; **B7** keine Meldung aus api, zigbee, eval in freier Zeit (beide Quellen, alle Runs); **B9** jede Counter-Lücke vollständig gesperrt; B8 > 90 % der freien Zeit aus ereignisfreien Runs (Schwelle unbegründet). Nummerierung B7 → B9 → B8.
+- Tests: `test_counter_luecken_gesperrt`, `test_negativfenster_ohne_meldung_und_ohne_luecke` (gegen api + zigbee, nicht gegen eval), `test_keine_negativfenster_in_runs_ohne_referenz`.
+
+#### 5. Manuelle Stichprobe
+- `E-W-B_run01_b0001` zu `_0001`: `to_ns` = t + 150 s; `from_ns` = `valid_from_ns` des Runs (am Fensterrand beschnitten), `duration_s 196.292` = 210 − 13,708 (B3-Fall „beschnitten“).
+- `B-B_run01_b0001` (Lücke motion 100470 → 100472): from = t_vorher − 60 s, to = t_nachher + 150 s, Dauer 689,045 s von 894,4 s (77 % des Runs gesperrt).
+
+#### 6. Befunde
+- Entwicklungssatz: 401 Intervalle in 33 Runs; sniffer_loss-Dauern 190,5 … 689,0 s (Median 212,7). Alle 45: freie Zeit 40,0 h von 47,9 h (83 %), 96 % davon aus Baselines; Preis der Lückensperre 29 min.
+- **Begründung „PRE_ROLL = Fensterbreite 60 s“ ist veraltet:** Fenster seit D1 (02.10.2026) 0,5 s vor / 4,5 s nach dem Anker (`features/build_windows.py:165–166`). 60/150 s sind jetzt Sicherheitsmargen; Docstring Z. 59–61 und Thesis 03b Z. 1021–1027 anpassen.
+- Analyse (`analyze_baseline.py:417–434`) grenzt Lücken über die MAC-Sequenznummer ein, die Pipeline sperrt bewusst die volle Spanne.
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Lückensperre kann bis 689 s überdecken (Bewegungsmelder sendet in Ruhe nur alle Minuten gesicherte Frames).
+- Installationsunabhängig (nur Zeiten). Definiert nur Zeitfenster, keine Klasse; kein Skript in `features/build_features.py`, `models/`, `problem_b/build_candidates*.py` liest die Datei (grep 09.10.2026).
+
+#### 8. Bezug zur Thesis
+Unterabschnitt „Ausschlussbereiche für Negativbeispiele“ (sec:busy_intervals): Regel, 60/150 s als Festlegung mit Marge (nicht mehr „Fensterbreite“), Lückensperre in allen Konfigurationen, bewusst nicht gesperrte Systemmeldungen, Preis, freie Zeit. **Streichen:** 03b Z. 1066–1068 („frühere Fassung … 22 Negativfenster“, historisch). Die Herleitung über Negativfenster gehört nach Kapitel 7 mit Rückverweis.
+
+#### 9. Abschlusscheck
+- [x] Skript und Helper bestanden; zwei Intervalle nachgerechnet
+- [ ] Docstring-Begründung (60 s) nachziehen (offen, nur Kommentar)
+- [ ] `notes_busy_intervals.md` (237 Intervalle, `no_api_reference`, K33) veraltet
+
+
+
+## Querschnitt: Zeit-/Drift-QC (nur lesend, abgeschlossen 04.10.2026)
+
+### Ergänzung aus dem Audit vom 09.10.2026 (Stand: aktueller Code und aktuelle Outputs)
+
+#### 1. Ziel
+Abweichung zwischen Sniffer-Zeit (nRF-Timer, übernimmt die Systemzeit nur beim ersten Frame) und Pi-Systemzeit (eth0, API, Labels) messen; nichts korrigieren, D6 = ±0,5 s unverändert.
+
+#### 2. Eingaben und Ausgaben
+- **Skripte:** `NEW_analysis_captures/analyse_clock_drift.py` (Messung), `analyse_drift_sensitivitaet.py` (Stufe 1), `models/drift_sensitivitaet_stufe2.py` (Stufe 2); Doku `docs/clock_drift_qc.md`
+- **Input:** Ankertabellen der Kapitel-6-Analyse (`events_folgeverkehr.csv`: 8444-Paket, 443-Block; `events_anker.csv`: API), `run_index.csv`, Live-Logs; nur `rolle == entwicklung` (GEN/COMBI → Abbruch)
+- **Output:** `pipeline_output/qc/clock_drift/drift_je_run.csv` (69 Zeilen), `drift_punkte.csv`, `drift_aufnahmeende.csv`, `drift_erwartung.csv`, `sensitivitaet/{urteil,v0_reproduktion,varianten}.csv`, `sensitivitaet/stufe2/`
+
+#### 3. Verfahren
+- Referenzquellen in fester Rangfolge (`a3_paket` 8444-Block nur B/D; `a2_block` 443-Block nur C/D; `api` zuletzt wegen Zustellverzug; `live_verzug`); Labels nie als Referenz; nur Anker mit `anchor_status == ok`.
+- Theil-Sen mit 95-%-Sen-Intervall als Hauptschätzer; OLS nur Vergleich; Ausreißer markiert (max(5 · 1,4826 · MAD, 10 ms)), nie entfernt.
+- Belastbar: n ≥ 5, ≥ 50 % der Dauer oder ≥ 300 s, Rest-MAD ≤ 5 ms, KI ≤ 30 ppm. Baselines nur Schranken aus dem Aufnahmeende.
+
+#### 4. Automatisierte Prüfung
+- Sensitivität V0 reproduziert den Ist-Zustand zahlengleich (6 Prüfpunkte; Stufe 2: 12 Matrizen × 28 158 Fenster identisch); Test `kopplungstoleranz_d6_s == 0.5` im Holdout-Manifest.
+
+#### 5. Manuelle Stichprobe
+`drift_je_run.csv` filtern auf `belastbar == True`: 14 Zeilen (10 a3_paket, 3 a2_block, 1 live); Median `drift_theilsen_ppm` −165,1; `drift_erwartung.csv`: −0,15 s/15 min, −14,26 s/24 h.
+
+#### 6. Befunde
+- 14 belastbare Fits, Median −165,1 ppm (−179,5 … −155,8), alle negativ (Zigbee läuft voraus). 11 Fits nicht belastbar (KI zu breit, E-M-C ±), 19 Runs ohne gemeinsame Referenz (6 A-Ereignisruns, 13 Baselines). B-LONG Schranke −147 … −237 ppm, B-LONG-A −38 … −267 ppm.
+- D6 ± 0,5 s unverändert: S1 225/228 in allen Varianten, S2 130/153, Macro-F1-Änderung ≤ 0,022, keine Schlussfolgerung kippt.
+- **Widerspruch zu `zahlen.tex`:** `\UhrDriftPpm` = 161 (13 Runs, 11 gleiche Richtung) stammt aus `make_thesis_numbers.py:406–431` (OLS auf API-Paaren, ≥ 8 Paare, inkl. E-COMBI); in der QC ist die API-Quelle in allen 18 Vergleichszeilen nicht belastbar. Makros auf `drift_je_run.csv` umstellen.
+
+#### 7. Grenzen, Generalisierbarkeit, Leakage
+- Anker stammen aus der Analyse (Kapitel 6); a3/a2/api sind keine unabhängigen Uhren. Drift ist sniffer-spezifisch. Rein lesend, keine GT in Merkmale.
+
+#### 8. Bezug zur Thesis
+Abschnitt „Zeitbasis und kanalübergreifende Vergleichbarkeit“: Mechanismus, −165 ppm, Erwartungstabelle, keine Korrektur, Konsequenz (Cross-Layer nur in Ereignisnähe; Langzeit-Fenstergrenzen unkritisch), Grenzen. Entscheidung offen: als 5.3 oder in Kapitel 6 (Anker aus der Analyse).
+
+#### 9. Abschlusscheck
+- [x] QC abgeschlossen und freigegeben (04.10.2026), Zahlen nachvollzogen (09.10.2026)
+- [ ] `UhrDrift*`-Makros aus der QC-Datei berechnen (offen, Codeänderung)
 
 
 ## Schritt 4a
@@ -924,5 +1479,25 @@ Nutzen: Zeitpunkte für Hard Negatives, Vergleich mit Folgen nach echten Ereigni
   - Ohne `wpan.cmd == 0x04` und mit 1 s Rand: zusätzlich 3 Datenframes mit 46, 48, 43 B.
   - Mit 20 s Rand: Abstand davor 10,869 s, danach 15,019 s.
   - Relative Zeit in Wireshark: 391,789 + 2,753 = 394,542 s.
+## Kapitel-4-Dopplungen (Stand 09.10.2026)
+
+Entscheidung je Information, damit Kapitel 5 nichts wiederholt, was Kapitel 4 besitzt. Mögliche Entscheidungen: „K4 besitzt“, „K5 besitzt“, „K4 kündigt an, K5 erklärt“, „keine echte Dopplung“.
+
+| Information | Kapitel 4 | Kapitel 5 (03b, Stand 09.10.) | Entscheidung |
+|---|---|---|---|
+| Zwei Referenzebenen; je Run genau eine Meldungsquelle | 4.1, ein Absatz | 5.1 Z. 27–31 und Ground-Truth-Einleitung | K4 kündigt an, K5 erklärt (5.1 auf einen Satz kürzen; Definition bleibt im Referenzpfad) |
+| Aktionen `window_open … shock`, `app_open/close` | 4.3 Tabelle | Handlungsprotokoll Z. 587–592 | K4 besitzt; K5 verweist und beschreibt nur die Dateistruktur |
+| Fensterkontakt = Erschütterungssensor, ein Knoten | 4.3 | Zusammenführung Z. 816–820 | K4 besitzt; K5 nur Verweis |
+| API-Client erzeugt Verkehr auf 8444, deshalb Faktor | 4.1 (Begründung), 4.2 (Technik) | API-Abschnitt Z. 641–649 | K4 besitzt; K5 nennt nur „nicht rückwirkungsfrei“ als Grenze |
+| Gemeinsames Aufnahmeskript, zwei Zeitquellen | 4.2 | Zeitauflösung (Mechanismus) | K4 kündigt an, K5 erklärt |
+| Label per Tastendruck, Pi-Uhr, Nachlauf | 4.4.2 nur „Skript protokolliert“ | Handlungsprotokoll Z. 600–606 | K5 besitzt |
+| Entwicklungssatz 43 / GEN / COMBI | 4.4.4 | nirgends explizit; Makros auf 45 | K4 besitzt; K5 sagt einmal „Aufbereitung für alle 45, Rollen wirken erst bei Verwendung“ |
+| Dateiformate, Snaplen, Versionen | 4.2 verweist | Technische Eigenschaften | K5 besitzt |
+| Rückstellzeit ~30 s, Sperrzeit 180 s | 4.3 (Herstellerangabe) | Herkunft der Erschütterungen (gemessen 28,9–33,5 s) | keine echte Dopplung (Annahme vs. Messung); K5 verweist zurück |
+| Konfigurationen A–D; welche Runs Long-Poll haben | 4.4.1 | API-Abschnitt Z. 636–638 (16 Runs ohne) | keine echte Dopplung (K5 leitet aus K4 ab) |
+| Hold/Gap, Durchgänge, Planwerte | 4.4.2/4.4.3 | – | K4 besitzt |
+| Zigbee-Adressen, PAN-ID, Kanal | 4.2/4.3 | QC der Extraktion („nur die erwartete PAN-ID, drei Kurzadressen“) | keine echte Dopplung (K5 prüft, K4 dokumentiert) |
+
+
 # TODOS
 def to_ns auslagern in utils, in 3 Dateien drin 

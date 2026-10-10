@@ -1,4 +1,11 @@
 # nodes metadaten
+
+> **Archivnotiz (Stand 32 Runs / 64 Dateien).** Nicht aktuell und keine
+> Thesis-Quelle. Maßgeblich sind `pipeline_output/extracted/metadata/capture_meta.csv`,
+> `check_capture_meta.py`, `helper_analysis.py` und `docs/selina_notes_pipeline.md`
+> (Schritt 0). Insbesondere: Snaplen eth0 ist im Dateikopf „(not set)“, je
+> Schnittstelle (IDB) 262144 Byte, nicht 1518 Byte.
+
 ## allgemein
 - SnapLen
   - Snap Length, or snapshot length is the amount of data for each frame that is actually captured by the network capturing tool and stored into the CaptureFile. --> https://wiki.wireshark.org/SnapLen

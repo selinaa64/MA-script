@@ -85,7 +85,7 @@ def main() -> int:
 
     print("Struktur")
     pruefe(len(zeilen) == n_soll,
-           f"{n_soll} Zeilen ({n_runs} Runs, aus dataset/ abgeleitet)",
+           f"{n_soll} Zeilen ({n_runs} Runs, aus dataset/ abgeleitet)   -> \\NCaptureDateien, \\NRuns",
            f"sind {len(zeilen)}")
 
     quellen = [z["source_file"] for z in zeilen]

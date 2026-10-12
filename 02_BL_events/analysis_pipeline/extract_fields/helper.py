@@ -17,6 +17,10 @@ Exit-Code 1 (wie check_capture_meta.py und helper_analysis.py):
                                Folge der abgeschalteten Desegmentierung; Zaehlung
                                der Records und der Retransmissions je Aufnahme
     4  pruefe_zigbee_inhalt    genau eine PAN-ID, genau drei Quell-Kurzadressen,
+                               Zieladressen = diese drei plus Broadcast 0xffff,
+                               genau drei Frames ohne PAN-ID und Adressen (E-W-C/run01,
+                               Frame-Typ 0x0000), NWK-Quelladresse = MAC-Quelladresse
+                               (Single-Hop), alle MAC-Kommandoframes sind Data Requests,
                                max. Framelaenge <= 127 B, jeder ACK 3 B (wpan-nofcs)
     5  pruefe_archivvergleich  falls das Archiv der Extraktion MIT Schluessel
                                vorliegt: alle Spalten ausser zbee_nwk_cmd_id
@@ -53,6 +57,12 @@ LEER_SOLL = {"ETH0": {"tls_record_opaque_type"},
              "ZIGBEE": {"wpan_src64", "wpan_dst64", "zbee_nwk_cmd_id"}}
 IEEE_MAX = 127            # aMaxPHYPacketSize IEEE 802.15.4
 WPAN_TYP_ACK = "0x0002"   # wpan.frame_type: 0 Beacon, 1 Data, 2 Ack, 3 Command
+WPAN_TYP_CMD = "0x0003"
+WPAN_CMD_DATA_REQUEST = "0x04"
+BROADCAST16 = "0xffff"
+# Drei Frames einer Aufnahme tragen Frame-Typ 0 (Beacon) ohne PAN-ID und
+# Adressen; ohne FCS ist nicht entscheidbar, ob fehlerhaft empfangen oder fremd.
+OHNE_ADRESSEN_SOLL = {("E-W-C", "run01"): 3}
 ACK_OHNE_FCS = 3
 N_PAN_SOLL = 1            # ein eigenes Netz
 N_SRC16_SOLL = 3          # Koordinator, Fenster-/Erschuetterungssensor, Bewegungsmelder
@@ -211,26 +221,56 @@ def pruefe_eth_inhalt(files: list[Path]) -> None:
 # ---------------------------------------------------------------------------
 
 def pruefe_zigbee_inhalt(files: list[Path]) -> None:
-    _kopf(4, "Zigbee: PAN-ID, Kurzadressen, Framelaengen")
-    frame_len, frame_type, src16, pan = (collections.Counter() for _ in range(4))
+    _kopf(4, "Zigbee: PAN-ID, Adressen, Topologie, Framelaengen")
+    frame_len, frame_type, src16, dst16, pan, cmd = (collections.Counter() for _ in range(6))
     n_ack = ack_andere = kurz_kein_ack = 0
+    n_nwk = nwk_abweichend = 0
+    ohne_adressen: collections.Counter = collections.Counter()
+    ohne_adressen_typen: collections.Counter = collections.Counter()
     for f in files:
         d = lies(f)
         laenge = d["frame_len"].astype(int)
         frame_len.update(laenge)
         frame_type.update(d["wpan_frame_type"])
         src16.update(d["wpan_src16"][d["wpan_src16"] != ""])
+        dst16.update(d["wpan_dst16"][d["wpan_dst16"] != ""])
         pan.update(d["wpan_dst_pan"][d["wpan_dst_pan"] != ""])
         ist_ack = d["wpan_frame_type"] == WPAN_TYP_ACK
         n_ack += int(ist_ack.sum())
         ack_andere += int((ist_ack & (laenge != ACK_OHNE_FCS)).sum())
         kurz_kein_ack += int((~ist_ack & (laenge <= ACK_OHNE_FCS)).sum())
+        # Frames ohne PAN-ID und Adressen (ACKs tragen regulaer keine)
+        leer = d[~ist_ack & (d["wpan_dst_pan"] == "") & (d["wpan_src16"] == "")
+                 & (d["wpan_dst16"] == "")]
+        if len(leer):
+            ohne_adressen[(f.parts[-3], f.parts[-2])] += len(leer)
+            ohne_adressen_typen.update(leer["wpan_frame_type"])
+        # Topologie: NWK-Quelle = MAC-Quelle heisst, kein Frame wurde weitergeleitet
+        nwk = d[d["zbee_nwk_src"] != ""]
+        n_nwk += len(nwk)
+        nwk_abweichend += int((nwk["zbee_nwk_src"] != nwk["wpan_src16"]).sum())
+        cmd.update(d["wpan_cmd"][d["wpan_frame_type"] == WPAN_TYP_CMD])
 
     print(f"  INFO  Frames {sum(frame_type.values())}; Typen {dict(frame_type)}; "
           f"Laengen {min(frame_len)}-{max(frame_len)} B, haeufigste {dict(frame_len.most_common(5))}")
-    print(f"  INFO  PAN-IDs {dict(pan)}; Quell-Kurzadressen {dict(src16)}")
+    print(f"  INFO  PAN-IDs {dict(pan)}; Quell-Kurzadressen {dict(src16)}; Zieladressen {dict(dst16)}")
+    print(f"  INFO  NWK-Frames {n_nwk}; MAC-Kommandoframes {sum(cmd.values())} {dict(cmd)}; "
+          f"Frames ohne PAN-ID und Adressen {dict(ohne_adressen)} Typen {dict(ohne_adressen_typen)}")
     pruefe(len(pan) == N_PAN_SOLL, f"genau {N_PAN_SOLL} PAN-ID im gesamten Mitschnitt", str(dict(pan)))
     pruefe(len(src16) == N_SRC16_SOLL, f"genau {N_SRC16_SOLL} Quell-Kurzadressen", str(dict(src16)))
+    pruefe(set(dst16) == set(src16) | {BROADCAST16},
+           f"Zieladressen sind genau die {N_SRC16_SOLL} Kurzadressen und Broadcast {BROADCAST16}",
+           str(sorted(dst16)))
+    pruefe(dict(ohne_adressen) == OHNE_ADRESSEN_SOLL and set(ohne_adressen_typen) <= {"0x0000"},
+           f"genau {sum(OHNE_ADRESSEN_SOLL.values())} Frames ohne PAN-ID und Adressen "
+           f"({', '.join('/'.join(k) for k in OHNE_ADRESSEN_SOLL)}), alle mit Frame-Typ 0x0000",
+           f"{dict(ohne_adressen)} Typen {dict(ohne_adressen_typen)}")
+    pruefe(n_nwk > 0 and nwk_abweichend == 0,
+           f"NWK-Quelladresse = MAC-Quelladresse in allen {n_nwk} NWK-Frames (Single-Hop)",
+           f"{nwk_abweichend} abweichend")
+    pruefe(set(cmd) == {WPAN_CMD_DATA_REQUEST},
+           f"alle {sum(cmd.values())} MAC-Kommandoframes sind Data Requests ({WPAN_CMD_DATA_REQUEST})",
+           str(dict(cmd)))
     pruefe(max(frame_len) <= IEEE_MAX, f"max. Framelaenge {max(frame_len)} <= {IEEE_MAX} B")
     pruefe(n_ack > 0 and ack_andere == 0 and kurz_kein_ack == 0,
            f"alle {n_ack} ACK-Frames haben {ACK_OHNE_FCS} B und kein anderer Frame ist so kurz (wpan-nofcs)",

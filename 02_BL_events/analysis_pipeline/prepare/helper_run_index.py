@@ -110,7 +110,7 @@ def summary(runs: list[dict]) -> None:
           f"   -> \\VerlustAnteilMedian, \\VerlustAnteilMax")
     gesamt_eth = sum(r["eth_duration_s"] for r in usable)
     print(f"  Verlust ueber alle Runs: {sum(losses):.0f} s von {gesamt_eth:.0f} s = "
-          f"{100 * sum(losses) / gesamt_eth:.3f} %   -> \\VerlustAnteilGesamt "
+          f"{100 * sum(losses) / gesamt_eth:.3f} %   -> \\VerlustAnteilGesamt (2 Nachkommastellen) "
           f"(Pakete: siehe helper_prepared_packets.py, Beschnitt)")
     print(f"  Runs ohne Verlust: {len(zero)}   -> \\NRunsOhneVerlust"
           + (f"  ({', '.join(r['condition'] + '/' + r['run'] for r in zero)})" if zero else ""))

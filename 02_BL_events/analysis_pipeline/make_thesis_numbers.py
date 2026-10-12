@@ -34,7 +34,8 @@ from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import PREPARED_DIR, PREPARED_ZIGBEE_DIR, ANALYSIS_DIR, THESIS_DIR, EVALUATION_DIR
+from utils.configs import (PREPARED_DIR, PREPARED_ZIGBEE_DIR, ANALYSIS_DIR, THESIS_DIR,
+                           EVALUATION_DIR, QC_DIR, CAPTURE_META_CSV)
 from prepare.build_eval_reference import COUPLING_WINDOW_S, MATCH_TOLERANCE_S
 from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
 from prepare.build_zigbee_ground_truth import DEVICES as ZIGBEE_GERAETE
@@ -53,7 +54,6 @@ ABNAHME_DT_MIN_S, ABNAHME_DT_MAX_S = -0.1, 1.5
 
 # Uhrenabweichung Sniffer <-> Systemuhr: nur Runs mit genug zugeordneten
 # Meldungen fuer eine Trendgerade.
-DRIFT_MIN_PAARE = 8
 FENSTER_S = 40.0
 
 
@@ -93,6 +93,11 @@ busy = read(GT / "busy_intervals.csv")
 manifest = read(PREPARED_DIR / "prepare_manifest.csv")
 
 # ---------------------------------------------------------------- Aufnahmen
+# Zahl der Rohdateien (beide Kanaele) aus Schritt 0; check_capture_meta.py prueft
+# sie gegen dataset/ und gibt sie mit demselben Makronamen aus.
+capture_meta = read(CAPTURE_META_CSV) if CAPTURE_META_CSV.exists() else []
+if capture_meta:
+    setze("NCaptureDateien", len(capture_meta))
 if run_index:
     setze("NRuns", len(run_index))
     setze("NRunsEntwicklung",
@@ -110,8 +115,10 @@ if run_index:
     anteil = [100 * v / float(r["eth_duration_s"]) for v, r in zip(verlust, nutzbar)]
     setze("VerlustAnteilMedian", statistics.median(anteil), 1)
     setze("VerlustAnteilMax", max(anteil), 1)
+    # zwei Nachkommastellen: der Wert liegt bei 0,075 %, mit einer Stelle wuerde
+    # daraus 0,1 und damit derselbe Wert wie der Paketanteil.
     setze("VerlustAnteilGesamt",
-          100 * sum(verlust) / sum(float(r["eth_duration_s"]) for r in nutzbar), 1)
+          100 * sum(verlust) / sum(float(r["eth_duration_s"]) for r in nutzbar), 2)
     # Getrennt davon: was vom Zigbee-Mitschnitt ausserhalb des Fensters liegt.
     verlust_zb = [float(r["zigbee_duration_s"]) - float(r["valid_duration_s"])
                   for r in nutzbar]
@@ -340,7 +347,6 @@ if busy and run_index:
 zb = read(GT / "zigbee_events.csv")
 zb_runs = read(GT / "zigbee_run_gt.csv")
 zb_gaps = read(GT / "zigbee_counter_gaps.csv")
-paare_je_run: dict[tuple[str, str], list[tuple[float, float]]] = collections.defaultdict(list)
 if zb_runs:
     setze("NZigbeeRuns", len(zb_runs))
     setze("NZigbeeMeldungen", len(zb))
@@ -399,7 +405,6 @@ if lang.exists():
             if i in ua or j in uz:
                 continue
             ua.add(i); uz.add(j); deltas.append(dt)
-            paare_je_run[key[:2]].append((int(aa[i]["received_epoch_ns"]) / NS, dt))
     setze("NAbnahmeRuns", len(ref_runs))
     setze("NAbnahmeApi", len(api_s))
     setze("NAbnahmeAbgeleitet", len(zb_s))
@@ -414,28 +419,54 @@ if lang.exists():
 # Der Zigbee-Sniffer uebernimmt die Systemzeit nur beim ersten Frame und
 # zaehlt dann mit seinem eigenen Zeitgeber weiter (sniffer_file/
 # nrf802154_sniffer.py, correct_time); eth0 laeuft auf der Systemuhr.
-# Messung: Trend des Abstands API-Zustellung (Systemuhr) minus Funkframe
-# (Sniffer-Uhr) innerhalb eines Runs. Negativ = die Sniffer-Uhr laeuft
-# schneller. Makros als Betrag; die Richtung steht im Text.
-trends = []
-for key, paare in paare_je_run.items():
-    if len(paare) < DRIFT_MIN_PAARE:
-        continue
-    t0 = paare[0][0]
-    xs = [t - t0 for t, _ in paare]
-    ys = [d for _, d in paare]
-    mx, my = statistics.mean(xs), statistics.mean(ys)
-    sxx = sum((x - mx) ** 2 for x in xs)
-    if sxx:
-        trends.append(sum((x - mx) * (y - my) for x, y in zip(xs, ys)) / sxx * 1e6)
-if trends:
-    median_ppm = statistics.median(trends)
+# Quelle ist die freigegebene Drift-QC (NEW_analysis_captures/
+# analyse_clock_drift.py -> pipeline_output/qc/clock_drift/, eingefrorener
+# Stand 04.10.2026, docs/clock_drift_qc.md): Theil-Sen-Steigung von
+# offset = Systemzeit - Zigbee-Zeit ueber die Laufzeit, Hauptquelle je Run,
+# nur belastbare Fits (Entwicklungssatz plus Live-Kontrolllauf). Negativ =
+# die Sniffer-Uhr laeuft voraus. Makros als Betrag; die Richtung steht im
+# Text. Die fruehere Schaetzung (gewoehnliche Regression auf API-Zustellung
+# minus Funkframe, 161 ppm) ist damit abgeloest.
+DRIFT_DIR = QC_DIR / "clock_drift"
+drift = read(DRIFT_DIR / "drift_je_run.csv") if (DRIFT_DIR / "drift_je_run.csv").exists() else []
+if drift:
+    haupt = [r for r in drift if r["hauptquelle"] == "True"]
+    gut = [r for r in haupt if r["belastbar"] == "True"]
+    ppm = [float(r["drift_theilsen_ppm"]) for r in gut]
+    median_ppm = statistics.median(ppm)
     setze("UhrDriftPpm", abs(median_ppm))
-    setze("UhrDriftRuns", len(trends))
+    setze("UhrDriftPpmMin", min(abs(x) for x in ppm), 1)
+    setze("UhrDriftPpmMax", max(abs(x) for x in ppm), 1)
+    setze("UhrDriftRuns", len(gut))
+    setze("UhrDriftRunsEntwicklung", sum(1 for r in gut if r["art"] != "live"))
     setze("UhrDriftRunsGleicheRichtung",
-          sum(1 for s in trends if (s < 0) == (median_ppm < 0)))
+          sum(1 for x in ppm if (x < 0) == (median_ppm < 0)))
+    ohne_referenz = [r for r in haupt if r["art"] != "live"
+                     and r["grund"].startswith("keine gemeinsame Referenz")]
+    setze("UhrDriftRunsOhneReferenz", len(ohne_referenz))
+    setze("UhrDriftRunsNichtBelastbar",
+          sum(1 for r in haupt if r["art"] != "live" and r["belastbar"] != "True")
+          - len(ohne_referenz))
+    # Aufgelaufener Versatz am Ende der laengsten kurzen Aufnahme (alle ausser
+    # B-LONG und B-LONG-A; die Bewegungsaufnahmen dauern bis rund 25 min).
+    kurz = [float(r["zigbee_duration_s"]) for r in run_index
+            if str(r["usable"]).strip().lower() == "true"
+            and not r["condition"].startswith("B-LONG")]
+    kurz_max = max(kurz) if kurz else 900.0
+    setze("DauerKurzMaxMinuten", kurz_max / 60)
+    setze("UhrDriftSekundenKurz", abs(median_ppm) * 1e-6 * kurz_max, 2)
+    setze("UhrDriftSekundenProStunde", abs(median_ppm) * 1e-6 * 3600, 1)
     setze("UhrDriftSekundenProTag", abs(median_ppm) * 1e-6 * 86400, 1)
     setze("UhrDriftMsJeFenster", abs(median_ppm) * 1e-6 * FENSTER_S * 1000, 1)
+if (DRIFT_DIR / "drift_aufnahmeende.csv").exists():
+    aufnahmeende = {r["condition"]: r for r in read(DRIFT_DIR / "drift_aufnahmeende.csv")}
+    if "B-LONG" in aufnahmeende:
+        # Schranke aus dem Aufnahmeende der 24-h-Baseline: letzter Zigbee-
+        # Stempel nach dem Sniffer-Stopp (hart), kein Fit.
+        setze("UhrDriftLongUeberhang",
+              float(aufnahmeende["B-LONG"]["letzter_zigbee_stempel_minus_sniffer_stopp_s"]), 1)
+        setze("UhrDriftLongSchranke",
+              abs(float(aufnahmeende["B-LONG"]["drift_schranke_hart_ppm"])))
 for r in run_index:
     if r["condition"] == "B-LONG":
         setze("LongZigbeeMehrdauer",

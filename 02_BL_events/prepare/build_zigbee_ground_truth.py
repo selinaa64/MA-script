@@ -103,6 +103,15 @@ STATES = [("ShutterContact", "OPEN"), ("ShutterContact", "CLOSED"),
 # ein Verlust. Konvention wie SUSPICIOUS_GAP in analyze_traffic.py.
 COUNTER_JUMP = 100
 
+# Abnahme der Quelle gegen den Long-Poll (helper_zigbee_ground_truth.py und
+# analysis_pipeline/make_thesis_numbers.py importieren beides von hier, damit
+# Pruefung und Thesis-Zahlen nicht auseinanderlaufen): API-Zustellung relativ
+# zum Funkframe, gemessen -0,020 bis 1,314 s; -0,1 s deckt den Uhrenversatz
+# Sniffer <-> Pi ab. Beide zurueckgehaltenen Aufnahmen bleiben aussen vor
+# (14.10.2026; vorher nur E-W-B-GEN, E-COMBI war Referenzrun).
+ABNAHME_DT_MIN_S, ABNAHME_DT_MAX_S = -0.1, 1.5
+ABNAHME_AUSSCHLUSS = frozenset({"E-W-B-GEN", "E-COMBI"})
+
 # (Spaltenname, tshark-Feld). Bewusst nur Kopf- und Semantikfelder.
 FIELDS = [
     ("frame_number", "frame.number"),

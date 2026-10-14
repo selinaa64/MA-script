@@ -8,8 +8,9 @@ Security-Counter belegt, dass der Sniffer den Frame nicht empfangen hat.
 Erst wenn Z4 erfuellt ist, darf die Quelle in den A-/C-Runs ohne Long-Poll
 als Referenz dienen.
 
-Der Generalisierungsrun bleibt aussen vor: er ist Holdout und wird fuer
-keine Entwurfsentscheidung verwendet, auch nicht fuer diese.
+Die beiden zurueckgehaltenen Aufnahmen (E-W-B-GEN, E-COMBI) bleiben aussen
+vor: sie sind Holdout und werden fuer keine Entwurfsentscheidung verwendet,
+auch nicht fuer diese (ABNAHME_AUSSCHLUSS im Builder, seit 14.10.2026).
 
 Das Skript schreibt nichts und endet mit Code 1, wenn eine Invariante
 verletzt ist.
@@ -26,15 +27,16 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from utils.configs import PREPARED_DIR
+from prepare.build_zigbee_ground_truth import (ABNAHME_DT_MIN_S, ABNAHME_DT_MAX_S,
+                                               ABNAHME_AUSSCHLUSS)
 
 NS = 10 ** 9
 GT_DIR = PREPARED_DIR / "ground_truth"
-HOLDOUT = {"E-W-B-GEN"}
+HOLDOUT = ABNAHME_AUSSCHLUSS
 
-# Zuordnungstoleranz: API-Zustellung relativ zum Funkframe. Gemessen
-# -0,020 bis 1,314 s (notes_zigbee_ground_truth.md); -0,1 s deckt den
-# Uhrenversatz zwischen Sniffer und Long-Poll-Client ab.
-DT_MIN_S, DT_MAX_S = -0.1, 1.5
+# Zuordnungstoleranz: API-Zustellung relativ zum Funkframe (Begruendung im
+# Builder bei ABNAHME_DT_*).
+DT_MIN_S, DT_MAX_S = ABNAHME_DT_MIN_S, ABNAHME_DT_MAX_S
 
 # Eine API-Meldung ohne Funkgegenstueck gilt als erklaert, wenn beim selben
 # Geraet in diesem Zeitraum davor eine Counter-Luecke liegt. 65 s deckt die
@@ -105,7 +107,7 @@ print("\n=== Abnahmekriterium: Abgleich mit der API ===\n")
 # Referenzruns: Long-Poll vorhanden, nicht Holdout.
 ref_runs = sorted(k for k in runs if truthy(run_gt[k]["has_longpoll_gt"])
                   and k[0] not in HOLDOUT)
-print(f"   {len(ref_runs)} Runs mit Long-Poll-Referenz (ohne {', '.join(HOLDOUT)})\n")
+print(f"   {len(ref_runs)} Runs mit Long-Poll-Referenz (ohne {', '.join(sorted(HOLDOUT))})\n")
 
 gap_je_rolle = collections.defaultdict(list)
 for g in gaps:
@@ -136,9 +138,13 @@ for key in ref_runs:
 
 n_api = sum(1 for a in api if (a["condition"], a["run"]) in set(ref_runs))
 n_zb = sum(1 for z in zb if (z["condition"], z["run"]) in set(ref_runs))
-print(f"   API-Sensormeldungen {n_api}   abgeleitet {n_zb}   1:1 zugeordnet {zugeordnet}")
+print(f"   API-Sensormeldungen {n_api}   abgeleitet {n_zb}   1:1 zugeordnet {zugeordnet}"
+      f"   -> \\NAbnahmeRuns, \\NAbnahmeApi, \\NAbnahmeAbgeleitet, \\NAbnahmeZugeordnet")
+print(f"   ohne Gegenstueck: API {n_api - zugeordnet} (\\NAbnahmeApiOhneFrame), "
+      f"abgeleitet {n_zb - zugeordnet} (\\NAbnahmeAbgeleitetOhneApi)")
 print(f"   Verzoegerung Frame -> API: min {min(deltas):.3f}  median "
-      f"{statistics.median(deltas):.3f}  max {max(deltas):.3f} s\n")
+      f"{statistics.median(deltas):.3f}  max {max(deltas):.3f} s"
+      f"   -> \\AbnahmeVerzugMin, \\AbnahmeVerzugMedian, \\AbnahmeVerzugMax\n")
 
 
 def durch_luecke_erklaert(key, a) -> bool:
@@ -186,6 +192,23 @@ for key in sorted(k for k in runs if not truthy(run_gt[k]["has_longpoll_gt"])
                    and truthy(z["zeit_unsicher"]))
     print(f"   {key[0] + '/' + key[1]:<16}{zellen[0]:>10}{zellen[1]:>11}{zellen[2]:>12}"
           f"{zellen[3]:>24}{unsicher:>10}")
+
+# Z8: in den Runs, in denen die Funkquelle die Bewertungsreferenz bildet,
+# ist jedes Label einer abgeleiteten Meldung zugeordnet (eval_events.csv).
+ev = read_csv(GT_DIR / "eval_events.csv")
+zq = {(e["condition"], e["run"]) for e in ev if e["reference_source"] == "zigbee"}
+n_lab = sum(1 for e in labels if (e["condition"], e["run"]) in zq)
+n_zu = sum(1 for e in ev if (e["condition"], e["run"]) in zq and e["origin"] == "labeled")
+check("Z8  in Runs mit Funkquelle ist jedes Label einer Meldung zugeordnet",
+      n_lab == n_zu, f"{n_zu} von {n_lab} Labels in {len(zq)} Runs (\\NRunsQuelleZigbee)")
+
+# Z9: in den Runs ohne Long-Poll-Referenz tritt keine Counter-Luecke auf. Nur
+# dort ist die Funkquelle die Referenz; die Grenze 'Referenz und Zigbee-
+# Erkennung haengen am selben Mitschnitt' ist damit im Datensatz ohne Wirkung.
+ohne_lp = {k for k in runs if not truthy(run_gt[k]["has_longpoll_gt"])}
+g_ohne = [g for g in gaps if (g["condition"], g["run"]) in ohne_lp]
+check("Z9  keine Counter-Luecke in den Runs ohne Long-Poll-Referenz",
+      not g_ohne, f"{len(g_ohne)} Luecken in {len(ohne_lp)} Runs ohne Long-Poll")
 
 print()
 if _failures:

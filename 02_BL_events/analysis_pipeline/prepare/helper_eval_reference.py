@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from utils.configs import EXTRACTED_ZIGBEE_DIR, PREPARED_DIR
-from prepare.build_eval_reference import COUPLING_WINDOW_S, EVENT_CLASSES
+from prepare.build_eval_reference import COUPLING_WINDOW_S, EVENT_CLASSES, MATCH_TOLERANCE_S
 
 # Kurzadressen der beiden Sensorknoten. Sie stehen im Klartext im Frame und
 # sind damit auch ohne Netzwerkschluessel lesbar.
@@ -347,6 +347,28 @@ if paarabstand:
 check("W17 der Bewegungsmelder sendet zwei Frames je Meldung",
       abs(frames_bew - 2 * melde_bew) <= 1,
       f"{frames_bew} gegen {2 * melde_bew} erwartet")
+
+# ---------------------------------------------------------------------------
+# W19: Abstand Label -> zugeordnete Meldung (match_delta_s = Meldung - Label).
+# Belegt in 5.4.1 den Satz, dass der per Tastendruck gesetzte Zeitstempel um
+# mehrere Sekunden von der Meldung abweichen kann; negativ heisst, die Meldung
+# kam vor dem Tastendruck. Gleiche Rechnung wie in make_thesis_numbers.py.
+# ---------------------------------------------------------------------------
+print("\n=== Abstand Label -> Meldung (W19) ===\n")
+_ev = read_csv(GT_DIR / "eval_events.csv")
+_delta = [float(r["match_delta_s"]) for r in _ev if r["match_delta_s"] != ""]
+_je_aktion = collections.defaultdict(list)
+for r in _ev:
+    if r["match_delta_s"] != "":
+        _je_aktion[r["label_action"]].append(float(r["match_delta_s"]))
+print(f"   n={len(_delta)}  min {min(_delta):.2f} s  median {statistics.median(_delta):.2f} s  "
+      f"max {max(_delta):.2f} s; Meldung vor dem Label: {sum(1 for d in _delta if d < 0)}"
+      f"   -> \\LabelMeldungAbstandMin, \\LabelMeldungAbstandMax, \\NLabelNachMeldung")
+for _a, _v in sorted(_je_aktion.items()):
+    print(f"      {_a:<13} n={len(_v):>3}  {min(_v):+.2f} bis {max(_v):+.2f} s")
+check("W19 jeder Label-Meldungs-Abstand liegt innerhalb der Zuordnungstoleranz",
+      all(abs(d) < MATCH_TOLERANCE_S for d in _delta),
+      f"Toleranz {MATCH_TOLERANCE_S} s, groesster Betrag {max(abs(d) for d in _delta):.2f} s")
 
 
 print()

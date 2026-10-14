@@ -137,6 +137,13 @@ AUS_DIR = QC_DIR / "clock_drift"
 
 RANGFOLGE = ("a3_paket", "a2_block", "api")
 
+# Live-Laeufe des eingefrorenen Stands (04.10.2026). Fest aufgezaehlt statt
+# live_logs/*/diagnose.csv zu globben: spaetere Live-Logs (z. B. die Laeufe vom
+# 04.10. nachmittags) wuerden sonst die Zahl der belastbaren Fits und den Bereich
+# der Makros UhrDriftPpmMin/Max veraendern, ohne dass der Entwicklungssatz sich
+# geaendert hat. Neue Laeufe hier bewusst eintragen.
+LIVE_LAEUFE = ("20261002_091552_funktion", "20261002_091803_funktion")
+
 # --- Kriterien fuer "belastbar" (Festlegung der Nutzerin, 04.10.2026) ---
 MIN_PUNKTE = 5
 MIN_ANTEIL = 0.5            # Anteil der Run-Dauer, den die Punkte abdecken ...
@@ -260,7 +267,9 @@ def lade_vergleichspunkte(runs: pd.DataFrame) -> pd.DataFrame:
 def lade_live() -> list[dict]:
     """Je Live-Lauf die Diagnosezeilen mit gemessenem Verzug."""
     laeufe = []
-    for pfad in sorted(LIVE_DIR.glob("*/diagnose.csv")):
+    for pfad in (LIVE_DIR / name / "diagnose.csv" for name in LIVE_LAEUFE):
+        if not pfad.exists():
+            raise FileNotFoundError(f"Live-Lauf aus LIVE_LAEUFE fehlt: {pfad}")
         z = [r for r in lies_tabelle(pfad) if r["verzug_median_s"] != ""]
         alle = lies_tabelle(pfad)
         if not alle:

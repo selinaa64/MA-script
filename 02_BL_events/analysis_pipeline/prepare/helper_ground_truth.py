@@ -20,6 +20,7 @@ import csv
 import glob
 import json
 import os
+import re
 import statistics
 import sys
 from datetime import datetime
@@ -60,6 +61,22 @@ def run_key_from_path(path: str) -> tuple[str, str]:
     """(condition, run) aus dataset/<group>/<condition>/<run>/<datei>."""
     parts = os.path.dirname(path).split(os.sep)
     return parts[-2], parts[-1]
+
+
+def api_client_erwartet(condition: str) -> bool:
+    """Konfiguration aus dem Bedingungsnamen: letzter Buchstabe vor einem
+    etwaigen -GEN; B-LONG, B-SESSION und E-COMBI laufen mit API-Client (B/D),
+    B-LONG-A ohne (A)."""
+    if condition in ("B-LONG", "B-SESSION", "E-COMBI"):
+        return True
+    if condition == "B-LONG-A":
+        return False
+    teile = condition.split("-")
+    cfg = teile[2] if len(teile) >= 3 else teile[1]
+    return cfg in ("B", "D")
+
+
+UUID_RE = re.compile(r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
 
 
 # ---------------------------------------------------------------------------
@@ -149,6 +166,13 @@ def check_labels(run_index: dict) -> None:
     ).items() if v > 1]
     check("I10 keine doppelten Ereignisse", not duplicates, str(duplicates))
 
+    # I11: Long-Poll-Referenz liegt genau in den Konfigurationen mit aktivem
+    # API-Client (B und D laut Versuchsplan, Kapitel 4) vor; die Konfiguration
+    # steckt im Bedingungsnamen.
+    falsch = [f"{r['condition']}/{r['run']}" for r in run_gt
+              if (str(r['has_longpoll_gt']).lower() == 'true') != api_client_erwartet(r['condition'])]
+    check("I11 Long-Poll-Referenz genau in den Konfigurationen B und D", not falsch, str(falsch[:5]))
+
 
 # ---------------------------------------------------------------------------
 # API-Ground-Truth
@@ -235,6 +259,73 @@ def check_api(run_index: dict) -> None:
                 bad.append(key)
         check(name, not bad, str(bad))
 
+    # J11: geschlossene Dienstliste. Jede Kennung ist Sensor- oder Systemdienst
+    # oder eine UUID (geraetespezifische Kennung, kind = unknown).
+    fremd = sorted({a["service"] for a in api
+                    if a["service"] not in SERVICES and not UUID_RE.match(a["service"])})
+    check("J11 jede Dienstkennung ist Sensor-, Systemdienst oder UUID", not fremd, str(fremd))
+
+    # J12: die unbekannten Meldungen liegen zeitlich an einer Systemmeldung
+    # (B-LONG: Firmwareaktualisierung) oder an einem app_open-Marker (B-SESSION).
+    events = read_csv(GT_DIR / "events.csv")
+    app_open = collections.defaultdict(list)
+    for e in events:
+        if e["action"] == "app_open":
+            app_open[(e["condition"], e["run"])].append(int(e["epoch_ns"]))
+    system = collections.defaultdict(list)
+    for a in api:
+        if a["kind"] == "system_message":
+            system[(a["condition"], a["run"])].append(int(a["received_epoch_ns"]))
+    ohne_bezug = []
+    for a in api:
+        if a["kind"] != "unknown":
+            continue
+        key, t = (a["condition"], a["run"]), int(a["received_epoch_ns"])
+        nahe_system = any(0 <= (t - s) / NS <= 2 for s in system[key])
+        nahe_app = any(0 <= (t - o) / NS <= 10 for o in app_open[key])
+        if not (nahe_system or nahe_app):
+            ohne_bezug.append(f"{key[0]}/{key[1]} {a['service'][:8]}")
+        else:
+            bezug = (f"{min((t - s) / NS for s in system[key] if t >= s):.1f} s nach Systemmeldung"
+                     if nahe_system else f"{min((t - o) / NS for o in app_open[key] if t >= o):.1f} s nach app_open")
+            print(f"   INFO  unbekannte Meldung {key[0]}/{key[1]}: {bezug}")
+    check("J12 jede unbekannte Meldung liegt <= 2 s nach einer Systemmeldung oder <= 10 s nach app_open",
+          not ohne_bezug, str(ohne_bezug))
+
+    # J13: nur LatestMotion traegt den Ereigniszeitpunkt der Zentrale, und die
+    # Zustellung liegt stets danach.
+    mit_zeit = [a for a in api if a["device_event_utc"]]
+    verzug = [int(a["received_epoch_ns"]) / NS
+              - datetime.fromisoformat(a["device_event_utc"].replace("Z", "+00:00")).timestamp()
+              for a in mit_zeit]
+    check("J13 Ereigniszeit der Zentrale nur bei LatestMotion, Zustellung stets danach",
+          all(a["service"] == "LatestMotion" for a in mit_zeit) and all(v > 0 for v in verzug),
+          f"{sorted({a['service'] for a in mit_zeit})}, kleinster Verzug {min(verzug) if verzug else float('nan'):.3f} s")
+
+    # J14: die unbekannten Meldungen sind Nachrichten- oder Client-Objekte der
+    # Zentrale, kein DeviceServiceData eines Sensors. Das Objekt wird in der
+    # JSONL ueber Zeit und id wiedergefunden (iter_results aus dem Builder).
+    from prepare.build_api_ground_truth import iter_results
+    sensor_geraete = {a["device_id"] for a in api
+                      if a["kind"] == "sensor_report" and a["device_id"]}
+    typen, fehl = collections.Counter(), []
+    for a in api:
+        if a["kind"] != "unknown":
+            continue
+        pfade = DATASET_ROOT.glob(f"*/{a['condition']}/{a['run']}/longpoll_events*.jsonl")
+        treffer = [item for p in pfade for received, item in iter_results(p)
+                   if item.get("id") == a["service"]
+                   and int(Decimal(str(received)) * NS) == int(a["received_epoch_ns"])]
+        if len(treffer) != 1:
+            fehl.append(f"{a['condition']}/{a['run']} {a['service'][:8]}: {len(treffer)} Treffer")
+            continue
+        typ = treffer[0].get("@type", "")
+        typen[typ] += 1
+        if typ not in ("message", "client") or treffer[0].get("deviceId", "") in sensor_geraete:
+            fehl.append(f"{a['condition']}/{a['run']} {a['service'][:8]}: @type={typ}")
+    check("J14 jede unbekannte Meldung ist ein message- oder client-Objekt ohne Sensorbezug",
+          not fehl, f"{dict(typen)}" + (f" {fehl}" if fehl else ""))
+
     print(f"\nNachkommastellen von received_epoch im JSON: "
           f"{dict(sorted(precision.items()))}")
     print("  -> die ns-Spalte ist aufgefuellt, die Quelle traegt hoechstens 100 ns. "
@@ -263,7 +354,8 @@ def report_labels(run_index: dict) -> None:
     sensor = [e for e in events if e["kind"] == "sensor_event"]
     context = [e for e in events if e["kind"] == "context_marker"]
 
-    print(f"\nUmfang: {len(sensor)} Sensorereignisse, {len(context)} Kontextmarker")
+    print(f"\nUmfang: {len(sensor)} Sensorereignisse, {len(context)} Kontextmarker"
+          f"   -> \\NSensorereignisse, \\NKontextmarker (alle {len(run_gt)} Aufnahmen inkl. GEN/COMBI)")
     counts = collections.Counter(e["action"] for e in events)
     for action in SENSOR_ACTIONS + CONTEXT_ACTIONS:
         print(f"   {action:<14}{counts.get(action, 0):>4}")
@@ -288,13 +380,15 @@ def report_labels(run_index: dict) -> None:
     print(f"   ausserhalb des Gueltigkeitsfensters   {outside} von {len(events)}")
     print(f"   kleinster Abstand zum Fensteranfang   {min(starts):.1f} s")
     print(f"   kleinster Abstand zum Fensterende     {min(ends):.1f} s")
+    print(f"   kleinster Randabstand insgesamt       {min(starts + ends):.1f} s   -> \\LabelRandabstandMin")
     print(f"   Ereignisse mit < 60 s zum Fensterende {sum(1 for x in ends if x < 60)}")
 
     with_gt = [(r["condition"], r["run"]) for r in run_gt
                if str(r["has_longpoll_gt"]).lower() == "true"]
     without = [(r["condition"], r["run"]) for r in run_gt
                if str(r["has_longpoll_gt"]).lower() != "true"]
-    print(f"\nLong-Poll-Ground-Truth: {len(with_gt)} von {len(run_gt)} Runs")
+    print(f"\nLong-Poll-Ground-Truth: {len(with_gt)} von {len(run_gt)} Runs"
+          f"   -> \\NRunsMitLongpoll, \\NRunsOhneLongpoll")
     print(f"   ohne: {', '.join(c + '/' + r for c, r in without)}")
 
     no_trial = [(e["condition"], e["run"]) for e in events if not e["trial"]]
@@ -311,14 +405,14 @@ def report_api(run_index: dict) -> None:
 
     kinds = collections.Counter(a["kind"] for a in api)
     services = collections.Counter(a["service"] for a in api)
-    print(f"\nUmfang: {len(api)} Meldungen in {len(api_run_gt)} Runs")
-    print(f"   Sensormeldungen {kinds['sensor_report']:>5}")
+    print(f"\nUmfang: {len(api)} Meldungen in {len(api_run_gt)} Runs   -> \\NApiMeldungen")
+    print(f"   Sensormeldungen {kinds['sensor_report']:>5}   -> \\NSensormeldungen")
     for service in SENSOR_SERVICES:
         print(f"       {service:<18}{services.get(service, 0):>4}")
-    print(f"   Systemmeldungen {kinds['system_message']:>5}")
+    print(f"   Systemmeldungen {kinds['system_message']:>5}   -> \\NSystemmeldungen")
     for service in ("SoftwareUpdate", "BatteryLevel"):
         print(f"       {service:<18}{services.get(service, 0):>4}")
-    print(f"   unbekannt       {kinds['unknown']:>5}")
+    print(f"   unbekannt       {kinds['unknown']:>5}   -> \\NApiUnbekannt")
 
     outside = sum(int(r["n_outside_window"]) for r in api_run_gt)
     print(f"   ausserhalb des Gueltigkeitsfensters {outside} von {len(api)}")
@@ -359,7 +453,10 @@ def report_api(run_index: dict) -> None:
     if delays:
         print(f"\nZustellverzoegerung Zentrale -> Long-Poll-Client (LatestMotion):")
         print(f"   n={len(delays)}  min {min(delays):.3f} s  "
-              f"median {statistics.median(delays):.3f} s  max {max(delays):.3f} s")
+              f"median {statistics.median(delays):.3f} s  max {max(delays):.3f} s"
+              f"   -> \\NApiMitGeraetezeit, \\ApiVerzugMin, \\ApiVerzugMedian, \\ApiVerzugMax")
+        print("   Bezug ist der Ereigniszeitpunkt der Zentrale (deren Uhr), nicht der Funkframe;"
+              " Funkframe -> Zustellung misst helper_zigbee_ground_truth.py (\\AbnahmeVerzugMedian).")
 
 
 def report_vibration(run_index: dict) -> None:

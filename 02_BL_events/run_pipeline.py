@@ -45,6 +45,7 @@ PRUEFUNGEN = [
     "analysis_pipeline/prepare/helper_zigbee_ground_truth.py",
     "analysis_pipeline/prepare/helper_eval_reference.py",
     "analysis_pipeline/prepare/helper_busy_intervals.py",
+    "analysis_pipeline/helper_clock_drift.py",
     "tests/test_invarianten.py",
 ]
 

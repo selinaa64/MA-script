@@ -38,7 +38,8 @@ from utils.configs import (PREPARED_DIR, PREPARED_ZIGBEE_DIR, ANALYSIS_DIR, THES
                            EVALUATION_DIR, QC_DIR, CAPTURE_META_CSV)
 from prepare.build_eval_reference import COUPLING_WINDOW_S, MATCH_TOLERANCE_S
 from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
-from prepare.build_zigbee_ground_truth import DEVICES as ZIGBEE_GERAETE
+from prepare.build_zigbee_ground_truth import (DEVICES as ZIGBEE_GERAETE, ABNAHME_DT_MIN_S,
+                                               ABNAHME_DT_MAX_S, ABNAHME_AUSSCHLUSS)
 
 NS = 10 ** 9
 GT = PREPARED_DIR / "ground_truth"
@@ -47,10 +48,9 @@ HOLDOUT = {"E-W-B-GEN"}
 # Zeitfenster, in dem eine Erschuetterung als Folge eines Kontaktwechsels gilt.
 KOPPLUNG_S = 10.0
 
-# Abnahme der Zigbee-Ground-Truth gegen die API: dieselbe Toleranz wie in
-# analysis_pipeline/prepare/helper_zigbee_ground_truth.py (API-Zustellung
-# relativ zum Funkframe).
-ABNAHME_DT_MIN_S, ABNAHME_DT_MAX_S = -0.1, 1.5
+# Abnahme der Zigbee-Ground-Truth gegen die API: Toleranz und Ausschlussmenge
+# kommen aus prepare/build_zigbee_ground_truth.py (ABNAHME_*), dieselben wie
+# in helper_zigbee_ground_truth.py.
 
 # Uhrenabweichung Sniffer <-> Systemuhr: nur Runs mit genug zugeordneten
 # Meldungen fuer eine Trendgerade.
@@ -203,6 +203,14 @@ if ev:
     deltas = [abs(float(r["match_delta_s"])) for r in ev if r["match_delta_s"] != ""]
     if deltas:
         setze("ZuordnungAbstandMax", max(deltas), 1)
+    # Vorzeichenbehaftet: Meldung minus Label. Negativ = die Meldung kam vor
+    # dem Tastendruck (Label-Nachlauf); traegt den Satz "mehrere Sekunden
+    # versetzt" in 5.4.1. Gleiche Rechnung in helper_eval_reference.py (W19).
+    signiert = [float(r["match_delta_s"]) for r in ev if r["match_delta_s"] != ""]
+    if signiert:
+        setze("LabelMeldungAbstandMin", min(signiert), 1)
+        setze("LabelMeldungAbstandMax", max(signiert), 1)
+        setze("NLabelNachMeldung", sum(1 for d in signiert if d < 0))
     labels_je_run = collections.defaultdict(list)
     for e in events:
         labels_je_run[(e["condition"], e["run"], e["action"])].append(int(e["epoch_ns"]))
@@ -343,7 +351,8 @@ if busy and run_index:
 # ---------------------------------------------------------------- Zigbee-Ground-Truth
 # Aus prepare/build_zigbee_ground_truth.py (26.09.). Die Abnahme rechnet
 # dieselbe 1:1-Zuordnung wie helper_zigbee_ground_truth.py; der Helper ist
-# die Pruefung, hier werden nur die Zahlen fuer die Arbeit gebildet.
+# die Pruefung, hier werden nur die Zahlen fuer die Arbeit gebildet. Seit
+# 14.10.2026 ohne E-COMBI (ABNAHME_AUSSCHLUSS), vorher 28 Runs, 254/252/251.
 zb = read(GT / "zigbee_events.csv")
 zb_runs = read(GT / "zigbee_run_gt.csv")
 zb_gaps = read(GT / "zigbee_counter_gaps.csv")
@@ -384,7 +393,7 @@ if lang.exists():
 
     ref_runs = {(r["condition"], r["run"]) for r in read(GT / "run_gt.csv")
                 if str(r["has_longpoll_gt"]).strip().lower() == "true"
-                and r["condition"] not in HOLDOUT}
+                and r["condition"] not in ABNAHME_AUSSCHLUSS}
     api_s = [a for a in api if a["kind"] == "sensor_report"
              and (a["condition"], a["run"]) in ref_runs]
     zb_s = [z for z in zb if (z["condition"], z["run"]) in ref_runs]
@@ -410,6 +419,7 @@ if lang.exists():
     setze("NAbnahmeAbgeleitet", len(zb_s))
     setze("NAbnahmeZugeordnet", len(deltas))
     setze("NAbnahmeApiOhneFrame", len(api_s) - len(deltas))
+    setze("NAbnahmeAbgeleitetOhneApi", len(zb_s) - len(deltas))
     if deltas:
         setze("AbnahmeVerzugMin", min(deltas), 2)
         setze("AbnahmeVerzugMedian", statistics.median(deltas), 3)

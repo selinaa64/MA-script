@@ -1,0 +1,13 @@
+typ,roots,n_polls_ge_10,erster_poll_unter_0_45_s,ueberlappungsmuster,muster_als_window_close_lr,ohne_muster_als_window_close_lr,n_polls_median,erster_poll_s_median,definition
+bericht_2h,18,0,0,0,0,1,8.5,0.499,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+folge_restore,118,0,0,0,0,6,8.0,0.498,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ohne_referenz,3,0,0,0,0,0,8.0,0.496,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:motion,49,49,1,49,0,0,13.0,0.498,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:shock,50,2,2,2,2,2,8.0,0.498,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:window_close ~120,10,0,0,0,0,10,8.0,0.496,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:window_close ~15,10,0,0,0,0,0,8.0,0.498,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:window_close ~28,10,0,0,0,0,2,8.0,0.5,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:window_close ~40,9,0,0,0,0,9,8.0,0.493,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:window_close ~5,10,10,8,10,9,0,10.0,0.302,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel:window_open,49,0,0,0,0,1,8.0,0.498,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)
+ziel_unsicher,3,2,1,2,1,0,10.0,0.5,Muster = n_polls >= 10 oder erster_poll_s < 0.45; Root-Kandidaten des Entwicklungssatzes (kandidaten_gt.csv)

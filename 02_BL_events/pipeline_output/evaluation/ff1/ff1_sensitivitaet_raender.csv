@@ -1,0 +1,7 @@
+gruppe,groesse,n,min,p05,p25,median,p75,p95,max,n_unter_29_9,n_unter_30_0,n_unter_30_1,n_ueber_33_5,n_ueber_33_6,n_im_fenster_29_9_33_6,quelle,n_ueber_29_9,n_ueber_29_5,n_ueber_29_0,n_unter_34_6,n_ueber_0_3,n_ueber_0_4,n_ueber_0_45,n_unter_0_75,n_unter_1_0,n_unter_2_0
+folge_restore (118 Rueckstellungen),dt_root_1_s: Abstand zum vorigen Root desselben Knotens (s),118,29.9999,30.0025,30.012,31.7589,32.3841,32.526,33.5212,0.0,1.0,45.0,1.0,0.0,118.0,klassifikation/vorhersagen.csv,,,,,,,,,,
+"ziel:window_close, Haltezeit ~28 s (10)",dt_root_1_s: Abstand zum vorigen Root (= Oeffnen) (s),10,28.628,28.6529,28.7386,29.0122,29.2812,29.7677,29.9688,,,,,,,klassifikation/vorhersagen.csv + ff1_zustand_haltezeit_roots.csv,1.0,2.0,5.0,,,,,,,
+ziel:shock mit vorigem Root (40),dt_root_1_s (s),40,27.2046,30.778,33.2348,37.7974,53.1376,76.7001,83.1924,,,,,,11.0,klassifikation/vorhersagen.csv,,,,14.0,,,,,,
+Fusion A1+A3: zugeordnete Paare (alle drei Auswertungen),|a3_versatz_s|: A3-Blockbeginn minus Root (s),378,0.0004,0.0016,0.0164,0.042,0.0891,0.1763,0.4433,,,,,,,fusion_a1a3/roots.csv,,,,,8.0,4.0,0.0,,,
+"A3-Kandidaten mit Referenzanker (eval_a3, D6)",|gt_versatz_s| (s),1218,0.0004,0.0018,0.0173,0.044,0.0897,0.2187,0.4433,,,,,,,a3/kandidaten_gt.csv,,,,,38.0,18.0,,,,
+A3-Kandidaten ohne Referenz in Ereignisruns,gt_naechster_anker_s: Abstand zum naechsten Anker (s),34,0.752,0.752,0.847,2.141,2.487,101.06,101.06,,,,,,,a3/kandidaten_gt.csv,,,,,,,,0.0,16.0,16.0

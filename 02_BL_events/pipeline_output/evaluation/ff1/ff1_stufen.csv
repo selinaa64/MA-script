@@ -1,0 +1,133 @@
+stufe,modell,variante,kennzahl,zaehler,nenner,wert,definition,quelle
+1,-,-,zielereignisse_protokolliert,200.0,,200.0,Labels mit Referenzanker (Entwicklungssatz),"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,zielereignisse_anker_ok,197.0,200.0,0.985,anchor_status == ok; nur diese gehen in Kennzahlen,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,candidate_recall,200.0,200.0,1.0,"Zielereignis hat einen Kandidaten am Referenzframe. DEFINITORISCH 1,0: der Anker ist ein 52-B-Frame","problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,ziele_mit_1_kandidaten,32.0,200.0,0.16,Kandidaten (Ziel + Folgeframes + Rueckstellung) je Zielereignis,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,ziele_mit_2_kandidaten,100.0,200.0,0.5,Kandidaten (Ziel + Folgeframes + Rueckstellung) je Zielereignis,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,ziele_mit_3_kandidaten,68.0,200.0,0.34,Kandidaten (Ziel + Folgeframes + Rueckstellung) je Zielereignis,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,kandidaten_gesamt,457.0,,457.0,52-B-Datenframes Sensor->Koordinator ohne Wiederholung,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,roots,339.0,457.0,0.7418,"Kandidaten nach R1, die klassifiziert werden","problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,immediate_followups,118.0,457.0,0.2582,"R1: < 4,5 s nach dem letzten Root, nicht klassifiziert","problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,roots_ziel,197.0,339.0,0.5811,Herkunft des Roots laut Referenz (nur Bewertung),"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,roots_folge_restore,118.0,339.0,0.3481,Herkunft des Roots laut Referenz (nur Bewertung),"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,roots_bericht_2h,18.0,339.0,0.0531,Herkunft des Roots laut Referenz (nur Bewertung),"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,roots_ohne_referenz,3.0,339.0,0.0088,Herkunft des Roots laut Referenz (nur Bewertung),"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,roots_ziel_unsicher,3.0,339.0,0.0088,Herkunft des Roots laut Referenz (nur Bewertung),"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,followups_folge_induziert,68.0,118.0,0.5763,R1 unterdrueckt: kein Zielereignis darunter,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,followups_folge_motion_2,49.0,118.0,0.4153,R1 unterdrueckt: kein Zielereignis darunter,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+1,-,-,followups_folge_restore,1.0,118.0,0.0085,R1 unterdrueckt: kein Zielereignis darunter,"problem_b/kandidaten_recall.csv, kandidaten_gt.csv"
+2,d7,-,ziele_richtig_klassifiziert,144.0,197.0,0.731,"OOF-Vorhersage == gt_klasse, 197 ok-Ziele, vor jeder Nachverarbeitung",problem_b/klassifikation/vorhersagen.csv
+2,d7,-,ziele_falsch_window_close_als_shock,27.0,49.0,0.551,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,d7,-,ziele_falsch_window_close_als_window_open,22.0,49.0,0.449,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,d7,-,ziele_falsch_window_open_als_shock,4.0,49.0,0.0816,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,d7,-,macro_f1_ziele_diagnostisch,,,0.6348,Mittel der F1 der vier Zielklassen NUR unter Zielkandidaten (Precision ohne Nicht-Ziele),problem_b/klassifikation/vorhersagen.csv
+2,d7,-,nichtziel_bericht_2h_nicht_idle,18.0,18.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,d7,-,nichtziel_folge_restore_nicht_idle,118.0,118.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,d7,-,nichtziel_ohne_referenz_nicht_idle,3.0,3.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,lr,-,ziele_richtig_klassifiziert,169.0,197.0,0.8579,"OOF-Vorhersage == gt_klasse, 197 ok-Ziele, vor jeder Nachverarbeitung",problem_b/klassifikation/vorhersagen.csv
+2,lr,-,ziele_falsch_shock_als_window_close,4.0,50.0,0.08,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,lr,-,ziele_falsch_window_close_als_shock,17.0,49.0,0.3469,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,lr,-,ziele_falsch_window_close_als_window_open,2.0,49.0,0.0408,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,lr,-,ziele_falsch_window_open_als_shock,4.0,49.0,0.0816,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,lr,-,ziele_falsch_window_open_als_window_close,1.0,49.0,0.0204,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,lr,-,macro_f1_ziele_diagnostisch,,,0.8567,Mittel der F1 der vier Zielklassen NUR unter Zielkandidaten (Precision ohne Nicht-Ziele),problem_b/klassifikation/vorhersagen.csv
+2,lr,-,nichtziel_bericht_2h_nicht_idle,18.0,18.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,lr,-,nichtziel_folge_restore_nicht_idle,118.0,118.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,lr,-,nichtziel_ohne_referenz_nicht_idle,3.0,3.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,rf,-,ziele_richtig_klassifiziert,161.0,197.0,0.8173,"OOF-Vorhersage == gt_klasse, 197 ok-Ziele, vor jeder Nachverarbeitung",problem_b/klassifikation/vorhersagen.csv
+2,rf,-,ziele_falsch_shock_als_window_close,13.0,50.0,0.26,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,rf,-,ziele_falsch_window_close_als_shock,17.0,49.0,0.3469,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,rf,-,ziele_falsch_window_close_als_window_open,1.0,49.0,0.0204,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,rf,-,ziele_falsch_window_open_als_shock,3.0,49.0,0.0612,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,rf,-,ziele_falsch_window_open_als_window_close,2.0,49.0,0.0408,Verwechslung je Zielklasse (Nenner: Ziele der Klasse),problem_b/klassifikation/vorhersagen.csv
+2,rf,-,macro_f1_ziele_diagnostisch,,,0.8201,Mittel der F1 der vier Zielklassen NUR unter Zielkandidaten (Precision ohne Nicht-Ziele),problem_b/klassifikation/vorhersagen.csv
+2,rf,-,nichtziel_bericht_2h_nicht_idle,18.0,18.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,rf,-,nichtziel_folge_restore_nicht_idle,117.0,118.0,0.9915,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,rf,-,nichtziel_ohne_referenz_nicht_idle,3.0,3.0,1.0,"Nicht-Ziel-Roots, die eine Ereignisklasse erhalten (werden in B0 zu Meldungen)",problem_b/klassifikation/vorhersagen.csv
+2,d7,Problem A,problem_a_ereignisfenster_richtig,142.0,194.0,0.732,"Gleiche Klassifikationsstufe auf referenzgesetzten Fenstern (Oracle-Segmentierung), 4 Ereignisklassen",evaluation/problem_a/ablation_kern+abstand/metriken_klasse.csv
+2,d7,Problem A,problem_a_macro_f1_5_klassen,,,0.6903,Macro-F1 ueber fuenf Klassen inkl. idle (Hauptkennzahl Problem A),evaluation/problem_a/ablation_kern+abstand/metriken_set.csv
+2,d7,Problem A,problem_a_macro_f1_4_ereignisklassen,,,0.6129,Macro-F1 ueber die vier Ereignisklassen ohne idle (bisher nur in Berichten nachgerechnet),evaluation/problem_a/ablation_kern+abstand/metriken_klasse.csv
+2,lr,Problem A,problem_a_ereignisfenster_richtig,167.0,194.0,0.8608,"Gleiche Klassifikationsstufe auf referenzgesetzten Fenstern (Oracle-Segmentierung), 4 Ereignisklassen",evaluation/problem_a/ablation_kern+abstand/metriken_klasse.csv
+2,lr,Problem A,problem_a_macro_f1_5_klassen,,,0.8664,Macro-F1 ueber fuenf Klassen inkl. idle (Hauptkennzahl Problem A),evaluation/problem_a/ablation_kern+abstand/metriken_set.csv
+2,lr,Problem A,problem_a_macro_f1_4_ereignisklassen,,,0.8331,Macro-F1 ueber die vier Ereignisklassen ohne idle (bisher nur in Berichten nachgerechnet),evaluation/problem_a/ablation_kern+abstand/metriken_klasse.csv
+2,rf,Problem A,problem_a_ereignisfenster_richtig,158.0,194.0,0.8144,"Gleiche Klassifikationsstufe auf referenzgesetzten Fenstern (Oracle-Segmentierung), 4 Ereignisklassen",evaluation/problem_a/ablation_kern+abstand/metriken_klasse.csv
+2,rf,Problem A,problem_a_macro_f1_5_klassen,,,0.8338,Macro-F1 ueber fuenf Klassen inkl. idle (Hauptkennzahl Problem A),evaluation/problem_a/ablation_kern+abstand/metriken_set.csv
+2,rf,Problem A,problem_a_macro_f1_4_ereignisklassen,,,0.7923,Macro-F1 ueber die vier Ereignisklassen ohne idle (bisher nur in Berichten nachgerechnet),evaluation/problem_a/ablation_kern+abstand/metriken_klasse.csv
+3,d7,B0,meldungen,336.0,,336.0,Roots mit Alert (B0: jeder Nicht-idle-Root; B1: nach Rueckstellungs-Zustand),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,ziele_richtig_gemeldet,144.0,197.0,0.731,gemeldet und Klasse richtig (Ereignis-Recall-Zaehler),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,ziele_falsche_klasse,53.0,197.0,0.269,"gemeldet, Klasse falsch (Ereignisfehler)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,ziele_unterdrueckt,0.0,197.0,0.0,nicht gemeldet (B1-Unterdrueckung oder idle); verpasst,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,meldungen_folge_restore,118.0,118.0,1.0,Nicht-Ziel-Meldungen der Herkunft folge_restore (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,meldungen_bericht_2h,18.0,18.0,1.0,Nicht-Ziel-Meldungen der Herkunft bericht_2h (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,meldungen_ohne_referenz,3.0,3.0,1.0,Nicht-Ziel-Meldungen der Herkunft ohne_referenz (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,fehlalarme_weit,192.0,336.0,0.5714,"Meldungen, die kein richtig gemeldetes Ziel sind (Definition dedup_eval.py)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,fehlalarme_eng,139.0,336.0,0.4137,nur Nicht-Ziel-Meldungen; falsche Klasse am Ziel zaehlt als Ereignisfehler,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,fehlalarme_baseline,18.0,,18.0,Meldungen in den 13 Baselines (kein Ereignis moeglich),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,fehlalarme_baseline_je_h,,,0.465,Baseline-Meldungen / 38.72 h Baseline,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,fehlalarme_baseline_je_tag_extrapoliert,,,11.16,"24 * fehlalarme_baseline_je_h; Extrapolation aus 38,7 h",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B0,macro_f1_ereignisebene,,,0.5366,Mittel der F1 der vier Zielklassen; Precision-Nenner = ALLE Meldungen der Klasse (inkl. Nicht-Ziele),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,meldungen,217.0,,217.0,Roots mit Alert (B0: jeder Nicht-idle-Root; B1: nach Rueckstellungs-Zustand),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,ziele_richtig_gemeldet,144.0,197.0,0.731,gemeldet und Klasse richtig (Ereignis-Recall-Zaehler),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,ziele_falsche_klasse,52.0,197.0,0.264,"gemeldet, Klasse falsch (Ereignisfehler)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,ziele_unterdrueckt,1.0,197.0,0.0051,nicht gemeldet (B1-Unterdrueckung oder idle); verpasst,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,meldungen_folge_restore,1.0,118.0,0.0085,Nicht-Ziel-Meldungen der Herkunft folge_restore (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,meldungen_bericht_2h,18.0,18.0,1.0,Nicht-Ziel-Meldungen der Herkunft bericht_2h (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,meldungen_ohne_referenz,2.0,3.0,0.6667,Nicht-Ziel-Meldungen der Herkunft ohne_referenz (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,fehlalarme_weit,73.0,217.0,0.3364,"Meldungen, die kein richtig gemeldetes Ziel sind (Definition dedup_eval.py)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,fehlalarme_eng,21.0,217.0,0.0968,nur Nicht-Ziel-Meldungen; falsche Klasse am Ziel zaehlt als Ereignisfehler,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,fehlalarme_baseline,18.0,,18.0,Meldungen in den 13 Baselines (kein Ereignis moeglich),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,fehlalarme_baseline_je_h,,,0.465,Baseline-Meldungen / 38.72 h Baseline,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,fehlalarme_baseline_je_tag_extrapoliert,,,11.16,"24 * fehlalarme_baseline_je_h; Extrapolation aus 38,7 h",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,d7,B1_trigger,macro_f1_ereignisebene,,,0.6101,Mittel der F1 der vier Zielklassen; Precision-Nenner = ALLE Meldungen der Klasse (inkl. Nicht-Ziele),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,meldungen,336.0,,336.0,Roots mit Alert (B0: jeder Nicht-idle-Root; B1: nach Rueckstellungs-Zustand),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,ziele_richtig_gemeldet,169.0,197.0,0.8579,gemeldet und Klasse richtig (Ereignis-Recall-Zaehler),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,ziele_falsche_klasse,28.0,197.0,0.1421,"gemeldet, Klasse falsch (Ereignisfehler)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,ziele_unterdrueckt,0.0,197.0,0.0,nicht gemeldet (B1-Unterdrueckung oder idle); verpasst,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,meldungen_folge_restore,118.0,118.0,1.0,Nicht-Ziel-Meldungen der Herkunft folge_restore (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,meldungen_bericht_2h,18.0,18.0,1.0,Nicht-Ziel-Meldungen der Herkunft bericht_2h (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,meldungen_ohne_referenz,3.0,3.0,1.0,Nicht-Ziel-Meldungen der Herkunft ohne_referenz (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,fehlalarme_weit,167.0,336.0,0.497,"Meldungen, die kein richtig gemeldetes Ziel sind (Definition dedup_eval.py)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,fehlalarme_eng,139.0,336.0,0.4137,nur Nicht-Ziel-Meldungen; falsche Klasse am Ziel zaehlt als Ereignisfehler,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,fehlalarme_baseline,18.0,,18.0,Meldungen in den 13 Baselines (kein Ereignis moeglich),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,fehlalarme_baseline_je_h,,,0.465,Baseline-Meldungen / 38.72 h Baseline,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,fehlalarme_baseline_je_tag_extrapoliert,,,11.16,"24 * fehlalarme_baseline_je_h; Extrapolation aus 38,7 h",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B0,macro_f1_ereignisebene,,,0.7348,Mittel der F1 der vier Zielklassen; Precision-Nenner = ALLE Meldungen der Klasse (inkl. Nicht-Ziele),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,meldungen,232.0,,232.0,Roots mit Alert (B0: jeder Nicht-idle-Root; B1: nach Rueckstellungs-Zustand),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,ziele_richtig_gemeldet,168.0,197.0,0.8528,gemeldet und Klasse richtig (Ereignis-Recall-Zaehler),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,ziele_falsche_klasse,27.0,197.0,0.1371,"gemeldet, Klasse falsch (Ereignisfehler)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,ziele_unterdrueckt,2.0,197.0,0.0102,nicht gemeldet (B1-Unterdrueckung oder idle); verpasst,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,meldungen_folge_restore,17.0,118.0,0.1441,Nicht-Ziel-Meldungen der Herkunft folge_restore (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,meldungen_bericht_2h,18.0,18.0,1.0,Nicht-Ziel-Meldungen der Herkunft bericht_2h (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,meldungen_ohne_referenz,2.0,3.0,0.6667,Nicht-Ziel-Meldungen der Herkunft ohne_referenz (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,fehlalarme_weit,64.0,232.0,0.2759,"Meldungen, die kein richtig gemeldetes Ziel sind (Definition dedup_eval.py)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,fehlalarme_eng,37.0,232.0,0.1595,nur Nicht-Ziel-Meldungen; falsche Klasse am Ziel zaehlt als Ereignisfehler,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,fehlalarme_baseline,18.0,,18.0,Meldungen in den 13 Baselines (kein Ereignis moeglich),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,fehlalarme_baseline_je_h,,,0.465,Baseline-Meldungen / 38.72 h Baseline,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,fehlalarme_baseline_je_tag_extrapoliert,,,11.16,"24 * fehlalarme_baseline_je_h; Extrapolation aus 38,7 h",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,lr,B1_trigger,macro_f1_ereignisebene,,,0.8071,Mittel der F1 der vier Zielklassen; Precision-Nenner = ALLE Meldungen der Klasse (inkl. Nicht-Ziele),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,meldungen,335.0,,335.0,Roots mit Alert (B0: jeder Nicht-idle-Root; B1: nach Rueckstellungs-Zustand),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,ziele_richtig_gemeldet,161.0,197.0,0.8173,gemeldet und Klasse richtig (Ereignis-Recall-Zaehler),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,ziele_falsche_klasse,36.0,197.0,0.1827,"gemeldet, Klasse falsch (Ereignisfehler)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,ziele_unterdrueckt,0.0,197.0,0.0,nicht gemeldet (B1-Unterdrueckung oder idle); verpasst,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,meldungen_folge_restore,117.0,118.0,0.9915,Nicht-Ziel-Meldungen der Herkunft folge_restore (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,meldungen_bericht_2h,18.0,18.0,1.0,Nicht-Ziel-Meldungen der Herkunft bericht_2h (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,meldungen_ohne_referenz,3.0,3.0,1.0,Nicht-Ziel-Meldungen der Herkunft ohne_referenz (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,fehlalarme_weit,174.0,335.0,0.5194,"Meldungen, die kein richtig gemeldetes Ziel sind (Definition dedup_eval.py)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,fehlalarme_eng,138.0,335.0,0.4119,nur Nicht-Ziel-Meldungen; falsche Klasse am Ziel zaehlt als Ereignisfehler,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,fehlalarme_baseline,18.0,,18.0,Meldungen in den 13 Baselines (kein Ereignis moeglich),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,fehlalarme_baseline_je_h,,,0.465,Baseline-Meldungen / 38.72 h Baseline,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,fehlalarme_baseline_je_tag_extrapoliert,,,11.16,"24 * fehlalarme_baseline_je_h; Extrapolation aus 38,7 h",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B0,macro_f1_ereignisebene,,,0.6935,Mittel der F1 der vier Zielklassen; Precision-Nenner = ALLE Meldungen der Klasse (inkl. Nicht-Ziele),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,meldungen,240.0,,240.0,Roots mit Alert (B0: jeder Nicht-idle-Root; B1: nach Rueckstellungs-Zustand),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,ziele_richtig_gemeldet,159.0,197.0,0.8071,gemeldet und Klasse richtig (Ereignis-Recall-Zaehler),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,ziele_falsche_klasse,35.0,197.0,0.1777,"gemeldet, Klasse falsch (Ereignisfehler)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,ziele_unterdrueckt,3.0,197.0,0.0152,nicht gemeldet (B1-Unterdrueckung oder idle); verpasst,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,meldungen_folge_restore,25.0,118.0,0.2119,Nicht-Ziel-Meldungen der Herkunft folge_restore (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,meldungen_bericht_2h,18.0,18.0,1.0,Nicht-Ziel-Meldungen der Herkunft bericht_2h (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,meldungen_ohne_referenz,3.0,3.0,1.0,Nicht-Ziel-Meldungen der Herkunft ohne_referenz (Nenner: Roots dieser Herkunft),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,fehlalarme_weit,81.0,240.0,0.3375,"Meldungen, die kein richtig gemeldetes Ziel sind (Definition dedup_eval.py)",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,fehlalarme_eng,46.0,240.0,0.1917,nur Nicht-Ziel-Meldungen; falsche Klasse am Ziel zaehlt als Ereignisfehler,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,fehlalarme_baseline,18.0,,18.0,Meldungen in den 13 Baselines (kein Ereignis moeglich),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,fehlalarme_baseline_je_h,,,0.465,Baseline-Meldungen / 38.72 h Baseline,problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,fehlalarme_baseline_je_tag_extrapoliert,,,11.16,"24 * fehlalarme_baseline_je_h; Extrapolation aus 38,7 h",problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)
+3,rf,B1_trigger,macro_f1_ereignisebene,,,0.76,Mittel der F1 der vier Zielklassen; Precision-Nenner = ALLE Meldungen der Klasse (inkl. Nicht-Ziele),problem_b/dedup/meldungen.csv (+ kandidaten_runs.csv fuer Baseline-Stunden)

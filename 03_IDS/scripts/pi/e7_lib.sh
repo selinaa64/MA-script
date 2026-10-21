@@ -63,8 +63,9 @@ e7_count_established_8444() {
 }
 
 # Client starten und protokollieren. Jede stdout/stderr-Zeile des Clients bekommt die
-# Pi-Systemzeit als Praefix; endet der Client (geplant oder nicht), steht CLIENT_EXIT mit
-# Exit-Code im Protokoll. Der Client selbst bleibt unveraendert (set -euo pipefail: ein
+# Pi-Systemzeit als Praefix; endet der Client von selbst, steht CLIENT_EXIT mit Exit-Code im
+# Protokoll; beim geplanten Stopp (SIGTERM an die Prozessgruppe) schreibt der Wrapper per
+# trap CLIENT_EXIT code=143 signal=TERM. Der Client selbst bleibt unveraendert (set -euo pipefail: ein
 # Transportfehler von curl beendet ihn; eine JSON-Fehlerantwort nicht).
 e7_client_start() {  # RUN_DIR jsonl-name plog-name -> schreibt client.pid
     local dir="$1" jsonl="$1/$2" plog="$1/$3"
@@ -74,6 +75,7 @@ e7_client_start() {  # RUN_DIR jsonl-name plog-name -> schreibt client.pid
         exit 1
     fi
     setsid bash -c '
+        trap "printf \"%s CLIENT_EXIT code=143 signal=TERM\n\" \"\$(date +%s.%N)\" >> \"$3\"; exit 143" TERM
         bash "$1" "$2" 2>&1 | while IFS= read -r line; do
             printf "%s %s\n" "$(date +%s.%N)" "$line"
         done >> "$3"

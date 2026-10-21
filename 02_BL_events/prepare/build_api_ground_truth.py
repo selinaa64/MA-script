@@ -132,6 +132,10 @@ def build(windows: dict) -> tuple[list[dict], list[dict], set]:
     events, runs = [], []
     unknown_services = set()
 
+    # Mehrere Long-Poll-Dateien eines Runs (E7: longpoll_events.jsonl vor und
+    # longpoll_events_erneuert.jsonl nach der erneuten Subscription) ergeben EINE
+    # Zeile je Run in api_run_gt.csv (21.10.2026); bei einer Datei je Run unveraendert.
+    je_run: dict[tuple[str, str], dict] = {}
     for path in sorted(DATASET_ROOT.glob("*/*/*/longpoll_events*.jsonl")):
         run_dir = path.parent
         group = run_dir.parent.parent.name
@@ -139,10 +143,10 @@ def build(windows: dict) -> tuple[list[dict], list[dict], set]:
         run = run_dir.name
         window = windows.get((condition, run))
 
-        counts = collections.Counter()
-        kinds = collections.Counter()
-        outside = 0
-        times = []
+        agg = je_run.setdefault((condition, run), {"counts": collections.Counter(),
+                                                    "kinds": collections.Counter(),
+                                                    "outside": 0, "times": []})
+        counts, kinds, times = agg["counts"], agg["kinds"], agg["times"]
 
         for received, item in iter_results(path):
             service = item.get("id", "")
@@ -179,7 +183,7 @@ def build(windows: dict) -> tuple[list[dict], list[dict], set]:
                 margin_end = (valid_to - received_ns) / NS
                 inside = margin_start >= 0 and margin_end >= 0
                 if not inside:
-                    outside += 1
+                    agg["outside"] += 1
                 record.update({
                     "in_valid_window": inside,
                     "margin_start_s": round(margin_start, 3),
@@ -188,6 +192,8 @@ def build(windows: dict) -> tuple[list[dict], list[dict], set]:
 
             events.append(record)
 
+    for (condition, run), agg in je_run.items():
+        counts, kinds, times = agg["counts"], agg["kinds"], agg["times"]
         runs.append({
             "condition": condition, "run": run,
             "n_api_events": sum(counts.values()),
@@ -195,7 +201,7 @@ def build(windows: dict) -> tuple[list[dict], list[dict], set]:
             "n_system_messages": kinds["system_message"],
             "n_unknown": kinds["unknown"],
             **{f"n_{s}": counts.get(s, 0) for s in SERVICES},
-            "n_outside_window": outside,
+            "n_outside_window": agg["outside"],
             "first_utc": utc_text(min(times)) if times else "",
             "last_utc": utc_text(max(times)) if times else "",
         })

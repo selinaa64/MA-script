@@ -131,6 +131,7 @@ def main() -> None:
     ap.add_argument("--bedingung", default=sorted(E7_BEDINGUNGEN)[0])
     ap.add_argument("--runs", nargs="*", default=None)
     ap.add_argument("--nur-pruefen", action="store_true")
+    ap.add_argument("--probelauf", action="store_true", help="nur fuer *-PROBE: nicht bestandene Readiness als Warnung, Auswertung trotzdem")
     ap.add_argument("--aus", default=None, help="Ausgabeordner (Standard output/e7/<Bedingung>)")
     args = ap.parse_args()
     aus = Path(args.aus) if args.aus else OUT / args.bedingung
@@ -144,7 +145,10 @@ def main() -> None:
     pr.to_csv(aus / "e7_readiness.csv", index=False, lineterminator="\n")
     print(pr.to_string(index=False).replace("\n", "\n   "))
     if not pr["bestanden"].all():
-        raise SystemExit("ABBRUCH: Readiness nicht bestanden (siehe e7_readiness.csv)")
+        if args.probelauf and bedingung.endswith("-PROBE"):
+            print("WARNUNG (Probelauf): Readiness nicht vollstaendig bestanden; Auswertung nur zur Mechanikpruefung.")
+        else:
+            raise SystemExit("ABBRUCH: Readiness nicht bestanden (siehe e7_readiness.csv)")
     if args.nur_pruefen:
         return
 
@@ -182,7 +186,7 @@ def main() -> None:
                                 ("verfall_quelle", "subscription_belegt", "h7a_abweichung_s", "h7a_im_toleranzband", "client_exit_unbeabsichtigt",
                                  "stop_fehlgeschlagen", "erneuerung_bestaetigt", "fehlerantworten", "fehlerantworten_erneuert", "parse_fehler",
                                  "zyklen", "zyklen_erneuert", "subscription_id_protokolliert")}})
-        for row in e7.indikator_latenz(zustaende[key], zp):
+        for row in e7.indikator_latenz(zustaende[key], zp, iv):
             latenz_rows.append({"condition": key[0], "run": key[1], **row})
 
     # 3. Zellen

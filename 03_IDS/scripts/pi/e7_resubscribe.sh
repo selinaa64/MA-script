@@ -3,7 +3,8 @@
 # Client mit neuer Subscription starten. Wird von capture_e7.sh aufgerufen; einzeln nur
 # im Notfall. start_longpoll.sh bleibt unveraendert.
 #
-# Zeitmarken (e7_timeline.csv):
+# Zeitmarken NUR in e7_timeline.csv (labels.csv enthaelt ausschliesslich Sensoraktionen und
+# capture_start/end, sonst bricht prepare/build_ground_truth.py ab):
 #   client_stop_requested      Signal gesendet
 #   client_stop_completed      NUR wenn kein Clientprozess (Wrapper, start_longpoll, curl)
 #                              mehr laeuft; sonst client_stop_failed und Abbruch (Exit 2),
@@ -27,7 +28,6 @@ tl() { e7_log_timeline "${RUN_DIR}" "${ID}" "${RUN}" "$@"; }
 
 echo "Erneuerung: Client beenden und neu abonnieren."
 tl "erneuerung" "client_stop_requested" "signal=TERM"
-e7_log_label "${RUN_DIR}" "${ID}" "${RUN}" 0 "client_stop"
 if e7_client_stop "${RUN_DIR}" TERM; then
     tl "erneuerung" "client_stop_completed" "signal=TERM; kein Clientprozess mehr aktiv"
 else
@@ -37,7 +37,6 @@ else
 fi
 sleep 2
 tl "erneuerung" "client_restart_requested" "jsonl=longpoll_events_erneuert.jsonl"
-e7_log_label "${RUN_DIR}" "${ID}" "${RUN}" 0 "client_restart"
 PID="$(e7_client_start "${RUN_DIR}" "longpoll_events_erneuert.jsonl" "longpoll_prozess_erneuert.log")" || {
     tl "erneuerung" "client_restart_failed" "start fehlgeschlagen"; echo "FEHLER: neuer Client nicht gestartet."; exit 3; }
 SUB_EPOCH=""

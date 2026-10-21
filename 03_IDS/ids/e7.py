@@ -440,23 +440,35 @@ def referenzbilanz(labels: pd.DataFrame, anker: pd.DataFrame, roots: pd.DataFram
     return aus
 
 
-def indikator_latenz(zustand, z: dict, horizont_s: float = 600.0, schritt_s: float = 0.5) -> list[dict]:
-    """Zeit von einer Referenzmarke bis zum ersten Indikatorzustand (passiv, kausal)."""
-    faelle = [("verfall_beobachtet", z.get("t_verfall_beobachtet_ns"), "fehlerschleife"),
-              ("client_stop_completed", z.get("t_stop_completed_ns"), "inaktiv"),
-              ("client_restart_ready", z.get("t_restart_ready_ns") if z.get("erneuerung_bestaetigt") else None, "aktiv")]
+def indikator_latenz(zustand, z: dict, intervalle: list[tuple[str, int, int]] | None = None, horizont_s: float = 600.0,
+                     schritt_s: float = 0.5) -> list[dict]:
+    """Zeit von einer Referenzmarke bis zum ersten Indikatorzustand (passiv, kausal), gesucht nur
+    bis zum Ende der zugehoerigen Phase (Verfall -> fehlerschleife in 'verfallen', Stopp -> inaktiv
+    in 'gestoppt', Neustart -> aktiv in 'erneuert'). Ist die Phase kuerzer als die Indikatorlatenz
+    (z. B. Stopp von 7 s gegen die 40-s-Regel), steht erreicht = False mit phase_dauer_s."""
+    faelle = [("verfall_beobachtet", z.get("t_verfall_beobachtet_ns"), "fehlerschleife", "verfallen"),
+              ("client_stop_completed", z.get("t_stop_completed_ns"), "inaktiv", "gestoppt"),
+              ("client_restart_ready", z.get("t_restart_ready_ns") if z.get("erneuerung_bestaetigt") else None, "aktiv", "erneuert")]
     aus = []
-    for name, t0, ziel in faelle:
-        row = {"marke": name, "t_marke_ns": t0, "zielzustand": ziel, "zustand_vor_marke": "", "latenz_s": np.nan, "erreicht": False}
-        if t0 is not None:
-            row["zustand_vor_marke"] = zustand.a3_pfad(int(t0) - NS)
-            t = int(t0)
-            ende = int(t0) + int(horizont_s * NS)
-            while t <= ende:
-                if zustand.a3_pfad(t) == ziel:
-                    row["latenz_s"], row["erreicht"] = round((t - int(t0)) / NS, 1), True
-                    break
-                t += int(schritt_s * NS)
+    for name, t0, ziel, phase in faelle:
+        row = {"marke": name, "t_marke_ns": t0, "zielzustand": ziel, "phase": phase, "phase_dauer_s": np.nan, "zustand_vor_marke": "",
+               "latenz_s": np.nan, "erreicht": False}
+        if t0 is None:
+            aus.append(row)
+            continue
+        ende = int(t0) + int(horizont_s * NS)
+        if intervalle:
+            for p, von, bis in intervalle:
+                if p == phase and von <= int(t0) <= bis:
+                    ende = min(ende, int(bis))
+                    row["phase_dauer_s"] = round((bis - von) / NS, 1)
+        row["zustand_vor_marke"] = zustand.a3_pfad(int(t0) - NS)
+        t = int(t0)
+        while t <= ende:
+            if zustand.a3_pfad(t) == ziel:
+                row["latenz_s"], row["erreicht"] = round((t - int(t0)) / NS, 1), True
+                break
+            t += int(schritt_s * NS)
         aus.append(row)
     return aus
 

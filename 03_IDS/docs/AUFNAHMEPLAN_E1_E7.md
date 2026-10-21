@@ -10,7 +10,7 @@ Status: **nicht freigegeben, nichts gestartet.** Kein 24-h-Vorlauf, kein Eingrif
 | tshark/Sniffer | `tshark --version`, Sniffer an `/dev/ttyACM0`, Kanal 11 | ebd. |
 | Controller-Firmware | aus der ersten Long-Poll-Antwort bzw. `SoftwareUpdate`-Meldung (zuletzt belegt 10.35.5876-5372 nach 26.08.) | ebd. |
 | Client-Version | `start_longpoll.sh` unverändert (SHA-256), `api-version: 3.12` | ebd. |
-| Zeitbasis | NTP-Status des Pi (`timedatectl`); Sniffer-Uhr setzt beim ersten Frame | ebd. |
+| Zeitbasis | NTP-Status des Pi (`timedatectl`); Sniffer-Uhr setzt beim ersten Frame | ebd. (Ist-Stand 21.10.2026: `pi_iststand_20261021_1653.txt`, NTP synchron, eth0 192.168.4.1, zusätzlich `tailscale0` mit eigenen iptables-Ketten, berührt den Pfad zum Controller nicht; tshark 4.4.15 am Pi; Client-Skript identisch mit Repo) |
 | Labels | Tastendruck-Protokoll wie `capture_event_final.sh` (`labels.csv`) | Run-Ordner |
 
 Ausschlusskriterien (vorab): fehlende Zigbee-GT (Profil `zigbee_gt`) für einen Run; `anchor_status ≠ ok` bei mehr als einem Ziel; Sniffer-Lücke (Counter-Sprung) während der Stopp-/Verfallsphase; Abonnement in E7 nicht nachweislich ≥ 24 h alt; Client in E1 nicht nachweislich beendet (Prozess-Log).
@@ -79,6 +79,8 @@ Weitere vorab festgelegte Erwartungen: H7-a Verfall 24 h ± 5 min nach `Subscrip
 | 10 | Entwicklungsrechner | aus `02_BL_events/`: `python run_pipeline.py --ab 0` (Stufen 0–3 für den neuen Run; Zigbee-Referenz mit Profil `zigbee_gt`); dann aus `03_IDS/`: `python scripts/run_e7.py --nur-pruefen`, bei bestandener Readiness `python scripts/run_e7.py`; danach einmal `python scripts/run_e0_ff23.py` (nur die Eingabehashes von `api_events.csv`/`run_index.csv` im E0-Manifest ändern sich, alle E0-CSV bleiben byteidentisch), dann `python tests/test_e7.py`, `python tests/test_ids.py`, aus `02_BL_events/` `python run_pipeline.py --nur-pruefen` | `03_IDS/output/e7/` |
 
 Lauf 2 (run02) identisch an einem anderen Tag: `e7_start_client.sh 2`, `capture_e7.sh 2`. Probelauf am Pi (Pflicht vor Lauf 1) im ausgeschlossenen Probeordner: `bash 03_IDS/scripts/pi/e7_start_client.sh 1 E-V-B-PROBE`, dann `E7_FORCE=1 bash 03_IDS/scripts/pi/capture_e7.sh 1 E-V-B-PROBE` (Warten mit `s` überspringen); der Ordner `dataset/events/E-V-B-PROBE/` wird nie als E7 ausgewertet und danach gelöscht. Die Auswertung schreibt je Bedingung nach `output/e7/<Bedingung>/`.
+
+**Befunde des Probelaufs am Pi (21.10.2026, `E-V-B-PROBE/run01`, 5,5 min, ohne Verfall):** Client-Start mit Subscription in 1,2 s; 31,3-s-Takt; Stopp in 50 ms bestätigt; neue Subscription 1,3 s nach Neustart; Capture, Labels und Zeitlinie vollständig; Stufen 0–3 mit Zigbee-Referenz (12 Meldungen), alle Helper und Tests grün; Readiness 12/13 (nur „4“ fehlt wegen übersprungenem Verfall); Hypothesen 36/36 außerhalb des Phasenrands. Drei dabei behobene Punkte: `labels.csv` enthält nur noch Sensoraktionen und `capture_start/end` (die Client-Marken stehen allein in der Zeitlinie, sonst bricht `build_ground_truth.py` ab); `api_run_gt.csv` fasst mehrere Client-Logs eines Runs zu einer Zeile zusammen (`build_api_ground_truth.py`, für Runs mit einer Datei unverändert); der Wrapper schreibt auch beim geplanten SIGTERM `CLIENT_EXIT code=143 signal=TERM`. Die Indikatorlatenz wird nur innerhalb der jeweiligen Phase gesucht (ein 7-s-Stopp kann die 40-s-Regel nicht auslösen; das steht als `erreicht = False` mit `phase_dauer_s`). `run_e7.py --probelauf` (nur `*-PROBE`) wertet trotz unvollständiger Readiness aus, nur zur Mechanikprüfung.
 
 ### 2.5 Ausschlusskriterien (vorab)
 

@@ -1,0 +1,22 @@
+condition,run,t_rel_s,t_abs_s,kandidat,gt_typ,lr,vorheriger_report_run,vorheriger_report_wechsel,dt_vorheriger_report_s,dt_in_perioden,gleiche_aufnahme
+B-LONG,run01,7053.084,1787114047.955,root,bericht_2h,shock,E-S-C run01,True,163071.7,22.6448,False
+B-LONG,run01,14254.454,1787121249.324,root,bericht_2h,shock,B-LONG run01,False,7201.4,1.0,True
+B-LONG,run01,21455.798,1787128450.668,root,bericht_2h,shock,B-LONG run01,False,7201.3,1.0,True
+B-LONG,run01,28657.177,1787135652.047,root,bericht_2h,shock,B-LONG run01,False,7201.4,1.0,True
+B-LONG,run01,35858.564,1787142853.434,root,bericht_2h,shock,B-LONG run01,False,7201.4,1.0,True
+B-LONG,run01,43059.895,1787150054.765,root,bericht_2h,shock,B-LONG run01,False,7201.3,1.0,True
+B-LONG,run01,50261.236,1787157256.106,root,bericht_2h,shock,B-LONG run01,False,7201.3,1.0,True
+B-LONG,run01,57462.609,1787164457.479,root,bericht_2h,shock,B-LONG run01,False,7201.4,1.0,True
+B-LONG,run01,64663.947,1787171658.817,root,bericht_2h,shock,B-LONG run01,False,7201.3,1.0,True
+B-LONG,run01,71865.264,1787178860.134,root,bericht_2h,shock,B-LONG run01,False,7201.3,1.0,True
+B-LONG,run01,79066.63,1787186061.501,root,bericht_2h,shock,B-LONG run01,False,7201.4,1.0,True
+B-LONG,run01,86267.968,1787193262.838,root,bericht_2h,shock,B-LONG run01,False,7201.3,1.0,True
+E-W-D,run01,655.068,1787728032.955,root,ohne_referenz,shock,E-W-D run01,True,32.2,0.0045,True
+E-M-B,run03,676.833,1787901356.969,root,ohne_referenz,shock,E-W-D run02,True,150484.2,20.8968,False
+E-M-B,run04,352.275,1788032870.669,root,ohne_referenz,shock,E-M-B run03,False,131513.7,18.2625,False
+B-LONG-A,run01,6227.888,1789586367.125,root,bericht_2h,shock,E-W-C run02,True,21601.4,2.9997,False
+B-LONG-A,run01,13429.159,1789593568.396,root,bericht_2h,shock,B-LONG-A run01,False,7201.3,1.0,True
+B-LONG-A,run01,20630.528,1789600769.765,root,bericht_2h,shock,B-LONG-A run01,False,7201.4,1.0,True
+B-LONG-A,run01,27831.895,1789607971.132,root,bericht_2h,shock,B-LONG-A run01,False,7201.4,1.0,True
+B-LONG-A,run01,35033.251,1789615172.488,root,bericht_2h,shock,B-LONG-A run01,False,7201.4,1.0,True
+B-LONG-A,run01,42234.56,1789622373.797,root,bericht_2h,window_close,B-LONG-A run01,False,7201.3,1.0,True

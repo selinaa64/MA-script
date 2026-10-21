@@ -77,8 +77,10 @@ zugehörigen Tests liegen in `tests/archiv_test_invarianten_v01.py`. Der
 Dateiname hat bewusst kein `test_`-Präfix, damit pytest sie nicht
 einsammelt, denn sie importieren aus den Archivordnern. Die Zigbee-Dateien
 der Stufen 1/2 aus der Extraktion mit Schlüssel liegen unter
-`pipeline_output/_archiv/`. Die alte Dokumentation liegt in `docs/evt-old/`,
-darunter das Audit vom 17.09.2026 und die Gesamtdokumentation.
+`pipeline_output/_archiv/`. Die alte Dokumentation (Audit vom 17.09.2026,
+Gesamtdokumentation, Feature- und IDS-Entwürfe) wurde am 21.10.2026 gelöscht
+und ist nur noch in der Git-Historie (`docs/evt-old/` bis Commit efc680a);
+erhalten blieb `docs/evt-old/IDS_Projekt_Anmerkungen.md` (Messbefunde).
 
 ## Grundsätze
 

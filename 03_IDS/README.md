@@ -1,0 +1,27 @@
+# 03_IDS – FF2: Konsistenzprüfung A1 (Zigbee) ↔ A3 (lokaler Long-Poll)
+
+Stand 19.10.2026, Spezifikation v1 (`docs/SPEZIFIKATION_v1.md`). Liest ausschließlich eingefrorene Ausgaben, Referenzdateien und aufbereitete Frames aus `../02_BL_events/` und schreibt nur nach `output/`. Keine Änderung an der FF1-Pipeline, keine Modelle, keine Schwellen auf Evaluationsdaten.
+
+```bash
+# aus 03_IDS/
+python scripts/run_e0_ff23.py      # E0 (Normalbetrieb, 27 B/D-Runs) und die FF2.3-Zellen
+python tests/test_ids.py           # 6 Tests, u. a. byteidentische Reproduktion
+```
+
+| Modul | Inhalt |
+|---|---|
+| `ids/konfig.py` | Pfade, eingefrorene Konstanten (Fenster, Latenz, Indikatorschwellen) mit Herkunftsangabe (E0 = Entwicklungsdaten) |
+| `ids/eingaben.py` | Loader: Runs, A1-Classifier (`dedup/meldungen.csv`), A1-Oracle (`events_anker.csv`), A3-Detektor (`a3/kandidaten_roh.csv` + Nutzlasttabelle), A3-Oracle (`api_events.csv`), Client-Log (`longpoll_events*.jsonl`), Frames |
+| `ids/zustand.py` | passive Beobachtungsqualität je Zeitpunkt, kausal (8444-Aufbau, Fehlerschleife, eth0-Stille, 443-Lücke, Security-Counter-Sprung) |
+| `ids/entscheider.py` | kausale asymmetrische Paarung, Entscheidungszeit, IDS0 / IDS0_naiv / IDS1, E2-Entfernung |
+| `ids/referenz.py` | Bewertung gegen echte Referenzen (Sensormeldung, Zustellung, Pfad laut Client-Log), Kategorien der Matrix |
+| `ids/metriken.py` | Kennzahlen mit festen Nennern, disjunkte Fehlerbilanz je Sensormeldung |
+| `scripts/run_e0_ff23.py` | E0 und FF2.3 (6 Zellen × 3 Varianten) |
+| `scripts/make_thesis_material.py` | LaTeX-Tabellen und Abbildungen aus den CSV nach `output/thesis/` (keine Kennzahl von Hand) |
+| `scripts/phase2_statusreports.py`, `phase2_a3_nutzlast.py` | explorative Analysen (Phase 2) nach `output/phase2/`; Befunde in `docs/PHASE2_ANALYSEN.md` |
+| `tests/test_ids.py` | Population, Paarungs-Selbsttest gegen `regeln_fusion.paare_kausal`, Nullergebnisse E0, Indikatoren, Reproduzierbarkeit |
+| `docs/DOKU_FF2.md` | **Einstieg**: Motivation, Architektur, Parameter, Daten, Ergebnisse, Thesis-Material |
+| `docs/` | `SPEZIFIKATION_v1.md`, `AUFNAHMEPLAN_E1_E7.md`, `FALLBEISPIELE.md`, `THESIS_ABGLEICH_KAP45.md` |
+| `output/` | CSV + `manifest.json` (SHA-256 der Eingaben); `thesis/` Tabellen `.tex`, Abbildungen `.pdf/.png` |
+
+Ergebnisse E0 (Entwicklungskennzahlen, 31,06 h Exposition, 25,98 h Baseline): IDS0 = IDS1 in allen Entscheidungen; Oracle×Oracle 117/117 konsistent, 0 Alarme; Classifier(LR)×Detektor 143 Entscheidungen, 15 Alarme (14 A1-Fehlalarme durch Statusreports ohne Zustandswechsel, 1 Zustellblock mit tabellenfremder Nutzlast 1785), 2 A1-Fehlen, 16 Klassenverwechslungen an Zielen; Indikatoren: `inaktiv`/Stille nur in der Startphase vor dem ersten Paket; Fehlerschleife in B-LONG erkannt (Verfall, 89,9 s) und einmal falsch ausgelöst (E-W-B run01, Zustellburst, 21,3 s); an allen 205 Entscheidungszeitpunkten `aktiv`; 11 Counter-Sprünge passiv erkannt (= GT-Lücken).

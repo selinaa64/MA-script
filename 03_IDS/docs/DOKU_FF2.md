@@ -1,0 +1,147 @@
+# FF2 / IDS – Zentrale Dokumentationsbasis (Stand 20.10.2026)
+
+Diese Datei ist der Einstieg für die Thesis-Kapitel zu FF2. Sie fasst Motivation, Architektur, Methodik, Daten, bisherige Ergebnisse und Thesis-Material zusammen und verlinkt auf die Detaildokumente; sie wiederholt deren Inhalt nicht. Alles Verifizierte ist mit Datei und Skript belegt; Erwartungen für E1/E7 sind als solche gekennzeichnet.
+
+| Detaildokument | Inhalt |
+|---|---|
+| `SPEZIFIKATION_v1.md` | eingefrorene Regeln, Schwellen, Zeitfenster, Kategorien (v1, 19.10.2026) |
+| `../../FF2_EVALUATIONSPROTOKOLL.md` | Lücke → FF → Experiment → Metrik, Nenner, Kontrollen, Kriterien „beantwortet“ |
+| `AUFNAHMEPLAN_E1_E7.md` | Versuchspläne E1/E7 (Entwurf, nicht freigegeben) |
+| `FALLBEISPIELE.md` | vier reale Fälle durch die gesamte Kette |
+| `PHASE2_ANALYSEN.md` | explorative Datenanalysen (Statusreports ohne Wechsel, +781-B-Verschmelzung) und Korrekturprotokoll zu Phase 1 |
+| `THESIS_ABGLEICH_KAP45.md` | Widersprüche zwischen Kapitel 4/5 der Thesis und der Implementierung |
+| `../../FF2_METHODISCHE_SCHLUSSPRUEFUNG.md`, `../../FF2_KRITISCHE_GEGENPRUEFUNG_UND_FINALER_PLAN.md`, `../../FF2_FORSCHUNGSDESIGN_ENTSCHEIDUNG.md`, `../../METHODIK_AUDIT_FF1_FF2_2026-10-19.md` | Prüfberichte (Entscheidungshistorie; Zahlen dort können älter sein als hier) |
+| `../output/` | Ergebnisse (`e0_*.csv`, `manifest.json`), `thesis/` (Tabellen `.tex`, Abbildungen `.pdf/.png`) |
+
+---
+
+## A. Wissenschaftliche Motivation und Zielsetzung
+
+**Problem.** FF1 hat gezeigt, dass physische Sensorereignisse aus Zigbee-Metadaten (A1) und aus dem lokalen Long-Poll-Verkehr (A3) rekonstruierbar sind, mit unterschiedlichen Fehlern: A1 verwechselt Schließen und Erschütterung bei aktivem Erschütterungszustand und meldet Statusreports ohne Wechsel als Ereignis; A3 ist nahezu fehlerfrei, setzt aber einen authentifizierten Client voraus. FF2 fragt, ob der Abgleich beider Beobachtungen derselben Sensormeldung ausbleibende lokale Zustellungen feststellen kann, unter welchen Beobachtungsbedingungen das möglich ist, und wie Fehler der Vorstufe durchschlagen.
+
+**Zuordnung (Forschungsfragen wörtlich in `01_einleitung.tex`):**
+
+| FF | Untersuchung im IDS-Teil | Empirisch ermöglichte Aussage | Außerhalb des Geltungsbereichs |
+|---|---|---|---|
+| FF2.1 | passive Indikatoren für Pfad (8444-Aufbau, Fehlerschleife, eth0-Stille) und Funk (Security-Counter-Sprung); Fehlauslösung auf E0; Latenz in E1/E7; natürliche Funklücken | „Client-Stopp und Abonnementverfall sind an eth0 mit Latenz x erkennbar; Funkverlust nur rückblickend; Blockade ≡ Upstream, Stopp ≡ OUTPUT-DROP“ | Angriffserkennung; Erkennung fehlender Sensormeldungen (kein Frame = unsichtbar) |
+| FF2.2 | IDS0 (fehlend = Alarm, tabellenbekannte Zustellung) vs. IDS1 (zusätzlich „nicht entscheidbar“) vs. IDS0_naiv (jeder Block zählt) auf E0, E1, E7, E2 | Lage im Dreieck Alarm – korrekte Enthaltung – Übersehen; Null-Ergebnis im Normalbetrieb; Kosten der Enthaltung bei realer Nichtzustellung (E7) | Erkennung von Unterdrückung zwischen Controller und Client (Beobachter = Empfänger) |
+| FF2.3 | vier Eingabezellen (A1 Oracle/Classifier × A3 Oracle/Detektor) mit disjunkter Fehlerbilanz | „Der Wechsel genau einer Eingabe verändert die Entscheidungen um …“; Oracle×Oracle als Nullbaseline | Aussagen über Erkennung realer Inkonsistenzen außerhalb E7 |
+
+**Baselines und Vergleiche:** IDS0 ist die Standardregel „fehlend = Alarm“ (Literatur: Jiang, Sadikin, Lara – Zuordnung durch die Literaturprüfung zu bestätigen); IDS0_naiv ist die Minimalregel „irgendein Verkehr = Zustellung“, die in E7 versagt; Oracle×Oracle ist die Nullbaseline ohne Rekonstruktionsfehler. **Mit ChatGPT gegen Originalpaper zu prüfen:** Zuordnung zu L2.2/L2.3/L2.5; Einordnung des Abonnementverfalls als legitime Nichtzustellung (Rückfrage L-1 in `FF2_METHODISCHE_SCHLUSSPRUEFUNG.md`); Null-Ergebnis als Beitrag (L-2).
+
+---
+
+## B. Architektur (Abbildung: `../output/thesis/abb_architektur.pdf`, erzeugt von `scripts/make_thesis_material.py`)
+
+**Testbed [V, `FF2_MACHBARKEIT` A, Rohdaten]:** Sensoren (Kontakt + Erschütterung in einem Gerät, Bewegungsmelder) → Controller (Zigbee-Koordinator, lokale API tcp/8444, Cloud tcp/443) → Raspberry Pi (Router/NAT, Messpunkt eth0 vor NAT, Long-Poll-Client `02_BL_events/start_longpoll.sh`: ein `RE/subscribe`, dann `RE/longPoll` mit 30 s Timeout, kein Retry).
+
+**Datenfluss:**
+1. **A1 (passiv, Angreifer- und Betreiberperspektive):** Sniffer-Frames ohne Schlüssel → 52-B-Kandidaten (R1) → 13 Merkmale → LR (eingefroren) → B1_trigger → A1-Alerts (`dedup/meldungen.csv`). FF1 liefert sie unverändert.
+2. **A3 (passiv, Betreiberperspektive, Client als Voraussetzung):** eth0-Frames auf tcp/8444 → Blockfolgen je Verbindung → Kandidat = Abweichung vom Leerlaufzyklus (`lp_zyklus`, `a3/kandidaten_roh.csv`) → Nutzlasttabelle (8 Werte, `holdout/artefakte/a3_tabelle_primary.csv`) → Meldungsart oder `unknown`.
+3. **Beobachtungsqualität (passiv):** `ids/zustand.py` aus eth0 (8444-SYN-Alter, Aufbauten je 10 s, Paketstille, 443-Lücke) und Zigbee-Kopffeldern (Security-Counter-Sprung je Knoten), kausal bei `t_dec`.
+4. **A2 (Cloud):** nur Kontextindikator `a2_luecke`, nie Veto; ereignisweise unbrauchbar (FF1.2: 0/118 ohne App).
+5. **Entscheider (`ids/entscheider.py`):** kausale Paarung im Fenster, `t_dec`, IDS0 / IDS0_naiv / IDS1, Klassenkonflikt als Spalte, E2-Entfernung.
+6. **Referenz (privilegiert, nur Bewertung, `ids/referenz.py`):** Labels, entschlüsselte Zigbee-Reports, Long-Poll-Klartext (Zustellung, Pfad je Zyklus), Zeitlinien → Kategorien der Matrix.
+7. **Metriken (`ids/metriken.py`):** feste Nenner (Entscheidungen, 117 Sensormeldungen, Exposition 31,06 h / Baseline 25,98 h), disjunkte Fehlerbilanz.
+
+**Entscheidungspunkte in der Zeit:** Root `t0` (Funkframe) → Kontextende `t0 + 4,5 s` → A1-Entscheidung `t0 + 4,6 s` (ACK-Frist) → `t_dec = max(t0 + 4,6 s, entscheidbar_ns des A3-Blocks)`; A3-Blöcke beginnen −0,43 bis +1,11 s, `entscheidbar_ns` liegt 0,075–0,175 s nach dem Klartext-Empfang [V]. Indikatorlatenz 8444: 31–40 s [C].
+
+**Ausgaben:** `e0_entscheidungen.csv` (je Root: Eingaben, Paarung, Indikatoren, drei Ausgänge, drei Referenzgrößen, drei Bewertungen), `e0_zusammenfassung.csv`, `e0_fehlerbilanz.csv`, `e0_indikatoren.csv`, `e0_counter_spruenge.csv`, `e0_population.csv`, `manifest.json`.
+
+**Grenzen der Architektur [V/C]:** Beobachter = Empfänger am lokalen Pfad; nur Konfigurationen B/D; ein Client, dessen Takt die Schwellen bestimmt; Funkverlust nur rückblickend; fehlende Sensormeldung unsichtbar; Zeitbasen Sniffer/Pi unkorrigiert (≤ 0,25 s je 25-min-Run; ≈ 14 s je 24 h).
+
+**Perspektiven:** A1-Merkmale sind für einen Angreifer ohne Schlüssel verfügbar (FF1); A3 nur für den Betreiber mit Client (FF1.2, FF2); Referenzen (Schlüssel, Klartext, Labels) nur für die Evaluation.
+
+---
+
+## C. Methodische Einzelheiten (Parameter)
+
+| Parameter | Wert | Bedeutung | Entstehung / Entwicklungsdaten | Code | Wirkung / Sensitivität |
+|---|---|---|---|---|---|
+| Fenster | [−0,5; +1,5] s um den Root | A3-Block muss hier beginnen | D6 ±0,5 s (225/228 Anker), A3-Latenz max 0,80 s, +781-B-Blöcke bis 1,11 s, Drift ≤ 0,25 s; B/D-Entwicklungsruns | `konfig.FENSTER_VOR_NS/NACH_NS` | bei ±0,5 s: 2 Ziele ohne A3 (Zuordnungsfehler); bei +3,0 s: 39 Ziele mit zwei Kandidaten (Paarungsrisiko) [V] |
+| Paarung | kausal, eins zu eins, nächster freier Eintrag | keine Zukunftsinformation, kein Doppelgebrauch | wie `regeln_fusion.paare_kausal`, asymmetrisch erweitert | `entscheider.paare_kausal_fenster` | Selbsttest ≡ `paare_kausal` bei ±0,5 s [V] |
+| `t_dec` | max(root + 4,6 s, entscheidbar) | frühester Zeitpunkt der Entscheidung | A1-Live-Tracker (4,5 + 0,1 s) | `konfig.ENTSCHEIDUNG_NACH_NS` | bestimmt, welche Indikatorwerte gelten |
+| `a3_pfad` aktiv | 8444-SYN ≤ 40 s | Client baut Zyklen auf | Taktkatalog 31,31 s (B-Baselines) | `zustand.a3_pfad` | E0 (Zeitanteile über die gesamte Laufzeit): `inaktiv` nur in der Startphase vor dem ersten Aufbau (≤ 30,4 s je Run), danach 0 s; max. Lücke 31,6 s [V]; Latenz 31–40 s |
+| Fehlerschleife | ≥ 4 Aufbauten / 10 s (gleitend) | Abonnement verfallen (Fehlerantworten 1,33 s) | B-LONG ab 86 305 s | ebd. | E0: B-LONG 89,9 s (Verfall) **und E-W-B run01 21,3 s (Fehlauslösung durch Zustellburst: Öffnen, Erschütterung, Schließen in 7 s → 4 Aufbauten)**; keine Entscheidung betroffen [V] |
+| `eth0_still` | > 30 s kein Paket | Link/Capture tot | 443-Takt 10 s | `zustand.eth0_still` | E0: nur vor dem ersten Paket eines Runs (≤ 9,6 s) [V] |
+| `a2_luecke` | > 30 s kein 443-Paket | Cloud-Kontext | ebd. | `zustand.a2_luecke` | nie Veto; E0: nur Startphase [V] |
+| `a1_funk` | Counter-Sprung ≤ 60 s | Funkverlust rückblickend | GT-Lücken; Counter nur in Datenframes | `zustand.a1_funk` | 11 Sprünge = GT [V]; Abstand letzter→nächster Frame 0,5–479 s = obere Schranke der Latenz; im einzigen Fall mit bekanntem Verlustzeitpunkt (E-W-D run01) Latenz 30,0 s |
+| Nutzlasttabelle | 1004 open, 1006 close, 1037/1818 motion, 1054/1835 restore, 1060/1841 shock | Zustellnachweis | RegelA3 auf allen 43 Entwicklungsruns (Holdout-Artefakt) | `eingaben.a3_tabelle` | In-sample auf E0; +781-B-Variante 1785 unbekannt → 1 Alarm [V] |
+| Oracle-Roots | Anker ok, `primaer` der vier Klassen = Alert; Folgeereignisse Roots ohne Alert | Referenzeingabe A1 | `events_anker.csv` | `eingaben.a1_oracle` | 117 Alerts; 68 Folgeereignisse |
+| A3-Oracle | API-Sensormeldung, Empfangszeit | Referenzeingabe A3 | `api_events.csv` | `eingaben.a3_oracle` | 234 Meldungen B/D |
+| Pfadreferenz | Client-Zyklus ≤ 40 s vor `t_dec`; Fehlerantwort → unzuverlässig | nichtzirkuläre Referenz | `longpoll_events*.jsonl` | `referenz._pfad` | E0: 205/205 verfügbar [V] |
+| Zustellreferenz | API im Fenster; bis +60 s `verspaetet` | – | `api_events.csv` | `referenz._zustellung` | E0: 0 Ziele ohne Zustellung [V] |
+
+Pseudocode Entscheider (je Root mit Alert, Zeitfolge):
+```
+k = nächster freier A3-Eintrag mit  root−0,5 s ≤ k.start ≤ root+1,5 s
+t_dec = max(root + 4,6 s, k.entscheidbar if k else root + 4,6 s)
+bekannt = k and k.meldungsart in {open, close, motion, shock, restore}
+IDS0      = konsistent if bekannt else alarm
+IDS0_naiv = konsistent if k else alarm
+IDS1      = konsistent if bekannt
+            else nicht_entscheidbar(pfad)  if a3_pfad(t_dec) ≠ aktiv or eth0_still(t_dec)
+            else nicht_entscheidbar(funk)  if a1_funk(t_dec, knoten) = lücke
+            else alarm
+```
+
+---
+
+## D. Daten und experimentelle Grundlage
+
+- **Runs:** 27 mit A3-Sicht (`e0_population.csv`): B: E-W-B run01–04, E-S-B run01–04, E-M-B run01–04, B-B run01–04, B-LONG, B-SESSION run01–02; D: E-W-D, E-S-D, E-M-D je run01–02, B-D run01–02. Exposition 31,06 h, davon Baseline 25,98 h (B-LONG 24 h). Ausgeschlossen: A/C (kein Client, kein A3), `E-W-B-GEN` (Holdout), `E-COMBI` (Stresstest).
+- **Beobachtungsbedingungen:** B = Client an, App aus; D = Client an, App an. Konfiguration ist mit Monat gekoppelt (B/D August; Firmware-Aktivierung 26.08.).
+- **Ereignisklassen:** window_open, window_close, motion, shock (eigenständig); Folgeereignisse: induzierte Erschütterung (≤ 4,5 s nach Fensterbewegung), Rückstellung (≈ 30 s nach Erschütterung).
+- **Populationen:** 117 Sensormeldungen der Zielklassen mit sicherem Anker (29/29/29/30); 3 zeitunsicher; Classifier-LR-Alerts 143 (115 Ziele, 3 unsicher, 11 Rückstellungen, 12 2-h-Berichte, 2 Statusreports); Oracle-Alerts 117; A3-Kandidaten 314 (235 Ereignisruns, 79 Baselines, davon 73 Fehlerschleife); API-Sensormeldungen 234; Client-Zyklen je Run in `e0_population.csv`.
+- **Ground Truth:** Labels (Taster), entschlüsselte Zigbee-Reports (Profil `zigbee_gt`, Schlüssel außerhalb des Repos), Long-Poll-Klartext; je Run eine Bewertungsreferenz (API in B/D).
+- **Entwicklungs- vs. Bestätigungsdaten:** E0 ist Entwicklungsdatensatz aller Schwellen und der Nutzlasttabelle (In-sample); Bestätigung nur durch E1/E7 nach Einfrieren. FF1-Alerts sind OOF, aber mit Design-Leakage (`05c_evaluation.tex` Z. 227–247).
+- **Abhängigkeiten:** Ereignisse eines Runs (ein Bediener, festes Raster); 16 von 30 FF1-Testruns mit Trainingsrun desselben Tages; Rückstellungen teilen die `gt_primaer_id` ihres Elternereignisses (in der Fehlerbilanz berücksichtigt).
+- **Drift:** −165 ppm Sniffer gegen Pi; Ereignisruns ≤ 25 min → ≤ 0,25 s; B-LONG ≈ 14 s (betrifft nur Roots ohne Zustellung).
+
+---
+
+## E. Bisherige Evaluation und Ergebnisse (E0, FF2.3) – beobachtet, nicht erwartet
+
+**Skript:** `scripts/run_e0_ff23.py`; Tests `tests/test_ids.py` (6/6); Material `scripts/make_thesis_material.py`.
+
+| Zelle | Entsch. | konsistent | Alarm IDS0 / naiv | n. entsch. IDS1 | richtig | unbegr. A1-Fehlalarm | unbegr. Zustellung vorh. | A1-Fehlen | unbegr. je h |
+|---|---|---|---|---|---|---|---|---|---|
+| Oracle × Oracle | 117 | 117 | 0 / 0 | 0 | 117 | 0 | 0 | 0 | 0,000 |
+| Classifier LR × Oracle | 143 | 129 | 14 / 14 | 0 | 129 | 14 | 0 | 2 | 0,451 |
+| Oracle × Detektor | 117 | 116 | 1 / 0 | 0 | 116 | 0 | 1 | 0 | 0,032 |
+| Classifier LR × Detektor | 143 | 128 | 15 / 14 | 0 | 128 | 14 | 1 | 2 | 0,483 |
+| Classifier RF × Detektor | 150 | 135 | 15 / 14 | 0 | 135 | 14 | 1 | 3 | 0,483 |
+| Classifier D7 × Detektor | 134 | 119 | 15 / 14 | 0 | 119 | 14 | 1 | 1 | 0,483 |
+
+1. **FF:** FF2.2 (Normalbetrieb), FF2.3 (Zellen), FF2.1 (Fehlauslösung).
+2. **Vergleichsfragen:** Entscheiden IDS0 und IDS1 im Normalbetrieb unterschiedlich? Welche Eingabe erzeugt welche Fehler?
+3. **Daten:** 27 B/D-Runs, 31,06 h (Entwicklungsdaten).
+4. **Regeln/Metriken:** Spezifikation v1; Kategorien nach Matrix; Nenner Entscheidungen und 117 Sensormeldungen.
+5. **Ergebnisse:** IDS0 = IDS1 in allen 804 Entscheidungen; an keinem der 205 Entscheidungszeitpunkte meldete ein Indikator einen nicht tragfähigen Pfad; Client-Log überall verfügbar. Oracle×Oracle 117/117 richtig. Alle 14 Classifier-Alarme sind A1-Fehlalarme (12 2-h-Berichte, 2 Kontaktsensor-Statusreports = derselbe periodische Bericht, siehe `PHASE2_ANALYSEN.md`); der 15. Alarm ist der 1785-B-Fall. Fehlerbilanz LR×Detektor: 98 ok, 16 Klasse falsch, 2 A1-Fehlen, 1 A3 nur unknown; 0 A3 fehlt, 0 außerhalb Fenster. Indikatoren über die gesamte Laufzeit: `inaktiv`/`eth0_still`/`a2_luecke` nur in der Startphase vor dem ersten Paket; Fehlerschleife in B-LONG (Verfall, 89,9 s) und einmal als Fehlauslösung bei einem Zustellburst (E-W-B run01, 21,3 s); 11 Counter-Sprünge = GT. (`e0_zusammenfassung.csv`, `e0_fehlerbilanz.csv`, `e0_indikatoren.csv`)
+6. **Fehlerursachen:** A1-Fehlalarme durch den periodischen Statusreport nach 2 h ohne Zustandswechsel (identische Primärsignatur; Analyse 1); A1-Fehlen durch B1-Unterdrückung (2); Klassenverwechslung close→shock (Erschütterungszustand); A3: Verschmelzung der Antwort mit dem 781-B-Block, wenn die Meldung ≈ 1,0 s nach dem Zyklusbeginn eintrifft (Analyse 2; nicht an den Abonnementbeginn gebunden).
+7. **Zulässige Schlüsse:** Im Normalbetrieb ohne Störung trägt der Qualitätsarm nichts bei (Null-Ergebnis, Entwicklungsdaten). Die Fehlalarmrate der Kette entspricht der A1-Fehlalarmrate; A3 ergänzt auf E0 nur einen Nutzlastfehler. Ohne Rekonstruktionsfehler (Oracle×Oracle) gibt es auf E0 keine Inkonsistenz.
+8. **Limitationen:** E0 ist Entwicklungsdatensatz (Indikatorschwellen, Tabelle); keine reale Nichtzustellung; ein Client; B/D; Abhängigkeit innerhalb der Runs; Zeitunsicherheit bei 3 Ankern.
+
+**Erwartungen (nicht beobachtet):** E1: `a3_pfad` inaktiv 31–40 s nach dem letzten Aufbau; IDS1 enthält sich nach der Latenz; Zustellbursts können die Fehlerschleifen-Regel kurz auslösen (bekannt aus E-W-B run01). E7: Fehlerschleife ≈ 24 h nach Subscribe (Hersteller: maximale Abonnementdauer 24 h; B-LONG 23,99 h). **Belegt ist bisher nur der Fehlerzustand** (Fehlerantworten, 1,33-s-Takt); dass Sensormeldungen in dieser Phase nicht zugestellt werden, ist Hypothese H7-b. Falls bestätigt: IDS0 Alarm, IDS0_naiv konsistent (falsch), IDS1 nicht entscheidbar (übersehene reale Inkonsistenz).
+
+**Phase-2-Befunde (explorativ, `PHASE2_ANALYSEN.md`):** (1) Der Statusreport ohne Wechsel ist ein periodischer Bericht alle 7 201,3 s, dessen Zähler bei jedem Statusreport neu startet (B-LONG-A: erster Bericht 3,000 Perioden nach dem letzten Schließen); passiv nur rückblickend trennbar: echte Erschütterungen werden nach ≈ 30 s zurückgesetzt (66/67), Berichte nie (0/20). (2) +781-B-Nutzlasten entstehen genau dann, wenn die Meldung ≈ 1,04 s nach dem Zyklusbeginn eintrifft (28/28 bei Phase 1,035–1,048 s; 0/207 sonst), nicht im ersten Zyklus nach dem Subscribe.
+
+---
+
+## F. Fallbeispiele
+
+Siehe `FALLBEISPIELE.md`: korrekt zugestelltes Öffnen (E-W-B run02 k00005), Statusreport ohne Wechsel als A1-Fehlalarm (E-M-B run03 k00007), tabellenfremde Zustellnutzlast 1785 B (E-W-B run01 k00001), 2-h-Bericht und Fehlerschleife in B-LONG.
+
+---
+
+## G. Thesis-Material (Entwurfsgrundlage, nicht freigegebener Text)
+
+| Baustein | Methode (Kurz) | Ergebnis | Tabelle/Abbildung | Interpretation | Limitation | Dateien |
+|---|---|---|---|---|---|---|
+| IDS-Architektur und Beobachterperspektiven | Abschnitt B | – | `abb_architektur.pdf` | passive Eingaben S vs. privilegierte Referenz R | Beobachter = Empfänger | `ids/*.py`, `SPEZIFIKATION_v1.md` |
+| Kausale Paarung und Entscheidungszeit | Abschnitt C, Pseudocode | Selbsttest ≡ `paare_kausal` | – | asymmetrisches Fenster aus A3-Latenz | Fenster an E0 festgelegt | `entscheider.py`, `tests/test_ids.py` |
+| Beobachtungsqualität | Indikatoren Abschnitt C | `inaktiv` nur Startphase; Fehlerschleife: Verfall erkannt, 1 Fehlauslösung (Zustellburst); 11 Counter-Sprünge | `tab_indikatoren.tex` (Zeitanteile), `abb_counter_latenz.pdf` (obere Schranke der Latenz) | Pfadzustand passiv zuverlässig im Normalbetrieb, Fehlerschleifen-Regel nicht burstfest; Funk nur rückblickend | Schwellen = Takte dieses Clients; Startphase undefiniert | `zustand.py`, `e0_indikatoren.csv`, `e0_counter_spruenge.csv` |
+| E0 / FF2.3 | Zellen × Varianten | Tabelle oben | `tab_e0_zellen.tex`, `tab_fehlerbilanz.tex`, `abb_e0_bewertung.pdf` (zwei Tafeln: Entscheidungen / Sensormeldungen) | Null-Ergebnis; Fehler stammen aus A1; ein A3-Nutzlastfall | Entwicklungsdaten | `run_e0_ff23.py`, `e0_*.csv` |
+| Phase 2: Statusreports, +781-B | `PHASE2_ANALYSEN.md` | 7 201,3-s-Bericht mit Zählerneustart; Rückstellspur 66/67 vs. 0/20; Verschmelzung bei Phase 1,04 s | `abb_statusreports.pdf`, `abb_a3_phase.pdf` | Mechanismen der beiden Fehlerquellen | explorativ (E0 = Entwicklungsdaten) | `phase2_*.py`, `output/phase2/` |
+| Bewertungsmodell | Matrix (Spezifikation Abschn. 8) | – | – | fünf Dimensionen, nichtzirkulär | Definition G-1 (Alarm bei nicht verfügbarem Pfad) | `referenz.py`, `FF2_EVALUATIONSPROTOKOLL.md` |
+| E1/E7 | Aufnahmeplan | ausstehend | – | – | – | `AUFNAHMEPLAN_E1_E7.md` |

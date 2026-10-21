@@ -1,0 +1,19 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{FF2.3: Stufe der Kette je Sensormeldung der Zielklassen (117, Anker ok) und Eingabezelle; disjunkt mit Priorität A1-Fehlen > Klasse falsch > A3 fehlt > nur unknown > außerhalb Fenster > ok.}
+\label{tab:ff2_fehlerbilanz}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Zelle & ok & A1 Klasse falsch & A1-Fehlen & A3 nur unknown & A3 außerh. Fenster & A3 fehlt & Summe \\
+\midrule
+Classifier (D7) × Detektor & 84 & 31 & 1 & 1 & 0 & 0 & 117 \\
+Classifier (LR) × Detektor & 98 & 16 & 2 & 1 & 0 & 0 & 117 \\
+Classifier (LR) × Oracle & 99 & 16 & 2 & 0 & 0 & 0 & 117 \\
+Classifier (RF) × Detektor & 91 & 22 & 3 & 1 & 0 & 0 & 117 \\
+Oracle × Detektor & 116 & 0 & 0 & 1 & 0 & 0 & 117 \\
+Oracle × Oracle & 117 & 0 & 0 & 0 & 0 & 0 & 117 \\
+\bottomrule
+\end{tabular}
+\end{table}

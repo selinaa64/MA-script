@@ -1,0 +1,31 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{E0 (Normalbetrieb, 27 Runs B/D, 31,06 h): Entscheidungen und Bewertung je Eingabezelle und Variante. Entwicklungskennzahlen (Indikatorschwellen an E0 festgelegt).}
+\label{tab:ff2_e0_zellen}
+\small
+\begin{tabular}{lrrrrrrrrr}
+\toprule
+Zelle & Variante & Entsch. & konsistent & Alarm & n. entsch. & richtig & unbegr. Alarme & je h & A1-Fehlen \\
+\midrule
+Oracle × Oracle & IDS0 & 117 & 117 & 0 & 0 & 117 & 0 & 0 & 0 \\
+Oracle × Oracle & IDS0\_naiv & 117 & 117 & 0 & 0 & 117 & 0 & 0 & 0 \\
+Oracle × Oracle & IDS1 & 117 & 117 & 0 & 0 & 117 & 0 & 0 & 0 \\
+Classifier (LR) × Oracle & IDS0 & 143 & 129 & 14 & 0 & 129 & 14 & 0,451 & 2 \\
+Classifier (LR) × Oracle & IDS0\_naiv & 143 & 129 & 14 & 0 & 129 & 14 & 0,451 & 2 \\
+Classifier (LR) × Oracle & IDS1 & 143 & 129 & 14 & 0 & 129 & 14 & 0,451 & 2 \\
+Oracle × Detektor & IDS0 & 117 & 116 & 1 & 0 & 116 & 1 & 0,032 & 0 \\
+Oracle × Detektor & IDS0\_naiv & 117 & 117 & 0 & 0 & 117 & 0 & 0 & 0 \\
+Oracle × Detektor & IDS1 & 117 & 116 & 1 & 0 & 116 & 1 & 0,032 & 0 \\
+Classifier (LR) × Detektor & IDS0 & 143 & 128 & 15 & 0 & 128 & 15 & 0,483 & 2 \\
+Classifier (LR) × Detektor & IDS0\_naiv & 143 & 129 & 14 & 0 & 129 & 14 & 0,451 & 2 \\
+Classifier (LR) × Detektor & IDS1 & 143 & 128 & 15 & 0 & 128 & 15 & 0,483 & 2 \\
+Classifier (RF) × Detektor & IDS0 & 150 & 135 & 15 & 0 & 135 & 15 & 0,483 & 3 \\
+Classifier (RF) × Detektor & IDS0\_naiv & 150 & 136 & 14 & 0 & 136 & 14 & 0,451 & 3 \\
+Classifier (RF) × Detektor & IDS1 & 150 & 135 & 15 & 0 & 135 & 15 & 0,483 & 3 \\
+Classifier (D7) × Detektor & IDS0 & 134 & 119 & 15 & 0 & 119 & 15 & 0,483 & 1 \\
+Classifier (D7) × Detektor & IDS0\_naiv & 134 & 120 & 14 & 0 & 120 & 14 & 0,451 & 1 \\
+Classifier (D7) × Detektor & IDS1 & 134 & 119 & 15 & 0 & 119 & 15 & 0,483 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}

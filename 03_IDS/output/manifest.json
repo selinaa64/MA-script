@@ -1,0 +1,44 @@
+{
+  "spezifikation": "v1 (2026-10-19)",
+  "konstanten_ns": {
+    "FENSTER_VOR_NS": 500000000,
+    "FENSTER_NACH_NS": 1500000000,
+    "ENTSCHEIDUNG_NACH_NS": 4600000000,
+    "A3_PFAD_INAKTIV_NS": 40000000000,
+    "FEHLERSCHLEIFE_FENSTER_NS": 10000000000,
+    "ETH0_STILL_NS": 30000000000,
+    "A2_LUECKE_NS": 30000000000,
+    "A1_FUNK_LUECKE_NS": 60000000000,
+    "CLIENTLOG_VERFUEGBAR_NS": 40000000000,
+    "ZUSTELL_NACHLAUF_NS": 60000000000
+  },
+  "fehlerschleife_min": 4,
+  "zellen": [
+    "oraclexoracle",
+    "classifier_lrxoracle",
+    "oraclexdetektor",
+    "classifier_lrxdetektor",
+    "classifier_rfxdetektor",
+    "classifier_d7xdetektor"
+  ],
+  "varianten": [
+    "IDS0",
+    "IDS0_naiv",
+    "IDS1"
+  ],
+  "runs": 27,
+  "exposition_h": 31.063,
+  "baseline_h": 25.981,
+  "eingaben_sha256": {
+    "pipeline_output\\problem_b\\dedup\\meldungen.csv": "24e244b9217f4dcc9a8df7f07337d351d754a2bd3b358c07c346f497730dd7f5",
+    "pipeline_output\\problem_b\\kandidaten_gt.csv": "71fe13d7fb3e15c44931609f9bba10b0bb83592dbae434382944e5955e133618",
+    "pipeline_output\\problem_b\\a3\\kandidaten_roh.csv": "ecd5e6774dde7cff465dae9f1dc6d46c882e21878b58510465642106b0c86e09",
+    "pipeline_output\\problem_b\\a3\\kandidaten_runs.csv": "2f8c2d2509bca0251bebe151e8764b6037edf3621c112bb80a5c9c9ac428b795",
+    "pipeline_output\\holdout\\artefakte\\a3_tabelle_primary.csv": "095aa5e426a4f208e7deda4bdcd12c00906bcdb58e126fabd543ef697e18d85d",
+    "pipeline_output\\analysis_new\\events\\events_anker.csv": "a71ad20b7fa2cad4e10f30d2db5f316e3ab17be3507b2f0ec9eed3dfca3fe52b",
+    "pipeline_output\\prepared\\ground_truth\\api_events.csv": "54f5d515e91585f0d7893d27b625f8536f794679a47ddd98143fcb14afebac10",
+    "pipeline_output\\prepared\\run_index.csv": "0b909582cb2c3543322fac008cf8df0a47649fca78a12ce2d7132896edcb5148",
+    "problem_b\\regeln_fusion.py": "5aae26c62759b05513a11209d96a4399b9a6b4b72ac594c6a663ffcec527384e"
+  },
+  "hinweis": "E0 = Entwicklungsdatensatz der Indikatoren; Kennzahlen sind Entwicklungskennzahlen."
+}

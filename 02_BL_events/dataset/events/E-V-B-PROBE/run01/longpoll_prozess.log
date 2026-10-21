@@ -1,0 +1,12 @@
+1792594609.427170052 Creating Bosch Long Poll subscription...
+1792594610.627219459 Subscription ID: g5ika84md-46
+1792594610.630260105 Log: /home/raspi/scripts/MA-script/02_BL_events/dataset/events/E-V-B-PROBE/run01/longpoll_events.jsonl
+1792594610.633558873 Long Polling started. Stop with Ctrl+C.
+1792594610.636088127 
+1792594641.921272575 {"received_epoch":1792594641.9175463,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1792594673.224885347 {"received_epoch":1792594673.2199655,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1792594704.531118884 {"received_epoch":1792594704.5269165,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1792594735.852252952 {"received_epoch":1792594735.8485756,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1792594767.154182212 {"received_epoch":1792594767.1499348,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1792594798.477523753 {"received_epoch":1792594798.4737341,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1792594829.785432859 {"received_epoch":1792594829.7817976,"response":[{"result":[],"jsonrpc":"2.0"}]}

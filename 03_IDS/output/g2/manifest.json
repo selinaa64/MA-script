@@ -1,0 +1,18 @@
+{
+  "eingaben_sha256": {
+    "e0_entscheidungen.csv": "e2fa33fb7241448268ddb722ede0f6ff121fdc83e8cf71e0ebc0e17ccb83b90a",
+    "meldungen.csv": "24e244b9217f4dcc9a8df7f07337d351d754a2bd3b358c07c346f497730dd7f5",
+    "kandidaten_gt.csv": "71fe13d7fb3e15c44931609f9bba10b0bb83592dbae434382944e5955e133618",
+    "events_anker.csv": "a71ad20b7fa2cad4e10f30d2db5f316e3ab17be3507b2f0ec9eed3dfca3fe52b",
+    "kandidaten_roh.csv": "ecd5e6774dde7cff465dae9f1dc6d46c882e21878b58510465642106b0c86e09",
+    "api_events.csv": "54f5d515e91585f0d7893d27b625f8536f794679a47ddd98143fcb14afebac10",
+    "events.csv": "1b1c08616f3cff8827b3ea0521a53fd92c13f5b18d72b5d668f12eb52c71f322"
+  },
+  "spezifikation": "v1 (2026-10-19)",
+  "runs": 27,
+  "sensormeldungen_sicher": 117,
+  "fenster_ns": [
+    500000000,
+    1500000000
+  ]
+}

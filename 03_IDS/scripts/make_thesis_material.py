@@ -79,7 +79,7 @@ def tabellen() -> None:
                                      fehlerschleife_s=("zeit_fehlerschleife_s", "sum"), eth0_still_s=("zeit_eth0_still_s", "sum"),
                                      a2_luecke_s=("zeit_a2_luecke_s", "sum"), counter_spruenge=("counter_spruenge", "sum")).reset_index()
     tex(g, "tab_indikatoren.tex",
-        "Passive Qualitätsindikatoren auf E0: Zeitanteile je Zustand über die gesamte Laufzeit (Sekunden), getrennt nach Startphase (vor dem ersten Aufbau, ≤ 31 s) und Rest. Fehlerschleife: B-LONG (Abonnementverfall, 89,9 s im Fenster) und E-W-B run01 (Zustellburst, Fehlauslösung 21,3 s). Entwicklungsdaten der Schwellen.",
+        "Passive Qualitätsindikatoren auf E0: Zeitanteile je Zustand über die gesamte Laufzeit (Sekunden), getrennt nach Startphase (vor dem ersten Aufbau, ≤ 31 s) und Rest. Fehlerschleife: B-LONG (Abonnementverfall, 89,9 s im Fenster) und E-W-B run01 (Zustellburst, Fehlauslösung 3,1 s). Entwicklungsdaten der Schwellen.",
         "tab:ff2_indikatoren",
         {"aufnahmeart": "Aufnahmeart", "runs": "Runs", "stunden": "Stunden", "syn8444": "8444-Aufbauten", "luecke_max_s": "max. Lücke (s)",
          "inaktiv_start_s": "inaktiv Start (s)", "inaktiv_danach_s": "inaktiv danach (s)", "fehlerschleife_s": "Fehlerschleife (s)",

@@ -1,0 +1,13 @@
+zelle,herkunft,entscheidungen,IDS0_konsistent,IDS0_alarm,IDS0_nicht_entscheidbar,IDS0_bewertung,IDS0_naiv_konsistent,IDS0_naiv_alarm,IDS0_naiv_nicht_entscheidbar,IDS0_naiv_bewertung,IDS1_konsistent,IDS1_alarm,IDS1_nicht_entscheidbar,IDS1_bewertung
+oraclexoracle,ziel,117,117,0,0,richtig 117,117,0,0,richtig 117,117,0,0,richtig 117
+classifier_lrxoracle,bericht_2h,12,0,12,0,unbegruendet_a1_fehlalarm 12,0,12,0,unbegruendet_a1_fehlalarm 12,0,12,0,unbegruendet_a1_fehlalarm 12
+classifier_lrxoracle,ziel,115,115,0,0,richtig 115,115,0,0,richtig 115,115,0,0,richtig 115
+classifier_lrxoracle,ohne_referenz,2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2
+classifier_lrxoracle,ziel_unsicher,3,3,0,0,richtig 3,3,0,0,richtig 3,3,0,0,richtig 3
+classifier_lrxoracle,folge_restore,11,11,0,0,richtig 11,11,0,0,richtig 11,11,0,0,richtig 11
+oraclexdetektor,ziel,117,116,1,0,richtig 116; unbegruendet_zustellung_vorhanden 1,117,0,0,richtig 117,116,1,0,richtig 116; unbegruendet_zustellung_vorhanden 1
+classifier_lrxdetektor,bericht_2h,12,0,12,0,unbegruendet_a1_fehlalarm 12,0,12,0,unbegruendet_a1_fehlalarm 12,0,12,0,unbegruendet_a1_fehlalarm 12
+classifier_lrxdetektor,ziel,115,114,1,0,richtig 114; unbegruendet_zustellung_vorhanden 1,115,0,0,richtig 115,114,1,0,richtig 114; unbegruendet_zustellung_vorhanden 1
+classifier_lrxdetektor,ohne_referenz,2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2
+classifier_lrxdetektor,ziel_unsicher,3,3,0,0,richtig 3,3,0,0,richtig 3,3,0,0,richtig 3
+classifier_lrxdetektor,folge_restore,11,11,0,0,richtig 11,11,0,0,richtig 11,11,0,0,richtig 11

@@ -1,0 +1,17 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{G2: bidirektionale Abdeckung der 117 sicheren Zielmeldungen je Eingabezelle (E0). A1+: Alert der A1-Quelle an der Meldung; A3+: tabellenbekannter Eintrag der A3-Quelle im Fenster $[-0{,}5;\,+1{,}5]$\,s um den Zigbee-Anker (Oracle: Klartext-Zustellung; Detektor: Metadatensignatur, kein Empfangsnachweis); unknown-Einträge zählen nie als A3+.}
+\label{tab:g2_vierfelder}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Zelle & A1+A3+ & A1+A3- & A3+A1- & A1-A3- & A1+ nur unknown & A1- nur unknown & A1 unterdr. & Klassenkonflikt \\
+\midrule
+oraclexoracle & 117 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+classifier\_lrxoracle & 115 & 0 & 2 & 0 & 0 & 0 & 2 & 16 \\
+oraclexdetektor & 116 & 1 & 0 & 0 & 1 & 0 & 0 & 0 \\
+classifier\_lrxdetektor & 114 & 1 & 2 & 0 & 1 & 0 & 2 & 16 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -1,0 +1,2 @@
+condition,run,marke,zielzustand,t_referenz_ns,latenz_s,erreicht
+B-LONG,run01,erste_fehlerantwort_-32001,fehlerschleife,1787193300424821760,3.0,True

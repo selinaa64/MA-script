@@ -99,6 +99,24 @@ Lauf nicht als Verfall auswertbar, wenn: `CLIENT_EXIT` vor dem geplanten Stopp (
 | 7 | Nachlieferung und erneute Subscription getrennt | `nachgeliefert` (nach `client_restart_ready`, ohne eigenen Funkframe); Phase `erneuert` separat | `test_e7.test_nachlieferung_synthetisch` |
 | 8 | Tests an bestehenden Daten und Randfällen | Holdout-Pfad auf E-W-B = E0 (Oracle×Detektor identisch), synthetische Verfall-/Stopp-/Widerlegungsfälle, Simulationsrun (Kopie eines Entwicklungsruns als `E-V-B/run01`, danach entfernt) | `tests/test_e7.py`, `tests/test_invarianten.py` |
 
+### 2.7 Checkliste nach der Aufnahme (Lauf 1, E-V-B/run01)
+
+**A. Dateien im Run-Ordner prüfen (vor dem Kopieren, am Pi `ls -la`):** `E-V-B_run01_ETH0.pcap` (erwartet einige hundert kB), `E-V-B_run01_ZIGBEE.pcap` (einige 10 kB), `labels.csv` (nur `capture_start`, `window_open`, `window_close`, `shock`, optional `motion`, `capture_end`), `e7_timeline.csv` mit den Marken `client_start_requested/ready`, `capture_start`, `phase_start` (gueltig), `window_*`, `verfall_beobachtet`, `phase_start` (verfallen), `shock`, `client_stop_requested/completed`, `client_restart_requested/ready`, `phase_start` (erneuert), `capture_end`; `longpoll_events.jsonl` (≈ 2 800 Zeilen für 24 h, am Ende Fehlerantworten im 1,33-s-Takt), `longpoll_events_erneuert.jsonl`, `longpoll_prozess.log` (eine Zeile `Subscription ID:`, am Ende `CLIENT_EXIT code=143 signal=TERM`), `longpoll_prozess_erneuert.log` (zweite `Subscription ID:`), `client.pid`. Fehlt `verfall_beobachtet` oder steht `client_exit_unbeabsichtigt`, `client_stop_failed` oder `client_restart_failed` in der Zeitlinie: Lauf nach Abschnitt 2.5 bewerten, nicht als Verfall auswerten.
+
+**B. Übertragen:** gesamten Ordner unverändert nach `02_BL_events/dataset/events/E-V-B/run01/` (bei ruhendem OneDrive-Sync).
+
+**C. Auswertung (Entwicklungsrechner):**
+1. aus `02_BL_events/`: `python run_pipeline.py --ab 0` (Stufen 0–4a; erwartet 46 Runs, Zigbee-Referenz mit Profil `zigbee_gt`, Quelle `zigbee` für E-V-B).
+2. `python run_pipeline.py --nur-pruefen` (alle Helper und 59 Invariantentests müssen bestehen).
+3. aus `03_IDS/`: `python scripts/run_e7.py --nur-pruefen` → 13/13 bestanden (Punkt 4 verlangt `verfall_beobachtet` aus dem Client-Log, Punkt 7b die zweite Subscription ID).
+4. `python scripts/run_e7.py` → `output/e7/E-V-B/` (Entscheidungen, Zusammenfassung je Phase, Enthaltungsbilanz, Referenzbilanz, Phasen, Indikatorlatenz, Hypothesenprüfung, Nachlieferung, Manifest).
+5. `python scripts/run_e0_ff23.py` (nur Eingabehashes im E0-Manifest), `python tests/test_e7.py`, `python tests/test_ids.py`, `python tests/test_g1g2.py`.
+6. `python scripts/g1_pfadbaseline.py` → zusätzlich `output/g1/g1_e7_phasen.csv`, `g1_e7_episoden.csv` (Pfadindikatoren je E7-Phase) und `g1_e7_ereignisbezug.csv` / `_zusammenfassung.csv` (je Entscheidung und Phase: Pfadzustand, A1-Meldung, A3-Signatur, IDS0, IDS1, Empfangsreferenz getrennt; keine Accuracy).
+
+**D. Lesen:** `e7_phasen.csv` (h7a_abweichung_s, erneuerung_bestaetigt, stop_fehlgeschlagen, client_exit_unbeabsichtigt), `e7_hypothesen_pruefung.csv` (Treffer je Phase außerhalb des Phasenrands), `e7_enthaltung.csv` (Phase verfallen: `nichtzustellung_mit_alert`, `enthaltung_bei_nichtzustellung`, `nichtzustellung_mit_alert_unbelegt`), `e7_referenzbilanz.csv` (Labels → Anker → Alerts → Entscheidungen je Phase), `e7_nachlieferung.csv`, `e7_indikator_latenz.csv`. Abweichungen von den Hypothesen werden berichtet, keine Schwelle wird angepasst.
+
+**E. Dokumentieren:** Ergebnisse in `DOKU_FF2.md` Abschnitt E (neuer Unterabschnitt E7) und `MASTERARBEIT_FF_NACHWEISE.md` (Status U für FF2.1/FF2.2); `MA_STATUS.md`.
+
 ## 3. Risiken und offene Entscheidungen
 
 - Pi-/Controller-Zustand seit September unbekannt; Firmware-Update könnte Verfallszeit oder Fehlercode ändern (dann H7-a widerlegt, trotzdem auswertbar).

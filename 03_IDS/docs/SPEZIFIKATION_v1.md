@@ -48,7 +48,7 @@ Entscheidungseinheit = Root mit A1-Alert. Oracle: 117 (29 open, 29 close, 29 mot
 | `a2_luecke` (Kontext, nie Veto) | kein 443-Paket in 30 s | ebd. |
 | `a1_funk = luecke` | Sprung des NWK-Security-Counters > 1 zwischen aufeinanderfolgenden Datenframes des Root-Knotens in den letzten 60 s | Counter nur in Datenframes; rückblickende Spur |
 
-Fehlauslösung auf E0 (Entwicklungsdaten), Zeitanteile über die gesamte Laufzeit (`e0_indikatoren.csv`, Spalten `zeit_*`): `inaktiv` nur in der Startphase vor dem ersten 8444-Aufbau (≤ 30,4 s je Run), danach 0 s; `eth0_still`/`a2_luecke` nur vor dem ersten Paket (≤ 9,6 s); Fehlerschleife 89,9 s in B-LONG (Verfall) und **21,3 s in E-W-B run01 als Fehlauslösung** (Zustellburst: drei Meldungen in 7 s erzeugen vier Aufbauten). Bekannte Grenze der Regel „≥ 4 Aufbauten in 10 s“; sie wird in v1 nicht geändert (eine schärfere Schwelle wäre an E0 nachgestellt). 11 Counter-Sprünge = alle GT-Lücken der 27 Runs. An den 205 Entscheidungszeitpunkten von E0 war der Zustand stets `aktiv`.
+Fehlauslösung auf E0 (Entwicklungsdaten), Zeitanteile über die gesamte Laufzeit (`e0_indikatoren.csv`, Spalten `zeit_*`): `inaktiv` nur in der Startphase vor dem ersten 8444-Aufbau (≤ 30,4 s je Run), danach 0 s; `eth0_still`/`a2_luecke` nur vor dem ersten Paket (≤ 9,6 s); Fehlerschleife 89,9 s in B-LONG (Verfall) und **3,1 s in E-W-B run01 als Fehlauslösung** (Zustellburst: drei Meldungen in 7 s erzeugen vier Aufbauten). Bekannte Grenze der Regel „≥ 4 Aufbauten in 10 s“; sie wird in v1 nicht geändert (eine schärfere Schwelle wäre an E0 nachgestellt). 11 Counter-Sprünge = alle GT-Lücken der 27 Runs. An den 205 Entscheidungszeitpunkten von E0 war der Zustand stets `aktiv`.
 
 ## 7. Entscheider
 

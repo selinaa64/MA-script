@@ -1,0 +1,21 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{G2: Populationskette von der Handlung zur IDS-Entscheidung (E0, 27 B/D-Runs)}
+\label{tab:g2_kette}
+\small
+\begin{tabular}{lrr}
+\toprule
+Stufe & Anzahl & Ausfall / Zerlegung \\
+\midrule
+gelabelte Zielhandlungen (B/D) & 120 &  \\
+referenzierte Sensormeldungen der Zielklassen (Zigbee-Frame) & 120 & ohne Funkframe 0 \\
+sichere Anker (anchor\_status ok) & 117 & zeitunsicher 3 \\
+52-B-Kandidaten am Ziel & 117 & immediate\_followup (R1) 0 \\
+R1-Roots am Ziel & 117 & idle 0, B1 unterdrueckt 2 \\
+A1-Alerts am Ziel (LR, B1\_trigger) & 115 &  \\
+Entscheidungen an sicheren Zielen (LR x Detektor) & 115 & konsistent 114, alarm 1, Klassenkonflikt 17 \\
+A1-Alerts gesamt / davon nicht am sicheren Ziel & 143 & nicht Ziel 28 (Rueckstellung, 2-h-Bericht, ohne Referenz, zeitunsicher) \\
+\bottomrule
+\end{tabular}
+\end{table}

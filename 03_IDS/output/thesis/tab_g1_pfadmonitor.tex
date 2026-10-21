@@ -1,0 +1,29 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{G1 (Ablationsvergleich): Pfadindikatoren allein (Aufgabe 1) und A1-getriggerter Abgleich IDS0/IDS1 auf denselben Zeitpunkten (Aufgabe 2), E0. Zwei Aufgaben mit getrennten Referenzen, keine gemeinsame Kennzahl.}
+\label{tab:g1_pfadmonitor}
+\small
+\begin{tabular}{lr}
+\toprule
+Kennzahl & Wert \\
+\midrule
+Exposition (h) & 31,060 \\
+Zeit a3\_pfad inaktiv (s), gesamt / davon Startphase & 358,1 / 358,1 \\
+Zeit a3\_pfad fehlerschleife (s) & 93 \\
+Zeit eth0\_still (s) & 45,800 \\
+Episoden nicht aktiv im Betrieb (ohne Startphase) & 2 \\
+davon mit Fehlerantworten im Client-Log (Verfall belegt) & 1 \\
+davon SYN-Burst koinzident mit Zustellungen (Fehlausloesung, Koinzidenz) & 1 \\
+davon unbelegt & 0 \\
+Pfadalarme je Stunde im Betrieb (Episoden/Exposition) & 0,064 \\
+Latenz Verfall -> fehlerschleife (B-LONG, s) & 3 \\
+Entscheidungen (LR x Detektor) mit Pfad aktiv bei t\_dec & 143 / 143 \\
+IDS0-Alarme bei aktivem Pfad (nur Ereignisaussage) & 15 \\
+davon A1-Fehlalarme (2-h-Bericht, ohne Referenz) & 14 \\
+davon am referenzierten Ziel mit A3-Signatur unknown (1785 B) & 1 \\
+IDS1-Alarme bei aktivem Pfad & 15 \\
+IDS1-Enthaltungen & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

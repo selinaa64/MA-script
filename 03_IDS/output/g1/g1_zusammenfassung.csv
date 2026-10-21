@@ -1,0 +1,17 @@
+kennzahl,wert
+Exposition (h),31.06
+"Zeit a3_pfad inaktiv (s), gesamt / davon Startphase","358,1 / 358,1"
+Zeit a3_pfad fehlerschleife (s),93.0
+Zeit eth0_still (s),45.8
+Episoden nicht aktiv im Betrieb (ohne Startphase),2
+davon mit Fehlerantworten im Client-Log (Verfall belegt),1
+"davon SYN-Burst koinzident mit Zustellungen (Fehlausloesung, Koinzidenz)",1
+davon unbelegt,0
+Pfadalarme je Stunde im Betrieb (Episoden/Exposition),0.064
+"Latenz Verfall -> fehlerschleife (B-LONG, s)",3.0
+Entscheidungen (LR x Detektor) mit Pfad aktiv bei t_dec,143 / 143
+IDS0-Alarme bei aktivem Pfad (nur Ereignisaussage),15
+"davon A1-Fehlalarme (2-h-Bericht, ohne Referenz)",14
+davon am referenzierten Ziel mit A3-Signatur unknown (1785 B),1
+IDS1-Alarme bei aktivem Pfad,15
+IDS1-Enthaltungen,0

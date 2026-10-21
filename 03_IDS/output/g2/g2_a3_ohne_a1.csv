@@ -1,0 +1,10 @@
+aufnahmeart,meldungsart,gt_typ,anzahl,anteil_an_a3_gesamt
+baseline,unknown,baseline,79,0.2516
+ereignis,restore,folge_restore,60,0.1911
+ereignis,shock,folge_induziert,39,0.1242
+ereignis,shock,ohne_referenz,2,0.0064
+ereignis,restore,ohne_referenz,1,0.0032
+ereignis,shock,ziel:shock,1,0.0032
+ereignis,unknown,ohne_referenz,1,0.0032
+ereignis,window_close,ohne_referenz,1,0.0032
+ereignis,window_close,ziel:window_close,1,0.0032

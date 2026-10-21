@@ -1496,7 +1496,7 @@ def test_e7_bedingungen_ausgeschlossen():
     Sie duerfen in keiner eingefrorenen FF1-Ausgabe stehen, und jede Stelle, die
     neue Ereignisbedingungen abweist oder den Entwicklungssatz abzaehlt, muss
     sie ausdruecklich kennen."""
-    assert E7_BEDINGUNGEN and all(c.startswith("E-") and c.split("-")[-1] == "B" for c in E7_BEDINGUNGEN)
+    assert E7_BEDINGUNGEN and all(c.startswith("E-V-B") for c in E7_BEDINGUNGEN)
     assert not E7_BEDINGUNGEN & NICHT_IM_ENTWICKLUNGSSATZ
     import json
     ROOT = Path(__file__).resolve().parents[1]

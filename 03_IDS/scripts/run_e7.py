@@ -109,12 +109,19 @@ def readiness(bedingung: str, r: pd.DataFrame, manifest: dict) -> list[dict]:
         marken = sorted(set(zl["action"])) if len(zl) else []
         merke("4", f"{run['run']}: Zeitstempel Subscription/Verfall/Stopp/Re-Subscribe protokolliert",
               zp["t_subscribe_ns"] is not None and zp["t_verfall_beobachtet_ns"] is not None and zp["t_restart_ready_ns"] is not None,
-              f"subscribe={zp['subscribe_quelle'] or 'fehlt'}, verfall={zp['verfall_quelle'] or 'fehlt'}, stop={'ja' if zp['t_stop_completed_ns'] else 'fehlt'}, "
+              f"subscribe={'prozesslog' if zp['t_subscribe_ns'] else 'fehlt'}, verfall={zp['verfall_quelle'] or 'fehlt'}, stop={'ja' if zp['t_stop_completed_ns'] else 'fehlt'}, "
               f"restart={'ja' if zp['t_restart_ready_ns'] else 'fehlt'}, h7a={zp['h7a_abweichung_s']} s, Marken={marken}")
         merke("6", f"{run['run']}: Client lief bis zum geplanten Stopp (kein unbeabsichtigter Exit)",
               not zp["client_exit_unbeabsichtigt"] and zp["parse_fehler"] == 0,
               f"exit_ns={zp['client_exit_ns']}, exit_code={zp['client_exit_code']}, parse_fehler={zp['parse_fehler']}, "
               f"fehlerantworten={zp['fehlerantworten']}")
+        merke("4c", f"{run['run']}: Subscription im Prozessprotokoll belegt (Subscription ID)", zp["subscription_belegt"],
+              f"t_subscribe={zp['t_subscribe_ns']}")
+        merke("7a", f"{run['run']}: Client-Stopp bestaetigt (kein client_stop_failed)",
+              not zp["stop_fehlgeschlagen"] and zp["t_stop_completed_ns"] is not None,
+              f"stop_completed={zp['t_stop_completed_ns']}, failed={zp['stop_fehlgeschlagen']}")
+        merke("7b", f"{run['run']}: Erneuerung bestaetigt (Subscription ID im erneuerten Prozessprotokoll)", zp["erneuerung_bestaetigt"],
+              f"t_resubscribe={zp['t_resubscribe_ns']}, zyklen_erneuert={zp['zyklen_erneuert']}")
         merke("4b", f"{run['run']}: labels.csv vorhanden", (d / "labels.csv").exists(), str(d))
     return z
 
@@ -124,9 +131,9 @@ def main() -> None:
     ap.add_argument("--bedingung", default=sorted(E7_BEDINGUNGEN)[0])
     ap.add_argument("--runs", nargs="*", default=None)
     ap.add_argument("--nur-pruefen", action="store_true")
-    ap.add_argument("--aus", default=None, help="Ausgabeordner (Standard output/e7)")
+    ap.add_argument("--aus", default=None, help="Ausgabeordner (Standard output/e7/<Bedingung>)")
     args = ap.parse_args()
-    aus = Path(args.aus) if args.aus else OUT
+    aus = Path(args.aus) if args.aus else OUT / args.bedingung
     bedingung = args.bedingung
     print(f"FF2 E7, Spezifikation {konfig.SPEZIFIKATION_VERSION}, Bedingung {bedingung}")
 
@@ -154,7 +161,7 @@ def main() -> None:
     a3q = {"oracle": api, "detektor": a3_d}
 
     # 2. je Run: Zustand, Zeitmarken, Phasen
-    zustaende, knoten, phasen_rows, latenz_rows, intervalle_je_run, zeitmarken = {}, {}, [], [], {}, {}
+    zustaende, knoten, phasen_rows, latenz_rows, intervalle_je_run, zeitmarken, zyk_je_run, labels_je_run = {}, {}, [], [], {}, {}, {}, {}
     for _, run in r.iterrows():
         key = (run["condition"], run["run"])
         eth, zig = eth_frames(*key), zigbee_frames(*key)
@@ -163,20 +170,23 @@ def main() -> None:
         knoten[key] = e7.knoten_adressen(zig, alle["root_ns"].astype("int64").tolist())
         d = e7.run_verzeichnis(*key)
         zl = e7.lies_zeitlinie(d)
-        zp = e7.zeitpunkte(d, zl, int(run["valid_from_ns"]), int(run["valid_to_ns"]))
+        zyk_je_run[key] = e7.lies_clientlog(d)
+        labels_je_run[key] = e7.lies_labels(d)
+        zp = e7.zeitpunkte(d, zl, int(run["valid_from_ns"]), int(run["valid_to_ns"]), zyk_je_run[key])
         zeitmarken[key] = zp
         iv = e7.phasen_intervalle(zp)
         intervalle_je_run[key] = iv
         for phase, von, bis in iv:
             phasen_rows.append({"condition": key[0], "run": key[1], "phase": phase, "von_ns": von, "bis_ns": bis,
                                 "dauer_s": round((bis - von) / 1e9, 1), **{k: v for k, v in zp.items() if k.startswith("t_") or k in
-                                ("verfall_quelle", "subscribe_quelle", "h7a_abweichung_s", "client_exit_unbeabsichtigt", "fehlerantworten",
-                                 "fehlerantworten_erneuert", "parse_fehler", "zyklen", "subscription_id_protokolliert")}})
+                                ("verfall_quelle", "subscription_belegt", "h7a_abweichung_s", "h7a_im_toleranzband", "client_exit_unbeabsichtigt",
+                                 "stop_fehlgeschlagen", "erneuerung_bestaetigt", "fehlerantworten", "fehlerantworten_erneuert", "parse_fehler",
+                                 "zyklen", "zyklen_erneuert", "subscription_id_protokolliert")}})
         for row in e7.indikator_latenz(zustaende[key], zp):
             latenz_rows.append({"condition": key[0], "run": key[1], **row})
 
     # 3. Zellen
-    ent_alle, zus, bil, enth, hypo = [], [], [], [], []
+    ent_alle, zus, bil, enth, hypo, refbil = [], [], [], [], [], []
     for a1n, a3n in ZELLEN:
         zelle = f"{a1n}x{a3n}"
         teile = []
@@ -189,7 +199,7 @@ def main() -> None:
             if e.empty:
                 continue
             e = bewerte(e, api, zyk)
-            e = e7.ergaenze_phasen(e, intervalle_je_run[key])
+            e = e7.ergaenze_phasen(e, intervalle_je_run[key], zyk_je_run[key], zeitmarken[key])
             n = e7.nachlieferung(e, api[(api["condition"] == key[0]) & (api["run"] == key[1])], t["anker_voll"], zeitmarken[key])
             e = e.merge(n, on="root_id", how="left")
             e.insert(0, "zelle", zelle)
@@ -202,7 +212,7 @@ def main() -> None:
         exposition = float(r["valid_duration_s"].astype(float).sum()) / 3600
         for z in zusammenfassung(ent, zelle, exposition, 0.0):
             zus.append({"phase": "alle", **z})
-        for phase in konfig.E7_PHASEN:
+        for phase in e7.PHASEN_ALLE:
             ep = ent[ent["phase"] == phase]
             if ep.empty:
                 continue
@@ -214,6 +224,11 @@ def main() -> None:
             left_on="event_id", right_on="gt_primaer_id", how="left").drop(columns=["gt_primaer_id"]))
         enth += e7.enthaltung_bilanz(ent, zelle)
         hypo.append(e7.hypothesen_pruefung(ent, hyp, zelle))
+        for _, run in r.iterrows():
+            key = (run["condition"], run["run"])
+            rq = a1q[a1n][(a1q[a1n]["condition"] == key[0]) & (a1q[a1n]["run"] == key[1])]
+            for row in e7.referenzbilanz(labels_je_run[key], t["anker_voll"], rq, ent[ent["run"] == key[1]], intervalle_je_run[key], *key):
+                refbil.append({"zelle": zelle, **row})
 
     ent = pd.concat(ent_alle, ignore_index=True).sort_values(["zelle", "condition", "run", "root_ns"]).reset_index(drop=True)
 
@@ -228,8 +243,9 @@ def main() -> None:
     schreibe("e7_phasen.csv", pd.DataFrame(phasen_rows))
     schreibe("e7_indikator_latenz.csv", pd.DataFrame(latenz_rows))
     schreibe("e7_hypothesen_pruefung.csv", pd.concat(hypo, ignore_index=True) if hypo else pd.DataFrame())
-    schreibe("e7_nachlieferung.csv", ent[ent["nachgeliefert"].astype(bool)][["zelle", "condition", "run", "root_id", "gt_klasse", "phase",
-                                                                            "ref_zustellung", "t_nachlieferung_ns", "nachlieferung_verzug_s"]])
+    schreibe("e7_referenzbilanz.csv", pd.DataFrame(refbil))
+    schreibe("e7_nachlieferung.csv", ent[ent["potenziell_nachgeliefert"].astype(bool)][["zelle", "condition", "run", "root_id", "gt_klasse", "phase",
+                                                                                      "ref_zustellung", "t_potenzielle_nachlieferung_ns", "potenzielle_nachlieferung_verzug_s"]])
     eingaben = {str(p.relative_to(konfig.BL_ROOT)): sha(p) for p in [eh.MANIFEST_JSON] + [eh.ARTEFAKT_DIR / a["datei"] for a in manifest["artefakte"]]}
     for _, run in r.iterrows():
         d = e7.run_verzeichnis(run["condition"], run["run"])
@@ -252,11 +268,13 @@ def main() -> None:
     en = pd.DataFrame(enth)
     print("\n   Enthaltung bei bestaetigter Nichtzustellung (alle Phasen):")
     print(en[en["phase"] == "alle"][["zelle", "variante", "nichtzustellung_mit_alert", "enthaltung_bei_nichtzustellung", "alarm_bei_nichtzustellung",
-                                      "konsistent_bei_nichtzustellung", "nichtzustellung_ohne_alert", "nachgeliefert"]].to_string(index=False).replace("\n", "\n      "))
+                                      "konsistent_bei_nichtzustellung", "nichtzustellung_mit_alert_unbelegt", "nichtzustellung_ohne_alert", "potenziell_nachgeliefert"]].to_string(index=False).replace("\n", "\n      "))
     h = pd.concat(hypo, ignore_index=True) if hypo else pd.DataFrame()
     if len(h):
-        print(f"\n   Hypothesen: {int(h['treffer_ausgang'].sum())}/{len(h)} Ausgaenge wie erwartet, "
-              f"{int(h['treffer_bewertung'].sum())}/{len(h)} Bewertungen wie erwartet (Abweichungen in e7_hypothesen_pruefung.csv)")
+        k = h[~h["phasenrand"].astype(bool)]
+        print(f"\n   Hypothesen (ausserhalb des Phasenrands): {int(k['treffer_ausgang'].sum())}/{len(k)} Ausgaenge und "
+              f"{int(k['treffer_bewertung'].sum())}/{len(k)} Bewertungen wie erwartet; {int(h['phasenrand'].astype(bool).sum())} Zeilen am "
+              f"Phasenrand getrennt (e7_hypothesen_pruefung.csv)")
 
 
 if __name__ == "__main__":

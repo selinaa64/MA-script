@@ -266,4 +266,5 @@ def validate_paths() -> None:
 # entschluesselten Zigbee-Verkehr gebildet (prepare/build_eval_reference.py),
 # weil die API-Zustellung im Verfall gerade fehlt. Ausgewertet werden sie
 # ausschliesslich von 03_IDS/scripts/run_e7.py ueber problem_b/eval_holdout.
-E7_BEDINGUNGEN = frozenset({"E-V-B"})
+# E-V-B-PROBE: Probeordner fuer Trocken-/Probelaeufe der Skripte, nie als E7 ausgewertet.
+E7_BEDINGUNGEN = frozenset({"E-V-B", "E-V-B-PROBE"})

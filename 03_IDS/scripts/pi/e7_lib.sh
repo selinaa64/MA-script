@@ -100,10 +100,12 @@ e7_client_stop() {  # RUN_DIR signal -> 0 wenn beendet
     kill "-${sig}" -- "-${pid}" 2>/dev/null || kill "-${sig}" "${pid}" 2>/dev/null || true
     local i
     for i in $(seq 1 20); do
-        kill -0 "${pid}" 2>/dev/null || return 0
+        if ! kill -0 "${pid}" 2>/dev/null && ! pgrep -f "start_longpoll" >/dev/null 2>&1; then
+            return 0
+        fi
         sleep 0.5
     done
-    echo "WARNUNG: Client-Prozess ${pid} laeuft nach 10 s noch."
+    echo "WARNUNG: Client (Wrapper ${pid} oder start_longpoll-Prozess) laeuft nach 10 s noch."
     return 1
 }
 

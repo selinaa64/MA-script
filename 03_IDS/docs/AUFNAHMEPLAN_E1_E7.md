@@ -42,7 +42,7 @@ Auswertung: `scripts/run_e1.py` (nach Freigabe anzulegen): wie E0, zusätzlich P
 
 **Einordnung (verbindlich).** Eine erwartbare Nichtzustellung bei abgelaufener Subscription ist ein **legitimer, dokumentierter Mechanismus** des Herstellers. Sie ist **kein nachgewiesener Angriff** und **kein unerwarteter Controllerfehler**. Das IDS sieht nur „Metadatennachweis fehlt“; erst die Referenz (Client-Log, Zigbee-GT, Labels) macht daraus „Meldung nicht empfangen bei verfallener Subscription“.
 
-### 2.1 Hypothesen (vor der Aufnahme eingefroren; maschinenlesbar in `docs/e7_hypothesen.csv`, Prüfsumme im Manifest)
+### 2.1 Hypothesen (vor der Aufnahme eingefroren; maschinenlesbar in `docs/e7_hypothesen.csv`, SHA-256 `84b874113ed759220de0bd81c046f1aef42b91edea88daa8e81ab3d216eb86b6`, wird in jedes E7-Manifest geschrieben)
 
 | Experimentphase | erwartete passive Beobachtung (IDS-Eingabe) | erwartete IDS0-Entscheidung | erwartete IDS1-Entscheidung | erforderlicher unabhängiger Referenzbeleg | möglicher Widerlegungsbefund |
 |---|---|---|---|---|---|
@@ -60,7 +60,7 @@ Weitere vorab festgelegte Erwartungen: H7-a Verfall 24 h ± 5 min nach `Subscrip
 
 ### 2.3 Getrennte Aussagen je Entscheidung (Readiness-Punkt 5)
 
-`a3_meldungsart`/Ausgang = Metadatennachweis vorhanden oder nicht; `ref_zustellung` = Klartext-Empfang (api_events); `ref_subscription` = Zustellungserwartung (`ja` in gültig/erneuert, `nein_verfallen`, `nein_client_gestoppt`); `befund` = Kombination als Text, z. B. `nur_unbekannter_block|nicht_empfangen|subscription_verfallen`. Die Referenz der Sensormeldungen kommt für `E-V-B` aus dem entschlüsselten Zigbee-Verkehr (`prepare/build_eval_reference.ZIGBEE_REFERENZ`), damit Meldungen im Verfall in der Referenzpopulation bleiben.
+`a3_meldungsart`/Ausgang = Metadatennachweis vorhanden oder nicht; `ref_zustellung` = Klartext-Empfang (api_events); `log_verlaesslich` = das Client-Log hätte einen Empfang aufzeichnen können (Zyklus in den 60 s nach dem Ereignis, kein Parse-Fehler, nach einem `CLIENT_EXIT` folgt noch ein Zyklus); `nichtzustellung_bestaetigt` = kein Empfang **und** Log verlässlich (nur das zählt im K-1-Nenner); `ref_subscription` = Zustellungserwartung (`ja` in gültig/erneuert, `nein_verfallen`, `nein_client_gestoppt`, `unbekannt` bei unbestätigter Erneuerung); `ref_subscription_beleg` = ob die Phase am Ereignis selbst belegt ist (gültig: fehlerfreier Zyklus ≤ 40 s davor und root < Subscribe + 24 h; verfallen: Fehlerantwort ≤ 40 s davor; erneuert: fehlerfreier Zyklus des erneuerten Clients davor); `phasenrand` = Ereignis näher als 60 s an einer Phasengrenze, im Hypothesenabgleich getrennt; `befund` = Kombination als Text, z. B. `nur_unbekannter_block|nicht_empfangen|subscription_verfallen`. Die Phase `erneuert` existiert nur mit Subscription ID im erneuerten Prozessprotokoll; ein nicht bestätigter Stopp (`client_stop_failed`) beendet die Phase `verfallen` nicht. `potenziell_nachgeliefert` = Klartext-Empfang derselben Meldungsart nach der bestätigten Erneuerung ohne eigenen Funkframe; die Ereignisidentität ist aus dem Klartext nicht beweisbar, daher nur „potenziell“. Die Referenz der Sensormeldungen kommt für `E-V-B` aus dem entschlüsselten Zigbee-Verkehr (`prepare/build_eval_reference.ZIGBEE_REFERENZ`), damit Meldungen im Verfall in der Referenzpopulation bleiben.
 
 ### 2.4 Ablauf und Befehle (Pi; Skripte unter `03_IDS/scripts/pi/`, `start_longpoll.sh` bleibt unverändert)
 
@@ -78,7 +78,7 @@ Weitere vorab festgelegte Erwartungen: H7-a Verfall 24 h ± 5 min nach `Subscrip
 | 9 | danach | erneuerten Client beenden (Hinweis am Skriptende); Run-Ordner unverändert auf den Entwicklungsrechner nach `02_BL_events/dataset/events/E-V-B/run01/` kopieren | – |
 | 10 | Entwicklungsrechner | aus `02_BL_events/`: `python run_pipeline.py --ab 0` (Stufen 0–3 für den neuen Run; Zigbee-Referenz mit Profil `zigbee_gt`); dann aus `03_IDS/`: `python scripts/run_e7.py --nur-pruefen`, bei bestandener Readiness `python scripts/run_e7.py`; danach einmal `python scripts/run_e0_ff23.py` (nur die Eingabehashes von `api_events.csv`/`run_index.csv` im E0-Manifest ändern sich, alle E0-CSV bleiben byteidentisch), dann `python tests/test_e7.py`, `python tests/test_ids.py`, aus `02_BL_events/` `python run_pipeline.py --nur-pruefen` | `03_IDS/output/e7/` |
 
-Lauf 2 (run02) identisch an einem anderen Tag: `e7_start_client.sh 2`, `capture_e7.sh 2`.
+Lauf 2 (run02) identisch an einem anderen Tag: `e7_start_client.sh 2`, `capture_e7.sh 2`. Probelauf am Pi (Pflicht vor Lauf 1) im ausgeschlossenen Probeordner: `bash 03_IDS/scripts/pi/e7_start_client.sh 1 E-V-B-PROBE`, dann `E7_FORCE=1 bash 03_IDS/scripts/pi/capture_e7.sh 1 E-V-B-PROBE` (Warten mit `s` überspringen); der Ordner `dataset/events/E-V-B-PROBE/` wird nie als E7 ausgewertet und danach gelöscht. Die Auswertung schreibt je Bedingung nach `output/e7/<Bedingung>/`.
 
 ### 2.5 Ausschlusskriterien (vorab)
 

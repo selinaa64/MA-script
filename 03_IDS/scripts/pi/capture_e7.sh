@@ -140,7 +140,8 @@ while :; do
         read -rp "Weiter warten (w), Lauf ohne Verfall fortsetzen (f) oder abbrechen (a)? " a
         case "${a}" in w) VERFALL_ERW=$(python3 -c "import time; print(time.time()+900)");; f) break;; *) exit 1;; esac
     fi
-    printf "   Verfall in %6d s (negativ = ueberfaellig); Zeilen im Log: %s   [s = Warten ueberspringen, nur Probelauf] " "${REST}" "$(wc -l < "${JSONL}")"
+    printf "
+   Verfall in %6d s (negativ = ueberfaellig); Zeilen im Log: %s   [s = Warten ueberspringen, nur Probelauf] " "${REST}" "$(wc -l < "${JSONL}")"
     key=""; read -t 2 -rsn1 key || true
     if [ "${key}" = "s" ]; then
         tl "verfall" "verfall_uebersprungen" "manuell (Probelauf, kein Verfall beobachtet)"
@@ -166,11 +167,15 @@ fi
 
 # ---- Erneuerung ------------------------------------------------------------------
 echo; echo "──── Erneuerung (Stopp + neue Subscription) ────"
-bash "${E7_SCRIPT_DIR}/e7_resubscribe.sh" "${RUN}" "${ID}"
-e7_countdown 60 "Phase erneuert in"
-echo; echo "──── Phase erneuert ────"
-tl "erneuert" "phase_start"
-fenster "erneuert"
+if bash "${E7_SCRIPT_DIR}/e7_resubscribe.sh" "${RUN}" "${ID}"; then
+    e7_countdown 60 "Phase erneuert in"
+    echo; echo "──── Phase erneuert ────"
+    tl "erneuert" "phase_start"
+    fenster "erneuert"
+else
+    tl "erneuerung" "erneuerung_fehlgeschlagen" "siehe client_stop_failed/client_restart_failed"
+    echo "WARNUNG: Erneuerung nicht bestaetigt; Phase 'erneuert' entfaellt. Aufnahme wird mit Nachlauf beendet."
+fi
 
 # ---- Nachlauf und Ende -----------------------------------------------------------
 e7_countdown "${NACHLAUF_S}" "Nachlauf"
@@ -180,8 +185,8 @@ tl "nachlauf" "capture_end" "" "${T_END}"
 kill "${ETH_PID}" 2>/dev/null || true; kill "${ZIG_PID}" 2>/dev/null || true
 wait "${ETH_PID}" 2>/dev/null || true; wait "${ZIG_PID}" 2>/dev/null || true
 ETH_PID=""; ZIG_PID=""
-echo "OK: Aufnahme beendet. Der erneuerte Client laeuft weiter; beenden mit:"
-echo "    kill -TERM -- -\$(cat ${RUN_DIR}/client.pid)"
+echo "OK: Aufnahme beendet. Laeuft noch ein Client, beenden mit:"
+echo "    kill -TERM -- -\$(cat ${RUN_DIR}/client.pid)   # danach: pgrep -af start_longpoll"
 echo "Dateien in ${RUN_DIR}:"; ls -la "${RUN_DIR}"
 echo "Naechste Schritte (Entwicklungsrechner): Run-Ordner nach 02_BL_events/dataset/events/${ID}/run${RUN_PAD}/ kopieren,"
 echo "    python run_pipeline.py --ab 0   (aus 02_BL_events/)      dann   python scripts/run_e7.py --nur-pruefen   (aus 03_IDS/)"

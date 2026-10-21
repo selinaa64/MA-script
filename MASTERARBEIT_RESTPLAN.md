@@ -56,7 +56,8 @@ Bezug: `03_IDS/docs/AUFNAHMEPLAN_E1_E7.md` (Hypothesen H1-a…d, H7-a…e, Ablau
 - R9 erledigt: `output/e7/manifest.json` mit denselben Konstanten wie E0, SHA-256 der Artefakte, des Holdout-Manifests, der Hypothesen und der Rohdateien.
 - R10 erledigt: Hypothesen und Kennzahlen eingefroren (`docs/e7_hypothesen.csv`, Aufnahmeplan 2.1–2.2).
 - Nebenwirkung, dokumentiert: Nach dem Prepare-Lauf mit E7-Daten ändern sich die Eingabehashes von `api_events.csv` und `run_index.csv` im E0-Manifest; `run_e0_ff23.py` einmal erneut ausführen (CSV-Ausgaben bleiben byteidentisch, geprüft in der Simulation).
-- Offen bis zur Aufnahme: R11 Pi-Ist-Stand (`pi_iststand.sh`), R12 Fallzahl (2 Läufe freigegeben), E1 zurückgestellt (Stopp/Neustart-Phase in E7 wird mit ausgewertet, ersetzt E1 nicht).
+- Korrekturen 22.10. (Gegenprüfung ChatGPT, bestätigt): Erneuerung gilt nur mit Subscription ID im erneuerten Prozessprotokoll (`client_restart_ready`, sonst `client_restart_failed` und Phase `erneuerung_unbestaetigt`); Stopp gilt nur ohne laufenden Clientprozess (`client_stop_completed`, sonst `client_stop_failed` und Abbruch der Erneuerung); Nichtzustellung zählt im K-1-Nenner nur bei verlässlichem Client-Log (`log_verlaesslich`, `nichtzustellung_bestaetigt`); Phasenbeleg je Ereignis (`ref_subscription_beleg`), Phasenrand getrennt; Referenzbilanz Labels → Zigbee → Anker → Roots → Alerts → Entscheidungen je Phase (`e7_referenzbilanz.csv`, Grundlage für G2); Nachlieferung nur als `potenziell_nachgeliefert`; Probeordner `E-V-B-PROBE` (ausgeschlossen, nie ausgewertet); Probelauf mit Kopie eines Entwicklungsruns vollständig durchlaufen (Readiness 13/13, Tests 59/14/6/8), entfernt, Ausgaben byteidentisch.
+- Offen bis zur Aufnahme: R11 Pi-Ist-Stand (`pi_iststand.sh`) und Probelauf der Pi-Skripte an der Hardware (`E-V-B-PROBE`), R12 Fallzahl (2 Läufe freigegeben), E1 zurückgestellt (Stopp/Neustart-Phase in E7 wird mit ausgewertet, ersetzt E1 nicht).
 
 ---
 

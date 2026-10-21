@@ -118,7 +118,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import (ANALYSIS_NEW_DIR, DATASET_ROOT, PREPARED_ETH_DIR,
+from utils.configs import (ANALYSIS_NEW_DIR, DATASET_ROOT, E7_BEDINGUNGEN, PREPARED_ETH_DIR,
                            PREPARED_ZIGBEE_DIR)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -152,6 +152,7 @@ ENTWICKLUNGSSATZ = {f"E-{art}-{konf}" for art in "WMS" for konf in "ABCD"}
 AUSGESCHLOSSEN = {
     "E-W-B-GEN": "Holdout, wird genau einmal am Ende ausgewertet",
     "E-COMBI": "Stresstest fuer Ueberlagerungen, nicht fuer die Merkmalsfindung",
+    **{c: "E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)" for c in sorted(E7_BEDINGUNGEN)},
 }
 
 # Analysebereich um den Anker. Nicht die Fensterlaenge der Merkmale (D1).

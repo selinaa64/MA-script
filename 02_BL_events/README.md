@@ -84,6 +84,12 @@ erhalten blieb `docs/evt-old/IDS_Projekt_Anmerkungen.md` (Messbefunde).
 
 ## Grundsätze
 
+- **`E-V-B` sind E7-Bestätigungsläufe (FF2, 21.10.2026, R3 Option A):** sie liegen
+  unter `dataset/events/`, durchlaufen nur die Stufen 0–3 (Referenz aus dem
+  entschlüsselten Zigbee-Verkehr, `prepare/build_eval_reference.ZIGBEE_REFERENZ`)
+  und sind über `utils/configs.E7_BEDINGUNGEN` aus Analyse, Fensterbildung,
+  Modellen, Prüfungen und Thesis-Zahlen ausgeschlossen. Auswertung nur durch
+  `03_IDS/scripts/run_e7.py` (Test: `test_e7_bedingungen_ausgeschlossen`).
 - **`E-W-B-GEN` ist Holdout**: durchläuft Aufbereitung und Ground Truth, ist
   in allen Entwurfs- und Validierungsschritten ausgeschlossen und wird genau
   einmal am Ende ausgewertet.

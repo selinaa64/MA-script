@@ -23,7 +23,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from utils.configs import EXTRACTED_ZIGBEE_DIR, PREPARED_DIR
-from prepare.build_eval_reference import COUPLING_WINDOW_S, EVENT_CLASSES, MATCH_TOLERANCE_S
+from prepare.build_eval_reference import COUPLING_WINDOW_S, EVENT_CLASSES, MATCH_TOLERANCE_S, ZIGBEE_REFERENZ
 
 # Kurzadressen der beiden Sensorknoten. Sie stehen im Klartext im Frame und
 # sind damit auch ohne Netzwerkschluessel lesbar.
@@ -55,13 +55,15 @@ def read_csv(path: Path) -> list[dict]:
 rows = read_csv(GT_DIR / "eval_events.csv")
 labels = [e for e in read_csv(GT_DIR / "events.csv") if e["kind"] == "sensor_event"]
 mit_api = {(r["condition"], r["run"]) for r in read_csv(GT_DIR / "run_gt.csv")
-           if r["has_longpoll_gt"].strip().lower() == "true"}
+           if r["has_longpoll_gt"].strip().lower() == "true"
+           and r["condition"] not in ZIGBEE_REFERENZ}  # E7: Zigbee-Referenz erzwungen
 
 # Soll-Quelle, hier unabhaengig vom Build-Skript zusammengestellt: API, wo
 # Long-Poll vorliegt, sonst die entschluesselte Zigbee-Ground-Truth. Die Zeit
 # steht bei beiden unter "t_ns".
 api = [{**a, "t_ns": int(a["received_epoch_ns"]), "quelle": "api"}
-       for a in read_csv(GT_DIR / "api_events.csv") if a["kind"] == "sensor_report"]
+       for a in read_csv(GT_DIR / "api_events.csv") if a["kind"] == "sensor_report"
+       and a["condition"] not in ZIGBEE_REFERENZ]  # E7: Zigbee-Referenz erzwungen
 zigbee = [{**z, "t_ns": int(z["frame_epoch_ns"]), "quelle": "zigbee"}
           for z in read_csv(GT_DIR / "zigbee_events.csv")
           if z["kind"] == "sensor_report" and (z["condition"], z["run"]) not in mit_api]

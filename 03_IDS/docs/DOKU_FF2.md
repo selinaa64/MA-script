@@ -97,6 +97,7 @@ IDS1      = konsistent if bekannt
 - **Entwicklungs- vs. Bestätigungsdaten:** E0 ist Entwicklungsdatensatz aller Schwellen und der Nutzlasttabelle (In-sample); Bestätigung nur durch E1/E7 nach Einfrieren. FF1-Alerts sind OOF, aber mit Design-Leakage (`05c_evaluation.tex` Z. 227–247).
 - **Abhängigkeiten:** Ereignisse eines Runs (ein Bediener, festes Raster); 16 von 30 FF1-Testruns mit Trainingsrun desselben Tages; Rückstellungen teilen die `gt_primaer_id` ihres Elternereignisses (in der Fehlerbilanz berücksichtigt).
 - **Drift:** −165 ppm Sniffer gegen Pi; Ereignisruns ≤ 25 min → ≤ 0,25 s; B-LONG ≈ 14 s (betrifft nur Roots ohne Zustellung).
+- **E7 (geplant, Bedingung `E-V-B`, 2 Läufe):** eingefrorenes Protokoll und Hypothesen in `AUFNAHMEPLAN_E1_E7.md` Abschnitt 2 und `e7_hypothesen.csv`; Auswertung `scripts/run_e7.py` (Holdout-Pfad, Referenz aus Zigbee, Phasen gültig/verfallen/gestoppt/erneuert, Zusatzkennzahl `enthaltung_bei_nichtzustellung`, `nachgeliefert`). Kontrollierte Bestätigungstests; Nichtzustellung bei verfallener Subscription ist ein legitimer Mechanismus, kein Angriff.
 
 ---
 

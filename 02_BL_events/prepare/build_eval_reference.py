@@ -49,9 +49,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import PREPARED_DIR, ensure_dirs
+from utils.configs import E7_BEDINGUNGEN, PREPARED_DIR, ensure_dirs
 
 NS = 1_000_000_000
+# E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026): Die Referenz dieser Runs
+# kommt aus dem entschluesselten Zigbee-Verkehr, obwohl der Long-Poll-Client lief,
+# weil die API-Zustellung im Abonnementverfall absichtlich fehlt. api_events.csv
+# bleibt fuer sie die getrennte Zustellreferenz.
+ZIGBEE_REFERENZ = E7_BEDINGUNGEN
 
 GT_DIR = PREPARED_DIR / "ground_truth"
 EVENTS_CSV = GT_DIR / "events.csv"
@@ -232,12 +237,13 @@ def load_reports() -> dict[tuple[str, str], list[dict]]:
     # dokumentiert und dienen der Erklaerung von Detektor-Treffern (K21).
     per_run: dict[tuple[str, str], list[dict]] = collections.defaultdict(list)
     for a in read_csv(API_EVENTS_CSV):
-        if a["kind"] == "sensor_report":
+        if a["kind"] == "sensor_report" and a["condition"] not in ZIGBEE_REFERENZ:
             per_run[(a["condition"], a["run"])].append(
                 {**a, "reference_source": "api", "time_source": "longpoll_delivery"})
 
     mit_api = {(r["condition"], r["run"]) for r in read_csv(RUN_GT_CSV)
-               if str(r["has_longpoll_gt"]).strip().lower() == "true"}
+               if str(r["has_longpoll_gt"]).strip().lower() == "true"
+               and r["condition"] not in ZIGBEE_REFERENZ}
     for z in read_csv(ZIGBEE_EVENTS_CSV):
         key = (z["condition"], z["run"])
         if z["kind"] != "sensor_report" or key in mit_api:

@@ -26,7 +26,7 @@ for p in (BL_ROOT, BL_ROOT / "NEW_analysis_captures", BL_ROOT / "problem_b", BL_
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from utils.configs import ANALYSIS_NEW_DIR, DATASET_ROOT, HOLDOUT_DIR, PREPARED_DIR, PREPARED_ETH_DIR, PREPARED_ZIGBEE_DIR, PROBLEM_B_DIR  # noqa: E402
+from utils.configs import ANALYSIS_NEW_DIR, DATASET_ROOT, E7_BEDINGUNGEN, HOLDOUT_DIR, PREPARED_DIR, PREPARED_ETH_DIR, PREPARED_ZIGBEE_DIR, PROBLEM_B_DIR  # noqa: E402
 from analyse_kern import ACK_FRIST_NS, KOORDINATOR, KOPPLUNG_TOLERANZ_S, MAC_DATA_REQUEST  # noqa: E402
 from build_windows import NACH_NS, VOR_NS  # noqa: E402
 
@@ -44,7 +44,7 @@ API_EVENTS = PREPARED_DIR / "ground_truth" / "api_events.csv"
 RUN_INDEX = PREPARED_DIR / "run_index.csv"
 SONDERINTERVALLE = ANALYSIS_NEW_DIR / "baseline" / "baseline_sonderintervalle.csv"
 
-NICHT_ENTWICKLUNG = ("E-W-B-GEN", "E-COMBI")
+NICHT_ENTWICKLUNG = ("E-W-B-GEN", "E-COMBI") + tuple(sorted(E7_BEDINGUNGEN))   # E7-Laeufe nie in E0
 AUSWERTUNG = "B+D combined"          # A3-Sicht gibt es nur in B und D
 A1_SCHEMA = "pooled"
 A1_VARIANTE = "B1_trigger"
@@ -72,3 +72,18 @@ CLIENTLOG_VERFUEGBAR_NS = 40_000_000_000       # Referenz: Zyklus im Client-Log 
 ZIELKLASSEN = ("window_open", "window_close", "motion", "shock")
 SENSORDIENSTE = ("ShutterContact", "VibrationSensor", "LatestMotion")
 VARIANTEN = ("IDS0", "IDS0_naiv", "IDS1")
+
+# E7-Bestaetigungslaeufe (Abonnementverfall), Freigabe 21.10.2026. Keine v1-Aenderung:
+# dieselben Regeln, Fenster und Indikatoren; nur zusaetzliche Phasen- und Referenz-
+# spalten und die Zusatzkennzahl enthaltung_bei_nichtzustellung (ids/e7.py).
+E7_OUTPUT_DIR = OUTPUT_DIR / "e7"
+E7_PHASEN = ("gueltig", "verfallen", "gestoppt", "erneuert")
+E7_VERFALL_SOLL_NS = 24 * 3600 * 1_000_000_000      # Herstellerangabe: maximale Abonnementdauer 24 h
+E7_VERFALL_TOLERANZ_NS = 5 * 60 * 1_000_000_000     # H7-a: +-5 min
+E7_FEHLERCODE = -32001                                # "No subscription with id" (B-LONG)
+NACHLIEFER_FENSTER_NS = 120 * 1_000_000_000         # Nachlieferung: bis 120 s nach der erneuten Subscription
+E7_ZEITLINIE = "e7_timeline.csv"
+E7_PROZESSLOG = "longpoll_prozess.log"
+E7_PROZESSLOG_ERNEUERT = "longpoll_prozess_erneuert.log"
+E7_CLIENTLOG = "longpoll_events.jsonl"
+E7_CLIENTLOG_ERNEUERT = "longpoll_events_erneuert.jsonl"

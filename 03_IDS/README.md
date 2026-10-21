@@ -19,6 +19,9 @@ python tests/test_ids.py           # 6 Tests, u. a. byteidentische Reproduktion
 | `scripts/run_e0_ff23.py` | E0 und FF2.3 (6 Zellen × 3 Varianten) |
 | `scripts/make_thesis_material.py` | LaTeX-Tabellen und Abbildungen aus den CSV nach `output/thesis/` (keine Kennzahl von Hand) |
 | `scripts/phase2_statusreports.py`, `phase2_a3_nutzlast.py` | explorative Analysen (Phase 2) nach `output/phase2/`; Befunde in `docs/PHASE2_ANALYSEN.md` |
+| `ids/e7.py`, `scripts/run_e7.py` | E7 (Abonnementverfall, Bedingung `E-V-B`): Readiness-Prüfung, Auswertung über `problem_b/eval_holdout.werte_aus`, Phasen, `ref_subscription`, `nachgeliefert`, Zusatzkennzahl `enthaltung_bei_nichtzustellung`, Hypothesenabgleich (`docs/e7_hypothesen.csv`) nach `output/e7/` |
+| `scripts/pi/` | Pi-Skripte für E7: `pi_iststand.sh` (nur lesend), `e7_start_client.sh`, `capture_e7.sh`, `e7_resubscribe.sh`, `e7_lib.sh`; `start_longpoll.sh` bleibt unverändert |
+| `tests/test_e7.py` | Offline-Tests E7: Ausschluss, Phasen, Kategorien und Zusatzkennzahl, Nachlieferung, Hypothesen, Mechanik des Holdout-Pfads gegen E0 |
 | `tests/test_ids.py` | Population, Paarungs-Selbsttest gegen `regeln_fusion.paare_kausal`, Nullergebnisse E0, Indikatoren, Reproduzierbarkeit |
 | `docs/DOKU_FF2.md` | **Einstieg**: Motivation, Architektur, Parameter, Daten, Ergebnisse, Thesis-Material |
 | `docs/` | `SPEZIFIKATION_v1.md`, `AUFNAHMEPLAN_E1_E7.md`, `FALLBEISPIELE.md`, `THESIS_ABGLEICH_KAP45.md` |

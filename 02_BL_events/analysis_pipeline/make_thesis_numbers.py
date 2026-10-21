@@ -35,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.configs import (PREPARED_DIR, PREPARED_ZIGBEE_DIR, ANALYSIS_DIR, THESIS_DIR,
-                           EVALUATION_DIR, QC_DIR, CAPTURE_META_CSV)
+                           EVALUATION_DIR, QC_DIR, CAPTURE_META_CSV, E7_BEDINGUNGEN)
 from prepare.build_eval_reference import COUPLING_WINDOW_S, MATCH_TOLERANCE_S
 from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
 from prepare.build_zigbee_ground_truth import (DEVICES as ZIGBEE_GERAETE, ABNAHME_DT_MIN_S,
@@ -61,7 +61,8 @@ def read(path: Path) -> list[dict]:
     if not path.exists():
         return []
     with path.open(encoding="utf-8") as fh:
-        return list(csv.DictReader(fh))
+        # E7-Bestaetigungslaeufe (FF2) gehoeren nicht zum FF1-Datensatz der Arbeit
+        return [r for r in csv.DictReader(fh) if r.get("condition") not in E7_BEDINGUNGEN]
 
 
 def de(wert, nachkomma: int = 0) -> str:

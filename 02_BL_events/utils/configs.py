@@ -252,3 +252,18 @@ def validate_paths() -> None:
             "von DATASET_ROOT.\n"
             "Die Pipeline darf niemals in die Rohdaten schreiben."
         )
+
+
+# =============================================================================
+# E7-BESTAETIGUNGSLAEUFE (FF2), R3 Option A, 21.10.2026
+# =============================================================================
+#
+# Bedingungen der kontrollierten E7-Laeufe (Abonnementverfall, Konfiguration B).
+# Sie liegen wie Ereignisaufnahmen unter dataset/events/<condition>/<run>/ und
+# durchlaufen nur die Stufen 0-3 (Extraktion, Aufbereitung, Referenz). Aus jeder
+# FF1-Analyse, Fensterbildung, Modellierung, Pruefung und aus den Thesis-Zahlen
+# des FF1-Datensatzes sind sie ausgeschlossen; ihre Referenz wird aus dem
+# entschluesselten Zigbee-Verkehr gebildet (prepare/build_eval_reference.py),
+# weil die API-Zustellung im Verfall gerade fehlt. Ausgewertet werden sie
+# ausschliesslich von 03_IDS/scripts/run_e7.py ueber problem_b/eval_holdout.
+E7_BEDINGUNGEN = frozenset({"E-V-B"})

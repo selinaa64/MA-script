@@ -1,0 +1,149 @@
+#!/usr/bin/env bash
+# Gemeinsame Bausteine der E7-Skripte (Raspberry Pi). Wird per "source" geladen.
+# Nichts hier veraendert start_longpoll.sh, capture_event_final.sh oder capture_pilot.sh;
+# der Long-Poll-Client wird unveraendert gestartet (ein RE/subscribe, RE/longPoll 30 s,
+# kein Retry) und nur von aussen protokolliert.
+#
+# Dateien je Run (dataset/events/<ID>/run<NN>/):
+#   e7_timeline.csv              id,run,phase,action,epoch,notes   (alle Zeitmarken, Pi-Systemzeit)
+#   longpoll_events.jsonl        Antworten des ersten Clients (start_longpoll.sh, unveraendert)
+#   longpoll_prozess.log         stdout/stderr des ersten Clients, jede Zeile mit Epoche
+#                                (enthaelt "Subscription ID: ..." und am Ende "CLIENT_EXIT code=N")
+#   longpoll_events_erneuert.jsonl / longpoll_prozess_erneuert.log   dasselbe nach der Erneuerung
+#   client.pid                   Prozessgruppe des laufenden Clients
+#   labels.csv                   Sensoraktionen wie in den Ereignisaufnahmen
+#   <ID>_run<NN>_ETH0.pcap, <ID>_run<NN>_ZIGBEE.pcap
+
+E7_ID_DEFAULT="E-V-B"
+E7_CFG="B"
+ETH_IFACE="${ETH_IFACE:-eth0}"
+NRF_EXTCAP="${NRF_EXTCAP:-/dev/ttyACM0}"
+NRF_CHANNEL="${NRF_CHANNEL:-11}"
+CONTROLLER_IP="${CONTROLLER_IP:-192.168.4.25}"
+API_PORT="${API_PORT:-8444}"
+E7_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+BL_DIR="$(cd "${E7_SCRIPT_DIR}/../../../02_BL_events" && pwd)"
+NRF_SCRIPT="${BL_DIR}/sniffer_file/nrf802154_sniffer.py"
+LONGPOLL_START_SCRIPT="${LONGPOLL_START_SCRIPT:-${BL_DIR}/start_longpoll.sh}"
+OUT_ROOT="${BL_DIR}/dataset/events"
+LONGPOLL_STARTUP_GRACE=5
+
+e7_now() { date +%s.%N; }
+
+e7_require() { command -v "$1" >/dev/null 2>&1 || { echo "FEHLER: $1 fehlt."; exit 1; }; }
+
+e7_run_dir() {  # ID RUN -> Pfad
+    printf '%s/%s/run%02d' "${OUT_ROOT}" "$1" "$2"
+}
+
+e7_timeline_init() {  # RUN_DIR
+    local f="$1/e7_timeline.csv"
+    [ -f "${f}" ] || echo "id,run,phase,action,epoch,notes" > "${f}"
+}
+
+e7_log_timeline() {  # RUN_DIR ID RUN phase action [notes] [epoch]
+    local dir="$1" id="$2" run="$3" phase="$4" action="$5"
+    local notes="${6:-}" epoch="${7:-$(e7_now)}"
+    e7_timeline_init "${dir}"
+    echo "${id},${run},${phase},${action},${epoch},\"${notes}\"" >> "${dir}/e7_timeline.csv"
+}
+
+e7_log_label() {  # RUN_DIR ID RUN trial action [epoch]
+    local dir="$1" id="$2" run="$3" trial="$4" action="$5" epoch="${6:-$(e7_now)}"
+    local f="${dir}/labels.csv"
+    [ -f "${f}" ] || echo "id,run,trial,action,epoch,config" > "${f}"
+    echo "${id},${run},${trial},${action},${epoch},${E7_CFG}" >> "${f}"
+}
+
+e7_count_established_8444() {
+    local n
+    n=$(ss -tn state established 2>/dev/null | grep -cE "(:${API_PORT}[[:space:]]|:${API_PORT}$)" || true)
+    n="${n//[[:space:]]/}"
+    echo "${n:-0}"
+}
+
+# Client starten und protokollieren. Jede stdout/stderr-Zeile des Clients bekommt die
+# Pi-Systemzeit als Praefix; endet der Client (geplant oder nicht), steht CLIENT_EXIT mit
+# Exit-Code im Protokoll. Der Client selbst bleibt unveraendert (set -euo pipefail: ein
+# Transportfehler von curl beendet ihn; eine JSON-Fehlerantwort nicht).
+e7_client_start() {  # RUN_DIR jsonl-name plog-name -> schreibt client.pid
+    local dir="$1" jsonl="$1/$2" plog="$1/$3"
+    [ -f "${LONGPOLL_START_SCRIPT}" ] || { echo "FEHLER: ${LONGPOLL_START_SCRIPT} fehlt."; exit 1; }
+    if [ "$(e7_count_established_8444)" -gt 0 ]; then
+        echo "FEHLER: Es besteht bereits eine ESTABLISHED :${API_PORT}-Verbindung. Erst beenden."
+        exit 1
+    fi
+    setsid bash -c '
+        bash "$1" "$2" 2>&1 | while IFS= read -r line; do
+            printf "%s %s\n" "$(date +%s.%N)" "$line"
+        done >> "$3"
+        rc=${PIPESTATUS[0]}
+        printf "%s CLIENT_EXIT code=%s\n" "$(date +%s.%N)" "${rc}" >> "$3"
+    ' _ "${LONGPOLL_START_SCRIPT}" "${jsonl}" "${plog}" >/dev/null 2>&1 &
+    local pid=$!
+    echo "${pid}" > "${dir}/client.pid"
+    sleep "${LONGPOLL_STARTUP_GRACE}"
+    if ! kill -0 "${pid}" 2>/dev/null; then
+        echo "FEHLER: Client sofort beendet. Protokoll:"; tail -n 5 "${plog}" 2>/dev/null || true
+        exit 1
+    fi
+    if ! grep -q "Subscription ID:" "${plog}" 2>/dev/null; then
+        echo "WARNUNG: Noch keine 'Subscription ID' im Protokoll (${plog}); in 10 s erneut pruefen."
+    fi
+    echo "${pid}"
+}
+
+e7_client_stop() {  # RUN_DIR signal -> 0 wenn beendet
+    local dir="$1" sig="${2:-TERM}" pid
+    [ -f "${dir}/client.pid" ] || { echo "FEHLER: ${dir}/client.pid fehlt."; return 1; }
+    pid=$(cat "${dir}/client.pid")
+    kill "-${sig}" -- "-${pid}" 2>/dev/null || kill "-${sig}" "${pid}" 2>/dev/null || true
+    local i
+    for i in $(seq 1 20); do
+        kill -0 "${pid}" 2>/dev/null || return 0
+        sleep 0.5
+    done
+    echo "WARNUNG: Client-Prozess ${pid} laeuft nach 10 s noch."
+    return 1
+}
+
+e7_client_alive() {  # RUN_DIR
+    local pid
+    [ -f "$1/client.pid" ] || return 1
+    pid=$(cat "$1/client.pid")
+    kill -0 "${pid}" 2>/dev/null
+}
+
+e7_first_error_epoch() {  # jsonl -> received_epoch der ersten Antwort mit Fehlercode -32001, sonst leer
+    python3 - "$1" <<'PY'
+import json, sys
+p = sys.argv[1]
+try:
+    with open(p, encoding="utf-8") as fh:
+        for line in fh:
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            r = d.get("response")
+            if isinstance(r, list) and any(isinstance(x, dict) and isinstance(x.get("error"), dict)
+                                           and x["error"].get("code") == -32001 for x in r):
+                print(d["received_epoch"]); break
+except FileNotFoundError:
+    pass
+PY
+}
+
+e7_subscribe_epoch() {  # plog -> Epoche der Zeile "Subscription ID:", sonst leer
+    [ -f "$1" ] || return 0
+    grep -m1 "Subscription ID:" "$1" | awk '{print $1}'
+}
+
+e7_countdown() {  # sekunden text
+    local dur="$1" msg="$2" i
+    for ((i=dur; i>0; i--)); do
+        printf "\r   %s: %4d s " "${msg}" "${i}"
+        sleep 1
+    done
+    printf "\n"
+}

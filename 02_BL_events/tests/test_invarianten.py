@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import (CAPTURE_META_CSV, DATASET_ROOT, EXTRACTED_ETH_DIR,
+from utils.configs import (CAPTURE_META_CSV, DATASET_ROOT, E7_BEDINGUNGEN, EXTRACTED_ETH_DIR,
                            EXTRACTED_ZIGBEE_DIR, FEATURES_DIR, PREPARED_DIR,
                            PREPARED_ZIGBEE_DIR)
 
@@ -162,7 +162,8 @@ def test_eval_reference_eine_quelle_je_run():
     for e in rd(GT / "eval_events.csv"):
         quellen[(e["condition"], e["run"])].add(e["reference_source"])
     for key, q in quellen.items():
-        soll = {"api"} if key in mit_api else {"zigbee"}
+        # E7-Bestaetigungslaeufe: Zigbee-Referenz trotz Long-Poll (build_eval_reference.ZIGBEE_REFERENZ)
+        soll = {"api"} if key in mit_api and key[0] not in E7_BEDINGUNGEN else {"zigbee"}
         assert q == soll, f"{key}: Quelle {q}, erwartet {soll}"
 
 
@@ -1485,6 +1486,51 @@ def test_a3_latenz_sensitivitaet_aendert_nichts():
 # ---------------------------------------------------------------------------
 # Direktaufruf ohne pytest
 # ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# 13. E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)
+# ---------------------------------------------------------------------------
+
+def test_e7_bedingungen_ausgeschlossen():
+    """E7-Bedingungen (utils.configs.E7_BEDINGUNGEN) durchlaufen nur die Stufen 0-3.
+    Sie duerfen in keiner eingefrorenen FF1-Ausgabe stehen, und jede Stelle, die
+    neue Ereignisbedingungen abweist oder den Entwicklungssatz abzaehlt, muss
+    sie ausdruecklich kennen."""
+    assert E7_BEDINGUNGEN and all(c.startswith("E-") and c.split("-")[-1] == "B" for c in E7_BEDINGUNGEN)
+    assert not E7_BEDINGUNGEN & NICHT_IM_ENTWICKLUNGSSATZ
+    import json
+    ROOT = Path(__file__).resolve().parents[1]
+    sys.path.insert(0, str(ROOT / "NEW_analysis_captures"))
+    sys.path.insert(0, str(ROOT / "features"))
+    sys.path.insert(0, str(ROOT / "prepare"))
+    sys.path.insert(0, str(ROOT / "analysis_pipeline"))
+    import analyze_events as ae
+    import build_windows as bw
+    import build_zigbee_ground_truth as bz
+    import build_eval_reference as be
+    import helper_clock_drift as hc
+    assert E7_BEDINGUNGEN <= set(ae.AUSGESCHLOSSEN) and not E7_BEDINGUNGEN & ae.ENTWICKLUNGSSATZ
+    assert E7_BEDINGUNGEN <= set(bw.AUSGESCHLOSSEN) and not E7_BEDINGUNGEN & bw.ENTWICKLUNG_EREIGNIS
+    assert E7_BEDINGUNGEN <= bz.ABNAHME_AUSSCHLUSS
+    assert E7_BEDINGUNGEN <= be.ZIGBEE_REFERENZ
+    assert E7_BEDINGUNGEN <= set(hc.NICHT_IM_ENTWICKLUNGSSATZ)
+    # eingefrorene Ausgaben: nirgends eine E7-Bedingung
+    for datei in (KANDIDATEN_ROH, KANDIDATEN_GT, FEATURES_DIR / "_windows" / "windows.csv",
+                  FEATURES_DIR / "_folds" / "folds.csv",
+                  FEATURES_DIR.parent / "analysis_new" / "events" / "events_anker.csv",
+                  FEATURES_DIR.parent / "problem_b" / "a3" / "kandidaten_runs.csv",
+                  FEATURES_DIR.parent / "problem_b" / "dedup" / "meldungen.csv"):
+        if datei.exists():
+            assert not {r["condition"] for r in rd(datei)} & E7_BEDINGUNGEN, datei.name
+    manifest = json.loads((HOLDOUT_DIR / "manifest.json").read_text(encoding="utf-8"))
+    for a in manifest["artefakte"]:
+        assert not {r.split("/")[0] for r in a["trainingsruns"]} & E7_BEDINGUNGEN
+    # Thesis-Zahlen und Referenz-Helper filtern E7 heraus
+    quelle = (ROOT / "analysis_pipeline" / "make_thesis_numbers.py").read_text(encoding="utf-8")
+    assert "E7_BEDINGUNGEN" in quelle
+    quelle = (ROOT / "analysis_pipeline" / "prepare" / "helper_eval_reference.py").read_text(encoding="utf-8")
+    assert "ZIGBEE_REFERENZ" in quelle
+
 
 if __name__ == "__main__":
     tests = [(n, f) for n, f in sorted(globals().items()) if n.startswith("test_")]

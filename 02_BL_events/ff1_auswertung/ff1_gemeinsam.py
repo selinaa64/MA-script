@@ -17,12 +17,12 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "problem_b"))
-from utils.configs import ANALYSIS_NEW_DIR, EVALUATION_DIR, PREPARED_DIR, PREPARED_ZIGBEE_DIR, PROBLEM_B_DIR  # noqa: E402
+from utils.configs import ANALYSIS_NEW_DIR, E7_BEDINGUNGEN, EVALUATION_DIR, PREPARED_DIR, PREPARED_ZIGBEE_DIR, PROBLEM_B_DIR  # noqa: E402
 from analyse_kern import KOPPLUNG_TOLERANZ_S, MAC_DATA_REQUEST, lade_kanal  # noqa: E402
 
 AUS_DIR = EVALUATION_DIR / "ff1"
 GT_DIR = PREPARED_DIR / "ground_truth"
-NICHT_ENTWICKLUNG = ("E-W-B-GEN", "E-COMBI")
+NICHT_ENTWICKLUNG = ("E-W-B-GEN", "E-COMBI") + tuple(sorted(E7_BEDINGUNGEN))  # E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)
 ZIELKLASSEN = ["window_open", "window_close", "motion", "shock"]
 MODELLE = ["d7", "lr", "rf"]
 SCHEMA = "pooled"

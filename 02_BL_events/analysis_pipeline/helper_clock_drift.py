@@ -34,10 +34,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from utils.configs import PREPARED_DIR, QC_DIR
+from utils.configs import E7_BEDINGUNGEN, PREPARED_DIR, QC_DIR
 
 DRIFT_DIR = QC_DIR / "clock_drift"
-NICHT_IM_ENTWICKLUNGSSATZ = ("E-W-B-GEN", "E-COMBI")
+NICHT_IM_ENTWICKLUNGSSATZ = ("E-W-B-GEN", "E-COMBI") + tuple(sorted(E7_BEDINGUNGEN))  # E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)
 N_ENTWICKLUNG_SOLL = 43
 
 # Festlegungen vom 04.10.2026 (analyse_clock_drift.py: MIN_PUNKTE, MIN_ANTEIL,

@@ -47,7 +47,7 @@ from pathlib import Path
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
-from utils.configs import (CAPTURE_META_CSV, EXTRACTED_ETH_DIR, EXTRACTED_ZIGBEE_DIR,
+from utils.configs import (CAPTURE_META_CSV, E7_BEDINGUNGEN, EXTRACTED_ETH_DIR, EXTRACTED_ZIGBEE_DIR,
                            OUTPUT_ROOT)
 from utils.fields import ETH0_FIELDS, ZIGBEE_FIELDS
 from extract_fields.extract_packets import csv_header
@@ -292,6 +292,8 @@ def pruefe_archivvergleich(files: list[Path]) -> None:
     n = 0
     for f in files:
         rel = f.relative_to(EXTRACTED_ZIGBEE_DIR)
+        if rel.parts[0] in E7_BEDINGUNGEN:
+            continue  # E7-Laeufe: keine archivierte Extraktion mit Schluessel (R3, 21.10.2026)
         g = ARCHIV_MIT_SCHLUESSEL / rel
         if not g.exists():
             fehlend.append(str(rel))

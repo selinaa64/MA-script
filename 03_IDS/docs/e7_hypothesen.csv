@@ -1,0 +1,13 @@
+phase,variante,erwarteter_ausgang,erwartete_bewertung,erwartete_beobachtung,referenzbeleg,widerlegungsbefund
+gueltig,IDS0,konsistent,richtig,"tabellenbekannter 8444-Block im Fenster [-0,5; +1,5] s; a3_pfad = aktiv","Klartext-Zustellung im Client-Log (api_events) innerhalb +1,5 s; kein Fehlercode","alarm trotz Zustellung (Zuordnungs- oder Nutzlastfehler wie 1785 B) oder keine Zustellung bei gueltigem Abonnement"
+gueltig,IDS0_naiv,konsistent,richtig,"irgendein 8444-Block im Fenster","wie IDS0","wie IDS0"
+gueltig,IDS1,konsistent,richtig,"wie IDS0; kein Indikator ausser Startphase","wie IDS0","nicht_entscheidbar ohne Stoerung (Fehlausloesung durch Zustellburst)"
+verfallen,IDS0,alarm,begruendet,"nur 1630-B-Fehlerantwortbloecke alle 1,33 s (tabellenfremd); a3_pfad = fehlerschleife","Client-Log: Fehlerantwort -32001 seit Verfall; keine Klartext-Zustellung der Meldung; Funkframe und Label vorhanden","Zustellung trotz Fehlerantworten (H7-b widerlegt): Bewertung unbegruendet_zustellung_vorhanden"
+verfallen,IDS0_naiv,konsistent,uebersehen,"Fehlerantwortblock liegt immer im Fenster und zaehlt als Verkehr","wie IDS0","keine Fehlerantwortbloecke im Fenster (Takt > 1,5 s) -> alarm"
+verfallen,IDS1,nicht_entscheidbar,enthaltung_korrekt,"a3_pfad = fehlerschleife (>= 4 Aufbauten in 10 s)","wie IDS0; ref_pfad = unzuverlaessig","alarm oder konsistent (Fehlerschleife nicht erkannt) oder Zustellung trotz Fehlerantworten (enthaltung_unbegruendet)"
+gestoppt,IDS0,alarm,alarm_bei_nicht_verfuegbarem_pfad,"kein 8444-Verkehr","Client-Log ohne Zyklus in den 40 s vor t_dec; Zeitlinie client_stop_completed","Zustellung sichtbar (Client lief doch)"
+gestoppt,IDS0_naiv,alarm,alarm_bei_nicht_verfuegbarem_pfad,"kein 8444-Verkehr","wie IDS0","wie IDS0"
+gestoppt,IDS1,alarm|nicht_entscheidbar,alarm_bei_nicht_verfuegbarem_pfad|enthaltung_korrekt,"bis 40 s nach dem letzten SYN noch aktiv (alarm), danach inaktiv (Enthaltung)","wie IDS0","Enthaltung erst nach > 40 s oder nie"
+erneuert,IDS0,konsistent,richtig,"tabellenbekannter Block im Fenster; a3_pfad = aktiv nach erstem SYN","Klartext-Zustellung im erneuerten Client-Log; keine Fehlerantwort","alarm (Zustellung fehlt auch nach Erneuerung) oder nachgeliefert statt zugestellt"
+erneuert,IDS0_naiv,konsistent,richtig,"wie IDS0","wie IDS0","wie IDS0"
+erneuert,IDS1,konsistent,richtig,"wie IDS0; Fehlerschleife endet mit der Erneuerung","wie IDS0","nicht_entscheidbar (Fehlerschleifenfenster 10 s reicht in die erneuerte Phase)"

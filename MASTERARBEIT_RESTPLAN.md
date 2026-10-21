@@ -46,12 +46,17 @@ Bezug: `03_IDS/docs/AUFNAHMEPLAN_E1_E7.md` (Hypothesen H1-a…d, H7-a…e, Ablau
 | R11 | Pi-Ist-Stand | seit September unbekannt (Firmware, Netzkonfiguration, tshark, NTP) | zu prüfen vor jeder Aufnahme (Aufnahmeplan Abschn. 0), nur lesend |
 | R12 | Fallzahl | E1: 2–3 Läufe (TERM, TERM, KILL); E7: 2 Läufe (zwei Tage) | Entscheidung Selina |
 
-**Zusammenfassung der Blocker:** R3 (Ausschlusslisten der FF1-Prüfkette) und R5/K-1 (Bewertung der Enthaltung bei bestätigter Nichtzustellung) brauchen eine Entscheidung vor der Aufnahme; R2, R6, R7, R8 brauchen Skripte, die erst nach Freigabe entstehen; R11 ist ein Prüfpunkt am Pi.
-
-**Was nach Freigabe entsteht (nur Plan):**
-- `03_IDS/scripts/pi/longpoll_wrapper.sh` (stdout von `start_longpoll.sh` mit Zeitstempel protokollieren), `03_IDS/scripts/pi/capture_e7.sh` (Zeitlinie wie `capture_pilot.sh`), `pi_iststand_<datum>.md`.
-- `03_IDS/scripts/run_e1e7.py`: Prepare-Stufen 0–3 für die neuen Runs (Option a), `eval_holdout.werte_aus([...])` → Übersetzung nach `eingaben`-Form → `Zustand`, `entscheide`, `bewerte`, `zusammenfassung`, `fehlerbilanz` je Phase → `output/e1_*.csv`, `e7_*.csv`, Manifest; Phasen aus Zeitlinie; Indikatorlatenz; `nachgeliefert`; `enthaltung_bei_nichtzustellung`.
-- Tests: Phasenzuordnung, Determinismus, Ausschluss von GEN/COMBI, unveränderte Konstanten.
+**Stand nach Arbeitspaket 1 (21.10.2026, Freigabe R3 Option A und K-1):**
+- R2 erledigt: `03_IDS/scripts/run_e7.py` wertet die Bedingung `E-V-B` über `eval_holdout.werte_aus` aus (Readiness-Prüfung, vier Zellen, Phasen, `ref_subscription`, `befund`, `nachgeliefert`, Zusatzkennzahl, Hypothesenabgleich); Mechanik auf E-W-B gegen E0 verifiziert (Oracle × Detektor identisch).
+- R3 erledigt (Option A): `utils/configs.E7_BEDINGUNGEN = {"E-V-B"}` in allen Ausschlusslisten (analyze_events, build_windows, helper_clock_drift, make_thesis_numbers, ff1_gemeinsam, extract_fields/helper, 03_IDS konfig) und Zigbee-Referenz für E7 (`build_eval_reference.ZIGBEE_REFERENZ`, `ABNAHME_AUSSCHLUSS`); Test `test_e7_bedingungen_ausgeschlossen`. Simulation mit einer Kopie eines Entwicklungsruns als `E-V-B/run01`: Stufen 0–3, Helper und Tests bestanden, danach entfernt und Byteidentität der Pipeline-Ausgaben geprüft.
+- R5/K-1 erledigt: Zusatzkennzahl `enthaltung_bei_nichtzustellung` (`ids/e7.py`), v1-Kategorien unverändert; Nenner in `AUFNAHMEPLAN_E1_E7.md` 2.2.
+- R6 erledigt: `nachgeliefert` getrennt von der Zustellung (nach `client_restart_ready`, ohne eigenen Funkframe).
+- R7 erledigt: `scripts/pi/e7_start_client.sh` protokolliert stdout des unveränderten Clients mit Zeitstempel (Subscription ID, `CLIENT_EXIT`), `e7_resubscribe.sh` die Erneuerung.
+- R8 erledigt: `scripts/pi/capture_e7.sh` schreibt `e7_timeline.csv` (Phasen, Verfall aus dem Client-Log, Stopp/Neustart) und `labels.csv`.
+- R9 erledigt: `output/e7/manifest.json` mit denselben Konstanten wie E0, SHA-256 der Artefakte, des Holdout-Manifests, der Hypothesen und der Rohdateien.
+- R10 erledigt: Hypothesen und Kennzahlen eingefroren (`docs/e7_hypothesen.csv`, Aufnahmeplan 2.1–2.2).
+- Nebenwirkung, dokumentiert: Nach dem Prepare-Lauf mit E7-Daten ändern sich die Eingabehashes von `api_events.csv` und `run_index.csv` im E0-Manifest; `run_e0_ff23.py` einmal erneut ausführen (CSV-Ausgaben bleiben byteidentisch, geprüft in der Simulation).
+- Offen bis zur Aufnahme: R11 Pi-Ist-Stand (`pi_iststand.sh`), R12 Fallzahl (2 Läufe freigegeben), E1 zurückgestellt (Stopp/Neustart-Phase in E7 wird mit ausgewertet, ersetzt E1 nicht).
 
 ---
 

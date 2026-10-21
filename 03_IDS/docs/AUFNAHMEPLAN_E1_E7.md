@@ -32,27 +32,70 @@ Referenzen: Zeitlinie (Stopp/Neustart), Client-Log (letzter Zyklus vor Stopp, er
 
 Auswertung: `scripts/run_e1.py` (nach Freigabe anzulegen): wie E0, zusätzlich Phasenzuordnung über die Zeitlinie, Indikatorlatenz = Zeit vom letzten Aufbau bis `a3_pfad = inaktiv` und vom ersten Aufbau bis `aktiv`.
 
-## 2. E7 – Abonnementverfall (Konfiguration B)
+## 2. E7 – Abonnementverfall (Konfiguration B): eingefrorenes Protokoll (21.10.2026)
 
-Grundlage: Herstellerdokumentation (Bosch Smart Home Local API, Best Practice, GitHub `BoschSmartHome/bosch-shc-api-docs/best_practice`): „every subscription has a maximum age of 24 hours and an inactivity timeout of 5 minutes“; „A long-poll request will fail after the corresponding subscription ID has expired“; „Re-subscribing and then using the new subscription ID solves this.“ Eigener Befund: B-LONG, erste Fehlerantwort `-32001 No subscription with id` 23,99 h nach dem ersten Zyklus; 2 939 Fehlerantworten im 1,33-s-Takt bis zum Ende (25,0 h). Nicht belegt: ob Sensormeldungen während des Verfalls dem Client fehlen (keine Ereignisse in B-LONG in dieser Phase). Die Dokumentation sagt nur, dass Anfragen scheitern; „der Controller hält Informationen für den Client bis zur nächsten Long-Poll-Anfrage“ gilt für gültige Abonnements.
+**Status.** Freigegeben am 21.10.2026 (Arbeitspaket 1–3); Skripte und Hypothesen sind vor der ersten Aufnahme eingefroren. Start nur nach bestandenem Readiness-Check (`python scripts/run_e7.py --nur-pruefen` auf einem Trockenlauf, Abschnitt 2.6) und ausdrücklicher Freigabe. Zwei Läufe an zwei Tagen (Bedingung `E-V-B`, run01, run02).
 
-Hypothesen: H7-a Fehlerschleife beginnt 24,0 h ± 5 min nach dem Subscribe (Prozess-Log „Subscription ID“). H7-b Während des Verfalls keine Zustellung von Sensormeldungen (Client-Log ohne `result`), bei vorhandenem 8444-Verkehr (1,33-s-Takt). H7-c IDS0 (tabellenbekannt): Alarm, begründet (Zustellung fehlt, Pfad unzuverlässig); IDS0_naiv: `konsistent` (jeder Block zählt) = übersehen; IDS1: `nicht_entscheidbar` (fehlerschleife) = übersehen durch Enthaltung. H7-d Nach Re-Subscribe werden die verpassten Meldungen **nicht** nachgeliefert (Client-Log). H7-e Vor dem Verfall und nach Erneuerung: alle Zustellungen vorhanden.
+**Charakter.** Kontrollierte **Bestätigungstests**, keine voraussetzungsfreie unabhängige Validierung: Die Hypothesen beruhen auf Entwicklungsdaten (E0, Nutzlasttabelle, Indikatorschwellen) und auf B-LONG (Verfall nach 23,99 h, Fehlerschleife 1,33 s, Fehlerantwort −32001). Offen und nur hier prüfbar ist H7-b: ob Sensormeldungen im Verfall den Client tatsächlich nicht erreichen und ob sie nach der Erneuerung nachgeliefert werden. Keine Schwelle, kein Fenster und keine Regel wird nach den E7-Ergebnissen angepasst (Spezifikation v1; Konstanten im `manifest.json` der Auswertung).
 
-Ablauf:
-1. T0: Client mit **altem Skript** starten (neue Subscription); Prozess-Log mit Zeitstempel sichern; kein Capture nötig. 24 h warten (unbeaufsichtigt).
-2. T0 + 23 h 45 min: Capture starten (`capture_event_final.sh`-Logik, eth0 + Zigbee), Vorlauf.
-3. T0 + 23 h 50 min (gültig): Öffnen, ≥ 60 s, Schließen; Pause bis Verfall.
-4. Verfall abwarten (Client-Log zeigt Fehlerantworten; passiv 1,33-s-Takt); dann im Verfall: Öffnen, ≥ 60 s, Schließen, nach 90 s eigenständige Erschütterung, nach 90 s Bewegung (optional); Verfallsphase ≥ 5 min.
-5. Re-Subscribe: Client stoppen und neu starten (Zeitlinie); 60 s warten.
-6. Erneuert: Öffnen, ≥ 60 s, Schließen.
-7. Nachlauf 60 s; Capture beenden.
-Zwei Läufe (zwei Tage). Die Kontrollbedingungen gültig/verfallen/erneuert liegen im selben Lauf (interne Validität: gleiche Hardware, Firmware, Uhren, Bediener); die Erneuerung prüft Reversibilität und Nachlieferung (H7-d). Haltezeiten ≥ 60 s vermeiden den Vibrationszustand (FF1-Befund) und Poll-Überlappungen; Abstand zwischen Ereignissen ≥ 90 s.
+**Grundlage.** Herstellerdokumentation (Bosch Smart Home Local API, Best Practice, GitHub `BoschSmartHome/bosch-shc-api-docs/best_practice`): „every subscription has a maximum age of 24 hours and an inactivity timeout of 5 minutes“; „A long-poll request will fail after the corresponding subscription ID has expired“; „Re-subscribing and then using the new subscription ID solves this.“ Eigener Befund B-LONG: erste Fehlerantwort `-32001 No subscription with id` 23,99 h nach dem ersten Zyklus; 2 939 Fehlerantworten im 1,33-s-Takt bis zum Ende des Logs (62 min); der Client beendete sich dabei nicht (JSON-Fehlerantworten lösen `set -e` nicht aus; nur Transportfehler von curl tun das).
 
-Referenzen: Prozess-Log (Subscribe-Zeiten, Subscription-IDs), Client-Log (Fehlerantworten, Ergebnisse), Zigbee-GT (Profil mit Schlüssel), Labels, eth0-Frames.
+**Einordnung (verbindlich).** Eine erwartbare Nichtzustellung bei abgelaufener Subscription ist ein **legitimer, dokumentierter Mechanismus** des Herstellers. Sie ist **kein nachgewiesener Angriff** und **kein unerwarteter Controllerfehler**. Das IDS sieht nur „Metadatennachweis fehlt“; erst die Referenz (Client-Log, Zigbee-GT, Labels) macht daraus „Meldung nicht empfangen bei verfallener Subscription“.
 
-Zulässige Schlussfolgerungen: bei H7-b bestätigt: „Eine Sensormeldung erreichte den lokalen Client nicht, obwohl Funkmeldung und 8444-Verkehr vorlagen; Ursache: Verfall des Abonnements (legitimer Mechanismus).“ Nicht zulässig: „Angriff“, „Controller hat die Meldung unterdrückt“. Bei H7-b widerlegt (Zustellung trotz Fehlerantworten): „Verkehr mit Fehlerantworten ist kein Zustellausfall; IDS1-Enthaltung ist dort unbegründet“ – ebenfalls ein Ergebnis für FF2.2.
+### 2.1 Hypothesen (vor der Aufnahme eingefroren; maschinenlesbar in `docs/e7_hypothesen.csv`, Prüfsumme im Manifest)
 
-Umgang mit verspäteten Meldungen: Zustellung in (+1,5; +60] s wird als `verspaetet` ausgewiesen und zählt für die Bewertung als Zustellung; Nachlieferung nach Re-Subscribe wird über den Dienst/Zustand und die Zeit getrennt gezählt (`nachgeliefert`), nicht als Zustellung des Ereignisses im Fenster.
+| Experimentphase | erwartete passive Beobachtung (IDS-Eingabe) | erwartete IDS0-Entscheidung | erwartete IDS1-Entscheidung | erforderlicher unabhängiger Referenzbeleg | möglicher Widerlegungsbefund |
+|---|---|---|---|---|---|
+| **gültige Subscription** (Capture-Start bis erste Fehlerantwort) | A1-Alert; tabellenbekannter 8444-Block im Fenster [−0,5; +1,5] s; `a3_pfad = aktiv` | `konsistent` (Bewertung `richtig`); IDS0_naiv ebenso | `konsistent` | Klartext-Zustellung im Client-Log ≤ +1,5 s; keine Fehlerantwort; Funkframe (Zigbee-GT) und Label | `alarm` trotz Zustellung (Zuordnungs-/Nutzlastfehler wie 1785 B) oder ausbleibende Zustellung bei gültiger Subscription (unerwarteter Befund, zu dokumentieren) |
+| **abgelaufene Subscription, Client läuft** (erste Fehlerantwort bis Stopp) | A1-Alert; nur 1630-B-Fehlerantwortblöcke im 1,33-s-Takt (tabellenfremd); `a3_pfad = fehlerschleife` | `alarm` (Bewertung `begruendet`); IDS0_naiv `konsistent` (= `uebersehen`, weil jeder Block zählt) | `nicht_entscheidbar` (Grund `pfad:fehlerschleife`; Bewertung `enthaltung_korrekt`; zählt in `enthaltung_bei_nichtzustellung`) | Client-Log: Fehlerantwort −32001 bei jedem Zyklus, **keine** Klartext-Zustellung der Meldung (`ref_zustellung = nein`), `ref_pfad = unzuverlaessig`; Funkframe und Label vorhanden; Prozesslog ohne `CLIENT_EXIT` | **H7-b widerlegt:** Zustellung trotz Fehlerantworten → IDS0 `unbegruendet_zustellung_vorhanden`, IDS1 `enthaltung_unbegruendet`. Oder: Fehlerschleife nicht erkannt (Takt > 1,5 s, < 4 Aufbauten/10 s) → IDS1 `alarm`. Beides ist ein Ergebnis für FF2.2 |
+| **gestoppter Client** (Stopp bis Neustart, nur ≈ 10 s während der Erneuerung; keine Sensorereignisse geplant) | kein 8444-Verkehr | `alarm` (`alarm_bei_nicht_verfuegbarem_pfad`) | bis 40 s nach dem letzten SYN noch `alarm`, danach `nicht_entscheidbar` (`pfad:inaktiv`) | Zeitlinie `client_stop_completed`/`client_restart_ready`; Client-Log ohne Zyklus in den 40 s vor `t_dec` | Zustellung sichtbar (Client lief doch). **Diese Phase ersetzt keinen vollständigen E1-Versuch** (dort: 5 min Stopp mit drei Sensorereignissen) |
+| **erneuerte Subscription** (Neustart bis Capture-Ende) | A1-Alert; tabellenbekannter Block; `a3_pfad = aktiv` nach dem ersten SYN | `konsistent` (`richtig`) | `konsistent` (das 10-s-Fehlerschleifenfenster darf nicht in die erneuerte Phase reichen) | Klartext-Zustellung im erneuerten Client-Log; keine Fehlerantwort; zweite Subscription ID im Prozesslog | `alarm` (Zustellung fehlt auch nach Erneuerung) oder IDS1 `nicht_entscheidbar` (Fehlerschleifenfenster) |
+| **Nachlieferung** (Meldungen des Verfalls nach der Erneuerung) | – | – | – | Klartext-Zustellung derselben Meldungsart nach `client_restart_ready` (≤ 120 s) **ohne** eigenen Funkframe; getrennt als `nachgeliefert`, nie als Zustellung des Ereignisses | H7-d widerlegt: Nachlieferung vorhanden (dann ist „nicht zugestellt“ als „verzögert bis zur Erneuerung“ zu berichten) |
+
+Weitere vorab festgelegte Erwartungen: H7-a Verfall 24 h ± 5 min nach `Subscription ID` (Prozesslog; Abweichung `h7a_abweichung_s` in `e7_phasen.csv`); Indikatorlatenz Verfall → `fehlerschleife` ≤ 10 s (vier Aufbauten im 1,33-s-Takt); Neustart → `aktiv` ≤ 1 s nach dem ersten SYN (`e7_indikator_latenz.csv`).
+
+### 2.2 Zusatzkennzahl K-1 (freigegeben 21.10.2026, `ids/e7.py`)
+
+`enthaltung_bei_nichtzustellung` je Zelle, Phase und Variante. **Nenner:** Entscheidungen mit `ref_sensormeldung = ja` und `ref_zustellung = nein` (bestätigte Nichtzustellung einer Zielmeldung mit A1-Alert). **Zähler:** Ausgang `nicht_entscheidbar` (Enthaltung); daneben `alarm_bei_nichtzustellung` und `konsistent_bei_nichtzustellung` (Übersehen) mit demselben Nenner; zusätzlich `nichtzustellung_ohne_alert` (Zielmeldungen ohne Zustellung außerhalb der Entscheidungsmenge). Die v1-Kategorie `enthaltung_korrekt` bleibt unverändert; die Kennzahl macht ihre Kosten sichtbar.
+
+### 2.3 Getrennte Aussagen je Entscheidung (Readiness-Punkt 5)
+
+`a3_meldungsart`/Ausgang = Metadatennachweis vorhanden oder nicht; `ref_zustellung` = Klartext-Empfang (api_events); `ref_subscription` = Zustellungserwartung (`ja` in gültig/erneuert, `nein_verfallen`, `nein_client_gestoppt`); `befund` = Kombination als Text, z. B. `nur_unbekannter_block|nicht_empfangen|subscription_verfallen`. Die Referenz der Sensormeldungen kommt für `E-V-B` aus dem entschlüsselten Zigbee-Verkehr (`prepare/build_eval_reference.ZIGBEE_REFERENZ`), damit Meldungen im Verfall in der Referenzpopulation bleiben.
+
+### 2.4 Ablauf und Befehle (Pi; Skripte unter `03_IDS/scripts/pi/`, `start_longpoll.sh` bleibt unverändert)
+
+| Schritt | Zeitpunkt | Befehl / Handlung | Protokoll |
+|---|---|---|---|
+| 0 | vor T0 | `bash 03_IDS/scripts/pi/pi_iststand.sh` (nur lesend: Netz, iptables, tc, tshark, NTP, Client-Skript-Hash, :8444) → Datei nach `03_IDS/docs/pi_iststand_<datum>.txt` kopieren | Ist-Stand |
+| 1 | T0 | `bash 03_IDS/scripts/pi/e7_start_client.sh 1` → legt `dataset/events/E-V-B/run01/` an, startet den unveränderten Client, protokolliert `Subscription ID` mit Zeitstempel | `e7_timeline.csv` (`client_start_*`), `longpoll_prozess.log`, `longpoll_events.jsonl`, `client.pid` |
+| 2 | T0 bis T0 + 23 h 45 min | nichts tun; Pi nicht neu starten; Sensoren nicht bedienen; keine App | – |
+| 3 | T0 + 23 h 45 min | `bash 03_IDS/scripts/pi/capture_e7.sh 1`: prüft Client (lebt, keine `CLIENT_EXIT`, Subscription ≥ 23 h 30 min), startet eth0 + Zigbee, Vorlauf 60 s | `capture_start` in `labels.csv` und Zeitlinie |
+| 4 | gültig | auf Aufforderung: Fenster öffnen, 60 s, schließen | Labels, Zeitlinie |
+| 5 | warten | das Skript erkennt die erste Fehlerantwort −32001 im Client-Log und schreibt `verfall_beobachtet` (Epoche der Antwort); Sicherheitsgrenze: erwarteter Verfall + 15 min, dann Rückfrage | Zeitlinie |
+| 6 | verfallen | nach 30 s: öffnen, 60 s, schließen; 90 s; Erschütterung (klopfen); 90 s; Bewegung (optional, `n` überspringt) | Labels, Zeitlinie |
+| 7 | Erneuerung | automatisch `e7_resubscribe.sh`: SIGTERM an den Client (`client_stop_requested/completed`), neuer Client mit `longpoll_events_erneuert.jsonl` (`client_restart_requested/ready`), 60 s warten | Zeitlinie, `longpoll_prozess_erneuert.log` |
+| 8 | erneuert | öffnen, 60 s, schließen; Nachlauf 60 s; Captures enden (`capture_end`) | Labels, Zeitlinie |
+| 9 | danach | erneuerten Client beenden (Hinweis am Skriptende); Run-Ordner unverändert auf den Entwicklungsrechner nach `02_BL_events/dataset/events/E-V-B/run01/` kopieren | – |
+| 10 | Entwicklungsrechner | aus `02_BL_events/`: `python run_pipeline.py --ab 0` (Stufen 0–3 für den neuen Run; Zigbee-Referenz mit Profil `zigbee_gt`); dann aus `03_IDS/`: `python scripts/run_e7.py --nur-pruefen`, bei bestandener Readiness `python scripts/run_e7.py`; danach einmal `python scripts/run_e0_ff23.py` (nur die Eingabehashes von `api_events.csv`/`run_index.csv` im E0-Manifest ändern sich, alle E0-CSV bleiben byteidentisch), dann `python tests/test_e7.py`, `python tests/test_ids.py`, aus `02_BL_events/` `python run_pipeline.py --nur-pruefen` | `03_IDS/output/e7/` |
+
+Lauf 2 (run02) identisch an einem anderen Tag: `e7_start_client.sh 2`, `capture_e7.sh 2`.
+
+### 2.5 Ausschlusskriterien (vorab)
+
+Lauf nicht als Verfall auswertbar, wenn: `CLIENT_EXIT` vor dem geplanten Stopp (Transportfehler; dann Client-Stopp statt Verfall → Wiederholung); keine Fehlerantwort bis erwarteter Verfall + 15 min (H7-a widerlegt; Lauf wird als Beobachtung dokumentiert, nicht als E7); fehlende Zigbee-GT (Profil); mehr als ein Ziel mit `anchor_status ≠ ok`; Counter-Sprung des Kontaktsensors während der Verfallsphase; Subscription beim Capture-Start jünger als 23 h 30 min (Skript bricht ab).
+
+### 2.6 Readiness-Prüfung (Arbeitspaket 1, `run_e7.py --nur-pruefen` und `tests/test_e7.py`)
+
+| Nr | Punkt | Umsetzung | Prüfung |
+|---|---|---|---|
+| 1 | Sensormeldungen im Verfall bleiben in der Referenzpopulation | Referenzquelle `zigbee` für `E-V-B` (`build_eval_reference.ZIGBEE_REFERENZ`), Abnahme gegen API ausgesetzt (`ABNAHME_AUSSCHLUSS`) | Readiness 1a/1b; Label→Zigbee-Abgleich in `werte_aus` (Abbruch bei Abweichung) |
+| 2 | keine Vermischung | `E-V-B` in allen Ausschlusslisten (`utils.configs.E7_BEDINGUNGEN`: analyze_events, build_windows, helper_clock_drift, make_thesis_numbers, ff1_gemeinsam, 03_IDS konfig); Ausgabe nur `03_IDS/output/e7/` | `test_invarianten.test_e7_bedingungen_ausgeschlossen`, `test_e7.test_e7_bedingung_ausgeschlossen`, Readiness 2 |
+| 3 | Regeln und Artefakte unverändert | derselbe Code wie E0; Artefakte per SHA-256 gegen das Holdout-Manifest | Readiness 3a/3b; Manifest `konstanten_ns` = E0 |
+| 4 | Zeitstempel | Prozesslog mit Epoche je Zeile (Subscription ID, CLIENT_EXIT), Zeitlinie, Client-Log, Labels; Verfall aus dem Client-Log | Readiness 4; `e7_phasen.csv` |
+| 5 | Unterscheidung Metadatennachweis / Empfang / Erwartung | `befund`, `ref_subscription`, `ref_zustellung` | `test_e7.test_kategorien_und_zusatzkennzahl_verfall` |
+| 6 | Client beendet sich nicht unbeabsichtigt | Wrapper protokolliert `CLIENT_EXIT`; `client_exit_unbeabsichtigt` in der Readiness; Capture-Skript überwacht den Prozess | Readiness 6; B-LONG-Beleg (62 min Fehlerschleife ohne Exit) |
+| 7 | Nachlieferung und erneute Subscription getrennt | `nachgeliefert` (nach `client_restart_ready`, ohne eigenen Funkframe); Phase `erneuert` separat | `test_e7.test_nachlieferung_synthetisch` |
+| 8 | Tests an bestehenden Daten und Randfällen | Holdout-Pfad auf E-W-B = E0 (Oracle×Detektor identisch), synthetische Verfall-/Stopp-/Widerlegungsfälle, Simulationsrun (Kopie eines Entwicklungsruns als `E-V-B/run01`, danach entfernt) | `tests/test_e7.py`, `tests/test_invarianten.py` |
 
 ## 3. Risiken und offene Entscheidungen
 

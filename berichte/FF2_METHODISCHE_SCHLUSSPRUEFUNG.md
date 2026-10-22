@@ -1,6 +1,6 @@
 # FF2 – Methodische Schlussprüfung und Freigabeentscheidung (19./20.10.2026)
 
-Auftrag: „Unabhängige methodische Schlussprüfung und wissenschaftlich abgesicherte Umsetzung von FF2“, Phase A. Grundlage: `FF2_KRITISCHE_GEGENPRUEFUNG_UND_FINALER_PLAN.md`, Repository `02_BL_events/`, Herstellerdokumentation (Bosch Smart Home Local API, Best Practice). Kennzeichnung: [V] nachgewiesener Sachverhalt (Datei gelesen, Zahl heute berechnet), [C] aus Code abgeleitete Erwartung, [H] experimentell prüfbare Hypothese, [I] wissenschaftliche Interpretation, [L] erforderlicher Literaturnachweis (ChatGPT), [Hersteller] Herstellerdokumentation, keine wissenschaftliche Literatur.
+Auftrag: „Unabhängige methodische Schlussprüfung und wissenschaftlich abgesicherte Umsetzung von FF2“, Phase A. Grundlage: `berichte/FF2_KRITISCHE_GEGENPRUEFUNG_UND_FINALER_PLAN.md`, Repository `02_BL_events/`, Herstellerdokumentation (Bosch Smart Home Local API, Best Practice). Kennzeichnung: [V] nachgewiesener Sachverhalt (Datei gelesen, Zahl heute berechnet), [C] aus Code abgeleitete Erwartung, [H] experimentell prüfbare Hypothese, [I] wissenschaftliche Interpretation, [L] erforderlicher Literaturnachweis (ChatGPT), [Hersteller] Herstellerdokumentation, keine wissenschaftliche Literatur.
 
 ---
 
@@ -72,14 +72,14 @@ Ausgeführt: `python 03_IDS/scripts/run_e0_ff23.py` (Exit 0), `python 03_IDS/tes
 - IDS0 = IDS1 in allen 804 Entscheidungen der sechs Zellen; kein Indikator meldet in E0 einen nicht tragfähigen Pfad; Client-Log: alle 205 Entscheidungszeitpunkte mit `ref_pfad = verfuegbar` [V].
 - Alle 14 Alarme der Zellen mit Classifier sind A1-Fehlalarme durch Statusreports ohne Zustandswechsel (12 2-h-Berichte, 2 Kontaktsensor-Reports in E-M-B); der 15. Alarm ist der 1785-B-Fall (P2) [V].
 - Reale Nichtzustellung in E0: 0 von 117 Zielereignissen; `ref_zustellung = ja` für alle Ziel-Entscheidungen [V].
-- Indikatoren: 0 Episoden `inaktiv`, `eth0_still`, `a2_luecke` in 27 Runs (Lückenmetriken); Fehlerschleife nur B-LONG (10 Fenster); 11 Counter-Sprünge passiv erkannt, identisch mit den GT-Lücken der 27 Runs [V]. **Korrektur 20.10.:** Die Zeitanteilsauswertung über die gesamte Laufzeit zeigt zusätzlich `inaktiv` in der Startphase vor dem ersten Aufbau und eine Fehlauslösung der Fehlerschleifen-Regel bei einem Zustellburst (E-W-B run01, 3,1 s); keine Entscheidung betroffen; siehe `03_IDS/docs/PHASE2_ANALYSEN.md` Abschn. 0.
+- Indikatoren: 0 Episoden `inaktiv`, `eth0_still`, `a2_luecke` in 27 Runs (Lückenmetriken); Fehlerschleife nur B-LONG (10 Fenster); 11 Counter-Sprünge passiv erkannt, identisch mit den GT-Lücken der 27 Runs [V]. **Korrektur 20.10.:** Die Zeitanteilsauswertung über die gesamte Laufzeit zeigt zusätzlich `inaktiv` in der Startphase vor dem ersten Aufbau und eine Fehlauslösung der Fehlerschleifen-Regel bei einem Zustellburst (E-W-B run01, 3,1 s); keine Entscheidung betroffen; siehe `03_IDS/docs/DOKU_FF2.md` Abschnitt E.7 (ehemals `PHASE2_ANALYSEN.md`) Abschn. 0.
 - Fehlerbilanz Classifier LR × Detektor je Sensormeldung (117): 98 ok, 16 Klasse falsch, 2 A1-Fehlen, 1 `a3_nur_unknown` (die 1785-Zustellung liegt bei 1,11 s im Fenster); 0 `a3_fehlt`, 0 `a3_ausserhalb_fenster` [V]. Klassenkonflikte der Zelle gesamt 29 = 16 Zielverwechslungen + 1 unknown-Zustellblock + 11 Rückstellungen (A1: shock, A3: restore) + 1 zeitunsicheres Ziel [V].
 
 ---
 
 ## 3. Korrigierte Begriffsdefinitionen und finale Matrix
 
-Siehe `03_IDS/docs/SPEZIFIKATION_v1.md` Abschnitte 7–9 und `FF2_EVALUATIONSPROTOKOLL.md` Abschnitt 6; Änderungen gegenüber `FF2_KRITISCHE_GEGENPRUEFUNG…` D: (a) `enthaltung_korrekt` verlangt zusätzlich `ref_zustellung = nein`; (b) neue Kategorien `enthaltung_bei_a1_fehlalarm`, `folgeereignis_ohne_alert`, `konsistent_ohne_referenz`; (c) `verspaetet` als eigener Zustellungswert; (d) Dimension 4 (Informationsverlust) zählt alle Nichtzustellungen ohne Alarm unabhängig vom Pfadzustand.
+Siehe `03_IDS/docs/SPEZIFIKATION_v1.md` Abschnitte 7–9 und `03_IDS/docs/FF2_EVALUATIONSPROTOKOLL.md` Abschnitt 6; Änderungen gegenüber `FF2_KRITISCHE_GEGENPRUEFUNG…` D: (a) `enthaltung_korrekt` verlangt zusätzlich `ref_zustellung = nein`; (b) neue Kategorien `enthaltung_bei_a1_fehlalarm`, `folgeereignis_ohne_alert`, `konsistent_ohne_referenz`; (c) `verspaetet` als eigener Zustellungswert; (d) Dimension 4 (Informationsverlust) zählt alle Nichtzustellungen ohne Alarm unabhängig vom Pfadzustand.
 
 ---
 

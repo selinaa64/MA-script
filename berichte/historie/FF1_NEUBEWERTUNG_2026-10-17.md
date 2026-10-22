@@ -3,8 +3,8 @@
 **Grundlage.** Originalpaper im Volltext (ZLeaks, ZPA, IoTAthena, ChatterHub,
 HoMonit, IoTGaze, PINGPONG, Ahsan, Yang, BehavIoT; IoTBystander, SeIoT, Chen,
 Peek-a-Boo über die geprüfte Excel), Excel v3 (VGL C2–C8, classifier-detail,
-paper-FF), Synthese v3 Abschnitte 1–4, `FF11_VALIDIERUNG_2026-10-17.md`,
-Repository `02_BL_events` und `repo-analyse.md` nur lesend; tragende Zahlen an den
+paper-FF), Synthese v3 Abschnitte 1–4, `berichte/historie/FF11_VALIDIERUNG_2026-10-17.md`,
+Repository `02_BL_events` und `berichte/historie/repo-analyse.md` nur lesend; tragende Zahlen an den
 Ausgabedateien nachgeprüft. Nichts ausgeführt, nichts verändert. Seitenangaben
 sind PDF-Seiten. [E] experimentell gezeigt, [A] Autorenaussage, [eA] eigene
 Ableitung. Kategorien: 1 erforscht, 2 offen in der Sammlung, 3 möglicherweise
@@ -134,10 +134,10 @@ Nicht als Teilfrage: Zustandsabhängigkeit (→ Analyse in FF1.1), Regel vs. ML
    28 158 Oracle-Fenstern, Macro-F1 0,866 (`problem_a_freeze.md` Z. 109–115). B:
    4 Zielklassen auf Ereignisebene nach Deduplikation, 197 Ziele, Macro-F1 0,807
    (`problem_b_freeze.md` Z. 98). Ohne idle ist A 0,833, nur nachgerechnet
-   (`repo-analyse.md` Z. 820). Die Werte sind nicht direkt vergleichbar.
+   (`berichte/historie/repo-analyse.md` Z. 820). Die Werte sind nicht direkt vergleichbar.
 2. **„Oracle vs. Strom“ ist in der Pipeline fast tautologisch.** Der Kandidat ist
    der 52-B-Ankerframe; Candidate Recall 200/200 ist „keine Erkennungsrate“
-   (`problem_b/eval_candidates.py` Z. 38–42; `repo-analyse.md` Z. 843). Die
+   (`problem_b/eval_candidates.py` Z. 38–42; `berichte/historie/repo-analyse.md` Z. 843). Die
    Klassifikationsstufe von B reproduziert A (Recall open 0,898/0,90, close
    0,612/0,63, motion 1,0/1,00, shock 0,92/0,92;
    `pipeline_output/problem_b/klassifikation/ziele_klasse.csv` Z. 54–57). Der
@@ -147,10 +147,10 @@ Nicht als Teilfrage: Zustandsabhängigkeit (→ Analyse in FF1.1), Regel vs. ML
 3. **Leakage:** Merkmale, Fokusregel, D7-Blätter am ganzen Entwicklungssatz
    entworfen (`problem_a_freeze.md` Z. 47–50); B1-Grenzen 29,9–33,6 s aus dem
    Entwicklungssatz (`problem_b/regeln.py` Z. 22–25); Variante K+A und LR nach OOF
-   gewählt (`repo-analyse.md` Z. 1009–1010); 16/30 Testruns mit Trainingsrun vom
+   gewählt (`berichte/historie/repo-analyse.md` Z. 1009–1010); 16/30 Testruns mit Trainingsrun vom
    selben Tag (Z. 975).
 4. **Konfundierung Konfiguration ↔ Monat ↔ Firmware:** A/C nur September, B/D nur
-   August; Firmware-Update 26.08., 20 von 43 Runs danach (`repo-analyse.md` Z. 508,
+   August; Firmware-Update 26.08., 20 von 43 Runs danach (`berichte/historie/repo-analyse.md` Z. 508,
    976, 1093–1097); kein LOCO, S4 zurückgestellt.
 5. **Zustand ↔ Haltezeit konfundiert** (FF11-Validierung C.3).
 
@@ -159,11 +159,11 @@ Nicht als Teilfrage: Zustandsabhängigkeit (→ Analyse in FF1.1), Regel vs. ML
 | Forschungsfrage | Bereits vorhandene Experimente/Ergebnisse | Wissenschaftlich noch nicht beantwortet | Notwendige Ergänzung | Aufwand |
 |---|---|---|---|---|
 | **FF1.1 Strom: Zuverlässigkeit** | Problem B A1 pooled: LR B1_trigger 0,807, RF 0,760, D7 0,610; Erkennung 168/197; Fehlalarme 64 (37 ohne Klassenfehler am Ziel); 0,465/h = 11,2/Tag auf 13 Baselines (38,7 h), davon 18 Zwei-Stunden-Berichte; Latenz 4,6 s; Replay 43 Runs, 0 Abweichungen (`problem_b_freeze.md` Z. 89–127, 166–169, 574–582) | Fehlalarmrate mit verbundener App (C/D nur 0,74 h); Live-Fehlalarmrate; Verhalten über 12 h Leerlauf | **zwingend:** Vorbehalt D.1(1–2) im Text; Berichtspflicht FP/h, Wilson. **optional:** 12-h-Leerlauf Live (`vorgehensplan` Z. 111–130) | zwingend 1–2 h (Text); optional 12 h Aufnahme + 2 h Auswertung |
-| **FF1.1 Strom: Fehler je Stufe** | Bausteine getrennt: Kandidaten 200/200 + 18 Baseline-Kandidaten; R1 markiert 118 Folgen; Klassifikation: Rückstellungen 0/118 idle, Berichte 0/18 idle (`klassifikation/nichtziele.csv` Z. 29–31); Nachverarbeitung: B1 unterdrückt 101/118, 2 Ziele fälschlich; 37 FP = 17 Rückstellungen + 18 Berichte + 2 (`dedup/fehlalarme.csv` Z. 42) | keine einheitliche Zerlegungstabelle; „Nicht-Ziele unterdrücken fast ausschließlich die Regeln R1 und B1“ (`repo-analyse.md` Z. 874–877) ist nicht als Ergebnis formuliert | **zwingend:** eine Tabelle Fehler je Stufe × Verfahren aus vorhandenen CSV (Neuauswertung) | 4–6 h |
+| **FF1.1 Strom: Fehler je Stufe** | Bausteine getrennt: Kandidaten 200/200 + 18 Baseline-Kandidaten; R1 markiert 118 Folgen; Klassifikation: Rückstellungen 0/118 idle, Berichte 0/18 idle (`klassifikation/nichtziele.csv` Z. 29–31); Nachverarbeitung: B1 unterdrückt 101/118, 2 Ziele fälschlich; 37 FP = 17 Rückstellungen + 18 Berichte + 2 (`dedup/fehlalarme.csv` Z. 42) | keine einheitliche Zerlegungstabelle; „Nicht-Ziele unterdrücken fast ausschließlich die Regeln R1 und B1“ (`berichte/historie/repo-analyse.md` Z. 874–877) ist nicht als Ergebnis formuliert | **zwingend:** eine Tabelle Fehler je Stufe × Verfahren aus vorhandenen CSV (Neuauswertung) | 4–6 h |
 | **FF1.1 Strom: systematische Verwechslung (Zustand)** | OOF: Schließen ohne zweiten Frame 26 → 9/16/1, mit 22 → 21/0/1; 26/27 vs. 21/21; COMBI 0/4 vs. 7/7; Live 0/12; GEN 4/4 Fehler ohne zweiten Frame; D7 close-Recall 0,0 | OOF-Stratifikation nach Vibrationszustand fehlt; Mechanismus nicht als Spezifikationsfolge eingeordnet | **zwingend:** OOF-Stratifikation mit Wilson; ZCL-IAS-Zone prüfen; Dokukorrektur Live 8 + 4 (FF11-Validierung D) | 7–12 h |
 | **FF1.1 Strom: Regel vs. ML** | gleiche Falten, Fenster, Roots für D7/LR/RF (`classify_candidates.py` Z. 5–24); D7 0,610 vs. LR 0,807; GEN D7 3/10, LR 6/10, RF 7/10; COMBI alle 7/11 | D7 ist eine selbst entworfene Längenzählregel mit Leakage, nie `close` (Z. 51 `ziele_klasse.csv`); Literatur-Baselines (ZLeaks-Regeln, HoMonit-Fingerprints) nicht implementiert | **zwingend:** D7 als Ablation benennen, nicht als Regel-Literaturbaseline. **optional:** ZLeaks-Regeln (Tab. 1 S. 8) als Baseline nachbauen | zwingend 1 h; optional 1–2 Tage |
 | **FF1.2 Positionen: Erkennbarkeit je Position** | A1 je Konfiguration 0,728/0,790/0,859/0,815; A3 (nur B/D, 117 Ziele) 0,975, 0 Alerts auf 26 h Baseline; A2 ohne App 0/118, mit App G1/G2/G3 0,329/0,449/0,410 (C+D, 79 Ziele); A2 Kandidatenerzeugung über App-Abfragen ~176/h (`problem_b_freeze.md` Z. 119–127, 232–247, 471–504; `problem_b_a2.md` Z. 284–297) | Vergleich auf identischen Ereignissen nur in Konfiguration D (39 Ziele: A1 0,815, A2 G2 0,469, A3 0,987), bisher nirgends nebeneinander; Konfiguration ↔ Monat ↔ Firmware nicht trennbar; A2-FP/h nur 0,74 h; ob A2-Unterschiede an der App oder am Tag hängen, nur indirekt (A/B und C/D je in beiden Monaten) | **zwingend:** Vergleichstabelle je Zeilengruppe (D dreifach, B A1/A3, C+D A1/A2) mit Wilson-Intervallen; Konfundierung und Firmware-Datum als Grenze ausweisen; Beobachtervoraussetzungen (Schlüssel, App, Client) als Ergebnisdimension | 4–8 h |
-| **FF1.2 Positionen: Fusion** | A1+A3 strikt 0,987 (0 FP), Rückfall 0,953 (14 FP), A3 korrigiert 16 A1-Klassen; A1+A2 Negativbefund 0,807 → 0,794, Merkmal ist App-Indikator (`problem_b_freeze.md` Z. 289–328, 392–415); GEN strikt 9/10, Rückfall 10/10; COMBI 11/11 | Fusion ±0,5 s (D6) beruht auf 225/228 Ankern, teils Drift-Artefakt (`repo-analyse.md` Z. 1006–1007); Fusion nur offline | **zwingend:** D6-Herkunft und Negativbefund A1+A2 berichten. **optional:** Live-Anbindung A3/Fusion | zwingend 1 h; optional 1–2 Tage |
+| **FF1.2 Positionen: Fusion** | A1+A3 strikt 0,987 (0 FP), Rückfall 0,953 (14 FP), A3 korrigiert 16 A1-Klassen; A1+A2 Negativbefund 0,807 → 0,794, Merkmal ist App-Indikator (`problem_b_freeze.md` Z. 289–328, 392–415); GEN strikt 9/10, Rückfall 10/10; COMBI 11/11 | Fusion ±0,5 s (D6) beruht auf 225/228 Ankern, teils Drift-Artefakt (`berichte/historie/repo-analyse.md` Z. 1006–1007); Fusion nur offline | **zwingend:** D6-Herkunft und Negativbefund A1+A2 berichten. **optional:** Live-Anbindung A3/Fusion | zwingend 1 h; optional 1–2 Tage |
 | **FF1.2 Positionen: Cloud-Pfad-Baseline** | RegelA2 = 1-NN auf Nutzlastgröße aus Trainingsfalte; G2/G3 vorab festgelegt | keine PINGPONG-artige Signatur auf 443 (Literatur-Baseline) | **optional:** PINGPONG-Signaturen auf dem Cloud-Pfad | 1–2 Tage |
 | Generalisierung (keine FF) | LOCO und S4 geplant, nicht umgesetzt | nicht beantwortbar mit einer Installation | Grenzen-Kapitel; **kein** Retraining (Freeze) | – |
 

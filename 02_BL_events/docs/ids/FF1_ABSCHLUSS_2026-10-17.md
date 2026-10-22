@@ -48,7 +48,7 @@ weiteren Bedingungen.
    0 = NO_VIBRATION), Bit 0 (Alarm1) = ShutterContact; Bits 4 und 5 sind beim
    Bosch-Sensor immer gesetzt, Statuswerte 0x0030–0x0033
    (`prepare/build_zigbee_ground_truth.py` Z. 10–24;
-   `analysis_pipeline/prepare/notes_zigbee_ground_truth.md` Z. 32–40, 96). Die
+   `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_zigbee_ground_truth.md`) Z. 32–40, 96). Die
    Zuordnung ist **empirisch über die entschlüsselten Bits und die parallelen
    API-Meldungen** belegt (Zone-Status-Werte gegen `api_events.csv`), nicht über das
    ZoneType-Attribut: `zbee_zcl_ias.zone.type` wird nicht extrahiert (FIELDS,

@@ -352,7 +352,7 @@ Prüfbarkeit: Der Client-Zustand wird vor der Aufnahme hart geprüft (35-s-Check
 auf Port 8444) und nachträglich bestätigt (`qc.csv` `api8444_pkts`: A/C 0, B/D
 > 0; Invariante I11). **Der App-Zustand wird nicht automatisch geprüft**, nur per
 Bedieneranweisung (`capture_baseline.sh` `print_setup`;
-`BL/docs/problem_b_combi_plan.md` Z. 130–133).
+`problem_b_combi.md` Anhang A (ehemals `problem_b_combi_plan.md`) Z. 130–133).
 
 ### 2.3 Aufnahmen und Durchgänge
 
@@ -1012,7 +1012,7 @@ Lücken: Abschnitt 5.9.
 
 Die Dokus nennen die Design-Leakage teilweise selbst (`FRZ-A` Z. 47–50;
 `FRZ-B` Z. 58–59). Die Wahl von Kern + Abstand und von LR ist dort nicht als
-Auswahl auf OOF-Ergebnissen gekennzeichnet. `BL/docs/problem_b_gen_plan.md` Z. 62
+Auswahl auf OOF-Ergebnissen gekennzeichnet. `problem_b_gen.md` Anhang A (ehemals `problem_b_gen_plan.md`) Z. 62
 bezeichnet die OOF-Auswertungen als „Prüfung auf ungesehenen Runs“. Wie stark
 die OOF-Zahlen dadurch überschätzt sind, ist **unbelegt**.
 

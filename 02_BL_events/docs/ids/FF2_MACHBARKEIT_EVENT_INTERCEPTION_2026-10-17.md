@@ -1,6 +1,6 @@
 # FF2 – Machbarkeitsprüfung Event-Interception-Erkennung im Testbed (17.10.2026)
 
-Grundlage: Repository `02_BL_events` und `repo-analyse.md` (nur gelesen; Pfade
+Grundlage: Repository `02_BL_events` und `berichte/historie/repo-analyse.md` (nur gelesen; Pfade
 relativ zu `02_BL_events/`), Dokus zu A2/A3/Baselines, Literatur aus
 `FF2_LITERATUR_LUECKEN_FORSCHUNGSFRAGE_2026-10-17.md`. Keine Versuche, keine
 Netzänderung, keine Implementierung. Kennzeichnung: **[Repo]** belegt,
@@ -28,10 +28,10 @@ literaturkonforme Angriffsvertreter (ChatterHub: kompromittierter Router).
 | Element | Befund | Beleg |
 |---|---|---|
 | Controller | Bosch SHC II, 192.168.4.25, Zigbee-Koordinator | `NEW_analysis_captures/analyse_kern.py` Z. 202–204 [Repo] |
-| Raspberry Pi | eth0 = 192.168.4.1 (Smart-Home-Subnetz), wlan0 = 192.168.0.107 (Heimnetz); Gateway mit dnsmasq, `ip_forward`, MASQUERADE auf wlan0; zugleich Aufnahmerechner und API-Client | `docs/evt-old/live_tracking_vorgehen.md` Z. 254–255; `docs/evt-old/IDS_Projekt_Anmerkungen.md` Z. 7120–7121, 7150; `repo-analyse.md` Z. 226–228 [Repo] |
+| Raspberry Pi | eth0 = 192.168.4.1 (Smart-Home-Subnetz), wlan0 = 192.168.0.107 (Heimnetz); Gateway mit dnsmasq, `ip_forward`, MASQUERADE auf wlan0; zugleich Aufnahmerechner und API-Client | `docs/evt-old/live_tracking_vorgehen.md` Z. 254–255; `docs/evt-old/IDS_Projekt_Anmerkungen.md` Z. 7120–7121, 7150; `berichte/historie/repo-analyse.md` Z. 226–228 [Repo] |
 | Weg zur Cloud | Controller → eth0 des Pi → NAT → wlan0 → Heimnetz. Physisch belegt: Cloud-Pakete an den Controller tragen auf eth0 die Pi-MAC als Quelle | `pipeline_output/extracted/eth/B-LONG/run01/B-LONG_run01_ETH0.csv` Z. 265, 8644 [Aufnahme] |
 | L2-Segment | Punkt-zu-Punkt, zwei MACs/IPs (Controller, Pi); Switch oder Direktkabel ungeklärt | `IDS_Projekt_Anmerkungen.md` Z. 23 [Repo] |
-| Capture | ein eth0-Mitschnitt ohne Filter auf dem Pi (`tshark -i eth0 -w`), A2/A3 erst offline nach Port getrennt; Zigbee über nRF52840 an `/dev/ttyACM0`, Kanal 11 | `capture_event_final.sh` Z. 66–68, 741–745; `repo-analyse.md` Z. 215, 226–229 [Repo] |
+| Capture | ein eth0-Mitschnitt ohne Filter auf dem Pi (`tshark -i eth0 -w`), A2/A3 erst offline nach Port getrennt; Zigbee über nRF52840 an `/dev/ttyACM0`, Kanal 11 | `capture_event_final.sh` Z. 66–68, 741–745; `berichte/historie/repo-analyse.md` Z. 215, 226–229 [Repo] |
 | Messpunkt relativ zum Eingriff | eth0 liegt **vor NAT** (LAN-Seite). [Linux] Ankommende Pakete werden vor netfilter (PREROUTING/INPUT/FORWARD) erfasst; abgehende nach netfilter und nach der qdisc. Der Kommentar „Egress-Capture liegt VOR der qdisc“ in `capture_pilot.sh` Z. 456–458 widerspricht dem üblichen Kernelverhalten und ist ungetestet | `capture_pilot.sh` Z. 452–463 [Repo]; Rest [Linux] |
 | A3-Client | `start_longpoll.sh` auf dem Pi: ein `curl` je Zyklus (neue TCP- und TLS-Verbindung), `RE/subscribe`, dann Endlosschleife `RE/longPoll` mit Server-Timeout 30 s; `set -euo pipefail`, kein `--max-time`, kein Retry, kein Backoff; Fehlerantworten werden geloggt und die Schleife läuft weiter | `start_longpoll.sh` Z. 2, 29–34, 50–90; `capture_event_final.sh` Z. 579–583, 617–618 [Repo]. [Inferenz, ungetestet] Ein Transportfehler von `curl` beendet das Skript wegen `set -e` |
 | A3 auf Paketebene | Leerlauf: je 31,31 s eine Verbindung aus drei Blöcken `4226|1551`, `781|1457`, `787|31`; Client öffnet, Abbau mit FIN des Clients plus 2–3 RST; Ereignis: dritter Block 1004–1060 B statt 787 B; Latenz Median 0,25 s | `docs/baseline_analyse_uebersicht.md` Z. 148–164; `docs/ereignis_analyse_uebersicht.md` Z. 219–226; `docs/problem_b_a3.md` Z. 176 [Aufnahme] |
@@ -144,7 +144,7 @@ Live-Tracker A1 im Replay).
 ## F. Abschließende Entscheidung: **B – nur eingeschränkt untersuchbar**
 
 Begründung: (1) Selektive Event Interception ist am lokalen Pfad konstruktionsbedingt
-nicht beobachtbar (Beobachter = Empfänger; `repo-analyse.md` Z. 226–228;
+nicht beobachtbar (Beobachter = Empfänger; `berichte/historie/repo-analyse.md` Z. 226–228;
 `IDS_Projekt_Anmerkungen.md` Z. 1271–1272). (2) Am Cloud-Pfad ist eine
 router-seitige Blockade realisierbar und sichtbar, entspricht dem ChatterHub-Modell,
 erzeugt aber Transportstau statt stillem Verschwinden; ob die Meldung endgültig

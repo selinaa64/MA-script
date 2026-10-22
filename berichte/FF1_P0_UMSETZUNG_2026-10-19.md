@@ -1,6 +1,6 @@
 # FF1 – Umsetzung der P0-Auswertungen (Abschlussbericht, 19.10.2026)
 
-Grundlage: `FF1_AUDIT_2026-10-19.md`, Abschnitt C (P0-1 bis P0-3). Alle Auswertungen laufen auf eingefrorenen Pipeline-Ausgaben und Referenzdateien. Keine Modell-, Regel- oder Schwellenänderung, kein Training, kein GEN/COMBI, keine Thesis-Änderung, kein Commit.
+Grundlage: `berichte/FF1_AUDIT_2026-10-19.md`, Abschnitt C (P0-1 bis P0-3). Alle Auswertungen laufen auf eingefrorenen Pipeline-Ausgaben und Referenzdateien. Keine Modell-, Regel- oder Schwellenänderung, kein Training, kein GEN/COMBI, keine Thesis-Änderung, kein Commit.
 
 ## 1. Neue Skripte und Ausgabedateien
 

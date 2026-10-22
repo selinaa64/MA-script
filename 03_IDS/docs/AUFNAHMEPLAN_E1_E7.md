@@ -1,6 +1,6 @@
-# Aufnahmeplan E1 (Client-Stopp) und E7 (Abonnementverfall) – Entwurf zur Freigabe (19.10.2026)
+# Aufnahmeplan E1 (Client-Stopp) und E7 (Abonnementverfall) – Entwurf 19.10.2026; Abschnitt 2 (E7) eingefroren und freigegeben 21.10.2026
 
-Status: **nicht freigegeben, nichts gestartet.** Kein 24-h-Vorlauf, kein Eingriff am Raspberry Pi. Der produktive Client `02_BL_events/start_longpoll.sh` und die FF1-Pipeline werden nicht verändert; Hilfsskripte entstehen erst nach Freigabe als Kopien unter `03_IDS/scripts/pi/`.
+Status (22.10.2026): **E7 Lauf 1 läuft** (Client seit 21.10. 17:53:44, Aufnahme 22.10. ≈ 17:39; Auswertung nach Checkliste 2.7). **E1 (Abschnitt 1) zurückgestellt**: die Stopp/Neustart-Phase in E7 wird mit ausgewertet, ersetzt E1 aber nicht. Der produktive Client `02_BL_events/start_longpoll.sh` und die FF1-Pipeline sind unverändert; die Hilfsskripte liegen unter `03_IDS/scripts/pi/`. Pi-Ist-Stand: `pi_iststand_20261021_1653.txt` (die Tabelle unten nennt noch `.md`; das Skript schreibt `.txt`).
 
 ## 0. Prüfpunkte vor jeder Aufnahme (Ist-Stand dokumentieren, nur lesend)
 

@@ -500,7 +500,7 @@ Unterabschnitt „Gültigkeitsfenster“ (sec:gueltigkeitsfenster): Regel, Versa
 - [x] Skript und Helper laufen (28.09.2026); Zahlen am 09.10.2026 gegen capinfos nachgerechnet
 - [x] Helper um Prüfung first/last gegen CSVs und capinfos sowie Kennzahlen erweitert (10.10.2026, bestanden)
 - [ ] Thesis-Satz „rund 14 Sekunden je Tag“ trägt die QC-Zahl direkt; Makro `\UhrDriftSekundenProTag` erst nach P0-3 wieder verwenden
-- [ ] `notes_run_index.md` ist auf dem Stand 32 Runs und nicht mehr Quelle
+- [ ] `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_run_index.md`) ist auf dem Stand 32 Runs und nicht mehr Quelle
 
 
 ## schritt 2B build_prepared_packets.py
@@ -598,7 +598,7 @@ Abschnitt „Aufbereitete Paketdaten“ (sec:prepared) und Unterabschnitt „Zei
 - [x] Skript und Helper bestanden (26./28.09.2026), Bilanz nachgerechnet (09.10.2026)
 - [ ] 2b neu laufen lassen und Bytegleichheit per `git diff` zeigen (offen)
 - [ ] Helper um P14–P17 (prepared vs. extracted, Retrans-Summe, cmd_id leer, Zigbee-Pause) erweitern; Docstring korrigieren (offen)
-- [ ] `notes_prepared_packets.md` (Stand 64 Dateien) nicht mehr als Quelle verwenden
+- [ ] `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_prepared_packets.md`) (Stand 64 Dateien) nicht mehr als Quelle verwenden
 
 
 ## Schritt 3a: build_ground_truth.py
@@ -655,7 +655,7 @@ Handlungsebene als Tabelle: jede protokollierte Handlung mit exakter ns-Zeit, Du
 #### 2. Eingaben und Ausgaben
 - **Skript:** `prepare/build_ground_truth.py`; **Prüfung:** `analysis_pipeline/prepare/helper_ground_truth.py` (I1–I10 Labels, J1–J10 API, Exit 1)
 - **Input:** `dataset/*/*/*/labels.csv` (45; 30 im langen, 15 im kurzen Format: 13 Baselines + die Baseline-Formate von B-SESSION/B-LONG), `run_index.csv`
-- **Output:** `ground_truth/events.csv` (226 = 222 `sensor_event` + 4 `context_marker`), `ground_truth/run_gt.csv` (`has_longpoll_gt` über Glob `longpoll_events*.jsonl`; **keine** Spalte `has_zigbee_gt`, obwohl `notes_zigbee_ground_truth.md` §7 sie ankündigt)
+- **Output:** `ground_truth/events.csv` (226 = 222 `sensor_event` + 4 `context_marker`), `ground_truth/run_gt.csv` (`has_longpoll_gt` über Glob `longpoll_events*.jsonl`; **keine** Spalte `has_zigbee_gt`, obwohl `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_zigbee_ground_truth.md`) §7 sie ankündigt)
 - **Einzelaufruf:** `python prepare/build_ground_truth.py` → „222 Sensorereignisse und 4 Kontextmarker in 45 Runs“, 0 außerhalb; `python analysis_pipeline/prepare/helper_ground_truth.py`
 
 #### 3. Verarbeitung (exakt)
@@ -687,7 +687,7 @@ Unterabschnitt „Manuelles Handlungsprotokoll“: zwei Dateiformate, Aktionen (
 
 #### 9. Abschlusscheck
 - [x] Skript und Helper bestanden; Stichprobe durchgeführt
-- [ ] `run_gt.csv` um `has_zigbee_gt` ergänzen oder die Ankündigung in `notes_zigbee_ground_truth.md` streichen (offen)
+- [ ] `run_gt.csv` um `has_zigbee_gt` ergänzen oder die Ankündigung in `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_zigbee_ground_truth.md`) streichen (offen)
 - [ ] GT-Dateien sind vom 26.09., `run_index.csv` vom 28.09.: nach `--ab 2b` erneut I5/J6 prüfen (offen)
 
 
@@ -786,7 +786,7 @@ Unterabschnitt „Sensormeldungen der lokalen API“: Long-Poll, Dienste/Zustän
 #### 9. Abschlusscheck
 - [x] Skript und Helper bestanden; Stichprobe durchgeführt
 - [ ] J11 `deviceId` ↔ EUI ergänzen (offen)
-- [ ] Docstring Z. 15 „26 von 32 Runs“ und `notes_api_ground_truth.md` (241/26, 68 Kontaktwechsel) veraltet
+- [ ] Docstring Z. 15 „26 von 32 Runs“ und `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_api_ground_truth.md`) (241/26, 68 Kontaktwechsel) veraltet
 
 
 ## Schritt 3b': build_zigbee_ground_truth.py
@@ -865,7 +865,7 @@ Unterabschnitt „Meldungen aus dem entschlüsselten Funkverkehr“ (sec:zigbee_
 #### 9. Abschlusscheck
 - [x] Skript und Helper bestanden; tshark-Stichprobe durchgeführt
 - [ ] `HOLDOUT` im Helper um E-COMBI ergänzen, Zahlen neu ausgeben, Vermerk in `docs/holdout_protokoll.md` (offen, Codeänderung)
-- [ ] `notes_zigbee_ground_truth.md` §5/§6/§7 (Schlüsselort, Startannahme, `has_zigbee_gt`) nachziehen
+- [ ] `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_zigbee_ground_truth.md`) §5/§6/§7 (Schlüsselort, Startannahme, `has_zigbee_gt`) nachziehen
 
 
 ## schritt 3c build_eval_reference.py
@@ -975,7 +975,7 @@ Je Sensormeldung eine Zeile mit zugeordneter Handlung, Episode, Klasse und Herku
 - `LABEL_TOLERANZ_S = 15` und `LABEL_ZU_ZIGBEE` in `problem_b/eval_a3.py` sind Kopien, kein Import (Doppelpflege).
 
 #### 8. Bezug zur Thesis
-Unterabschnitt „Zusammenführung zur Bewertungsreferenz“ (sec:eval_reference): Meldung als Grundlage, eine Quelle je Run, Zuordnungstabelle, 15 s/5 s mit Begründung, Episoden, Herkunft, Ergebniszahlen, Grenzen. **Anpassen:** Zahlen auf Entwicklungssatz (390/200/50/70) oder ausdrücklich „alle 45 Aufnahmen“; `notes_eval_reference.md` ist komplett auf dem Stand 32 Runs (234 Zeilen) und keine Quelle; K28 (`zigbee_frame_missing`) existiert nicht.
+Unterabschnitt „Zusammenführung zur Bewertungsreferenz“ (sec:eval_reference): Meldung als Grundlage, eine Quelle je Run, Zuordnungstabelle, 15 s/5 s mit Begründung, Episoden, Herkunft, Ergebniszahlen, Grenzen. **Anpassen:** Zahlen auf Entwicklungssatz (390/200/50/70) oder ausdrücklich „alle 45 Aufnahmen“; `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_eval_reference.md`) ist komplett auf dem Stand 32 Runs (234 Zeilen) und keine Quelle; K28 (`zigbee_frame_missing`) existiert nicht.
 
 #### 9. Abschlusscheck
 - [x] Skript und Helper bestanden; zwei Stichproben nachgerechnet
@@ -1087,7 +1087,7 @@ Unterabschnitt „Ausschlussbereiche für Negativbeispiele“ (sec:busy_interval
 #### 9. Abschlusscheck
 - [x] Skript und Helper bestanden; zwei Intervalle nachgerechnet
 - [ ] Docstring-Begründung (60 s) nachziehen (offen, nur Kommentar)
-- [ ] `notes_busy_intervals.md` (237 Intervalle, `no_api_reference`, K33) veraltet
+- [ ] `02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_busy_intervals.md`) (237 Intervalle, `no_api_reference`, K33) veraltet
 
 
 

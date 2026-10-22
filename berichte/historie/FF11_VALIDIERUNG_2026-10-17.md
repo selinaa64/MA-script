@@ -139,9 +139,9 @@ geschlossenem Fenster). Die Frage ist damit breiter als die Experimentanlage.
 | Aspekt | Nachweis | Fundstelle |
 |---|---|---|
 | Mechanismus: der zweite 52-B-Frame beim Schließen ist der Funkframe der Statusänderung VIBRATION_DETECTED (Bit 1: 0→1); ist das Bit schon gesetzt, gibt es keinen Bitwechsel und keinen Frame | Ground Truth aus entschlüsseltem Verkehr, `zone_status` absolut je Frame | `prepare/build_zigbee_ground_truth.py` Z. 10–24, 231–255; `docs/ereignis_analyse_uebersicht.md` Z. 156–162 (Rückstellung 32,2–32,5 s nach Schließen, 26 Fälle; „keine neue Beginn-Meldung“) |
-| Signaturänderung je Zustand im Entwicklungssatz | Schließen ≤ 34 s nach letzter Erschütterungsmeldung: 26 von 27 ohne zweiten Frame; Schließen ohne aktive Erschütterung: 21 von 21 mit zweitem Frame | `repo-analyse.md` Z. 1073–1081 (eigene Zählung der Bestandsaufnahme, keine Ausgabedatei) |
+| Signaturänderung je Zustand im Entwicklungssatz | Schließen ≤ 34 s nach letzter Erschütterungsmeldung: 26 von 27 ohne zweiten Frame; Schließen ohne aktive Erschütterung: 21 von 21 mit zweitem Frame | `berichte/historie/repo-analyse.md` Z. 1073–1081 (eigene Zählung der Bestandsaufnahme, keine Ausgabedatei) |
 | Klassifikationsleistung nach zweitem Frame (Problem A, OOF, LR pooled) | ohne zweiten Frame 26 → 9 close / 16 shock / 1 open; mit zweitem Frame 22 → 21 / 0 / 1 | `docs/problem_a_freeze.md` Z. 123–136; Konfusion `pipeline_output/evaluation/problem_a/ablation_kern+abstand/konfusion.csv` |
-| Bestätigung außerhalb des Rasters | COMBI (B, Haltezeit 10 s, Vibration aktiv): CLOSE 0/4, alle shock; Vibration aktiv 0/4 vs. außerhalb 7/7; A3 und A1+A3 11/11. Live-Stresslauf: 8 Schließen + 4 Öffnen im Vibrationszustand 0/12, erste Öffnen 4/4. GEN: alle 4 Fehler ohne zweiten Frame, 6/6 mit zweitem Frame richtig | `docs/problem_b_combi.md` Z. 87–91, 115–120; `repo-analyse.md` Z. 930; `docs/problem_b_gen.md` Z. 132–146 |
+| Bestätigung außerhalb des Rasters | COMBI (B, Haltezeit 10 s, Vibration aktiv): CLOSE 0/4, alle shock; Vibration aktiv 0/4 vs. außerhalb 7/7; A3 und A1+A3 11/11. Live-Stresslauf: 8 Schließen + 4 Öffnen im Vibrationszustand 0/12, erste Öffnen 4/4. GEN: alle 4 Fehler ohne zweiten Frame, 6/6 mit zweitem Frame richtig | `docs/problem_b_combi.md` Z. 87–91, 115–120; `berichte/historie/repo-analyse.md` Z. 930; `docs/problem_b_gen.md` Z. 132–146 |
 | Zahlen der Übersicht | Macro-F1 0,866 = Problem A, A1, LR pooled, OOF nach Run (`metriken_set.csv` Z. 15: 0,8664, Recall close 0,625). Problem B A1 B1_trigger 0,807, close 0,61 | `docs/problem_a_freeze.md` Z. 191; `docs/problem_b_freeze.md` Z. 98, 112 |
 
 ### C.2 Teilweise beantwortet
@@ -151,7 +151,7 @@ geschlossenem Fenster). Die Frage ist damit breiter als die Experimentanlage.
 | Zustandsstratifizierte Auswertung | nur **in-sample**: Trockenlauf `pipeline_output/holdout/combi_trockenlauf/zusatz_vibration.csv` (19 B-Runs, 78 Ziele): LR B0 5/12 aktiv vs. 65/66, LR B1_trigger 4/12, D7 0/12, RF 11/12; Modelle haben diese Runs gesehen (`problem_b/eval_holdout.py` Z. 1052) | keine OOF-Stratifikation über den Entwicklungssatz; alle 12 „aktiv“-Ziele sind Schließen, Gruppe „4,5–34 s“ deckungsgleich mit „Vibration aktiv“ |
 | Zeitkontext als Merkmal | History-Ablation OOF: CLOSE-Recall 0,625 (K+A) → 0,8125 (K+H) → 1,00 (K+A+H), Macro-F1 0,891 / 0,933; verworfen als Kodierung des Versuchsrasters | `ablation_kern+history/metriken_set.csv` Z. 15; `problem_a_freeze.md` Z. 86–94. Der Gewinn ist real, aber nicht von der Rasterkodierung trennbar |
 | Zustandsmerkmal D8 (Live-Zustand OPEN/CLOSE bzw. Vibration) | geplant, nicht implementiert; Rückblickmerkmale `dt_voriger_52_s` verworfen | `feature_sets_…_v3.md` Z. 494; `bestandsaufnahme_2026-10-15.md` Z. 168 |
-| Macro-F1 0,833 (4 Klassen ohne idle) | nur Nachrechnung in `repo-analyse.md` Z. 113, 820; in keiner Ausgabedatei; Verwechslungsgefahr mit Precision close 0,8333 | reproduzierbare Ausgabe fehlt |
+| Macro-F1 0,833 (4 Klassen ohne idle) | nur Nachrechnung in `berichte/historie/repo-analyse.md` Z. 113, 820; in keiner Ausgabedatei; Verwechslungsgefahr mit Precision close 0,8333 | reproduzierbare Ausgabe fehlt |
 
 ### C.3 Nicht beantwortbar mit den vorhandenen Daten
 
@@ -183,11 +183,11 @@ geschlossenem Fenster). Die Frage ist damit breiter als die Experimentanlage.
 - **Design- und Auswahl-Leakage:** Merkmalsliste, Fokusregel, Regelbaum am ganzen
   Entwicklungssatz entworfen (`problem_a_freeze.md` Z. 47–50); Kern+Abstand und
   LR nach Sicht auf OOF gewählt, B1-Grenzen aus dem Entwicklungssatz
-  (`repo-analyse.md` 5.2, Z. 987–1017; `problem_b_freeze.md` Z. 58–59).
+  (`berichte/historie/repo-analyse.md` 5.2, Z. 987–1017; `problem_b_freeze.md` Z. 58–59).
 - **CV:** nach Run gruppiert, aber 16 von 30 Testruns haben einen Trainingsrun vom
-  selben Tag; kein Validierungssatz (`repo-analyse.md` Z. 975, 1024–1035).
+  selben Tag; kein Validierungssatz (`berichte/historie/repo-analyse.md` Z. 975, 1024–1035).
 - **Konfundierung Aufnahme ↔ Klasse** (jeder Run ein Ereignistyp) und
-  **Konfiguration ↔ Monat** (`repo-analyse.md` Z. 976, 1086–1087).
+  **Konfiguration ↔ Monat** (`berichte/historie/repo-analyse.md` Z. 976, 1086–1087).
 - **Scheinkorrelation Zustand ↔ Fehlklassifikation:** Die Kette „aktiver Zustand →
   kein Bitwechsel → kein zweiter Frame“ ist auf Meldungsebene mechanistisch
   belegt. Die Kette „kein zweiter Frame → Fehlklassifikation“ ist nur Deutung
@@ -199,7 +199,7 @@ geschlossenem Fenster). Die Frage ist damit breiter als die Experimentanlage.
   aktivem Zustand ebenso versagt, ist offen (fehlender COMBI run02).
 - **Dokufehler:** Live-Stresslauf „6 Schließen und 6 Öffnen“
   (`problem_b_live_beobachtungen.md` Z. 49–52) widerspricht Plan und
-  `abgleich.csv` (8 + 4, `repo-analyse.md` Z. 930).
+  `abgleich.csv` (8 + 4, `berichte/historie/repo-analyse.md` Z. 930).
 - **Robustheit:** Seeds ändern pooled kaum (0,838–0,842), aber „nicht robust ist
   der CLOSE-Recall in den kleinen Sets“ (`problem_a_freeze.md` Z. 185–195,
   226–227); Drift −165 ppm, Effekt ≤ 0,022 (`docs/clock_drift_qc.md`).

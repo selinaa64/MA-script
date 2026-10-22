@@ -150,7 +150,7 @@ Je Konfiguration, logistische Regression (Macro-F1 / Fehlalarme):
   belastbar.
 - A, C und D sind explorativ (je Klasse zwei Runs).
 
-## 5. Live-Tracker (vorbereitet, an Hardware noch nicht gelaufen)
+## 5. Live-Tracker (vorbereitet; Nachtrag 22.10.2026: drei Live-Läufe am 02./04.10.2026 durchgeführt, siehe `problem_b_live_beobachtungen.md`; Nachspielbarkeit belegt, keine Evaluation)
 
 | Teil | Datei |
 |---|---|
@@ -651,7 +651,7 @@ In einem Satz je Sicht:
   verändern keine Entwicklungsentscheidung.
 - **`E-W-B-GEN`** ist ungeöffnet und wird genau einmal mit dem vorab am
   Entwicklungssatz getesteten Auswertungsskript ausgewertet
-  (`docs/problem_b_gen_plan.md`). **`E-COMBI`** bleibt ungeöffnet bis zum
+  (`problem_b_gen.md` Anhang A (ehemals `problem_b_gen_plan.md`). **`E-COMBI`** bleibt ungeöffnet bis zum
   Stresstest. Vorfälle: `docs/holdout_protokoll.md`.
   *Nachtrag 05.10.2026: GEN abgeschlossen; Ergebnisse im Abschnitt
   „Unabhängiger Holdout E-W-B-GEN“ am Ende dieses Dokuments und in

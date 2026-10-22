@@ -1,6 +1,6 @@
 # Lückenmatrix: Forschungslücken aus der geprüften Literatur (Stand 19.10.2026)
 
-Grundlage: `LITERATUR_PRUEFPROTOKOLL_2026-10-19.md` (34 Paper der Excel v3, am Original geprüft). Jede Fundstelle unten ist dort mit Originalsatz belegt. Seitenangaben = PDF-Seiten. Kennzeichnung: [E] im Paper empirisch gezeigt, [A] Autorenaussage, [eA] eigene Ableitung, [Testbed] nur für das untersuchte Testbed.
+Grundlage: `berichte/literatur/LITERATUR_PRUEFPROTOKOLL_2026-10-19.md` (34 Paper der Excel v3, am Original geprüft). Jede Fundstelle unten ist dort mit Originalsatz belegt. Seitenangaben = PDF-Seiten. Kennzeichnung: [E] im Paper empirisch gezeigt, [A] Autorenaussage, [eA] eigene Ableitung, [Testbed] nur für das untersuchte Testbed.
 
 ## 0. Kriterien und Geltungsbereich
 

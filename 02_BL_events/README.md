@@ -18,7 +18,7 @@ nie im Repo, in Ausgabedateien oder in der Arbeit. Das Standardprofil enthält
 ihn nicht mehr. Stufe 1 enthält damit genau, was ein passiver Angreifer sieht.
 Mit Schlüssel wäre nur `zbee_nwk_cmd_id` befüllt; alle anderen Felder sind
 identisch. Das ist geprüft, siehe
-`analysis_pipeline/prepare/notes_zigbee_ground_truth.md`.
+`02_BL_events/docs/PIPELINE_KONSEQUENZEN_K1-K36.md` (ehemals `notes_zigbee_ground_truth.md`).
 
 ## Reihenfolge eines vollständigen Laufs
 
@@ -44,20 +44,37 @@ python prepare/build_zigbee_ground_truth.py   # 3b' entschlüsselte Zigbee-Refer
 python prepare/build_eval_reference.py        # 3c Bewertungsreferenz: API, wo vorhanden, sonst Zigbee
 python prepare/build_busy_intervals.py        # 3d Sperrintervalle inkl. sniffer_loss
 python analysis_pipeline/analyze_traffic.py   # 4a Verkehrskennzahlen
-# 5 ff. Merkmale und Modelle: Neuaufbau in features/ und models/ (noch leer)
 python analysis_pipeline/extract_metadata/check_capture_meta.py   # QC Stufe 0
 python tests/test_invarianten.py              # Invariantentests (auch: pytest tests/)
 ```
 
-`analysis_pipeline/make_thesis_numbers.py` erst wieder gegen die
-Thesis-`zahlen.tex` laufen lassen, wenn die neue Pipeline Ergebnisse
-erzeugt hat. Vorher fehlen Makros.
+Die Stufen ab 5 (Verkehrsanalyse, Problem A, Problem B, Finalisierung, Nachauswertung) sind eingefroren und werden einzeln aufgerufen; Reihenfolge und Vorbedingungen in `../MASTERARBEIT_PIPELINE_VERSTEHEN.md` Abschnitt 4 C–D:
+
+```bash
+python NEW_analysis_captures/analyze_baseline.py      # Bezug (baseline_bezug.json)
+python NEW_analysis_captures/analyze_events.py        # Ankertabelle
+python features/build_windows.py; python features/build_features.py; python features/make_feature_set.py
+python models/build_folds.py; python models/fold_bezug.py; python models/train_eval.py
+python models/train_eval.py --variante kern+abstand --sichten a1   # Hauptvariante (ebenso kern+history, kern+abstand+history)
+python models/robustheit.py
+python problem_b/build_candidates.py; python problem_b/eval_candidates.py; python problem_b/classify_candidates.py; python problem_b/dedup_eval.py
+python problem_b/build_candidates_a2.py; python problem_b/eval_a2.py
+python problem_b/build_candidates_a3.py; python problem_b/eval_a3.py
+python problem_b/fusion_a1a3.py; python problem_b/fusion_a1a2.py
+python problem_b/train_final.py; python problem_b/live_modell.py --export; python problem_b/replay_test.py; python problem_b/train_final_holdout.py
+# eval_holdout.py / eval_combi.py: GEN und COMBI sind einmalig geöffnet, nie erneut ausführen
+python ff1_auswertung/ff1_zustand_haltezeit.py; python ff1_auswertung/ff1_stufen.py; python ff1_auswertung/ff1_positionen.py; python ff1_auswertung/ff1_sensitivitaet.py; python ff1_auswertung/ff1_haltezeit5.py
+python ff1_auswertung/test_ff1_auswertung.py          # 14 Tests
+```
+
+`analysis_pipeline/make_thesis_numbers.py` schreibt `zahlen.tex` nur aus den Stufen 0–4a und der Drift-QC; Problem-B-, Holdout- und FF1-Auswertungszahlen transportiert es nicht (Option `--alte-behalten` übernimmt archivierte Makros unberechnet).
 
 ## Prüfungen der Stufen 0–3
 
 Jede Stufe hat einen Helper unter `analysis_pipeline/`, der nichts schreibt
-und mit „Alle Invarianten erfüllt" enden muss. Vor dem Bau neuer Fenster
-müssen alle grün sein:
+und mit „Alle Invarianten erfüllt" enden muss (`run_pipeline.py --pruefen` führt
+zusätzlich `check_capture_meta.py`, `helper_analysis.py`, `extract_fields/helper.py`,
+`helper_clock_drift.py` und `tests/test_invarianten.py` (59 Tests) aus):
 
 ```bash
 python analysis_pipeline/prepare/helper_run_index.py
@@ -80,7 +97,10 @@ der Stufen 1/2 aus der Extraktion mit Schlüssel liegen unter
 `pipeline_output/_archiv/`. Die alte Dokumentation (Audit vom 17.09.2026,
 Gesamtdokumentation, Feature- und IDS-Entwürfe) wurde am 21.10.2026 gelöscht
 und ist nur noch in der Git-Historie (`docs/evt-old/` bis Commit efc680a);
-erhalten blieb `docs/evt-old/IDS_Projekt_Anmerkungen.md` (Messbefunde).
+erhalten blieb `docs/evt-old/IDS_Projekt_Anmerkungen.md` (Messbefunde). Die
+Stufen-Notizen `analysis_pipeline/**/notes*.md` (Stand 32 Runs) wurden am
+22.10.2026 durch `docs/PIPELINE_KONSEQUENZEN_K1-K36.md` ersetzt; aktuelle
+Zahlen stehen in `docs/selina_notes_pipeline.md` und den Helpern.
 
 ## Grundsätze
 

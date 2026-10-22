@@ -17,7 +17,17 @@ Meldung, mit Zeitstempel, Klasse und Label). Die Zeile ging in keine Rechnung
 ein; die Skripte der Drift-QC filtern auf den Entwicklungssatz. Die Datei wird
 seitdem nur noch gefiltert gelesen.
 
-`E-W-B-GEN`: kein Vorfall bekannt.
+`E-W-B-GEN`: kein Vorfall vor dem 04.10.2026 im ursprünglichen Protokoll vermerkt.
+
+**Nachtrag 22.10.2026 (aus der Repo-Analyse vom 16.10., `berichte/historie/repo-analyse.md` Kurzfassung 11, und der Zigbee-Abnahme):** Drei weitere Berührungen, die hier fehlten:
+
+| Datum | Aufnahme | Vorfall |
+|---|---|---|
+| 17.09.2026 | E-W-B-GEN | In der Archivpipeline (Stand `freeze-angreifer-v2`) wurde der Run als „Online“-Testfall ausgewertet (`online_E-W-B-GEN_run01.json`, nur noch im Archiv). Diese Pipeline und ihre Merkmale/Modelle wurden anschließend vollständig verworfen; keine Entscheidung der neuen Pipeline beruht darauf. |
+| 29.09.2026 | E-W-B-GEN, E-COMBI | Ad-hoc-Prüfung des 8444-Verkehrs über alle Runs einschließlich GEN/COMBI (Zählung, keine Merkmals- oder Regelentscheidung). |
+| bis 14.10.2026 | E-COMBI | In der Abnahme der Zigbee-Referenz gegen die API (`build_zigbee_ground_truth.ABNAHME_AUSSCHLUSS`) war E-COMBI bis zum 14.10. als Referenzrun enthalten (28 Runs, 251/254); seitdem ausgeschlossen (27 Runs, 231/234). Die Abnahme ist eine Prüfung der Referenz, keine Modellentscheidung; COMBI war am 06.10. bereits geöffnet. |
+
+Konsequenz für die Thesis: „blieb während der gesamten Entwicklung unberücksichtigt“ ist durch „wurde für keine Merkmals-, Regel- oder Modellentscheidung verwendet; drei dokumentierte Berührungen ohne Einfluss“ zu ersetzen.
 
 ## Vorbereitung der Holdout-Auswertung (05.10.2026)
 
@@ -26,7 +36,7 @@ Stand vor dem Öffnen:
 - Problem B ist vollständig eingefroren (`docs/problem_b_freeze.md`).
 - Finale Artefakte, Manifest (SHA-256 `0773f26133af5f34fbb86bb97ce945204ffe1f37ec15af297f60f5732ba743ea`) und
   Auswertungsskript sind fertig und nur mit Entwicklungsruns getestet
-  (`docs/problem_b_gen_plan.md`, Abschnitt 9).
+  (`problem_b_gen.md` Anhang A (ehemals `problem_b_gen_plan.md`), Abschnitt 9).
 - Der Trockenlauf hat 19 Entwicklungsruns der
   Konfiguration B geladen und keine ausgeschlossene Aufnahme
   (`pipeline_output/holdout/trockenlauf/protokoll.json`).
@@ -149,13 +159,13 @@ Eingabedateien vorhanden sind (Run-Index-Eintrag, aufbereitete Dateien,
   `problem-b-gen-ausgewertet`.
 
 `E-COMBI`: weiterhin ungeöffnet; kein neuer Vorfall. Plan für die spätere
-Auswertung: `docs/problem_b_combi_plan.md`.
+Auswertung: `problem_b_combi.md` Anhang A (ehemals `problem_b_combi_plan.md`).
 
 ## Vorbereitung des Stresstests `E-COMBI` (05.10.2026)
 
 Stand vor dem Öffnen:
 
-- Entscheidungen C1 bis C7 festgelegt (`docs/problem_b_combi_plan.md`). Die
+- Entscheidungen C1 bis C7 festgelegt (`problem_b_combi.md` Anhang A (ehemals `problem_b_combi_plan.md`). Die
   Angaben zur Aufnahme (Konfiguration B, ein Run `run01`, 4 Trials mit
   OPEN, MOTION, CLOSE) stammen aus der Versuchsplanung und
   Aufnahmedokumentation, nicht aus einer Einsicht in die Daten.

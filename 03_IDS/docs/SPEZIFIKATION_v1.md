@@ -83,4 +83,21 @@ Statistik: Zählungen mit festen Nennern; Wilson-Intervalle nur deskriptiv; Span
 
 ## 11. Einfrieren und Bestätigung
 
-Vor E1/E7: Spezifikation v1, `manifest.json` (SHA-256 der Eingaben) und Code-Stand festhalten; danach keine Änderung von Schwellen, Fenstern, Tabelle oder Kategorien. E1/E7 werden mit denselben Skripten ausgewertet; Abweichungen von den Erwartungen (`FF2_EVALUATIONSPROTOKOLL.md`) werden berichtet, nicht korrigiert.
+Vor E1/E7: Spezifikation v1, `manifest.json` (SHA-256 der Eingaben) und Code-Stand festhalten; danach keine Änderung von Schwellen, Fenstern, Tabelle oder Kategorien. E1/E7 werden mit denselben Skripten ausgewertet; Abweichungen von den Erwartungen (`03_IDS/docs/FF2_EVALUATIONSPROTOKOLL.md`) werden berichtet, nicht korrigiert.
+
+---
+
+## 12. Errata und Nachtrag v1.1 (22.10.2026; der Text der Abschnitte 1–11 bleibt eingefroren)
+
+| Stelle | v1 sagt | Befund am Code / an den Ergebnisdateien |
+|---|---|---|
+| §4 | Oracle: 68 Folgeereignisse | 111 Folgeereignis-Roots (228 Oracle-Roots − 117) [`e0_zusammenfassung.csv`] |
+| §4 | 2 unterdrückte Ziele, 59 Rückstellungen | 62 unterdrückte LR-Roots: 2 Ziele, 59 Rückstellungen, 1 ohne Referenz [`dedup/meldungen.csv`] |
+| §5, §10 | Sensitivität Fenster ±0,5 s / +3,0 s, Schwellen ±1 Takt „zu berichten“ | nicht implementiert (kein Skript, keine Ausgabe) |
+| §6 | „an allen 205 Entscheidungszeitpunkten aktiv“ | 205 = Roots inkl. 62 ohne Entscheidung; Indikatoren an 143 Entscheidungen; Pfadreferenz an 205 Roots. `a1_funk = luecke` an 6 Entscheidungen ohne Wirkung |
+| §6, `konfig.py:13` | Nutzlasttabelle aus allen 43 Entwicklungsruns | 18 B/D-Ereignisruns, 225 Kandidaten [`holdout/manifest.json`] |
+| §8 | 13 Kategorien | 14 (`konsistent_ohne_referenz` zusätzlich) [`metriken.py:21–24`] |
+| §9 | Priorität `a3_fehlt > a3_nur_unknown > a3_ausserhalb_fenster` | Code prüft `a3_fehlt`/`a3_ausserhalb_fenster` gemeinsam vor `a3_nur_unknown` (disjunkt, gleichwertig) |
+| §10 | E1 (≥ 2 Läufe) Bestätigungsdaten, E2 (n = 20), E4 optional | E1 zurückgestellt (in E7 mitausgewertet), E2/E4 verworfen; E7 als Bedingung `E-V-B` ergänzt |
+| – | Zusatzkennzahl K-1, `potenziell_nachgeliefert`, E7-Phasenlogik | neu in v1.1 (`ids/e7.py`, `DOKU_FF2.md` H, `AUFNAHMEPLAN_E1_E7.md` 2) |
+| §6 | Fehlauslösung E-W-B run01 „Zustellburst“ | SYN-Burst (4 Aufbauten in 7 s), zeitlich koinzident mit 3 Zustellungen; Kausalität nicht belegt |

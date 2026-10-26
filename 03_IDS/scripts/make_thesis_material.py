@@ -29,9 +29,15 @@ from ids import konfig  # noqa: E402
 
 OUT = konfig.OUTPUT_DIR
 TH = OUT / "thesis"
+# Nur die primaeren Zellen (Protokoll v2, 14.5): 'Detektor' = Out-of-fold-Meldungsart. Die Diagnosezellen
+# '*xdetektor_insample' (finale Tabelle aus denselben Runs) gehen in kein Thesis-Material.
 ZELLEN_NAME = {"oraclexoracle": "Oracle × Oracle", "classifier_lrxoracle": "Classifier (LR) × Oracle",
-               "oraclexdetektor": "Oracle × Detektor", "classifier_lrxdetektor": "Classifier (LR) × Detektor",
-               "classifier_rfxdetektor": "Classifier (RF) × Detektor", "classifier_d7xdetektor": "Classifier (D7) × Detektor"}
+               "oraclexdetektor": "Oracle × Detektor (OOF)", "classifier_lrxdetektor": "Classifier (LR) × Detektor (OOF)",
+               "classifier_rfxdetektor": "Classifier (RF) × Detektor (OOF)", "classifier_d7xdetektor": "Classifier (D7) × Detektor (OOF)"}
+
+
+def primaer(df: pd.DataFrame) -> pd.DataFrame:
+    return df[df["zelle"].isin(ZELLEN_NAME)].copy()
 
 
 def tex(df: pd.DataFrame, name: str, caption: str, label: str, spalten: dict[str, str]) -> None:
@@ -52,7 +58,7 @@ def tex(df: pd.DataFrame, name: str, caption: str, label: str, spalten: dict[str
 
 
 def tabellen() -> None:
-    z = pd.read_csv(OUT / "e0_zusammenfassung.csv")
+    z = primaer(pd.read_csv(OUT / "e0_zusammenfassung.csv"))
     z["zelle"] = z["zelle"].map(ZELLEN_NAME)
     z["unbegruendet"] = z["unbegruendete_alarme"]
     tex(z, "tab_e0_zellen.tex",
@@ -61,7 +67,7 @@ def tabellen() -> None:
         {"zelle": "Zelle", "variante": "Variante", "entscheidungen": "Entsch.", "konsistent": "konsistent", "alarm": "Alarm",
          "nicht_entscheidbar": "n. entsch.", "richtig": "richtig", "unbegruendet": "unbegr. Alarme", "unbegruendete_alarme_je_h": "je h",
          "a1_fehlen": "A1-Fehlen"})
-    b = pd.read_csv(OUT / "e0_fehlerbilanz.csv")
+    b = primaer(pd.read_csv(OUT / "e0_fehlerbilanz.csv"))
     ct = pd.crosstab(b["zelle"].map(ZELLEN_NAME), b["stufe"]).reset_index()
     for c in ("a1_fehlen", "a1_klasse_falsch", "a3_fehlt", "a3_nur_unknown", "a3_ausserhalb_fenster", "ok"):
         if c not in ct:
@@ -109,7 +115,7 @@ def abb_architektur() -> None:
     arrow(8.0, 5.4, 8.6, 5.4, "Uplink")
     # Beobachtungen (S)
     box(0.2, 3.3, 2.6, 1.0, "A1: Funk-Metadaten\n(Sniffer, ohne Schlüssel)\n→ A1-Roots/Alerts (FF1, eingefroren)", "#fff4e0")
-    box(3.3, 3.3, 2.6, 1.0, "A3: tcp/8444-Metadaten\n→ A3-Kandidaten (lp_zyklus)\n+ Nutzlasttabelle (8 Werte)", "#fff4e0")
+    box(3.3, 3.3, 2.6, 1.0, "A3: tcp/8444-Metadaten\n→ A3-Kandidaten (lp_zyklus)\n+ Nutzlasttabelle\n(E0: Testfalte, E7: final)", "#fff4e0")
     box(6.4, 3.3, 2.4, 1.0, "Beobachtungsqualität\n8444-Aufbau, Fehlerschleife,\neth0-Stille, Counter-Sprung", "#fff4e0")
     arrow(1.3, 4.9, 1.5, 4.3)
     arrow(4.1, 4.9, 4.6, 4.3)
@@ -140,10 +146,10 @@ def abb_e0() -> None:
     """Zwei getrennte Populationen: links die IDS-Entscheidungen (Roots mit Alert) nach
     Bewertung, rechts die 117 Sensormeldungen der Zielklassen nach Stufe der Kette
     (einschliesslich A1-Fehlen, das keine Entscheidung ist)."""
-    z = pd.read_csv(OUT / "e0_zusammenfassung.csv")
+    z = primaer(pd.read_csv(OUT / "e0_zusammenfassung.csv"))
     z = z[z["variante"] == "IDS0"].copy()
     z["zelle"] = z["zelle"].map(ZELLEN_NAME)
-    b = pd.read_csv(OUT / "e0_fehlerbilanz.csv")
+    b = primaer(pd.read_csv(OUT / "e0_fehlerbilanz.csv"))
     ct = pd.crosstab(b["zelle"].map(ZELLEN_NAME), b["stufe"]).reindex(z["zelle"]).fillna(0)
     for c in ("ok", "a1_klasse_falsch", "a1_fehlen", "a3_nur_unknown", "a3_ausserhalb_fenster", "a3_fehlt"):
         if c not in ct:

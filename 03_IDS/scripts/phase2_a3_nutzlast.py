@@ -44,7 +44,7 @@ def schreibe(name: str, df: pd.DataFrame) -> None:
 
 def main() -> None:
     r = runs()
-    d = a3_detektor(r)
+    d = a3_detektor(r, "in_sample")   # beschreibt die finale Tabelle (deskriptiv), nicht die E0-Auswertung
     tab = a3_tabelle()
     roh = pd.read_csv(konfig.A3_KANDIDATEN_ROH, keep_default_na=False)
     roh = roh[(roh["auswertung"] == konfig.AUSWERTUNG) & (roh["rolle"] == "test")].set_index("kandidat_id")

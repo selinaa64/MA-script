@@ -1,0 +1,24 @@
+regel,falte,faltenwert,eingefroren,kennzahl,eingefroren_ergebnis,falten_ergebnis,anmerkung
+R-1,1,52,52,candidate_recall_testziele,1.0,1.0,98 Testziele
+R-1,2,52,52,candidate_recall_testziele,1.0,1.0,99 Testziele
+R-6 Austauschluecke,1,0.075,2.0,beobachtete_abstaende_zwischen_den_werten,0.0,10409.0,Zuordnung aendert sich; Ergebnis neu zu rechnen
+R-6 Austauschluecke,2,0.075,2.0,beobachtete_abstaende_zwischen_den_werten,0.0,10409.0,Zuordnung aendert sich; Ergebnis neu zu rechnen
+R-6 Nachlaufkette,1,0.075,2.0,beobachtete_abstaende_zwischen_den_werten,0.0,9141.0,Zuordnung aendert sich; Ergebnis neu zu rechnen
+R-6 Nachlaufkette,2,0.075,2.0,beobachtete_abstaende_zwischen_den_werten,0.0,9141.0,Zuordnung aendert sich; Ergebnis neu zu rechnen
+R-6 ACK-Frist,1,0.0853,0.1,beobachtete_abstaende_zwischen_den_werten,0.0,0.0,0 = Zuordnung und alle Ergebnisse identisch
+R-6 ACK-Frist,2,0.0458,0.1,beobachtete_abstaende_zwischen_den_werten,0.0,1.0,Zuordnung aendert sich; Ergebnis neu zu rechnen
+R-3,1,0.4,0.5,beobachtete_abstaende_zwischen_den_werten,0.0,3.0,Zuordnung aendert sich; Ergebnis neu zu rechnen
+R-4,1,29.9-61.3 s,29.9-33.6 s,macro_f1,0.7975,0.8026,"LR, B1_trigger, Testruns der Falte (98 Ziele)"
+R-4,1,29.9-61.3 s,29.9-33.6 s,ziele_richtig_gemeldet,82.0,81.0,"LR, B1_trigger, Testruns der Falte (98 Ziele)"
+R-4,1,29.9-61.3 s,29.9-33.6 s,ziele_unterdrueckt,0.0,2.0,"LR, B1_trigger, Testruns der Falte (98 Ziele)"
+R-4,1,29.9-61.3 s,29.9-33.6 s,restores_unterdrueckt,50.0,54.0,"LR, B1_trigger, Testruns der Falte (98 Ziele)"
+R-4,1,29.9-61.3 s,29.9-33.6 s,fehlalarme_eng,15.0,11.0,"LR, B1_trigger, Testruns der Falte (98 Ziele)"
+R-4,1,29.9-61.3 s,29.9-33.6 s,baseline_fehlalarme,6.0,6.0,"LR, B1_trigger, Testruns der Falte (98 Ziele)"
+R-4,2,29.9-61.8 s,29.9-33.6 s,macro_f1,0.8171,0.811,"LR, B1_trigger, Testruns der Falte (99 Ziele)"
+R-4,2,29.9-61.8 s,29.9-33.6 s,ziele_richtig_gemeldet,86.0,84.0,"LR, B1_trigger, Testruns der Falte (99 Ziele)"
+R-4,2,29.9-61.8 s,29.9-33.6 s,ziele_unterdrueckt,2.0,4.0,"LR, B1_trigger, Testruns der Falte (99 Ziele)"
+R-4,2,29.9-61.8 s,29.9-33.6 s,restores_unterdrueckt,51.0,54.0,"LR, B1_trigger, Testruns der Falte (99 Ziele)"
+R-4,2,29.9-61.8 s,29.9-33.6 s,fehlalarme_eng,22.0,19.0,"LR, B1_trigger, Testruns der Falte (99 Ziele)"
+R-4,2,29.9-61.8 s,29.9-33.6 s,baseline_fehlalarme,12.0,12.0,"LR, B1_trigger, Testruns der Falte (99 Ziele)"
+R-5,beide,0.2154-0.3162 s,0.2371,paketabstaende_tcp_8444_zwischen_kleinster_und_groesster_blockpause,0.0,7.0,obere Schranke fuer geaenderte Blockgrenzen (alle Pakete des Dienstes je Run)
+R-5,beide,1-2.3714 s,1.0;1.7783,paketabstaende_tcp_443_zwischen_kleinster_und_groesster_blockpause,0.0,15217.0,obere Schranke fuer geaenderte Blockgrenzen (alle Pakete des Dienstes je Run)

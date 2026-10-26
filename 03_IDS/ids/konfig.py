@@ -10,7 +10,9 @@ ENTWICKLUNGSDATEN DER FESTLEGUNGEN (keine Unabhaengigkeit behauptet):
       Baselines B (docs/baseline_analyse_uebersicht.md, Taktkatalog; B-LONG)
     - Fenster [-0,5; +1,5] s: A3-Latenz und +781-B-Faelle der Entwicklungsruns
       (docs/problem_b_a3.md), Drift (docs/clock_drift_qc.md)
-    - Nutzlasttabelle: alle 43 Entwicklungsruns (holdout/artefakte/a3_tabelle_primary.csv)
+    - Nutzlasttabelle (final): 18 B/D-Ereignisruns (holdout/artefakte/a3_tabelle_primary.csv);
+      in E0 seit Protokoll v2 (25.10.2026) nur noch Diagnosezelle 'detektor_insample';
+      primaer ist die Out-of-fold-Meldungsart (problem_b/a3/alerts.csv, Tabelle der Testfalte)
     - Entscheidungszeit 4,6 s: FF1 (live_tracker.ENTSCHEIDUNG_NACH_NS)
     Alle Schwellen sind damit an E0 entwickelt; E0-Kennzahlen sind Entwicklungs-
     kennzahlen. Unabhaengig sind nur E1/E7 (nach Einfrieren, siehe docs/).
@@ -38,7 +40,12 @@ MELDUNGEN = PROBLEM_B_DIR / "dedup" / "meldungen.csv"
 KANDIDATEN_GT = PROBLEM_B_DIR / "kandidaten_gt.csv"
 A3_KANDIDATEN_ROH = PROBLEM_B_DIR / "a3" / "kandidaten_roh.csv"
 A3_RUNS = PROBLEM_B_DIR / "a3" / "kandidaten_runs.csv"
-A3_TABELLE = HOLDOUT_DIR / "artefakte" / "a3_tabelle_primary.csv"
+A3_TABELLE = HOLDOUT_DIR / "artefakte" / "a3_tabelle_primary.csv"   # final (E7; E0 nur Diagnose)
+# Out-of-fold-A3 fuer E0 (Protokoll v2, Abschnitt 14.5): je Falte gelernte Tabellen, die
+# OOF-Meldungsart je Testkandidat und die Referenz der Kandidaten (zum Nachrechnen der Tabellen)
+A3_TABELLE_FALTEN = PROBLEM_B_DIR / "a3" / "tabelle.csv"
+A3_ALERTS_OOF = PROBLEM_B_DIR / "a3" / "alerts.csv"
+A3_KANDIDATEN_GT = PROBLEM_B_DIR / "a3" / "kandidaten_gt.csv"
 EVENTS_ANKER = ANALYSIS_NEW_DIR / "events" / "events_anker.csv"
 API_EVENTS = PREPARED_DIR / "ground_truth" / "api_events.csv"
 RUN_INDEX = PREPARED_DIR / "run_index.csv"

@@ -1,0 +1,54 @@
+{
+  "spezifikation": "v1 (2026-10-19)",
+  "experiment": "E7 Abonnementverfall, kontrollierte Bestaetigungslaeufe",
+  "bedingung": "E-V-B",
+  "runs": [
+    "run01"
+  ],
+  "exposition_h": 0.377,
+  "konstanten_ns": {
+    "FENSTER_VOR_NS": 500000000,
+    "FENSTER_NACH_NS": 1500000000,
+    "ENTSCHEIDUNG_NACH_NS": 4600000000,
+    "A3_PFAD_INAKTIV_NS": 40000000000,
+    "FEHLERSCHLEIFE_FENSTER_NS": 10000000000,
+    "ETH0_STILL_NS": 30000000000,
+    "A2_LUECKE_NS": 30000000000,
+    "A1_FUNK_LUECKE_NS": 60000000000,
+    "CLIENTLOG_VERFUEGBAR_NS": 40000000000,
+    "ZUSTELL_NACHLAUF_NS": 60000000000
+  },
+  "fehlerschleife_min": 4,
+  "nachliefer_fenster_ns": 120000000000,
+  "zellen": [
+    "oraclexoracle",
+    "classifier_lrxoracle",
+    "oraclexdetektor",
+    "classifier_lrxdetektor"
+  ],
+  "varianten": [
+    "IDS0",
+    "IDS0_naiv",
+    "IDS1"
+  ],
+  "holdout_manifest_sha256": "68d5ab08dad7fe478affdf1961278bb21600206bfdf78b67c714cb85f918884d",
+  "hypothesen_sha256": "84b874113ed759220de0bd81c046f1aef42b91edea88daa8e81ab3d216eb86b6",
+  "eingaben_sha256": {
+    "pipeline_output\\holdout\\manifest.json": "68d5ab08dad7fe478affdf1961278bb21600206bfdf78b67c714cb85f918884d",
+    "pipeline_output\\holdout\\artefakte\\a1_pooled.joblib": "0f0b65534ef50aec08e344de30ef081b056d12bd6773e126ac948d1f462e613c",
+    "pipeline_output\\holdout\\artefakte\\a1a2_pooled.joblib": "7080ff525dde5f6afdd46b17813bbcd5fbe7075edd77e42a8c55662958a060cd",
+    "pipeline_output\\holdout\\artefakte\\regel_a2_pooled.joblib": "801462d05903605ec512a214667ce56946d879d5e93a02c9cbfb29419793fcc5",
+    "pipeline_output\\holdout\\artefakte\\a1_B.joblib": "0d01cf1102804390f3a5a1b58c7640ea28cffd6028c176d382c5eda110fa6399",
+    "pipeline_output\\holdout\\artefakte\\a1a2_B.joblib": "47b0b3964166250459c571628f072504384af60b3b7c18a8e6ee493c8baec58f",
+    "pipeline_output\\holdout\\artefakte\\regel_a2_B.joblib": "208b8dcb1157eff31ad3bce0b8e03b38dfadd0662c98467d795751691d20db23",
+    "pipeline_output\\holdout\\artefakte\\a3_tabelle_primary.csv": "095aa5e426a4f208e7deda4bdcd12c00906bcdb58e126fabd543ef697e18d85d",
+    "pipeline_output\\holdout\\artefakte\\a3_tabelle_secondary.csv": "245e89f92e7a32e992ab21c6143b93b46307e1169a54d4b5365e147e9e27b3c7",
+    "dataset\\events\\E-V-B\\run01\\labels.csv": "982cb270817ed0680f71ff6bd61e3101fac18930e54a9e042d1b1db2da07d467",
+    "dataset\\events\\E-V-B\\run01\\e7_timeline.csv": "c8eab81b35860316a80753d2e9c52403f78856b46f7a9d0798cb5e6eb8d6c864",
+    "dataset\\events\\E-V-B\\run01\\longpoll_prozess.log": "bbd6e44f4aef1f20fbbc4a53625135046e1d6ec08782e422a012f684bcbe67e9",
+    "dataset\\events\\E-V-B\\run01\\longpoll_prozess_erneuert.log": "b329617079609e744e6b4a7f020554ed24879d30b3a009fb49ba8b352523d861",
+    "dataset\\events\\E-V-B\\run01\\longpoll_events.jsonl": "9aa69761ed382ab6adf3b32762ee8d4a9d97436f9b4f680d4d4bdb966a3775a2",
+    "dataset\\events\\E-V-B\\run01\\longpoll_events_erneuert.jsonl": "7472bbabe02bae9fe42e461ac8016064b012e61c4d1144c630f552c8505b0e86"
+  },
+  "hinweis": "Regeln, Fenster, Indikatoren und Tabelle wie E0 (v1); keine Anpassung an E7. Hypothesen vorab eingefroren."
+}

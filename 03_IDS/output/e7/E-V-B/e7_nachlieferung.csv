@@ -1,0 +1,5 @@
+zelle,condition,run,root_id,gt_klasse,phase,ref_zustellung,t_potenzielle_nachlieferung_ns,potenzielle_nachlieferung_verzug_s
+classifier_lrxdetektor,E-V-B,run01,E-V-B_run01_k00013,shock,verfallen,nein,1792684810562725500,195.2
+classifier_lrxoracle,E-V-B,run01,E-V-B_run01_k00013,shock,verfallen,nein,1792684810562725500,195.2
+oraclexdetektor,E-V-B,run01,E-V-B_run01_0013,shock,verfallen,nein,1792684810562725500,195.2
+oraclexoracle,E-V-B,run01,E-V-B_run01_0013,shock,verfallen,nein,1792684810562725500,195.2

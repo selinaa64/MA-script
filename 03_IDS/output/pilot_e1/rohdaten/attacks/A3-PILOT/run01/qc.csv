@@ -1,0 +1,2 @@
+id,run,eth_pkts,zigbee_frames,api8444_pkts,api8444_during_failure,zigbee52_during_failure,api8444_after_reconnect,status
+A3-PILOT,1,880,443,547,4,5,222,FEHLER

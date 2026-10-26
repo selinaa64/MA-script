@@ -40,9 +40,10 @@ Empfang: in den Detektor-Zellen 'tabellenbekannte A3-Signatur im Fenster' bzw. '
 tabellenbekannte A3-Signatur im Fenster'; nur in den Oracle-Zellen (A3 = api_events) ist
 es eine 'Klartext-Zustellung im Fenster'. Der tatsaechliche Clientempfang steht getrennt
 in ref_zustellung (Referenz R, nie Merkmal). Auf E0 ist der Pfad an allen 143
-Entscheidungszeitpunkten der LR-x-Detektor-Zelle aktiv; die 15 IDS0-Alarme sind damit
-reine Ereignisaussagen: 14 A1-Fehlalarme (12 2-h-Berichte, 2 ohne Referenz) und 1 Fall am
-referenzierten Ziel mit A3-Signatur 'unknown' (1785 B, Zustellung vorhanden).
+Entscheidungszeitpunkten der LR-x-Detektor-Zelle aktiv; die IDS0-Alarme sind damit
+reine Ereignisaussagen: 14 A1-Fehlalarme (12 2-h-Berichte, 2 ohne Referenz) und die Faelle am
+referenzierten Ziel mit A3-Signatur 'unknown' (Zustellung vorhanden): mit Out-of-fold-Tabelle
+(Protokoll v2) 2 (1785 B und 1818 B), mit der finalen Tabelle (nur Diagnose) 1 (1785 B).
 
 Phasen (E7) werden als Intervallliste uebergeben; auf E0 gibt es eine Phase 'normal'.
 Episoden, die eine Phasengrenze ueberschreiten, gehen mit ihrem Zeitanteil in beide Phasen

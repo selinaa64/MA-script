@@ -1,0 +1,15 @@
+id,run,phase,action,epoch,config,note
+A3-PILOT,1,capture,capture_start,1787418178.811480843,B,
+A3-PILOT,1,control_pre,control_window_open,1787418245.062373544,B,
+A3-PILOT,1,control_pre,control_window_close,1787418261.966996041,B,
+A3-PILOT,1,failure,client_stop_requested,1787418297.136784343,B,
+A3-PILOT,1,failure,failure_window_start,1787418302.197521051,B,
+A3-PILOT,1,failure,attack_window_open,1787418320.245388221,B,
+A3-PILOT,1,failure,attack_window_close,1787418337.889302087,B,
+A3-PILOT,1,failure,failure_window_end,1787418393.193059975,B,actual_seconds=91
+A3-PILOT,1,restart,client_start_requested,1787418409.054027670,B,
+A3-PILOT,1,restart,api8444_reconnected,1787418409.069644594,B,waited_seconds=0
+A3-PILOT,1,control_post,post_control_window_open,1787418452.442215854,B,
+A3-PILOT,1,control_post,post_control_window_close,1787418468.926533291,B,
+A3-PILOT,1,capture,capture_stop_requested,1787418514.143601461,B,
+A3-PILOT,1,capture,capture_end,1787418515.368399372,B,

@@ -1,0 +1,23 @@
+{
+  "eingaben_sha256": {
+    "03_IDS\\output\\e0_indikatoren.csv": "4dbd890e8648355caffd7d2c7047cafad870fc31e79e87e1d33d3cb2065f8d8e",
+    "03_IDS\\output\\e0_counter_spruenge.csv": "e400cdc43cc36a3d59212823d8f2187e8ae6923d53ccf0429e84d0cef2e073bf",
+    "03_IDS\\output\\g1\\g1_episoden.csv": "f13dbea45726827b349e882455288500989028cd5bb2f6e56b79f2531c596144",
+    "03_IDS\\output\\e7\\E-V-B\\e7_indikator_latenz.csv": "5ed095c8901f5f40f7892caf37dc16da5d3d8ae5d4f4482afe41ac56eaa85a41",
+    "03_IDS\\output\\pilot_e1\\pilot_a3_pfad_wechsel.csv": "3c52169b23d6409bbd3b39ba183447edf633d1884eb4b4f59845754705d8eab2",
+    "03_IDS\\output\\pilot_e1\\pilot_sendung_nach_fin.csv": "02119411b8df7844bc4b6a5b9b98760d0e40c1ab184aa5eaac4b164415ef8be5",
+    "03_IDS\\output\\pilot_e1\\manifest.json": "4428f61b24b5a99527c5bc7cc662846e6993fcb5a19fc1fe48f751466462c293",
+    "03_IDS\\output\\e0_entscheidungen.csv": "571bd5e65b569f88d3f9190081f0d1e5c85e264c1cb9ed26c6fb8464796eabd2",
+    "02_BL_events\\pipeline_output\\evaluation\\ff1\\ff1_framedrop.csv": "5a9205e16c8dd07c9ff533d0b3a2f06232a4cbc0c7aefd4e7cb1067af107d376",
+    "02_BL_events\\pipeline_output\\problem_b\\kandidaten_gt.csv": "71fe13d7fb3e15c44931609f9bba10b0bb83592dbae434382944e5955e133618"
+  },
+  "ausgaben_sha256": {
+    "ff21_einzelunterdrueckung.csv": "1b70700facce5bfeb62cab62e53fe9697f843128ac021a780c7483f7ffb5a2eb",
+    "ff21_eth0_isb.csv": "26903550cd030a6b2ae992f273d897e96bbbf56169904002a45d6095bc00dcd8",
+    "ff21_funkverlust.csv": "7362ad44ef290e97640a74fba54b170d94fc603fe30645bd24c1907293870a85",
+    "ff21_mac_luecken.csv": "ba462a44f93dbde377ee8ee988787a21e169d7d229a5c418b1ab56b19233b4c3",
+    "ff21_matrix.csv": "200d3facc60a2b967a558d5eecb33e38200f0e4bc88f0f9ec2edd171e7370749",
+    "ff21_orphan_acks.csv": "e5abf33a708cb048982360a063c656353c72a7c478a2c3f5cb399910d1aed112"
+  },
+  "hinweis": "Nur Zaehlung und Zusammenfuehrung; keine Regel, kein Indikator, keine Schwelle geaendert. GEN/COMBI ausgeschlossen."
+}

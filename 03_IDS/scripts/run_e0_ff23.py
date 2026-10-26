@@ -8,6 +8,10 @@ Zellen (A1-Quelle x A3-Quelle):
     classifier_lr x detektor die reale Kette
 Varianten: IDS0 (tabellenbekannte Zustellung), IDS0_naiv (jeder Block), IDS1 (mit
 Beobachtungsqualitaet). Zusaetzlich classifier_rf und classifier_d7 x detektor.
+Seit Protokoll v2 (25.10.2026): 'detektor' = Out-of-fold-Meldungsart je Run (primaer);
+'detektor_insample' (oracle, classifier_lr) = finale Tabelle aus denselben Runs, nur Diagnose.
+Zusaetzliche Ausgabe e0_a3_oof_zuordnung.csv: Run -> Testfalte -> Trainingsruns -> Tabelle,
+mit Leakage-Pruefung (eingaben.a3_oof_zuordnung).
 
 Aufruf aus 03_IDS/:   python scripts/run_e0_ff23.py
 Ausgaben unter 03_IDS/output/ (deterministisch, byteidentisch bei Wiederholung):
@@ -33,7 +37,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ids import konfig  # noqa: E402
-from ids.eingaben import (a1_classifier, a1_oracle, a3_detektor, a3_oracle, anker, client_zyklen, eingabedateien,  # noqa: E402
+from ids.eingaben import (a1_classifier, a1_oracle, a3_detektor, a3_oof_zuordnung, a3_oracle, anker, client_zyklen, eingabedateien,  # noqa: E402
                           eth_frames, runs, zigbee_frames)
 from ids.entscheider import entscheide  # noqa: E402
 from ids.metriken import fehlerbilanz, zusammenfassung  # noqa: E402
@@ -65,9 +69,13 @@ def main() -> None:
     anker_ok["klasse"] = anker_ok["event_class"].replace({"shock_standalone": "shock"})
     a1q = {"oracle": a1_oracle(r), "classifier_lr": a1_classifier(r, "lr"),
            "classifier_rf": a1_classifier(r, "rf"), "classifier_d7": a1_classifier(r, "d7")}
-    a3q = {"oracle": api, "detektor": a3_detektor(r)}
+    # Protokoll v2 (14.5): 'detektor' = Out-of-fold-Meldungsart (primaer); 'detektor_insample' = finale
+    # Tabelle aus denselben Runs, nur Diagnose (Reproduktion des Stands vor v2), keine FF2.2/FF2.3-Evidenz
+    a3q = {"oracle": api, "detektor": a3_detektor(r, "oof"), "detektor_insample": a3_detektor(r, "in_sample")}
     zellen = [("oracle", "oracle"), ("classifier_lr", "oracle"), ("oracle", "detektor"), ("classifier_lr", "detektor"),
-              ("classifier_rf", "detektor"), ("classifier_d7", "detektor")]
+              ("classifier_rf", "detektor"), ("classifier_d7", "detektor"),
+              ("oracle", "detektor_insample"), ("classifier_lr", "detektor_insample")]
+    schreibe("e0_a3_oof_zuordnung.csv", a3_oof_zuordnung(r))
 
     zustaende, knoten, indik, spruenge = {}, {}, [], []
     for _, run in r.iterrows():
@@ -125,6 +133,9 @@ def main() -> None:
                                                                       "FEHLERSCHLEIFE_FENSTER_NS", "ETH0_STILL_NS", "A2_LUECKE_NS", "A1_FUNK_LUECKE_NS",
                                                                       "CLIENTLOG_VERFUEGBAR_NS", "ZUSTELL_NACHLAUF_NS")},
                 "fehlerschleife_min": konfig.FEHLERSCHLEIFE_MIN, "zellen": [f"{a}x{b}" for a, b in zellen], "varianten": list(konfig.VARIANTEN),
+                "zellen_rolle": {f"{a}x{b}": ("in_sample / diagnostic only" if b == "detektor_insample" else "primaer")
+                                 for a, b in zellen},
+                "a3_detektor": "Out-of-fold-Meldungsart (problem_b/a3/alerts.csv, Testfalte je Run; Protokoll v2 14.5)",
                 "runs": int(len(r)), "exposition_h": round(exposition, 3), "baseline_h": round(baseline_h, 3),
                 "eingaben_sha256": {str(p.relative_to(konfig.BL_ROOT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in eingabedateien()},
                 "hinweis": "E0 = Entwicklungsdatensatz der Indikatoren; Kennzahlen sind Entwicklungskennzahlen."}

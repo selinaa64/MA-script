@@ -2,6 +2,7 @@ pfadmonitor_bei_t_dec,a3_signatur,IDS0,IDS1,herkunft,ref_zustellung,entscheidung
 aktiv,keine_a3_signatur_im_fenster,alarm,alarm,bericht_2h,nein,12
 aktiv,keine_a3_signatur_im_fenster,alarm,alarm,ohne_referenz,nein,2
 aktiv,a3_signatur_unknown_im_fenster,alarm,alarm,ziel,ja,1
+aktiv,a3_signatur_unknown_im_fenster,alarm,nicht_entscheidbar,ziel,ja,1
 aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,folge_restore,ja,11
-aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,ziel,ja,114
+aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,ziel,ja,113
 aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,ziel_unsicher,ja,3

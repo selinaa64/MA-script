@@ -1,0 +1,9 @@
+condition,run,konfiguration,rolle,umfang,knoten,signatur,frames,anzahl,rate_pro_h,dauer_median_s,abstaende,abstand_median_s,abstand_q25_s,abstand_q75_s,abstand_min_s,abstand_max_s
+A3-PILOT,run01,B,ereignis,alles,bewegung,K>C:51 C>K:43 C>K:48 K>C:43,4,1,11.129,0.519,0,,,,,
+A3-PILOT,run01,B,ereignis,alles,kontakt,K>C:52 C>K:43,2,5,55.647,0.501,4,37.89,32.449,65.291,32.427,131.192
+A3-PILOT,run01,B,ereignis,alles,kontakt,K>C:52 C>K:43 K>C:52 C>K:43,4,3,33.388,2.016,2,103.869,89.67,118.069,75.47,132.268
+A3-PILOT,run01,B,ereignis,alles,kontakt,K>C:52 K>C:52 C>K:43,3,1,11.129,0.511,0,,,,,
+A3-PILOT,run01,B,ereignis,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:48 K>C:43,4,1,11.129,0.519,0,,,,,
+A3-PILOT,run01,B,ereignis,ohne_sonderintervalle,kontakt,K>C:52 C>K:43,2,5,55.647,0.501,4,37.89,32.449,65.291,32.427,131.192
+A3-PILOT,run01,B,ereignis,ohne_sonderintervalle,kontakt,K>C:52 C>K:43 K>C:52 C>K:43,4,3,33.388,2.016,2,103.869,89.67,118.069,75.47,132.268
+A3-PILOT,run01,B,ereignis,ohne_sonderintervalle,kontakt,K>C:52 K>C:52 C>K:43,3,1,11.129,0.511,0,,,,,

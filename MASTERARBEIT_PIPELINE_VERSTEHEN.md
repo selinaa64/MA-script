@@ -605,8 +605,8 @@ Alle Konstanten an einer Stelle; FF1-Konstanten importiert, nicht kopiert (`ACK_
 #### E.6 E0-Lauf (`scripts/run_e0_ff23.py`) — aktiv
 
 - **Zweck.** E0 (Normalbetrieb) und FF2.3: sechs Eingabezellen (A1 Oracle/LR/RF/D7 × A3 Oracle/Detektor; vier Hauptzellen) × drei Varianten auf 27 B/D-Runs, deterministisch mit Manifest (SHA-256 der 9 Eingaben).
-- **Ergebnis [Datei e0_zusammenfassung.csv].** Oracle×Oracle 117 Entscheidungen, 117 richtig, 0 Alarme. LR×Oracle 143: 129 konsistent, 14 Alarme (alle A1-Fehlalarme), 2 A1-Fehlen. Oracle×Detektor 117: 1 Alarm (1785 B), naiv 0. **LR×Detektor 143: 128 konsistent, 15 Alarme IDS0 (14 A1-Fehlalarme: 12 2-h-Berichte + 2 ohne Referenz; 1 `unbegruendet_zustellung_vorhanden`), naiv 14; IDS1 = IDS0, 0 Enthaltungen; 0,483 unbegründete Alarme/h (Baseline 0,462/h); 29 Klassenkonflikte.** RF×Detektor 150 Entscheidungen, D7 134. IDS0 = IDS1 in allen 804 Entscheidungen; `ref_pfad = verfuegbar` an allen 1276 Zeilen; kein Root mit Sensormeldung ja und Zustellung nein. Fehlerbilanz LR: 98 ok, 16 a1_klasse_falsch, 2 a1_fehlen, 1 a3_nur_unknown.
-- **Wissenschaftlicher Bezug.** FF2.2: Null-Ergebnis im Normalbetrieb (IDS1 = IDS0); FF2.3: Oracle-Zellen als Nullbaseline, alle 15 Alarme auf zwei Mechanismen zurückgeführt (Statusreport-Periodik, +781-B-Verschmelzung; Phase 2).
+- **Ergebnis [Datei e0_zusammenfassung.csv].** Oracle×Oracle 117 Entscheidungen, 117 richtig, 0 Alarme. LR×Oracle 143: 129 konsistent, 14 Alarme (alle A1-Fehlalarme), 2 A1-Fehlen. Stand A3 out of fold (25.10.; in-sample-Werte nur noch in den Diagnosezellen `…_insample`): Oracle×Detektor 117: 2 Alarme (1785 B, 1818 B), naiv 0. **LR×Detektor 143: 127 konsistent, 16 Alarme IDS0 (14 A1-Fehlalarme: 12 2-h-Berichte + 2 ohne Referenz; 2 `unbegruendet_zustellung_vorhanden`), naiv 14; IDS1 15 Alarme + 1 unbegründete Enthaltung (`funk:luecke`); 0,515 unbegründete Alarme/h (Baseline 0,462/h); 30 Klassenkonflikte.** RF×Detektor 150 Entscheidungen, D7 134. IDS0 = IDS1 in 800 von 804 Entscheidungen; `ref_pfad = verfuegbar` an allen 1276 Zeilen; kein Root mit Sensormeldung ja und Zustellung nein. Fehlerbilanz LR: 97 ok, 16 a1_klasse_falsch, 2 a1_fehlen, 2 a3_nur_unknown.
+- **Wissenschaftlicher Bezug.** FF2.2: im Normalbetrieb ändert IDS1 genau einen Fall ohne Gewinn (`DOKU_FF2.md` E.10, E.12); FF2.3: Oracle-Zellen als Nullbaseline, alle 16 Alarme auf zwei Mechanismen zurückgeführt (Statusreport-Periodik; tabellenfremde Nutzlasten, darunter die +781-B-Verschmelzung; Phase 2), Zerlegung je Entscheidung in E.11.
 - **Grenzen.** Entwicklungsdaten (Schwellen, Fenster, Tabelle); keine reale Nichtzustellung; eine Installation.
 - **Thesis.** Kap. 8 Ergebnisse: `tab_e0_zellen.tex`, `tab_fehlerbilanz.tex`, `abb_e0_bewertung.pdf`; Formulierungen in `MASTERARBEIT_FF_NACHWEISE.md` Abschnitt 7.
 - **Nachweis.** `run_e0_ff23.py:46–131`; `output/manifest.json`; Test `test_reproduzierbar_und_nur_lesend` (byteidentisch).
@@ -619,9 +619,9 @@ Alle Konstanten an einer Stelle; FF1-Konstanten importiert, nicht kopiert (`ACK_
 
 - **Zweck.** Zwei getrennte Aufgaben, keine gemeinsame Kennzahl: (1) Pfadstörung ereignisunabhängig erkennen (nur `a3_pfad`/`eth0_still`, also die Indikatoren von IDS1 allein); (2) je Entscheidung Pfadzustand neben IDS0 und IDS1 und die Empfangsreferenz stellen. Kein unabhängiger Konkurrenzdetektor, sondern Ablation.
 - **Umsetzung [Code g1.py:64–254].** Stückweise konstanter Verlauf von `a3_pfad` (Stützstellen SYN, SYN+10 s, SYN+40 s), `eth0_still`-Intervalle, Episoden mit Lage (Startphase/Betrieb) und belegter Ursache (`verfall_fehlerantworten_im_log` nur bei Code −32001 im Intervall; `syn_burst_koinzident_zustellungen` bei ≥ 2 Klartext-Zustellungen in den 10 s davor, als Koinzidenz; sonst `unbelegt`), Latenz erste −32001 → `fehlerschleife`, Phasenkennzahlen (grenzüberschreitende Episoden anteilig, `episoden_beginnend/ueberlappend`), Ereignisbezug mit `a3_signatur`, `abgleich_IDS0`, `abgleich_IDS1`, `ref_zustellung`; E7-Varianten `ereignisbezug_e7` vorbereitet.
-- **Ergebnis E0 [Datei output/g1/*].** 2 Betriebsepisoden in 31,06 h (0,064/h): B-LONG 89,9 s (Verfall, 74 Fehlerantworten −32001, Latenz 3,0 s), E-W-B run01 3,1 s (Koinzidenz). 143/143 Entscheidungen bei aktivem Pfad; 15 IDS0-Alarme = 15 IDS1-Alarme = 14 A1-Fehlalarme ohne Zustellung + 1 Alarm am Ziel mit A3-Signatur unknown bei vorhandener Zustellung; 0 Enthaltungen.
+- **Ergebnis E0 [Datei output/g1/*].** 2 Betriebsepisoden in 31,06 h (0,064/h): B-LONG 89,9 s (Verfall, 74 Fehlerantworten −32001, Latenz 3,0 s), E-W-B run01 3,1 s (Koinzidenz). 143/143 Entscheidungen bei aktivem Pfad; Stand OOF: 16 IDS0-Alarme = 14 A1-Fehlalarme ohne Zustellung + 2 Alarme am Ziel mit A3-Signatur unknown bei vorhandener Zustellung; IDS1 15 Alarme + 1 Enthaltung.
 - **Entscheidungen (Revision 21.10. nach externer Prüfung).** Ursache „Zustellburst“ zu Koinzidenz abgeschwächt; Fehlercode verpflichtend; „Zustellnachweis vorhanden“ durch „tabellenbekannte A3-Signatur im Fenster“ ersetzt; IDS0/IDS1 getrennt.
-- **Wissenschaftlicher Bezug.** Gutachtereinwand „Pfadmonitor genügt“: auf E0 liefert der Abgleich keine Pfadinformation über die Indikatoren hinaus und keine reale Inkonsistenz (ehrliches Null-Ergebnis); der einzige mögliche Mehrwert (eine konkrete Meldung ohne Signatur benennen) ist erst in E7 prüfbar.
+- **Wissenschaftlicher Bezug.** Gutachtereinwand „Pfadmonitor genügt“: auf E0 liefert der Abgleich keine Pfadinformation über die Indikatoren hinaus und keine reale Inkonsistenz (ehrliches Null-Ergebnis); in E7 benennt der Abgleich die 4 nicht zugestellten Meldungen, bei normalem Pfad ist der Mehrwert ungeprüft (E2 offen).
 - **Grenzen.** Nur Normalbetrieb; E7-Phasen und ereignisbezogener E7-Vergleich folgen automatisch (`g1_e7_phasen.csv`, `g1_e7_ereignisbezug.csv`).
 - **Thesis.** Kap. 8 Ergebnisse/Diskussion: `tab_g1_pfadmonitor.tex`; ein Absatz zur Ablationslogik.
 - **Nachweis.** `g1.py`, `g1_pfadbaseline.py`; Tests `test_g1_zeitanteile_gleich_e0`, `test_g1_ereignisbezug_getrennt`, `test_g1_episoden_fehlercode_und_phasen_synthetisch`; `DOKU_FF2.md` E.6.
@@ -629,7 +629,7 @@ Alle Konstanten an einer Stelle; FF1-Konstanten importiert, nicht kopiert (`ACK_
 #### E.9 G2: Populations- und Ausschlussbilanz (`ids/g2.py`, `scripts/g2_abdeckung.py`) — aktiv
 
 - **Zweck.** Drei Nenner (Handlungen, Sensormeldungen, Entscheidungen) nie vermischen; die Kette je Zielmeldung mit jedem Ausfall benennen; Vierfeldertafel je Zelle mit **einer** Definition: A1+ = Alert der A1-Quelle an der Meldung, A3+ = tabellenbekannter Eintrag der A3-Quelle im Fenster [−0,5; +1,5] s um den Zigbee-Anker (`unknown` nie A3+; Oracle-Zellen: Klartext-Zustellung, Detektor-Zellen: Metadatensignatur ohne Empfangsnachweis); IDS0-Ausgang daneben, Abweichung geprüft.
-- **Ergebnis E0 [Datei output/g2/*].** Kette 120 Handlungen → 120 Zigbee-Meldungen → 117 sichere Anker → 117 52-B-Kandidaten → 117 R1-Roots (2 durch B1 unterdrückt) → 115 Alerts → 115 Entscheidungen (114 konsistent, 1 Alarm; 17 Klassenkonflikte, davon 16 bei konsistenten). Vierfelder LR×Detektor 114/1/2/0 (A1+ nur unknown 1, A1− unterdrückt 2, ids0_abweichung 0, Anker = Root in 117/117); Oracle×Oracle 117/0/0/0. A3 ohne A1: 185 von 314 (74 × 1630 B Fehlerschleife + 5 andere unknown, 60 Rückstellungen, 39 induzierte Erschütterungen, 6 ohne Referenz, 1 unknown), nie Alarm. Candidate Recall tautologisch (Anker = Frame).
+- **Ergebnis E0 [Datei output/g2/*].** Kette 120 Handlungen → 120 Zigbee-Meldungen → 117 sichere Anker → 117 52-B-Kandidaten → 117 R1-Roots (2 durch B1 unterdrückt) → 115 Alerts → 115 Entscheidungen (Stand OOF: 113 konsistent, 2 Alarme; 18 Klassenkonflikte, davon 16 bekannt bei konsistenten). Vierfelder LR×Detektor 113/2/2/0 (A1+ nur unknown 2, A1− unterdrückt 2, ids0_abweichung 0, Anker = Root in 117/117); Oracle×Oracle 117/0/0/0. A3 ohne A1: 185 von 314 (74 × 1630 B Fehlerschleife + 5 andere unknown, 60 Rückstellungen, 39 induzierte Erschütterungen, 6 ohne Referenz, 1 unknown), nie Alarm. Candidate Recall tautologisch (Anker = Frame).
 - **Wissenschaftlicher Bezug.** Zweiter Gutachtereinwand (A3-only-Fälle, Klassenfehler): bidirektionale Abdeckung mit disjunkter Zerlegung (Lücke G9); zeigt den Blindfleck „Funkverlust an Zielen in E0 unbeobachtbar“.
 - **Thesis.** Kap. 8 Ergebnisse: `tab_g2_kette.tex`, `tab_g2_vierfelder.tex`; Methode: Definition A1+/A3+ ein Absatz.
 - **Nachweis.** `g2.py:56–221`; Tests `test_g2_kette_und_nenner`, `test_g2_vierfelder_e0`, `test_g2_vierfelder_synthetisch`; `DOKU_FF2.md` E.5.
@@ -639,7 +639,7 @@ Alle Konstanten an einer Stelle; FF1-Konstanten importiert, nicht kopiert (`ACK_
 - **Zweck.** Erster realer Nichtzustellungsfall ohne Eingriff: Der unveränderte Client wird 24 h vor der Aufnahme gestartet; die Aufnahme (ca. 23 h 45 min später) enthält die Phasen gültig → verfallen (Fehler −32001) → gestoppt → erneuert (zweiter Client). Hypothesen vorab eingefroren (SHA-256 in Aufnahmeplan 2.1).
 - **Umsetzung [Code e7.py].** Zeitmarken aus Zeitlinie, Prozesslog (Subscription ID, `CLIENT_EXIT`) und Client-Log (erste −32001); `erneuerung_bestaetigt` nur mit Subscription ID im zweiten Log; `client_exit_unbeabsichtigt`; Phasenintervalle halboffen, Phasenrand 60 s [:190–264]. Je Entscheidung zusätzlich `ref_subscription` (Erwartung aus der Phase), `ref_subscription_beleg`, `log_verlaesslich` (Zyklus in [root − 40 s; root + 60 s], kein Parse-Fehler, Zyklus nach root, nach CLIENT_EXIT noch ein Zyklus), `nichtzustellung_bestaetigt`, `befund` (Metadatennachweis | Empfang | Erwartung) [:272–340]; `nachlieferung` (dieselbe Meldungsart ≤ 120 s nach bestätigter Erneuerung ohne eigenen Funkframe, „potenziell“) [:345–373]; Enthaltungsbilanz **K-1** (Nenner `nichtzustellung_mit_alert` = Sensormeldung ja ∧ Zustellung nein ∧ Log verlässlich; Zähler Enthaltung/Alarm/konsistent) [:378–406]; Referenzbilanz je Phase (Labels → Zigbee → Anker → Roots → Alerts → Entscheidungen) [:409–440]; Indikatorlatenz je Marke innerhalb der Phase [:443–473]; Hypothesenprüfung je Entscheidung/Variante mit Phasenrand [:484–514]. Eingaben über `eval_holdout.werte_aus(["E-V-B"])` (finale FF1-Artefakte, Referenz aus Zigbee). `run_e7.py`: Readiness 13 Prüfungen (Bedingung in den Ausschlusslisten, Zigbee-Referenz, keine E7-Zeile in eingefrorenen Dateien, Artefakt-SHA, Spezifikation v1, Marken, kein unbeabsichtigter Exit, Subscription-IDs, Stopp/Erneuerung bestätigt, Labels), vier Zellen, Zusammenfassung „alle“ + je Phase (Exposition = Phasendauer).
 - **Pi-Skripte [Code scripts/pi].** `e7_lib.sh` (Client unverändert in eigener Session, Zeitstempel je Zeile, `CLIENT_EXIT` auch bei TERM, Stopp mit Prüfung der Prozessgruppe, erste −32001, Subscription-Epoche), `e7_start_client.sh`, `e7_resubscribe.sh` (Marken `client_stop_*`, `client_restart_*`), `capture_e7.sh` (Vorprüfungen: Client lebt, Alter ≥ 23 h 30 min; Phasen mit Fenster/Erschütterung/Bewegung; Taste `s` nur für Probeläufe; Safety-Cap 4 h), `pi_iststand.sh` (nur lesend). Probelauf `E-V-B-PROBE/run01` an der Hardware bestanden (Readiness 12/13, Hypothesenmechanik 36/36).
-- **Status.** Client für Lauf 1 seit 21.10.2026 17:53:44; Aufnahme 22.10. ≈ 17:39; danach Checkliste 2.7 (`run_pipeline.py --ab 0`, `--nur-pruefen`, `run_e7.py --nur-pruefen`, `run_e7.py`, `run_e0_ff23.py` wegen Eingabehashes, Tests, `g1_pfadbaseline.py`). **Keine E7-Ergebnisdaten im Repo** (kein `dataset/events/E-V-B`, kein `output/e7/`).
+- **Status (22.10.2026).** Lauf 1 aufgenommen und ausgewertet (Readiness 13/13; `output/e7/E-V-B/`, `output/g1/g1_e7_*.csv`): Verfall 24 h + 1,4 s nach Subscribe; Phasen gültig 866,5 s / verfallen 312,5 s / gestoppt 7,1 s / erneuert 185,3 s; 4 Sensormeldungen der Verfallsphase ohne Klartext-Zustellung (A3 nur 1630-B-Fehlerantwortblöcke): IDS0 4/4 Alarm begründet, IDS0_naiv 0/4, IDS1 4/4 Enthaltung (K-1: 3/3 bestätigte Nichtzustellungen ohne Alarm); Latenz Verfall → `fehlerschleife` 3,0 s, Erneuerung → `aktiv` 0,5 s, Stopp in 7,1 s nicht erkennbar; H7-a/b/c/e bestätigt, H7-d nicht beurteilbar. Befund und Grenzen: `03_IDS/docs/DOKU_FF2.md` E.8. E0 byteidentisch geblieben. Bekannter Heuristikfehler: `nachlieferung` schließt eigene Funkframes nur über `klasse` aus, die bei Folgeereignissen leer ist (ein falsch-positiver „potenziell“-Hinweis, ohne Einfluss auf Entscheidungen).
 - **Entscheidungen.** Verfall als legitime Nichtzustellung (kein Angriff); R3 Option A (E7-Bedingung in allen Ausschlusslisten der eingefrorenen FF1-Kette, Test `test_e7_bedingungen_ausgeschlossen`); K-1 als Zusatzkennzahl ohne Änderung der v1-Kategorien; Nachlieferung nur „potenziell“; E1 zurückgestellt (Stopp/Neustart-Phase in E7 wird mit ausgewertet, ersetzt E1 nicht); 24 h ± 5 min Toleranz, 120 s und 60 s ohne Herleitung [unklar].
 - **Wissenschaftlicher Bezug.** FF2.1 (Latenz bei realem Verfall/Stopp/Neustart), FF2.2 (erste Enthaltung vs. Alarm bei bestätigter Nichtzustellung; Kosten der Enthaltung), FF2.3 (Vierfelder in Störphasen); Lücken G8 (e, f) und G10.
 - **Grenzen.** Ein Lauf (zweiter nur nach Freigabe); Verfall des zweiten Clients wäre unsichtbar (Suche nur in `longpoll_events.jsonl`); Roots vor `capture_start` fielen aus den Phasen; `labels_ohne_zigbee` ist eine Zählerdifferenz; Docstring-Rest „Readiness 1–5 und 9“ und `sys.path models` in `run_e7.py` sind Schönheitsfehler.
@@ -662,6 +662,8 @@ Alle Konstanten an einer Stelle; FF1-Konstanten importiert, nicht kopiert (`ACK_
 ---
 
 ## 5. Eingefrorene Festlegungen: alle Konstanten, Schwellen und Regeln mit Herkunft
+
+Kurzübersicht FF1 und FF2 in der folgenden Tabelle; die vollständige FF1-Werteliste mit Bewertung und Übertragbarkeit steht in 5.1.
 
 | Festlegung | Wert | Code | Herkunft / Begründung | Art |
 |---|---|---|---|---|
@@ -689,6 +691,144 @@ Alle Konstanten an einer Stelle; FF1-Konstanten importiert, nicht kopiert (`ACK_
 | E7 | 24 h ± 5 min, Fehlercode −32001, Nachlieferung 120 s, Phasenrand 60 s | `konfig.py:81–84`, `e7.py:75` | Hersteller (24 h), B-LONG (Code); 120/60 s ohne Herleitung | Festlegung |
 | Referenztoleranzen | Label↔Meldung 15 s; Kopplung Erschütterung 5 s; Zigbee↔API −0,1…1,5 s; Sperren 60/150 s | `build_eval_reference.py:89,104`, `build_zigbee_ground_truth.py:112`, `build_busy_intervals.py:72–73` | gemessene Maxima mit Reserve | Daten |
 
+### 5.1 Vollständige Werteliste FF1 mit Herkunft, Bewertung und Übertragbarkeit (Bestandsaufnahme 25.10.2026)
+
+**Umfang.** Alle aktiven Skripte in `02_BL_events/` (ohne `_*`-Ordner, `docs/evt-old`, Archive; rund 80 Dateien, 30 000 Zeilen), dazu die Aufnahmeskripte. Aufgenommen ist jeder fest kodierte Wert, der Ergebnisse steuert; rein technische Werte stehen gesammelt in 5.1.9. Die Herkunft ist die im Code oder in `02_BL_events/docs/` angegebene; nachgeprüft am Code: 52 B, D1, D6, B1-Fenster, Sperrintervalle, Kopplung 5 s, Blockpausen-Parameter. Nichts wurde geändert.
+
+**Legende.**
+- **Herkunft:** P = Protokoll/Standard (IEEE 802.15.4, Zigbee, TCP, TLS); H = Hersteller/Gerät (Bosch, Testbed); M = gemessen an eigenen Daten (*in-sample* = auf dem ganzen Entwicklungssatz bestimmt, der später auch ausgewertet wird; *OOF* = je Falte aus Trainingsruns); V = Versuchsplan; K = Konstruktion (folgt aus anderen Werten); F = Festlegung ohne Herleitung; E = nach Sicht auf Ergebnisse gewählt.
+- **Übertragbar:** ja = gilt für ein anderes Zigbee-System mit Hub; Verfahren = die Methode, den Wert zu bestimmen, ist übertragbar, der Wert nicht; nein = system-, geräte- oder installationsspezifisch.
+- Dateikürzel: `ak` = `NEW_analysis_captures/analyse_kern.py`, `ae` = `analyze_events.py`, `bw` = `features/build_windows.py`, `bf` = `features/build_features.py`, `te` = `models/train_eval.py`, `fo` = `models/build_folds.py`, `rg` = `problem_b/regeln*.py`, `bzg` = `prepare/build_zigbee_ground_truth.py`, `ber` = `prepare/build_eval_reference.py`, `bbi` = `prepare/build_busy_intervals.py`, `cef` = `capture_event_final.sh`.
+
+#### 5.1.1 Beobachtung und Rohdaten
+
+| Wert | Ort | steuert | Herkunft | Bewertung | Übertragbar |
+|---|---|---|---|---|---|
+| Funkkanal 11, Sniffer `/dev/ttyACM0` | `cef:67–68`, `capture_baseline.sh:20–21` | Aufnahme | H, nirgends begründet (Kanal des Netzes) | notwendig, unkritisch | nein (je Installation) |
+| Controller 192.168.4.25, MAC 64:da:…, Gateway 192.168.4.1 | `ak:202–204` | Richtung, Rolle der Pakete | H (Testbed) | unkritisch; `GATEWAY_IP` ungenutzt | nein |
+| Sensorliste: 3 EUI-64 → Koordinator / Bewegung / Kontakt; Bits 0/1 des ZoneStatus → Dienst | `ak:210–214`, `bzg:86–96` | Senderrolle; Dekodierung der Ground Truth | H (Testbed, Notiz zur Zigbee-GT) | nur Rolle und Referenz, kein Merkmal | nein |
+| Port 8444 (lokale API), 443 (Cloud), 53/123/5353/67–68 | `ak:877–902` | Dienstzuordnung A2/A3 | P, **8444 H** | richtig | 8444 nein |
+| Long-Poll: Timeout 30 s, api-version 3.12, Abo `com/bosch/sh/remote/*` | `start_longpoll.sh:29–63` | Referenz-Client | H; 30 s unbegründet | Referenz, kein Merkmal | nein |
+| tshark-Profil „angreifer“ (ohne Schlüssel), `tcp.desegment_tcp_streams:FALSE` | `extract_fields/extract_packets.py:41, 63` | Beobachtermodell; eine Zeile = ein Paket | K | richtig | ja |
+| Gültigkeitsfenster = Überlappung beider Kanäle | `prepare/build_run_index.py:110–111` | auswertbarer Zeitraum | K | richtig | ja |
+| Funkwiederholung = (Quelle, Security-Counter) schon gesehen; nur markiert | `prepare/build_prepared_packets.py` (K29) | keine Doppelzählung | P/K | richtig | ja |
+| Sollwerte der Extraktions-QC: 127 B max., ACK ohne FCS 3 B, 1 PAN, 3 Kurzadressen | `analysis_pipeline/extract_fields/helper.py:58–69` | Prüfung | P (127, 3 B) bzw. M (Testbed) | nur QC | teilweise |
+
+#### 5.1.2 Referenz (Ground Truth) und Datenauswahl
+
+| Wert | Ort | steuert | Herkunft | Bewertung | Übertragbar |
+|---|---|---|---|---|---|
+| IAS-Zone-Cluster 0x0500; Koordinator als Quelle ausgeschlossen | `bzg:80, 129` | Statusdekodierung | P (ZCL) | richtig | ja |
+| Counter-Sprung > 100 = Rejoin statt Verlust | `bzg:104` | `zeit_unsicher`, Sperrintervalle | F („Konvention“) | unkritisch: alle beobachteten Lücken = 1 Frame | ja |
+| Abnahme Zigbee-GT gegen API: −0,1 … +1,5 s | `bzg:112` | Prüfung der Referenz | M (−0,02 … 1,31 s) | gut belegt | Verfahren |
+| **Kopplung induzierte Erschütterung 5 s** | `ber:104` | shock_from_open/close statt eigenständig | M: 1,25–3,25 s, breite Lücke; trifft die Labelaufteilung exakt (50/80) | sehr gut belegt | Verfahren (Wert gerätespezifisch) |
+| Label ↔ Meldung 15 s | `ber:89` | gelabelt / ungelabelt | M (Maxima 7,5 / 3,3 / 8,6 s) + unbezifferte Reserve | ausreichend | Verfahren |
+| Meldung → Zigbee-Anker 10 s | `ae:169` | Ankertabelle | M (max. 2,38 s) + Reserve | ausreichend | Verfahren |
+| NO_VIBRATION ist keine Handlung | `ber:78–83` | Zuordnung Meldung → Handlung | H (30-s-Timer) | richtig | nein |
+| Dienste: ShutterContact, VibrationSensor, LatestMotion / SoftwareUpdate, BatteryLevel | `prepare/build_api_ground_truth.py:55–56` | Sensor- vs. Systemmeldung | H (Bosch-API) | richtig | nein |
+| Analysekontext −10 / +40 s | `ae:162–163` | Ereignisanalyse | M (Polltakt 15/7,5 s; Rückstellung ≤ 33,5 s) | nur Analyse | Verfahren |
+| eth0-Folgesuche 5 s | `ae:194` | Ereignisanalyse F | M (−0,43 … +1,11 s) | nur Analyse | Verfahren |
+| **Sperrintervalle 60 s vor / 150 s nach jeder Meldung** | `bbi:72–73` | Negativfenster (idle) | **F**; Begründung „entspricht der Fensterbreite“ **veraltet** (altes 60-s-Fenster, D1 hat 5 s); 150 s „bewusst großzügig“ | konservativ und unschädlich (≈ 28 h freie Baseline), aber Begründung im Code falsch | ja |
+| Ausschlüsse E-W-B-GEN, E-COMBI, E7 | `bw:175–176`, `ff1_gemeinsam.py:25`, `bzg:113` | Datenrolle | V | richtig | – |
+| Konfiguration und Rolle je Baseline | `analyze_baseline.py:133–150`, `bw:179–180` | Pools, Falten | V | richtig | – |
+
+#### 5.1.3 Verkehrsanalyse und Bezug (Grundlage der IP-Kandidaten)
+
+| Wert | Ort | steuert | Herkunft | Bewertung | Übertragbar |
+|---|---|---|---|---|---|
+| Blockpause je Dienst = Mitte des breitesten leeren Tals (log-Skala), je Falte aus Baselines gelernt | `ak:1771 ff.`, `models/fold_bezug.py` | Blockschnitt, `entscheidbar_ns`, alle A2/A3-Blöcke | M (OOF); Werte z. B. 1,0 s (8444), 1,78 s (443) | Verfahren gut | Verfahren |
+| **Histogrammkanten 4 je Dekade (0,1 ms–1000 s); Tal = Klasse mit < 0,1 % der Abstände** | `ak:308–309` | Lage der Blockpause | **F, ohne Herleitung und ohne Sensitivität** | **offenste Stelle in A2/A3**: wirkt auf alle IP-Kandidaten | ja (generisch), ungeprüft |
+| Rand „angeschnitten“ = Blockpause | `ak:2625–2627` | Ausschluss von Randblöcken | K | richtig | ja |
+| Nutzlasttoleranz 1 B | `ak:374` | robuste Blockklasse | M (Schwankung 1 B, nächster Unterschied > 50 B); Kommentar nennt eine Spanne von 2 B (5704–5706) | ausreichend | Wert nein |
+| Taktfest: ≥ 3 Ereignisse; Streuung (IQR/Median) ≤ 5 %; ≥ 80 % innerhalb einer Verbindung | `ak:331–333` | Taktkatalog → A2-Hintergrund | 3 K; **5 % F**; 0,8 M (echte Takte ≥ 0,9, Zweifelsfälle 0,67–0,75) | 5 % unbegründet | generisch |
+| Leerlaufzyklus = häufigste Blockfolge auf tcp_8444 (`4226\|1551 > 781\|1457 > 787\|31`) | `ak:3487`, `ak:3513–3522` | A3-Kandidat = jede abweichende Folge | M (Baselines) | richtig | Verfahren |
+| Takt-Verbindung = häufigster DNS-Name; DNS-Vorlauf 5 s | `ak:1521, 394` | Takt nie A2-Kandidat | M (DNS: Median 25 ms, max. 2,2 s) | richtig | Verfahren |
+| Aufbaupause 5 s; Episodenlücke 30 s; Kettentoleranz 1 s; Prüfrand 60 s | `ak:260, 395–397` | Sonderintervalle (Cloud-Neuaufbau, Verbindung außer Takt) | 5 s aus 10-s-Lebenszeichen abgeleitet; **30 s, 1 s, 60 s F** | wirken nur auf Sonderintervalle | ja |
+| Schnelle Pollfolge: Abstand < 0,5 × Q75; ≥ 3 kurze Abstände; Umfeld 1 s | `ak:283–285` | Beschreibung Z2, „regulär“ in T | M (zweigipflig 0,5 s gegen 7,5/15 s); 1 s F | unkritisch | Verfahren |
+| Austauschlücke 2 s | `ak:291` | Gruppierung zu einem Austausch, `hn_austausch`-Anker | M (innerhalb < 0,6 s, zwischen > 5 s) | gut belegt | Wert nein |
+| NWK-Wiederholungsfenster 10 s; Sequenzen modulo 256 | `ak:299, 1474` | NWK-Wiederholungen | P (8 Bit) + M (< 0,5 s gegen > 600 s) | gut belegt | ja |
+| Bekannte Rahmenarten {ack, data_request, daten}; seltene Länge < 1/h; Quantil 0,99 | `ak:255–258, 1276` | Auffälligkeitslisten (U1) | M/F | nur beschreibend | – |
+| A2-Kandidat: tcp_443, nicht Takt, nicht angeschnitten, Nutzlast > 0, Klasse nicht im Hintergrund | `ak:3525–3528` | Cloud-Kandidaten | K | richtig | Verfahren |
+| A2/A3-Trennung: tcp_8444 nur A3 | `ak:235–239` | Sichten | K (Entscheidung 27.09.) | richtig | nein (8444) |
+
+#### 5.1.4 Funkkandidat (A1) und Kontextfenster
+
+| Wert | Ort | steuert | Herkunft | Bewertung | Übertragbar |
+|---|---|---|---|---|---|
+| **Kandidat = 52-B-Datenframe Sensor → Koordinator, keine Wiederholung** | `ak:340`, `problem_b/build_candidates.py:128–140`, `live_tracker.py:117` | Kandidatengenerator A1 | **M in-sample aus der Referenz**: alle 388 Referenzframes des Entwicklungssatzes 52 B, jede Meldungsart; Code: „die Ereignisanalyse muss ihn als Messung ausweisen“ | für Bosch richtig; **Candidate Recall = 1,0 ist dadurch Definition, kein Befund**; ein Angreifer ohne Referenz müsste die Länge anders finden | **nein** (Gerät, Firmware, Sicherheits-Overhead) |
+| Koordinator 0x0000; Broadcast 0xffff und leer kein Sensor; Rahmenarten 0x0001–0x0003; Data Request 0x04 | `ak:205, 218–220`, `bf:208` | Richtung, Rahmenart | P | richtig | ja |
+| **Kontext −0,5 / +4,5 s (D1)** | `bw:165–166` | Merkmalsfenster, R1, A3-Folgeregel, Entscheidungszeit | M in-sample: Primärsignatur ~0,5 s, induzierte Erschütterung ≤ 2,5 s (67/67), 2. Bewegungsaustausch 3,77–3,89 s; +6 s verworfen, weil Öffnen→Schließen ≥ 6,17 s; −0,5 s = D6 (Uhrenversatz) | gut begründet; die 6,17 s sind Eigenschaft des **Versuchsplans** | **nein** (Zeitkonstanten gerätespezifisch) |
+| Fokus-Regel: Kandidat (Problem B) bzw. erster Datenframe, sonst Data Request (Problem A) | `bf:397–404` | Bezugsknoten aller Merkmale | K; trifft in 194/194 Ereignis- und 655/655 Negativfenstern den Ankerknoten | gut | ja |
+| Längenklassen 51 / 43 B (Sensor → Koordinator), 43 / 48 B (Koordinator → Sensor), Rest „sonst“ | `bf:412–427` | Zählmerkmale | H/M (Analyse P: Bewegung = 52 + 51 + 2 × 43, 2 × 48) | richtig für Bosch | **nein** |
+| Zweiter 52-B-Frame = 52 B nach dem Kandidaten im Kontext; Abstand dazu | `bf:415–423` | `zweiter_52_vorhanden`, `zweiter_52_abstand_s` | K (Analyse N: induzierte Erschütterung, 2. Bewegungsaustausch) | trägt die Klasse (Frame-Drop: 47–79 % je Modell) | Verfahren |
+| ACK-Frist 100 ms (erster ACK gleicher MAC-Sequenz) | `ak:367`, `bf:333–347` | `n_ack_pending`, Entscheidungszeit | M (12 854 Frames: Median 0,54 ms, max. 21,3 ms) | großer Puffer, gut | ja |
+| Nachlaufkette: Abstand < 2 s | `bf:202` | `nachlauf_*` (nur QC, nicht im Modell) | M (0,5 s gegen 7,5/15 s) | gut | Wert nein |
+| Rückblick 65 s | `bf:206` | `dt_voriger_52_s` (History, nicht im Modell) | M (Rückstellung ≤ 62 s) | ohne Wirkung | – |
+| Kopplung A2/A3 an den Fokus ±0,5 s (D6) | `bf:194, 476–486` | `fusion_a2_bei_fokus`, A3-Merkmale | M in-sample (siehe 5.1.7) | wie D6 | nein |
+| Negativfenster: Herkünfte `hn_bericht_52b` > `hn_austausch` > `idle_raster`; Raster 5 s ab `valid_from` | `bw:432–439` | idle-Fenster in Problem A | K (D4: verhindert Anker-Artefakt) | gut; Rasterphase fest | ja |
+| Klassen window_open, window_close, motion, shock (nur eigenständig), idle; Folgemeldungen ohne eigenes Fenster | `bw:170–171, 297, 318`, `fo:112` | Labelraum | V (Arbeitsplan 2.3) | richtig | Verfahren |
+
+#### 5.1.5 Merkmale und Modelle
+
+| Wert | Ort | steuert | Herkunft | Bewertung | Übertragbar |
+|---|---|---|---|---|---|
+| **13 Merkmale „kern+abstand“** (12 Kern + `zweiter_52_abstand_s`) | `bf:216–220`, `features/make_feature_set.py:157`, `problem_b/build_candidates.py:117` | Merkmalsraum | Familien aus Analyse P/N/F/V (in-sample) + **E**: nach Hauptlauf und Ablation per OOF gewählt (kern 0,77 → kern+abstand 0,87) | inhaltlich begründet, aber **Design-Leakage** (`docs/problem_a_freeze.md`) | Familien ja, Werte nein |
+| History verworfen; Nachlauf nur QC; A2-Nutzlasten nicht im ML-Modell | `make_feature_set.py:98`, `bf:243` | Ausschlüsse | History: Begründung „kodiert Versuchsraster“, Entscheidung **nach** Ablation (E); A2: D5, nach Hauptlauf umgesetzt | vertretbar, dokumentiert | – |
+| LR: C = 1, max_iter 5000, Skalierung; L2/lbfgs/multinomial **implizit** (sklearn-Default) | `te:127, 359, 372` | Hauptmodell | F (nicht getunt; Sensitivität C ∈ {0,1; 1; 10}) | richtig; nicht gesetzte Defaults sind versionsabhängig (sklearn 1.9.0) | ja |
+| **LR als Hauptmodell** | Freeze | Berichtete Hauptzahl | **E** („liegt in jedem Set über RF“) | vertretbar, aber nach Ergebnis | – |
+| RF: 500 Bäume, min_samples_leaf 2, sqrt, max_depth None; Seed 20261002 | `te:124–126` | Sekundärmodell | F (Seed = Entscheidungsdatum); Sensitivität leaf {1; 2; 5}, Seeds 1–5 | ok | ja |
+| D7-Regel: Blätter n52 = 0 / n51 ≥ 1 / n52 ≥ 2 / sonst; Gleichstand → idle | `te:143–152` | Regelbaseline | M in-sample (explorativ, P/N/F), dann eingefroren | als Baseline ok | **nein** |
+| Klassengewicht 1/(5 · n_Klasse), Gewicht × N (mittleres Gewicht 1) | `fo:209–210`, `te:343–349` | Balancierung | K | richtig | ja |
+| Imputation Median der Trainingsfalte, leere Spalte → 0 | `te:356–358` | NaN | F (üblich) | ok | ja |
+| Falten: A/C/D je 2 (run01/02), B 4, pooled/pooled_BD 2; B-Paarung run01+03 gegen run02+04; Baselines reihum (kurz → lang → Session) | `fo:116–138` | Kreuzvalidierung nach Run | K; die B-Paarung ist **nicht begründet** | ok | – |
+| Robustheit/nested: Raster C {0,1; 1; 10}, leaf {1; 2; 5}; Seeds 1–5; Gleichstand → Hauptlaufwert | `models/robustheit.py:82–87, 243–247` | Sensitivität | F; Variante „kern+abstand“ fest gesetzt (Folge von E) | nur Bericht | ja |
+
+#### 5.1.6 Nachverarbeitung im Strom (R1, B1) und Entscheidungszeit
+
+| Wert | Ort | steuert | Herkunft | Bewertung | Übertragbar |
+|---|---|---|---|---|---|
+| R1: Kandidat < 4,5 s nach dem letzten Root des Knotens = Folgekandidat | `rg` (`regeln.py:35–53`), `build_candidates.py:196` | Root/Follow-up | K (= NACH_NS); 118 markiert, 0 Ziele | richtig | Verfahren |
+| **B1-Rückstellfenster 29,9–33,6 s nach dem Auslöser** | `regeln.py:26–27` | Unterdrückung von Rückstellungen | H (30-s-Timer des Sensors) + M in-sample (30,00–33,52 s); Ränder −0,1 / +0,08 s **nicht hergeleitet** | im Kern richtig; **Untergrenze knapp** (+0,2 s → Macro-F1 0,752; ein Schließen nach 29,97 s fälschlich unterdrückt; 28-s-Haltestufe liegt nahe) | **nein** |
+| B1-Auslöser: shock oder Öffnen/Schließen mit zweitem 52-B-Frame | `regeln.py:103–104` | wann `shock_active` beginnt | K aus Beobachtung (45/49 Öffnen induzieren Erschütterung); keine ausdrückliche Herleitung | plausibel | nein |
+| B1_trigger statt previous_root | `regeln.py:29–32` | Hauptvariante | K; **ausdrücklich nicht nach Ergebnis** (previous_root wäre besser: 0,818 gegen 0,807) | vorbildlich | ja |
+| Entscheidungszeit 4,6 s (4,5 s + ACK-Frist) | `live_tracker.py:70` | Latenz A1 | K („Konstruktion, keine Messung“) | richtig | – |
+| Rückstellung 30,0 ± 0,1 s (nur Analysespalte) | `problem_b/eval_candidates.py:95–96` | `kandidat_30s_davor` | M (30,000–30,020 s) | keine Regel | – |
+
+#### 5.1.7 IP-Pfade A2/A3 und Fusion
+
+| Wert | Ort | steuert | Herkunft | Bewertung | Übertragbar |
+|---|---|---|---|---|---|
+| **Kopplungstoleranz ±0,5 s (D6)** | `ak:356`; `eval_a3.py:117`, `fusion_a1a3.py:96` | Block ↔ Anker/Root | M in-sample (Versatz −0,36 … +1,11 s; ±0,5 s: 225/228 = 98,7 %); Plan nannte 1–2 s, kleiner gewählt, weil Cloud-Abdeckung bei ±2 s nur scheinbar steigt | gut begründet; Sensitivität 0,45–0,75 s ohne Effekt | **nein** (Uhrendrift −165 ppm, Latenz) |
+| A3-Nutzlasttabelle (1004 open, 1006 close, 1037/1818 motion, 1060/1841 shock, 1054/1835 restore), exakter Abgleich, Mehrheit | gelernt (`regeln_a3.py:45–63`, `train_final_holdout.py`) | A3-Klasse | M (OOF je Falte; final aus 18 B/D-Ereignisruns) | Verfahren gut; 1818 nur in 4/8 Falten, 1785 in keiner | **nein** (Gerät, Client, Firmware; Update 29.10.2026) |
+| A3: unknown → kein Alarm; restore nie Alarm; Folge-shock < 4,5 s nach open/close kein Alarm | `regeln_a3.py:79–85` | A3-Ausgang | K; Folgefenster „gestützt, nicht scharf bestimmt“ (1,24–3,09 s) | ok | Verfahren |
+| A2: Historie ≤ 5, mindestens 3; G2 Quotient < 0,95; G3 p > 0,5, 6 Größen; Negative ab 5 s; G2/G3 nur Konfiguration C, D | `regeln_a2.py:46–53`, `eval_a2.py:116`, `build_candidates_a2.py:93` | Cloud-Erkennung | F (Plan 05.10., vorab, ohne inhaltliche Herleitung); G3-Positive ±0,5 s (D6) | sauber vorab, aber unbegründet | generisch; App-Takt ~20 s nein |
+| Fusion: Paarung eins zu eins, engstes Paar zuerst, ±D6; strict / fallback; strict entscheidet bei Root + 0,5 s | `regeln_fusion.py:48–131`, `fusion_a1a3.py:207` | Ausgang A1+A3 | K, beide vorab und beide berichtet | richtig | ja |
+| Hauptmodell lr, Schema pooled; Holdout-Konfiguration B; A3 primary (B, D) / secondary (B) | `eval_holdout.py:177`, `train_final_holdout.py:103–107` | berichtete Zahlen | F/V | – | – |
+
+#### 5.1.8 FF1-Nachauswertung (`ff1_auswertung/`)
+
+| Wert | Ort | steuert | Herkunft | Bewertung |
+|---|---|---|---|---|
+| B1-Sensitivität ±0,05/0,1/0,2/0,5/1,0 s; D6-Raster 0,1–2,0 s (11 Werte) | `ff1_sensitivitaet.py:64–65` | Sensitivitätsraster | F, vorab, nichts gewählt | sauber |
+| Haltezeitklassen 5/15/28/40/120 s | `ff1_zustand_haltezeit.py:98` | Strata | V | – |
+| Überlappungsmuster: ≥ 10 Polls oder erster Poll < 0,45 s | `ff1_haltezeit5.py:89–90` | Diagnose 5-s-Stufe | **E** (aus dem gesichteten Befund), nur beschreibend | post hoc, so kennzeichnen |
+| −0,5 / +4,5 s und 2 s als Literale kopiert | `ff1_haltezeit5.py:87–88` | Kontext, Pollkette | Kopie statt Import | **Konsistenzrisiko** |
+| Frame-Drop: Zeitausfälle 0,25/0,5/1/2/4,5 s; Nachlauf 4,5 + 2 · 4,6 + 1 s | `ff1_framedrop.py:71–72` | Szenarien | F/K | vorab |
+
+#### 5.1.9 Rein technische Werte (ohne Einfluss auf Ergebnisse)
+
+Bildraster 10/60 s und Zufallsfensterlängen 2–60 s (`ak:249–250, 330`); Drift-Fit-Kriterien (≥ 5 Punkte, Anteil ≥ 0,5, Spanne ≥ 300 s, MAD ≤ 5 ms, KI ≤ 30 ppm, Scan −300…+50 ppm; `analyse_clock_drift.py:148–168`, „Festlegung der Nutzerin 04.10.“, nur QC; Drift-Sensitivität ändert keine Aussage, max. Δ 0,022); Capture-Warnung bei Pausen > 12 s (`analyze_traffic.py:87`); Live-Technik am Pi (Takt 0,2 s, Transportreserve 2 s „Annahme“, Warnung ohne Frames 20 s; `live_pi.py:133–156`); Aufnahme-QC und Ablauf (Vorlauf 45 s, Nachlauf 60 s, API-Check 35 s, Sync-Toleranz 15 s, ≥ 20 Zigbee-Frames, Mindestdauern; `cef:83–117, 508–535`); Versuchsplan der Abstände (E-W 90–150 s, E-S 60–110 s, E-M 220–290 s, 5 Trials je Run; GEN bewusst außerhalb dieser Bereiche).
+
+#### 5.1.10 Bewertung und Übertragbarkeit (Zusammenfassung)
+
+1. **Übertragbar ist das Verfahren, nicht die Zahlen.** Generisch sind die Protokollkonstanten (Koordinator, Rahmenarten, Sequenzen, Wiederholungserkennung), die ACK-Frist, die Modellparameter und die Logik: Fokus-Regel, R1/B1 als Zustandsregel, kausale Eins-zu-eins-Paarung, strict/fallback, Lernen von Blockpause und Leerlaufzyklus aus Baselines. Gerätespezifisch und bei einem anderen System neu zu bestimmen sind: Kandidatenlänge 52 B, Längenklassen 51/43/48 B, Kontext 4,5 s, B1-Rückstellfenster (30-s-Timer), D6 (Uhrendrift, Latenz), Nutzlasttabelle, Port 8444, Poll- und Berichtstakte, D7-Blätter.
+2. **Woher das Wissen stammt.** Alle gerätespezifischen Werte sind aus gelabelten Ereignisaufnahmen mit entschlüsselter Zigbee- bzw. API-Referenz bestimmt. Ein Beobachter ohne solche Referenz könnte sie so nicht ableiten. Für ein anderes System braucht es mindestens eine Baseline (Blockpausen, Takte, Leerlaufzyklus) und eine gelabelte Ereignisaufnahme mit Klartextreferenz. Das ist eine Einschränkung des Bedrohungsmodells und gehört in die Diskussion.
+3. **Gültigkeit (nicht nur Übertragbarkeit).** In-sample gesetzt sind 52 B (daher Candidate Recall definitorisch 1,0), D1, D6, das B1-Fenster und die D7-Blätter. Nach OOF-Ergebnis gewählt sind die Merkmalsvariante kern+abstand, der Verzicht auf History und LR als Hauptmodell. Alle FF1-Hauptkennzahlen sind deshalb Entwicklungskennzahlen; außerhalb liegen nur GEN (n = 10) und COMBI (n = 11).
+4. **Robust gegen die genaue Wahl** sind die Werte mit klarer Lücke in den Daten: Kopplung 5 s, ACK-Frist, Austauschlücke 2 s, Nachlaufkette 2 s, Taktanteil 0,8, D6 (0,45–0,75 s ohne Effekt). **Empfindlich** ist die B1-Untergrenze.
+5. **Ohne Herleitung und ohne Sensitivität, mit breiter Wirkung:** Histogrammkanten (4 je Dekade) und Talanteil (0,1 %) der Blockpause, Taktstreuung ≤ 5 %. Sie bestimmen alle A2/A3-Blöcke und sind die offenste Stelle der IP-Seite.
+6. **Faltenstabilität (25.10.2026, `02_BL_events/ff1_auswertung/README.md`):** In jeder Falte allein aus den Trainingsruns mit vorab festgelegten Regeln bestimmt: 52 B stabil (Candidate Recall der Testziele 1,0); Kontextende 4,5 s stabil bis auf einen bekannten Sniffer-Verlust; Kopplung 0,4–0,5 s (Grenzfall, 3 Versätze); B1-Untergrenze 29,9 s stabil; B1-Obergrenze, Austauschlücke und Nachlaufkette mit einer generischen Regel **nicht** reproduzierbar (beruhen auf inhaltlicher Zuordnung); A2-Blockpause empfindlich gegenüber den Histogrammparametern, A3 praktisch nicht.
+7. **Aufräum-Befunde (nicht korrigiert, FF1 eingefroren):** veraltete Begründung der Sperrintervalle (`bbi:72`); `GATEWAY_IP` ungenutzt (`ak:204`); kopierte Literale in `ff1_haltezeit5.py:87–88`; `NUTZLAST_TOLERANZ_B` = 1 B, obwohl der Kommentar eine Spanne von 2 B nennt; Funkkanal 11 und Long-Poll-Timeout 30 s nirgends begründet.
+
 ---
 
 ## 6. Maßgebliche Ergebnisse mit Quelle und Status
@@ -708,10 +848,10 @@ Alle Konstanten an einer Stelle; FF1-Konstanten importiert, nicht kopiert (`ACK_
 | Schwellen | B1 Untergrenze +0,2 s → 0,752; D6 0,45–0,75 s invariant | `ff1_sensitivitaet_*.csv` | E |
 | Drift | −165,1 ppm; keine Aussage kippt (max Δ 0,022) | `qc/clock_drift/` | QC |
 | Live | Replay identisch (0 Abweichungen); 3 Läufe nachspielbar | `problem_b/live/replay_vergleich.json`, `live_logs/` | T (kein Evaluationsnachweis) |
-| **FF2 E0** | Oracle×Oracle 117/117; LR×Detektor 143: 128 konsistent, 15 Alarme (14 A1-Fehlalarme + 1 unknown-1785), IDS1 = IDS0 (0 Enthaltungen), 0,483/h; Fehlerbilanz 98/16/2/1 | `03_IDS/output/e0_zusammenfassung.csv`, `e0_fehlerbilanz.csv` | I, T, E |
+| **FF2 E0** | Stand OOF: Oracle×Oracle 117/117; LR×Detektor 143: 127 konsistent, 16 Alarme (14 A1-Fehlalarme + 2 unknown 1785/1818 B), IDS1 15 + 1 unbegründete Enthaltung, 0,515/h; Fehlerbilanz 97/16/2/2 | `03_IDS/output/e0_zusammenfassung.csv`, `e0_fehlerbilanz.csv` | I, T, E |
 | FF2 Indikatoren | inaktiv nur Startphase; Fehlerschleife B-LONG 89,9 s (Latenz 3,0 s) + E-W-B run01 3,1 s; 11 Counter-Sprünge = GT; a1_funk-Lücke an 6 Entscheidungen ohne Wirkung | `e0_indikatoren.csv`, `e0_counter_spruenge.csv`, `e0_entscheidungen.csv` | E |
-| G2 | 120→120→117→117→117→115→115 (114/1); Vierfelder 114/1/2/0; A3 ohne A1 185/314 | `03_IDS/output/g2/*` | I, T, E |
-| G1 | 2 Betriebsepisoden/31,06 h; 143/143 Pfad aktiv; 15 = 14 + 1 | `03_IDS/output/g1/*` | I, T, E |
+| G2 | 120→120→117→117→117→115→115 (113/2, OOF); Vierfelder 113/2/2/0; A3 ohne A1 185/314 | `03_IDS/output/g2/*` | I, T, E |
+| G1 | 2 Betriebsepisoden/31,06 h; 143/143 Pfad aktiv; 16 = 14 + 2 (OOF) | `03_IDS/output/g1/*` | I, T, E |
 | Phase 2 | Statusreport 7 201,3 s, Rückstellspur 66/67 vs. 0/20; +781 B bei Phase 1,035–1,048 s (28/28) | `03_IDS/output/phase2/*` | E (explorativ) |
 | E7 | Lauf 1 läuft; keine Ergebnisse | – | G |
 
@@ -771,7 +911,7 @@ FF1: Regeln eingefroren 02.–06.10.2026 vor GEN/COMBI (Manifest mit SHA, Trocke
 
 ### 8.7 Vorstufenfehler im IDS
 
-Berücksichtigt über die Oracle-Zellen (A1 Oracle/Classifier × A3 Oracle/Detektor), die Fehlerbilanz je Sensormeldung (98/16/2/1), die Herkunftsspalten (`bericht_2h`, `ohne_referenz`, `folge_restore`) und G2 (Vierfelder, A3 ohne A1). Nicht berücksichtigt: Klassenfehler ändern keine Entscheidung (klassenagnostischer Abgleich, nur Spalte `klassenkonflikt`); die FF2-Kette sieht die 62 unterdrückten Roots nicht (keine Entscheidung), die FF1-Fusion paart sie noch.
+Berücksichtigt über die Oracle-Zellen (A1 Oracle/Classifier × A3 Oracle/Detektor), die Fehlerbilanz je Sensormeldung (97/16/2/2, OOF), die Herkunftsspalten (`bericht_2h`, `ohne_referenz`, `folge_restore`) und G2 (Vierfelder, A3 ohne A1). Nicht berücksichtigt: Klassenfehler ändern keine Entscheidung (klassenagnostischer Abgleich, nur Spalte `klassenkonflikt`); die FF2-Kette sieht die 62 unterdrückten Roots nicht (keine Entscheidung), die FF1-Fusion paart sie noch.
 
 ### 8.8 Kausalität vs. Korrelation
 

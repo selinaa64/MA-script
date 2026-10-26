@@ -1,0 +1,2 @@
+tcp_stream,client_fin_rel_stopp_s,sendung_rel_stopp_s,nutzlast_nach_fin,abstand_fin_sendung_s
+15,0.807,22.975,1004,22.167

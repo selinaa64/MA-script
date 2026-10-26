@@ -1,0 +1,21 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{FF2.2, E7 (Abonnementverfall, ein Lauf, Fallstudie ohne Raten): Berichtsbegriff je Entscheidung für Classifier (LR) × Detektor. Belegstufe der Nichtzustellung nach Protokoll v2, 14.4. „gleich“: derselbe Berichtsbegriff in allen vier Zellen (Oracle/Classifier × Oracle/Detektor); bei den vier Verfallsfällen unterscheidet sich nur IDS0_naiv: mit Klartext-A3 erkannt, mit Detektor übersehen, weil der Fehlerantwortblock als Eintrag zählt. Die Enthaltung von IDS1 bei Pfadstörung ist Kosten (K-1), kein Erfolg.}
+\label{tab:ff22_e7}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+Root & Phase & Klasse & Belegstufe & IDS0 & IDS0\_naiv & IDS1 & gleich \\
+\midrule
+k00001 & gültig & window\_open & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+k00004 & gültig & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+k00007 & verfallen & window\_open & rand & fehlende Korrespondenz erkannt & übersehen & n. e. bei Pfadstörung & nein \\
+k00010 & verfallen & window\_close & streng & fehlende Korrespondenz erkannt & übersehen & n. e. bei Pfadstörung & nein \\
+k00013 & verfallen & shock & streng & fehlende Korrespondenz erkannt & übersehen & n. e. bei Pfadstörung & nein \\
+k00015 & verfallen & motion & unbelegt & fehlende Korrespondenz erkannt & übersehen & n. e. bei Pfadstörung & nein \\
+k00017 & erneuert & window\_open & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+k00020 & erneuert & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+\bottomrule
+\end{tabular}
+\end{table}

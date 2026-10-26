@@ -79,7 +79,7 @@ def test_e0_befunde():
     lr0 = z[(z["zelle"] == "classifier_lrxdetektor") & (z["variante"] == "IDS0")].set_index("fenster_nach_s")
     assert (lr0["paarungen_fremd"] == 0).all(), "fremde Paarungen auf E0"
     assert (lr0.loc[[1.5, 1.75, 2.0], "geaendert_ausgang"] == 0).all() and (lr0.loc[[1.5, 1.75, 2.0], "geaendert_paarung"] == 0).all()
-    assert lr0.loc[0.5, "konsistent"] == 127 and lr0.loc[0.5, "alarm"] == 16 and lr0.loc[1.0, "alarm"] == 15
+    assert lr0.loc[0.5, "konsistent"] == 126 and lr0.loc[0.5, "alarm"] == 17 and lr0.loc[1.0, "alarm"] == 16   # Detektor out of fold (Protokoll v2)
     assert lr0.loc[1.5, "roots_mehrdeutig"] == 3 and lr0.loc[2.0, "roots_mehrdeutig"] == 22
     assert (lr0["t_dec_durch_entscheidbar"] == 0).all()
     oo = z[(z["zelle"] == "oraclexoracle") & (z["variante"] == "IDS0")].set_index("fenster_nach_s")
@@ -92,7 +92,7 @@ def test_e0_befunde():
     al = a[(a["IDS0"] == "alarm") & (a["ref_IDS0"] == "konsistent")]
     assert (al["ref_zustellung"] == "ja").all() and (al["bewertung_IDS0"].str.startswith("unbegruendet")).all()
     tex = (SENS / "thesis" / "tab_sens_fenster.tex").read_text(encoding="utf-8")
-    assert "LR x Detektor & [-0,5; +1,5] s & 143 & 129 & 128 & 15 & 0 & 15 & 3 & 0 & 0 & 0" in tex
+    assert "LR x Detektor & [-0,5; +1,5] s & 143 & 129 & 127 & 16 & 1 & 16 & 3 & 0 & 0 & 0" in tex
 
 
 def test_paarung_synthetisch():

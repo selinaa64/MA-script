@@ -49,13 +49,9 @@ Weitere Stellen (22.10.2026): `03_Daten.tex` „Holdout blieb während der gesam
 
 ---
 
-## D. E7-Rest (technisch)
+## D. E7-Stand (22.10.2026)
 
-1. Nach der Aufnahme am 22.10.: Checkliste `03_IDS/docs/AUFNAHMEPLAN_E1_E7.md` 2.7 (Dateien prüfen, kopieren, `run_pipeline.py --ab 0`, `--nur-pruefen`, `run_e7.py --nur-pruefen`, `run_e7.py`, `run_e0_ff23.py` wegen Eingabehashes, Tests, `g1_pfadbaseline.py`).
-2. Lesen: `e7_phasen.csv`, `e7_hypothesen_pruefung.csv`, `e7_enthaltung.csv` (K-1), `e7_referenzbilanz.csv`, `e7_nachlieferung.csv`, `e7_indikator_latenz.csv`, `g1_e7_*.csv`. Abweichungen berichten, keine Schwelle anpassen.
-3. Dokumentieren: `DOKU_FF2.md` E.8 (neu), `MASTERARBEIT_FF_NACHWEISE.md` 3/7 (Status U für FF2.1/FF2.2), `MA_STATUS.md`.
-4. Lauf 2 nur nach ausdrücklicher Freigabe; E1 zurückgestellt (Stopp/Neustart-Phase in E7 wird mit ausgewertet, ersetzt E1 nicht); E2/E4 verworfen.
-5. Commit der untracked Dateien nur auf Anweisung.
+Lauf 1 ist aufgenommen, nach Checkliste 2.7 ausgewertet und in `03_IDS/docs/DOKU_FF2.md` E.8 dokumentiert (Nachweise: `MASTERARBEIT_FF_NACHWEISE.md` 3 und 7). Ergebnis: Verfall 24 h + 1,4 s; 4 reale Nichtzustellungen, IDS0 4/4 begründet, IDS0_naiv 0/4, IDS1 4/4 Enthaltung (K-1 3/3); Latenzen 3,0 s / 0,5 s; H7-a/b/c/e bestätigt, H7-d nicht beurteilbar. FF2.1–FF2.3 sind damit mit Status U (n = 4, ein Lauf) beantwortbar; die FF2-Experimente sind abgeschlossen. Lauf 2 ist für die Thesis-Aussage entbehrlich (würde nur Wiederholbarkeit zeigen) und nur nach ausdrücklicher Freigabe; E1 bleibt zurückgestellt, E2/E4 verworfen. Optional ohne neue Daten: `python scripts/sensitivitaet_paarungsfenster.py --bedingung E-V-B`. Commit der untracked Dateien nur auf Anweisung.
 
 ---
 

@@ -1,0 +1,31 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{FF2.2 auf E0 (Normalbetrieb und Entwicklung, 27 Runs B/D, 31,06 h; A3 out of fold): Berichtsbegriffe nach Protokoll v2. Fehlalarm Typ 1: kein physisches Zielereignis (A1-bedingt); Typ 2: Zustellung belegt (nachweisbedingt). Abdeckung = entschiedene Fälle (konsistent oder Alarm) je Entscheidung; Fehlerrate = (Typ 1 + Typ 2 + übersehen) je entschiedenem Fall, in Prozent. E0 enthält keine reale Nichtzustellung; Erkennung wird hier nicht gemessen.}
+\label{tab:ff22_e0}
+\small
+\begin{tabular}{lrrrrrrrrrrrr}
+\toprule
+Zelle & Variante & Entsch. & konsistent korrekt & davon A1-Klasse falsch & Typ 1 & Typ 2 & übersehen & n. e. & davon bei Zustellung & Abdeckung \% & Fehlerrate \% & Fehlalarme/h \\
+\midrule
+Classifier (D7) × Detektor (OOF) & IDS0 & 134 & 118 & 32 & 14 & 2 & 0 & 0 & 0 & 100,0 & 11,9 & 0,515 \\
+Classifier (D7) × Detektor (OOF) & IDS0\_naiv & 134 & 120 & 32 & 14 & 0 & 0 & 0 & 0 & 100,0 & 10,4 & 0,451 \\
+Classifier (D7) × Detektor (OOF) & IDS1 & 134 & 118 & 32 & 14 & 1 & 0 & 1 & 1 & 99,2 & 11,3 & 0,483 \\
+Classifier (LR) × Detektor (OOF) & IDS0 & 143 & 127 & 16 & 14 & 2 & 0 & 0 & 0 & 100,0 & 11,2 & 0,515 \\
+Classifier (LR) × Detektor (OOF) & IDS0\_naiv & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 0 & 100,0 & 9,8 & 0,451 \\
+Classifier (LR) × Detektor (OOF) & IDS1 & 143 & 127 & 16 & 14 & 1 & 0 & 1 & 1 & 99,3 & 10,6 & 0,483 \\
+Classifier (LR) × Oracle & IDS0 & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 0 & 100,0 & 9,8 & 0,451 \\
+Classifier (LR) × Oracle & IDS0\_naiv & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 0 & 100,0 & 9,8 & 0,451 \\
+Classifier (LR) × Oracle & IDS1 & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 0 & 100,0 & 9,8 & 0,451 \\
+Classifier (RF) × Detektor (OOF) & IDS0 & 150 & 134 & 22 & 14 & 2 & 0 & 0 & 0 & 100,0 & 10,7 & 0,515 \\
+Classifier (RF) × Detektor (OOF) & IDS0\_naiv & 150 & 136 & 22 & 14 & 0 & 0 & 0 & 0 & 100,0 & 9,3 & 0,451 \\
+Classifier (RF) × Detektor (OOF) & IDS1 & 150 & 134 & 22 & 14 & 1 & 0 & 1 & 1 & 99,3 & 10,1 & 0,483 \\
+Oracle × Detektor (OOF) & IDS0 & 117 & 115 & 0 & 0 & 2 & 0 & 0 & 0 & 100,0 & 1,7 & 0,064 \\
+Oracle × Detektor (OOF) & IDS0\_naiv & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0 & 100,0 & 0,0 & 0 \\
+Oracle × Detektor (OOF) & IDS1 & 117 & 115 & 0 & 0 & 1 & 0 & 1 & 1 & 99,2 & 0,9 & 0,032 \\
+Oracle × Oracle & IDS0 & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0 & 100,0 & 0,0 & 0 \\
+Oracle × Oracle & IDS0\_naiv & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0 & 100,0 & 0,0 & 0 \\
+Oracle × Oracle & IDS1 & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0 & 100,0 & 0,0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}

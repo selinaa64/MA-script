@@ -1,0 +1,14 @@
+pruefung,name,bestanden,einzelheit
+A,Bedingung ist E7 und nicht Entwicklung/Holdout,True,E-V-B
+1a,Referenz der Sensormeldungen aus dem entschluesselten Zigbee-Verkehr (unabhaengig von der API-Zustellung),True,"21 Meldungen, Quellen ['zigbee']"
+1b,Zigbee-Referenz je Run vorhanden,True,Runs mit Zigbee-GT: ['run01']
+1c,Zustellreferenz (api_events) getrennt vorhanden,True,19 API-Meldungen
+2,keine E7-Zeile in eingefrorenen Entwicklungs-/Holdout-Ausgaben,True,[]
+3a,Modellartefakte und A3-Tabelle unveraendert (SHA-256 im Holdout-Manifest),True,8/8
+3b,IDS-Spezifikation v1,True,v1 (2026-10-19)
+4,run01: Zeitstempel Subscription/Verfall/Stopp/Re-Subscribe protokolliert,True,"subscribe=prozesslog, verfall=clientlog, stop=ja, restart=ja, h7a=1.4 s, Marken=['capture_end', 'capture_start', 'client_restart_ready', 'client_restart_requested', 'client_start_ready', 'client_start_requested', 'client_stop_completed', 'client_stop_requested', 'motion', 'phase_start', 'shock', 'verfall_beobachtet', 'window_close', 'window_open']"
+6,run01: Client lief bis zum geplanten Stopp (kein unbeabsichtigter Exit),True,"exit_ns=1792684737939264768, exit_code=143, parse_fehler=0, fehlerantworten=247"
+4c,run01: Subscription im Prozessprotokoll belegt (Subscription ID),True,t_subscribe=1792598024647386368
+7a,run01: Client-Stopp bestaetigt (kein client_stop_failed),True,"stop_completed=1792684738478930944, failed=False"
+7b,run01: Erneuerung bestaetigt (Subscription ID im erneuerten Prozessprotokoll),True,"t_resubscribe=1792684741715389440, zyklen_erneuert=9"
+4b,run01: labels.csv vorhanden,True,C:\Users\selin\OneDrive\masterarbeit\00-doku-oder-so\MA-script\02_BL_events\dataset\events\E-V-B\run01

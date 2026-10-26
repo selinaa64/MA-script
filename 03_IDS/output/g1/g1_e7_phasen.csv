@@ -1,0 +1,5 @@
+condition,run,phase,von_ns,bis_ns,dauer_s,zeit_aktiv_s,zeit_fehlerschleife_s,zeit_inaktiv_s,zeit_eth0_still_s,episoden_beginnend,episoden_ueberlappend,episoden_betrieb_beginnend,episoden_betrieb_ueberlappend,episoden_grenzueberschreitend
+E-V-B,run01,gueltig,1792683559491825152,1792684426009965568,866.5,852.6,0.0,8.1,1.8,1,1,0,0,0
+E-V-B,run01,verfallen,1792684426009965568,1792684738478930944,312.5,2.5,309.9,0.0,0.0,1,1,1,1,1
+E-V-B,run01,gestoppt,1792684738478930944,1792684745529876224,7.1,0.0,7.1,0.0,0.0,0,1,0,1,1
+E-V-B,run01,erneuert,1792684745529876224,1792684930864209408,185.3,178.0,0.5,0.0,0.0,0,1,0,1,1

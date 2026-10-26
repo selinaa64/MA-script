@@ -37,8 +37,8 @@ def test_g2_kette_und_nenner():
     assert g["anker_kein_zigbee"] == 0 and g["kandidaten_ziel"] == 117 and g["kandidaten_ziel_followup"] == 0
     assert g["roots_ziel"] == 117 and g["roots_ziel_unterdrueckt"] == 2 and g["roots_ziel_idle"] == 0 and g["alerts_ziel"] == 115
     assert g["alerts_gesamt"] == 143 and g["alerts_nichtziel"] == 28 and g["entscheidungen_ziel"] == 115
-    assert g["ziel_konsistent"] == 114 and g["ziel_alarm"] == 1
-    assert g["ziel_klassenkonflikt"] == 17   # 16 bei konsistenten Entscheidungen + 1 beim 1785-B-Alarm (Fehlerbilanz zaehlt diesen als a3_nur_unknown)
+    assert g["ziel_konsistent"] == 113 and g["ziel_alarm"] == 2
+    assert g["ziel_klassenkonflikt"] == 18   # 16 bei konsistenten Entscheidungen + 2 bei unknown-Bloecken (1785 B, 1818 B; Fehlerbilanz: a3_nur_unknown)
     je_run = b[b["condition"] != "alle"]
     for s in ("handlungen", "anker_ok", "alerts_gesamt", "entscheidungen_ziel"):
         assert int(je_run[s].sum()) == int(g[s]), s
@@ -46,7 +46,7 @@ def test_g2_kette_und_nenner():
     lr = h[h["zelle"] == "classifier_lrxdetektor"].set_index("herkunft")
     assert lr["entscheidungen"].sum() == 143 and lr.loc["ziel", "entscheidungen"] == 115
     assert lr.loc["bericht_2h", "IDS0_alarm"] == 12 and lr.loc["ohne_referenz", "IDS0_alarm"] == 2 and lr.loc["folge_restore", "IDS0_konsistent"] == 11
-    assert lr.loc["ziel", "IDS0_alarm"] == 1   # der 1785-B-Fall: kein A1-Fehlalarm, sondern A3-Signatur unknown am Ziel
+    assert lr.loc["ziel", "IDS0_alarm"] == 2   # 1785 B und (out of fold) 1818 B: kein A1-Fehlalarm, sondern A3-Signatur unknown am Ziel
     # Tabellen tragen dieselben Nenner wie die CSV
     kette = pd.read_csv(G2 / "g2_kette.csv", keep_default_na=False)
     assert list(kette["anzahl"]) == [120, 120, 117, 117, 117, 115, 115, 143]
@@ -62,22 +62,24 @@ def test_g2_vierfelder_e0():
     assert (v["A1-_nur_unknown_im_fenster"] == 0).all()
     assert v.loc["oraclexoracle", "A1+A3+"] == 117 and v.loc["oraclexoracle", "a3_plus_bedeutet"] == "klartext_zustellung"
     assert v.loc["classifier_lrxdetektor", "a3_plus_bedeutet"] == "metadatensignatur"
-    assert v.loc["classifier_lrxdetektor", "A1+A3+"] == 114 and v.loc["classifier_lrxdetektor", "A1+A3-"] == 1
+    assert v.loc["classifier_lrxdetektor", "A1+A3+"] == 113 and v.loc["classifier_lrxdetektor", "A1+A3-"] == 2
     assert v.loc["classifier_lrxdetektor", "A3+A1-"] == 2 and v.loc["classifier_lrxdetektor", "A1-_unterdrueckt"] == 2
-    assert v.loc["classifier_lrxdetektor", "A1+A3-_unknown"] == 1 and v.loc["classifier_lrxdetektor", "A1+A3+_klassenkonflikt"] == 16
-    assert v.loc["oraclexdetektor", "A1+A3-"] == 1 and v.loc["classifier_lrxoracle", "A3+A1-"] == 2
+    assert v.loc["classifier_lrxdetektor", "A1+A3-_unknown"] == 2 and v.loc["classifier_lrxdetektor", "A1+A3+_klassenkonflikt"] == 16
+    assert v.loc["oraclexdetektor", "A1+A3-"] == 2 and v.loc["classifier_lrxoracle", "A3+A1-"] == 2
     d = pd.read_csv(G2 / "g2_vierfelder_detail.csv", keep_default_na=False)
     assert len(d) == 4 * 117 and d.groupby("zelle")["event_id"].nunique().eq(117).all()
     # A3+ ist in allen Feldern derselbe Begriff: tabellenbekannter Eintrag im Fenster
     assert (d[d["feld"].isin(["A1+A3+", "A3+A1-"])]["a3_plus"]).all() and (~d[d["feld"].isin(["A1+A3-", "A1-A3-"])]["a3_plus"]).all()
-    unk = d[(d["zelle"] == "classifier_lrxdetektor") & (d["feld"] == "A1+A3-")].iloc[0]
-    assert unk["event_id"] == "E-W-B_run01_0001" and unk["a3_irgendein_im_fenster"] and unk["a3_meldungsarten_im_fenster"] == "unknown"
-    assert unk["ausgang_IDS0"] == "alarm" and unk["ausgang_IDS1"] == "alarm"
+    unk = d[(d["zelle"] == "classifier_lrxdetektor") & (d["feld"] == "A1+A3-")].set_index("event_id")
+    assert set(unk.index) == {"E-W-B_run01_0001", "E-M-B_run01_0001"}
+    assert unk["a3_irgendein_im_fenster"].all() and (unk["a3_meldungsarten_im_fenster"] == "unknown").all()
+    assert (unk["ausgang_IDS0"] == "alarm").all() and unk.loc["E-W-B_run01_0001", "ausgang_IDS1"] == "alarm"
+    assert unk.loc["E-M-B_run01_0001", "ausgang_IDS1"] == "nicht_entscheidbar"   # 1818 B out of fold unknown, Counter-Luecke am Knoten
     u = pd.read_csv(G2 / "g2_a3_ohne_a1.csv", keep_default_na=False)
-    assert u["anzahl"].sum() == 314 - 129   # 129 gepaarte A3-Eintraege: 128 konsistent + 1 unknown (1785 B)
+    assert u["anzahl"].sum() == 314 - 129   # 129 gepaarte A3-Eintraege: 127 konsistent + 2 unknown (1785 B, 1818 B)
     assert u[(u["gt_typ"].str.startswith("ziel:"))]["anzahl"].sum() == 2   # die beiden unterdrueckten Ziele
     tex = (OUT / "thesis" / "tab_g2_vierfelder.tex").read_text(encoding="utf-8")
-    assert "classifier\\_lrxdetektor & 114 & 1 & 2 & 0 & 1 & 0 & 2 & 16" in tex and "unknown-Eintr" in tex
+    assert "classifier\\_lrxdetektor & 113 & 2 & 2 & 0 & 2 & 0 & 2 & 16" in tex and "unknown-Eintr" in tex
 
 
 def test_g2_vierfelder_synthetisch():
@@ -147,20 +149,20 @@ def test_g1_zeitanteile_gleich_e0():
 def test_g1_ereignisbezug_getrennt():
     eb = pd.read_csv(G1 / "g1_ereignisbezug.csv", keep_default_na=False)
     assert len(eb) == 143 and (eb["pfadmonitor_bei_t_dec"] == "aktiv").all()
-    assert int((eb["IDS0"] == "alarm").sum()) == 15 and int((eb["IDS1"] == "alarm").sum()) == 15 and int((eb["IDS1"] == "nicht_entscheidbar").sum()) == 0
+    assert int((eb["IDS0"] == "alarm").sum()) == 16 and int((eb["IDS1"] == "alarm").sum()) == 15 and int((eb["IDS1"] == "nicht_entscheidbar").sum()) == 1
     assert {"abgleich_IDS0", "abgleich_IDS1", "a3_signatur", "ref_zustellung", "alarmursache_IDS0"} <= set(eb.columns)
     assert "Zustellnachweis" not in " ".join(eb["abgleich_IDS0"].unique()) and "Zustellnachweis" not in " ".join(eb["a3_signatur"].unique())
     al = eb[eb["IDS0"] == "alarm"]
     assert al["alarmursache_IDS0"].value_counts().to_dict() == {"a1_fehlalarm_bericht_2h": 12, "a1_fehlalarm_ohne_referenz": 2,
-                                                                 "ziel_a3_signatur_unknown_im_fenster": 1}
-    # Empfangsreferenz getrennt: die 14 A1-Fehlalarme haben keine Zustellung, der 1785-B-Fall hat eine
+                                                                 "ziel_a3_signatur_unknown_im_fenster": 2}
+    # Empfangsreferenz getrennt: die 14 A1-Fehlalarme haben keine Zustellung, die unknown-Faelle (1785 B, 1818 B) haben eine
     assert (al[al["gt_typ"].str.startswith("ziel")]["ref_zustellung"] == "ja").all() and (al[~al["gt_typ"].str.startswith("ziel")]["ref_zustellung"] == "nein").all()
     zus = pd.read_csv(G1 / "g1_zusammenfassung.csv", keep_default_na=False).set_index("kennzahl")["wert"]
-    assert zus["IDS0-Alarme bei aktivem Pfad (nur Ereignisaussage)"] == "15"
+    assert zus["IDS0-Alarme bei aktivem Pfad (nur Ereignisaussage)"] == "16"
     assert zus["davon A1-Fehlalarme (2-h-Bericht, ohne Referenz)"] == "14"
-    assert zus["davon am referenzierten Ziel mit A3-Signatur unknown (1785 B)"] == "1"
+    assert zus["davon am referenzierten Ziel mit A3-Signatur unknown (Nutzlast nicht in der Tabelle der Testfalte)"] == "2"
     tex = (OUT / "thesis" / "tab_g1_pfadmonitor.tex").read_text(encoding="utf-8")
-    assert "Ablationsvergleich" in tex and "& 15 \\\\" in tex and "& 14 \\\\" in tex
+    assert "Ablationsvergleich" in tex and "& 16 \\\\" in tex and "& 14 \\\\" in tex
 
 
 def test_g1_episoden_fehlercode_und_phasen_synthetisch():

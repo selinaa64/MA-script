@@ -233,7 +233,7 @@ classifier_lrxoracle,E-W-D_run02_0015,window_open,1787750685031614000,True,True,
 classifier_lrxoracle,E-W-D_run02_0017,window_close,1787750701594411000,True,True,True,window_close,konsistent,konsistent,0.0,,False,A1+A3+
 classifier_lrxoracle,E-W-D_run02_0019,window_open,1787750798849820000,True,True,True,window_open,konsistent,konsistent,0.0,,False,A1+A3+
 classifier_lrxoracle,E-W-D_run02_0022,window_close,1787750840451787000,True,True,True,window_close,konsistent,konsistent,0.0,,False,A1+A3+
-oraclexdetektor,E-M-B_run01_0001,motion,1786900855472512000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+
+oraclexdetektor,E-M-B_run01_0001,motion,1786900855472512000,True,False,True,unknown,alarm,nicht_entscheidbar,0.0,nur_unknown_im_fenster,False,A1+A3-
 oraclexdetektor,E-M-B_run01_0002,motion,1786901079883221000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+
 oraclexdetektor,E-M-B_run01_0003,motion,1786901303923114000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+
 oraclexdetektor,E-M-B_run01_0004,motion,1786901526846585000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+
@@ -350,7 +350,7 @@ oraclexdetektor,E-W-D_run02_0015,window_open,1787750685031614000,True,True,True,
 oraclexdetektor,E-W-D_run02_0017,window_close,1787750701594411000,True,True,True,window_close,konsistent,konsistent,0.0,,False,A1+A3+
 oraclexdetektor,E-W-D_run02_0019,window_open,1787750798849820000,True,True,True,window_open,konsistent,konsistent,0.0,,False,A1+A3+
 oraclexdetektor,E-W-D_run02_0022,window_close,1787750840451787000,True,True,True,window_close,konsistent,konsistent,0.0,,False,A1+A3+
-classifier_lrxdetektor,E-M-B_run01_0001,motion,1786900855472512000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+
+classifier_lrxdetektor,E-M-B_run01_0001,motion,1786900855472512000,True,False,True,unknown,alarm,nicht_entscheidbar,0.0,nur_unknown_im_fenster,False,A1+A3-
 classifier_lrxdetektor,E-M-B_run01_0002,motion,1786901079883221000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+
 classifier_lrxdetektor,E-M-B_run01_0003,motion,1786901303923114000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+
 classifier_lrxdetektor,E-M-B_run01_0004,motion,1786901526846585000,True,True,True,motion,konsistent,konsistent,0.0,,False,A1+A3+

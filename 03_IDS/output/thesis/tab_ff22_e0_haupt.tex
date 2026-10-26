@@ -1,0 +1,25 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{FF2.2 auf E0 (Normalbetrieb, 27 Runs B/D; A3 out of fold). Typ 1: Alarm ohne physisches Zielereignis (hier nur 2-h-Statusberichte); Typ 2: Alarm trotz belegter Zustellung. Fehlerrate = (Typ 1 + Typ 2 + übersehen) je entschiedenem Fall in Prozent; Fehlalarme sind stark gebündelt (Spalten Runs, Maximum je Run). E0 enthält keine reale Nichtzustellung. Classifier RF und D7: Tabelle im Anhang.}
+\label{tab:ff22_e0_haupt}
+\small
+\begin{tabular}{lrrrrrrrrrrr}
+\toprule
+Zelle & Variante & Entsch. & konsistent korrekt & davon A1-Klasse falsch & Typ 1 & Typ 2 & n. e. & davon bei Zustellung & Fehlerrate \% & Runs mit Fehlalarm & max. je Run \\
+\midrule
+Oracle × Oracle & IDS0 & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0,0 & 0 & 0 \\
+Oracle × Oracle & IDS0\_naiv & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0,0 & 0 & 0 \\
+Oracle × Oracle & IDS1 & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0,0 & 0 & 0 \\
+Classifier (LR) × Oracle & IDS0 & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 9,8 & 3 & 12 \\
+Classifier (LR) × Oracle & IDS0\_naiv & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 9,8 & 3 & 12 \\
+Classifier (LR) × Oracle & IDS1 & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 9,8 & 3 & 12 \\
+Oracle × Detektor (OOF) & IDS0 & 117 & 115 & 0 & 0 & 2 & 0 & 0 & 1,7 & 2 & 1 \\
+Oracle × Detektor (OOF) & IDS0\_naiv & 117 & 117 & 0 & 0 & 0 & 0 & 0 & 0,0 & 0 & 0 \\
+Oracle × Detektor (OOF) & IDS1 & 117 & 115 & 0 & 0 & 1 & 1 & 1 & 0,9 & 1 & 1 \\
+Classifier (LR) × Detektor (OOF) & IDS0 & 143 & 127 & 16 & 14 & 2 & 0 & 0 & 11,2 & 5 & 12 \\
+Classifier (LR) × Detektor (OOF) & IDS0\_naiv & 143 & 129 & 16 & 14 & 0 & 0 & 0 & 9,8 & 3 & 12 \\
+Classifier (LR) × Detektor (OOF) & IDS1 & 143 & 127 & 16 & 14 & 1 & 1 & 1 & 10,6 & 4 & 12 \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -48,7 +48,7 @@ Alle vier Segmente verliefen gleich:
 - Jede der 16 Handlungen erzeugte genau einen A1-Root und einen Alert.
 - Außerhalb des Vibrationszustands: 4 von 4 ersten Öffnungen als
   `window_open`.
-- Im aktiven Vibrationszustand: 6 Schließen und 6 Öffnen, alle 12 ohne
+- Im aktiven Vibrationszustand: 8 Schließen und 4 Öffnen (je Segment Handlung 2 bis 4 = CLOSE, OPEN, CLOSE; korrigiert 25.10.2026, vorher „6 und 6“), alle 12 ohne
   zweiten 52-B-Frame, alle 12 vom A1-Modell als `shock` klassifiziert.
 - B1_trigger unterdrückte alle 4 Rückstellungen; B0 meldete sie als `shock`.
 - Die Long-Poll-Referenz zeigte für jede Handlung `OPEN` bzw. `CLOSED`.
@@ -67,8 +67,8 @@ Segments gesetzt. Laut Long-Poll-Referenz war der Vibrationszustand bei allen
 12 aktiv und bei den 4 ersten Öffnungen nicht.
 
 **Vergleich mit dem Entwicklungssatz.** Offline wurden 16 von 26 Schließen
-ohne zweiten 52-B-Frame als `shock` gemeldet. Live waren es 6 von 6
-Schließen, und zusätzlich 6 von 6 Öffnen. Dass auch das Öffnen betroffen ist,
+ohne zweiten 52-B-Frame als `shock` gemeldet. Live waren es 8 von 8
+Schließen, und zusätzlich 4 von 4 Öffnen (korrigiert 25.10.2026, vorher „6 von 6“ und „6 von 6“). Dass auch das Öffnen betroffen ist,
 war offline kaum sichtbar, weil dort fast jedes Öffnen eine Erschütterung
 induzierte (45 von 49).
 

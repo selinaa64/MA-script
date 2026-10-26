@@ -5,9 +5,9 @@ classifier_lrxoracle,ziel,115,115,0,0,richtig 115,115,0,0,richtig 115,115,0,0,ri
 classifier_lrxoracle,ohne_referenz,2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2
 classifier_lrxoracle,ziel_unsicher,3,3,0,0,richtig 3,3,0,0,richtig 3,3,0,0,richtig 3
 classifier_lrxoracle,folge_restore,11,11,0,0,richtig 11,11,0,0,richtig 11,11,0,0,richtig 11
-oraclexdetektor,ziel,117,116,1,0,richtig 116; unbegruendet_zustellung_vorhanden 1,117,0,0,richtig 117,116,1,0,richtig 116; unbegruendet_zustellung_vorhanden 1
+oraclexdetektor,ziel,117,115,2,0,richtig 115; unbegruendet_zustellung_vorhanden 2,117,0,0,richtig 117,115,1,1,richtig 115; enthaltung_unbegruendet 1; unbegruendet_zustellung_vorhanden 1
 classifier_lrxdetektor,bericht_2h,12,0,12,0,unbegruendet_a1_fehlalarm 12,0,12,0,unbegruendet_a1_fehlalarm 12,0,12,0,unbegruendet_a1_fehlalarm 12
-classifier_lrxdetektor,ziel,115,114,1,0,richtig 114; unbegruendet_zustellung_vorhanden 1,115,0,0,richtig 115,114,1,0,richtig 114; unbegruendet_zustellung_vorhanden 1
+classifier_lrxdetektor,ziel,115,113,2,0,richtig 113; unbegruendet_zustellung_vorhanden 2,115,0,0,richtig 115,113,1,1,richtig 113; enthaltung_unbegruendet 1; unbegruendet_zustellung_vorhanden 1
 classifier_lrxdetektor,ohne_referenz,2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2,0,2,0,unbegruendet_a1_fehlalarm 2
 classifier_lrxdetektor,ziel_unsicher,3,3,0,0,richtig 3,3,0,0,richtig 3,3,0,0,richtig 3
 classifier_lrxdetektor,folge_restore,11,11,0,0,richtig 11,11,0,0,richtig 11,11,0,0,richtig 11

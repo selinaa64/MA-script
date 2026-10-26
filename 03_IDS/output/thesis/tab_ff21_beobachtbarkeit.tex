@@ -1,0 +1,26 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{FF2.1: Beobachtbarkeit von Störungen am passiven Messpunkt (Pi = Router, Client und Messpunkt). Belegtyp A empirisch (E0, E7, B-LONG, Pilot), B ablativ (Frame-Drop-Ablation), C analytisch. Kein Indikator wurde nach diesen Befunden geändert oder ergänzt.}
+\label{tab:ff21_beobachtbarkeit}
+\small
+\begin{tabular}{lrrrrr}
+\toprule
+Störart & Messpunkt & Indikator & Latenz & Normalbetrieb / Befund & Beleg \\
+\midrule
+Client-Stopp & A3 (eth0, 8444) & a3\_pfad = inaktiv (40 s ohne SYN) & Pilot: 37,4 s nach Stopp (40,1 s nach letztem SYN); E7: Stopp 7,1 s nicht erkannt; analytisch 8,7 bis 40 s nach Stopp (31,31-s-Takt) & 0 im Betrieb (0 s nach Startphase) & A (Pilot explorativ, E7) + C \\
+Neustart/Erneuerung & A3 (eth0, 8444) & a3\_pfad = aktiv & Pilot <= 0,1 s (Raster 0,1 s); E7 0,5 s & - & A \\
+Abonnementverfall & A3 (eth0, 8444) & a3\_pfad = fehlerschleife & E7 3,0 s; B-LONG 3,0 s & 1 Episode (3,1 s, SYN-Burst koinzident mit Zustellungen), 0,064 Episoden/h im Betrieb & A \\
+Sendung des Controllers in geschlossene Verbindung & A3 (eth0, 8444) & keiner (nicht implementiert) & Pilot: 22,2 s nach FIN, 1004 B & - & A (Pilot, 1 Fall) \\
+Funkverlust beim Sniffer (gesicherter Frame) & A1 (Zigbee) & a1\_funk = luecke (60 s rueckblickend) & erst beim naechsten Datenframe des Knotens: 0,5 bis 479 s (obere Schranke, 11 Faelle) & 11 Spruenge = 11 GT-Luecken, keine falschen & A \\
+Funkverlust beim Sniffer (jeder Frame eines Knotens) & A1 (Zigbee) & keiner (nur gezaehlt) & naechster Frame des Knotens: Median 10,1 s, max. 30 s & Sensorknoten: 50 fehlende von 30365 Nummern (0,16 \%); 3 Luecken im Kontext eines Ziel-Ereignisses & A \\
+Funkverlust (ACK sichtbar, Frame nicht) & A1 (Zigbee) & keiner (nur gezaehlt) & sofort (beim ACK) & 45 Orphan-ACKs: mac\_kommando\_vermutet 20, gesicherter\_datenframe 11, absender\_bekannt\_counter\_nicht\_pruefbar 10, koordinator 2, nicht\_bestimmbar 2; 11 in Counter-Sprung-Intervallen & A (Typisierung heuristisch) \\
+Wirkung eines Funkverlusts auf die A1-Meldung & A1 (Zigbee) & - & - & Kandidat fehlt: 77 \% geaendert; zweiter 52-B: 79 \%; einzelner Data Request/ACK/Koordinatorframe: 9 \%/2 \%/11 \% & B \\
+eth0-Mitschnittverlust & eth0 (Pi) & eth0\_still (30 s ohne Paket) & 30 s (Definition) & 0 im Betrieb (45,8 s nur vor dem ersten Paket); ifdrop = 0 in 44 pcapng-Dateien (osdrop nicht protokolliert) & A + C \\
+Cloud-/Uplink-Luecke & A2 (eth0, 443) & a2\_luecke (30 s, nur Kontext) & 30 s (Definition) & 0 Episoden im Betrieb & C \\
+Ausbleibende Sensormeldung (Sensor sendet nicht, Funk vollstaendig gestoert) & A1 (Zigbee) & keiner moeglich & - & - & C \\
+Zustellung fehlt bei angezeigtem Pfad (eigentliche Inkonsistenz) & A1 <-> A3 & IDS0 (Abgleich) & 4,6 s nach dem Kandidaten (Entscheidungszeit) & E0: 0 reale Faelle; E7: 4/4 gemeldet (Verfall); Pilot: 2/2 im Stopp & A \\
+Einzelne Zustellung fehlt bei normalem Pfad (vor dem Messpunkt) & A1 <-> A3 & IDS0 / IDS1 (Abgleich) & 4,6 s nach dem Kandidaten & hergeleitet aus E0 (LR x Detektor, 113 konsistente Zielentscheidungen): IDS0 meldete 110, 3 maskiert durch eine Folgemeldung im Fenster (shock); IDS0\_naiv 110; IDS1 108 (zusaetzlich 2 Enthaltungen wegen Funkluecke) & C (aus E0 gezaehlt, nicht simuliert) \\
+\bottomrule
+\end{tabular}
+\end{table}

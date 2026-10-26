@@ -19,13 +19,26 @@
     "oraclexdetektor",
     "classifier_lrxdetektor",
     "classifier_rfxdetektor",
-    "classifier_d7xdetektor"
+    "classifier_d7xdetektor",
+    "oraclexdetektor_insample",
+    "classifier_lrxdetektor_insample"
   ],
   "varianten": [
     "IDS0",
     "IDS0_naiv",
     "IDS1"
   ],
+  "zellen_rolle": {
+    "oraclexoracle": "primaer",
+    "classifier_lrxoracle": "primaer",
+    "oraclexdetektor": "primaer",
+    "classifier_lrxdetektor": "primaer",
+    "classifier_rfxdetektor": "primaer",
+    "classifier_d7xdetektor": "primaer",
+    "oraclexdetektor_insample": "in_sample / diagnostic only",
+    "classifier_lrxdetektor_insample": "in_sample / diagnostic only"
+  },
+  "a3_detektor": "Out-of-fold-Meldungsart (problem_b/a3/alerts.csv, Testfalte je Run; Protokoll v2 14.5)",
   "runs": 27,
   "exposition_h": 31.063,
   "baseline_h": 25.981,
@@ -36,9 +49,12 @@
     "pipeline_output\\problem_b\\a3\\kandidaten_runs.csv": "2f8c2d2509bca0251bebe151e8764b6037edf3621c112bb80a5c9c9ac428b795",
     "pipeline_output\\holdout\\artefakte\\a3_tabelle_primary.csv": "095aa5e426a4f208e7deda4bdcd12c00906bcdb58e126fabd543ef697e18d85d",
     "pipeline_output\\analysis_new\\events\\events_anker.csv": "a71ad20b7fa2cad4e10f30d2db5f316e3ab17be3507b2f0ec9eed3dfca3fe52b",
-    "pipeline_output\\prepared\\ground_truth\\api_events.csv": "54f5d515e91585f0d7893d27b625f8536f794679a47ddd98143fcb14afebac10",
-    "pipeline_output\\prepared\\run_index.csv": "0b909582cb2c3543322fac008cf8df0a47649fca78a12ce2d7132896edcb5148",
-    "problem_b\\regeln_fusion.py": "5aae26c62759b05513a11209d96a4399b9a6b4b72ac594c6a663ffcec527384e"
+    "pipeline_output\\prepared\\ground_truth\\api_events.csv": "d4811d0b438a3882ed6db05f679d6316f2f3e026d24ac1589857f175b6185097",
+    "pipeline_output\\prepared\\run_index.csv": "f384cc67d82b3fbb3d05c6631c69038f7ba6b25bd88d1500aa68112ecb79c406",
+    "problem_b\\regeln_fusion.py": "5aae26c62759b05513a11209d96a4399b9a6b4b72ac594c6a663ffcec527384e",
+    "pipeline_output\\problem_b\\a3\\tabelle.csv": "4ecbfbc7d0b50fcdad20d68266199f8903b3bd985622847b694ffbcbfdce024e",
+    "pipeline_output\\problem_b\\a3\\alerts.csv": "e7f13b78e83b6724e6853b646eeeddc14581c0fd882a4b46f40716e75b10a7f1",
+    "pipeline_output\\problem_b\\a3\\kandidaten_gt.csv": "176d29e0e9eb05c645791ad67d7d486af317cf9b45a7b7d49931e00580265798"
   },
   "hinweis": "E0 = Entwicklungsdatensatz der Indikatoren; Kennzahlen sind Entwicklungskennzahlen."
 }

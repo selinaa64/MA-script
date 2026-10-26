@@ -19,7 +19,7 @@ import pandas as pd
 HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER.parent))
 from ids import konfig  # noqa: E402
-from ids.eingaben import a1_classifier, a1_oracle, a3_detektor, a3_oracle, anker, eingabedateien, runs  # noqa: E402
+from ids.eingaben import a1_classifier, a1_oracle, a3_detektor, a3_oof_zuordnung, a3_oracle, anker, eingabedateien, runs  # noqa: E402
 from ids.entscheider import paare_kausal_fenster  # noqa: E402
 from regeln_fusion import paare_kausal  # noqa: E402
 
@@ -41,8 +41,14 @@ def test_population():
     assert c[c["alert"]]["herkunft"].value_counts().to_dict() == {"ziel": 115, "bericht_2h": 12, "folge_restore": 11, "ziel_unsicher": 3, "ohne_referenz": 2}
     o = a1_oracle(r)
     assert int(o["alert"].sum()) == 117 and o[o["alert"]]["klasse"].value_counts().to_dict() == {"shock": 30, "window_open": 29, "window_close": 29, "motion": 29}
-    d = a3_detektor(r)
-    assert len(d) == 314 and int((d["meldungsart"] == "unknown").sum()) == 81   # 82 je Falte, 1818 in der Gesamttabelle bekannt
+    d = a3_detektor(r)   # Protokoll v2: Out-of-fold-Meldungsart (Tabelle der Testfalte)
+    assert len(d) == 314 and int((d["meldungsart"] == "unknown").sum()) == 82
+    di = a3_detektor(r, "in_sample")   # Diagnose: finale Tabelle aus denselben Runs, 1818 B dort bekannt
+    assert len(di) == 314 and int((di["meldungsart"] == "unknown").sum()) == 81
+    m = d.merge(di, on="a3_id")
+    assert list(m[m["meldungsart_x"] != m["meldungsart_y"]]["a3_id"]) == ["E-M-B_run01_a3_0001"]
+    z = a3_oof_zuordnung(r)   # bricht bei Leakage ab
+    assert len(z) == 27 and z["leakage_geprueft"].all() and set(z["falte"]) == {1, 2}
     api = a3_oracle(r)
     assert len(api) == 234
     a = anker(r)
@@ -62,21 +68,36 @@ def test_e0_null_unterschied():
     e = pd.read_csv(OUT / "e0_entscheidungen.csv", keep_default_na=False)
     assert not set(e["condition"]) & set(konfig.NICHT_ENTWICKLUNG)
     ent = e[e["IDS0"] != "keine_entscheidung"]
-    assert (ent["IDS0"] == ent["IDS1"]).all(), "IDS0 und IDS1 muessen auf E0 identisch sein"
-    assert (ent["IDS1_grund"] == "").all() and (ent["a3_pfad"] == "aktiv").all()
-    # IDS0 (tabellenbekannt) und IDS0_naiv unterscheiden sich auf E0 an genau einer Sensormeldung:
-    # E-W-B run01 Oeffnen, Zustellblock mit Nutzlast 1785 (= 1004 + 781 B, nicht in der Tabelle), 1,11 s nach dem Root
+    assert (ent["a3_pfad"] == "aktiv").all()
+    oof = ent["zelle"].str.endswith("xdetektor")       # primaere Detektorzellen (Out-of-fold, Protokoll v2)
+    ins = ent["zelle"].str.endswith("xdetektor_insample")
+    # IDS0 = IDS1 ueberall ausser an genau einem Root je OOF-Detektorzelle: E-M-B run01 Bewegung, Block 1818 B
+    # (= 1037 + 781 B) ist nur in der Tabelle der anderen Falte bekannt -> unknown; am Knoten liegt eine
+    # Counter-Luecke (a1_funk = luecke) -> IDS1 enthaelt sich (funk:luecke), Zustellung vorhanden
+    abw = ent[ent["IDS0"] != ent["IDS1"]]
+    assert set(abw["root_ns"]) == {1786900855472512000} and set(abw["zelle"]) == set(ent[oof]["zelle"])
+    assert (abw["IDS1_grund"] == "funk:luecke").all() and (abw["bewertung_IDS1"] == "enthaltung_unbegruendet").all()
+    assert (ent.loc[~ent.index.isin(abw.index), "IDS1_grund"] == "").all()
+    # IDS0 (tabellenbekannt) und IDS0_naiv: in-sample genau E-W-B run01 Oeffnen (1785 B, 1,11 s nach dem Root);
+    # out of fold zusaetzlich der 1818-B-Block
     diff = ent[ent["IDS0"] != ent["IDS0_naiv"]]
-    assert set(diff["root_ns"]) == {1787584549562367000} and (diff["a3_meldungsart"] == "unknown").all()
+    assert set(diff[diff["zelle"].isin(ent[ins]["zelle"])]["root_ns"]) == {1787584549562367000}
+    assert set(diff[diff["zelle"].isin(ent[oof]["zelle"])]["root_ns"]) == {1787584549562367000, 1786900855472512000}
+    assert (diff["a3_meldungsart"] == "unknown").all()
     assert (diff["bewertung_IDS0"] == "unbegruendet_zustellung_vorhanden").all() and (diff["bewertung_IDS0_naiv"] == "richtig").all()
     cd = ent[ent["zelle"] == "classifier_lrxdetektor"]
-    assert len(cd) == 143 and int((cd["IDS0"] == "alarm").sum()) == 15 and int((cd["IDS0_naiv"] == "alarm").sum()) == 14
-    assert cd[cd["IDS0"] == "alarm"]["bewertung_IDS0"].value_counts().to_dict() == {"unbegruendet_a1_fehlalarm": 14, "unbegruendet_zustellung_vorhanden": 1}
-    assert int((cd["bewertung_IDS0"] == "richtig").sum()) == 128
+    assert len(cd) == 143 and int((cd["IDS0"] == "alarm").sum()) == 16 and int((cd["IDS0_naiv"] == "alarm").sum()) == 14
+    assert cd[cd["IDS0"] == "alarm"]["bewertung_IDS0"].value_counts().to_dict() == {"unbegruendet_a1_fehlalarm": 14, "unbegruendet_zustellung_vorhanden": 2}
+    assert int((cd["bewertung_IDS0"] == "richtig").sum()) == 127
+    ci = ent[ent["zelle"] == "classifier_lrxdetektor_insample"]   # Diagnose: Stand vor Protokoll v2
+    assert len(ci) == 143 and int((ci["IDS0"] == "alarm").sum()) == 15 and int((ci["bewertung_IDS0"] == "richtig").sum()) == 128
+    assert (ci["IDS0"] == ci["IDS1"]).all()
     oo = ent[ent["zelle"] == "oraclexoracle"]
     assert len(oo) == 117 and (oo["IDS0"] == "konsistent").all() and (oo["bewertung_IDS0"] == "richtig").all()
     od = ent[ent["zelle"] == "oraclexdetektor"]
-    assert len(od) == 117 and int((od["IDS0"] == "alarm").sum()) == 1 and (od["IDS0_naiv"] == "konsistent").all()
+    assert len(od) == 117 and int((od["IDS0"] == "alarm").sum()) == 2 and (od["IDS0_naiv"] == "konsistent").all()
+    oi = ent[ent["zelle"] == "oraclexdetektor_insample"]
+    assert len(oi) == 117 and int((oi["IDS0"] == "alarm").sum()) == 1
     co = ent[ent["zelle"] == "classifier_lrxoracle"]
     assert int((co["IDS0"] == "alarm").sum()) == 14 and (co["IDS0"] == co["IDS0_naiv"]).all()
     # Referenzen: keine reale Nichtzustellung, alle Pfade verfuegbar
@@ -87,13 +108,17 @@ def test_e0_null_unterschied():
 def test_e0_fehlerbilanz_und_fehlen():
     z = pd.read_csv(OUT / "e0_zusammenfassung.csv").set_index(["zelle", "variante"])
     assert z.loc[("classifier_lrxdetektor", "IDS0"), "a1_fehlen"] == 2
-    # Klassenkonflikte: 16 Zielverwechslungen + 1 Ziel mit unknown-Zustellblock (1785 B) + 11 Rueckstellungen als shock + 1 unsicher
-    assert z.loc[("classifier_lrxdetektor", "IDS0"), "klassenkonflikt"] == 29
+    # Klassenkonflikte (Spalte zaehlt auch unknown): 16 Zielverwechslungen + 2 Ziele mit unknown-Block (1785 B, 1818 B)
+    # + 11 Rueckstellungen als shock/open + 1 unsicher; in-sample (Diagnose) 29
+    assert z.loc[("classifier_lrxdetektor", "IDS0"), "klassenkonflikt"] == 30
+    assert z.loc[("classifier_lrxdetektor_insample", "IDS0"), "klassenkonflikt"] == 29
     assert z.loc[("oraclexoracle", "IDS0"), "unbegruendete_alarme"] == 0
     assert abs(z.loc[("classifier_lrxdetektor", "IDS0"), "exposition_h"] - 31.1) < 0.2
     b = pd.read_csv(OUT / "e0_fehlerbilanz.csv")
     cd = b[b["zelle"] == "classifier_lrxdetektor"]
-    assert len(cd) == 117 and cd["stufe"].value_counts().to_dict() == {"ok": 98, "a1_klasse_falsch": 16, "a1_fehlen": 2, "a3_nur_unknown": 1}
+    assert len(cd) == 117 and cd["stufe"].value_counts().to_dict() == {"ok": 97, "a1_klasse_falsch": 16, "a1_fehlen": 2, "a3_nur_unknown": 2}
+    ci = b[b["zelle"] == "classifier_lrxdetektor_insample"]
+    assert ci["stufe"].value_counts().to_dict() == {"ok": 98, "a1_klasse_falsch": 16, "a1_fehlen": 2, "a3_nur_unknown": 1}
     oo = b[b["zelle"] == "oraclexoracle"]
     assert (oo["stufe"] == "ok").all()
 

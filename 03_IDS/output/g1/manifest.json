@@ -2,7 +2,7 @@
   "spezifikation": "v1 (2026-10-19)",
   "runs": 27,
   "exposition_h": 31.063,
-  "e0_entscheidungen_sha256": "e2fa33fb7241448268ddb722ede0f6ff121fdc83e8cf71e0ebc0e17ccb83b90a",
+  "e0_entscheidungen_sha256": "571bd5e65b569f88d3f9190081f0d1e5c85e264c1cb9ed26c6fb8464796eabd2",
   "schwellen_ns": {
     "A3_PFAD_INAKTIV_NS": 40000000000,
     "FEHLERSCHLEIFE_FENSTER_NS": 10000000000,

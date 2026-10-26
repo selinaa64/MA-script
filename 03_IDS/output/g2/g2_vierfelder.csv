@@ -1,5 +1,5 @@
 zelle,a3_quelle,a3_plus_bedeutet,sensormeldungen,A1+A3+,A1+A3-,A3+A1-,A1-A3-,A1+A3-_unknown,A1+A3-_ausserhalb,A1+A3-_kein_eintrag,A1-_nur_unknown_im_fenster,A1-_unterdrueckt,A1-_idle,A1-_kein_root,A1+A3+_klassenkonflikt,ids0_abweichung,anker_root_abstand_max_s,summe
 oraclexoracle,oracle,klartext_zustellung,117,117,0,0,0,0,0,0,0,0,0,0,0,0,0.0,117
 classifier_lrxoracle,oracle,klartext_zustellung,117,115,0,2,0,0,0,0,0,2,0,0,16,0,0.0,117
-oraclexdetektor,detektor,metadatensignatur,117,116,1,0,0,1,0,0,0,0,0,0,0,0,0.0,117
-classifier_lrxdetektor,detektor,metadatensignatur,117,114,1,2,0,1,0,0,0,2,0,0,16,0,0.0,117
+oraclexdetektor,detektor,metadatensignatur,117,115,2,0,0,2,0,0,0,0,0,0,0,0,0.0,117
+classifier_lrxdetektor,detektor,metadatensignatur,117,113,2,2,0,2,0,0,0,2,0,0,16,0,0.0,117

@@ -1,0 +1,13 @@
+zelle,variante,entscheidungen,konsistent,alarm,nicht_entscheidbar,korrekt_konsistent_a1_korrekt,korrekt_konsistent_a1_klasse_falsch,korrekt_konsistent_a1_fehlalarm_folgemeldung,uebersehen,konsistent_ohne_zustellreferenz,fehlalarm_typ1,fehlalarm_typ2,fehlende_korrespondenz_korrekt,fehlende_korrespondenz_korrekt_pfad_gestoppt,ne_bei_a1_fehlalarm,ne_bei_zustellung,ne_bei_pfadstoerung,ne_bei_verfuegbarem_pfad,korrekt_konsistent,fehlende_korrespondenz_korrekt_gesamt,fehlalarme,fehler_entschieden,abweichung_v1
+classifier_lrxdetektor,IDS0,8,4,4,0,4,0,0,0,0,0,0,4,0,0,0,0,0,4,4,0,0,0
+classifier_lrxdetektor,IDS0_naiv,8,8,0,0,4,0,0,4,0,0,0,0,0,0,0,0,0,4,0,0,4,0
+classifier_lrxdetektor,IDS1,8,4,0,4,4,0,0,0,0,0,0,0,0,0,0,4,0,4,0,0,0,0
+classifier_lrxoracle,IDS0,8,4,4,0,4,0,0,0,0,0,0,4,0,0,0,0,0,4,4,0,0,0
+classifier_lrxoracle,IDS0_naiv,8,4,4,0,4,0,0,0,0,0,0,4,0,0,0,0,0,4,4,0,0,0
+classifier_lrxoracle,IDS1,8,4,0,4,4,0,0,0,0,0,0,0,0,0,0,4,0,4,0,0,0,0
+oraclexdetektor,IDS0,8,4,4,0,4,0,0,0,0,0,0,4,0,0,0,0,0,4,4,0,0,0
+oraclexdetektor,IDS0_naiv,8,8,0,0,4,0,0,4,0,0,0,0,0,0,0,0,0,4,0,0,4,0
+oraclexdetektor,IDS1,8,4,0,4,4,0,0,0,0,0,0,0,0,0,0,4,0,4,0,0,0,0
+oraclexoracle,IDS0,8,4,4,0,4,0,0,0,0,0,0,4,0,0,0,0,0,4,4,0,0,0
+oraclexoracle,IDS0_naiv,8,4,4,0,4,0,0,0,0,0,0,4,0,0,0,0,0,4,4,0,0,0
+oraclexoracle,IDS1,8,4,0,4,4,0,0,0,0,0,0,0,0,0,0,4,0,4,0,0,0,0

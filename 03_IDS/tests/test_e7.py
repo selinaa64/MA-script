@@ -228,7 +228,8 @@ def test_hypothesen_vollstaendig():
 
 def test_mechanik_holdoutpfad_gegen_e0():
     """Der Holdout-Pfad auf einer Entwicklungsbedingung (E-W-B, nur Mechanik, keine Evaluation):
-    Oracle x Detektor muss dieselben Entscheidungen und Bewertungen liefern wie E0."""
+    Oracle x Detektor muss dieselben Entscheidungen und Bewertungen liefern wie die E0-Zelle mit
+    derselben (finalen) Nutzlasttabelle, d. h. die Diagnosezelle oraclexdetektor_insample (Protokoll v2)."""
     import eval_holdout as eh
     manifest = json.loads(eh.MANIFEST_JSON.read_text(encoding="utf-8"))
     tmp = Path(tempfile.mkdtemp())
@@ -240,7 +241,7 @@ def test_mechanik_holdoutpfad_gegen_e0():
     api = pd.concat([e7.api_zustellungen("E-W-B", run) for run in r["run"]], ignore_index=True)
     zyk = client_zyklen(r)
     e0 = pd.read_csv(OUT / "e0_entscheidungen.csv", keep_default_na=False)
-    e0 = e0[(e0["zelle"] == "oraclexdetektor") & (e0["condition"] == "E-W-B")]
+    e0 = e0[(e0["zelle"] == "oraclexdetektor_insample") & (e0["condition"] == "E-W-B")]
     teile = []
     for _, run in r.iterrows():
         key = ("E-W-B", run["run"])

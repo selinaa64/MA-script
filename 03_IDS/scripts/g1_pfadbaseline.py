@@ -82,7 +82,7 @@ def main() -> None:
         {"kennzahl": "Entscheidungen (LR x Detektor) mit Pfad aktiv bei t_dec", "wert": f"{int((eb['pfadmonitor_bei_t_dec'] == 'aktiv').sum())} / {len(eb)}"},
         {"kennzahl": "IDS0-Alarme bei aktivem Pfad (nur Ereignisaussage)", "wert": int(((eb["IDS0"] == "alarm") & (eb["pfadmonitor_bei_t_dec"] == "aktiv")).sum())},
         {"kennzahl": "davon A1-Fehlalarme (2-h-Bericht, ohne Referenz)", "wert": int(((eb["IDS0"] == "alarm") & ~eb["gt_typ"].astype(str).str.startswith("ziel")).sum())},
-        {"kennzahl": "davon am referenzierten Ziel mit A3-Signatur unknown (1785 B)", "wert": int(((eb["IDS0"] == "alarm") & eb["gt_typ"].astype(str).str.startswith("ziel") & (eb["a3_meldungsart"] == "unknown")).sum())},
+        {"kennzahl": "davon am referenzierten Ziel mit A3-Signatur unknown (Nutzlast nicht in der Tabelle der Testfalte)", "wert": int(((eb["IDS0"] == "alarm") & eb["gt_typ"].astype(str).str.startswith("ziel") & (eb["a3_meldungsart"] == "unknown")).sum())},
         {"kennzahl": "IDS1-Alarme bei aktivem Pfad", "wert": int(((eb["IDS1"] == "alarm") & (eb["pfadmonitor_bei_t_dec"] == "aktiv")).sum())},
         {"kennzahl": "IDS1-Enthaltungen", "wert": int((eb["IDS1"] == "nicht_entscheidbar").sum())},
     ])

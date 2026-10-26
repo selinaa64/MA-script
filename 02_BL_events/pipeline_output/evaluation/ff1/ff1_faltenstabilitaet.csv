@@ -1,0 +1,182 @@
+regel,variante,ebene,wert,eingefroren,gleich
+R-1,5 %,falte_1,52,52,True
+R-1,1 %,falte_1,52,52,True
+R-2,"Marge 0,5 s",falte_1,4.5,4.5,True
+R-2,Marge 0 s,falte_1,4.0,4.5,False
+R-3,98 %,falte_1,0.4,0.5,False
+R-3,95 %,falte_1,0.3,0.5,False
+R-4 von,"Marge 0,05 s",falte_1,29.9,29.9,True
+R-4 bis,"Marge 0,05 s",falte_1,61.3,33.6,False
+R-4 von,Marge 0 s,falte_1,30.0,29.9,False
+R-4 bis,Marge 0 s,falte_1,61.2,33.6,False
+R-6 Austauschluecke,Talmitte,falte_1,0.075,2.0,False
+R-6 Nachlaufkette,Talmitte,falte_1,0.075,2.0,False
+R-6 ACK-Frist,max x 4,falte_1,0.0853,0.1,False
+R-1,5 %,falte_2,52,52,True
+R-1,1 %,falte_2,52,52,True
+R-2,"Marge 0,5 s",falte_2,33.0,4.5,False
+R-2,Marge 0 s,falte_2,32.5,4.5,False
+R-3,98 %,falte_2,0.5,0.5,True
+R-3,95 %,falte_2,0.4,0.5,False
+R-4 von,"Marge 0,05 s",falte_2,29.9,29.9,True
+R-4 bis,"Marge 0,05 s",falte_2,61.8,33.6,False
+R-4 von,Marge 0 s,falte_2,29.9,29.9,True
+R-4 bis,Marge 0 s,falte_2,61.8,33.6,False
+R-6 Austauschluecke,Talmitte,falte_2,0.075,2.0,False
+R-6 Nachlaufkette,Talmitte,falte_2,0.075,2.0,False
+R-6 ACK-Frist,max x 4,falte_2,0.0458,0.1,False
+R-1,5 %,alle,52,52,True
+R-1,1 %,alle,52,52,True
+R-2,"Marge 0,5 s",alle,33.0,4.5,False
+R-2,Marge 0 s,alle,32.5,4.5,False
+R-3,98 %,alle,0.5,0.5,True
+R-3,95 %,alle,0.3,0.5,False
+R-4 von,"Marge 0,05 s",alle,29.9,29.9,True
+R-4 bis,"Marge 0,05 s",alle,61.8,33.6,False
+R-4 von,Marge 0 s,alle,29.9,29.9,True
+R-4 bis,Marge 0 s,alle,61.8,33.6,False
+R-6 Austauschluecke,Talmitte,alle,0.075,2.0,False
+R-6 Nachlaufkette,Talmitte,alle,0.075,2.0,False
+R-6 ACK-Frist,max x 4,alle,0.0853,0.1,False
+R-1,5 %,loo_alle_gleich,52,52,True
+R-1,1 %,loo_alle_gleich,52,52,True
+R-2,"Marge 0,5 s",loo_min,4.5,4.5,True
+R-2,"Marge 0,5 s",loo_max,33.0,4.5,False
+R-2,Marge 0 s,loo_min,4.0,4.5,False
+R-2,Marge 0 s,loo_max,32.5,4.5,False
+R-3,98 %,loo_min,0.4,0.5,False
+R-3,98 %,loo_max,0.5,0.5,True
+R-3,95 %,loo_min,0.3,0.5,False
+R-3,95 %,loo_max,0.3,0.5,False
+R-4 von,"Marge 0,05 s",loo_min,29.9,29.9,True
+R-4 von,"Marge 0,05 s",loo_max,29.9,29.9,True
+R-4 bis,"Marge 0,05 s",loo_min,61.6,33.6,False
+R-4 bis,"Marge 0,05 s",loo_max,61.8,33.6,False
+R-4 von,Marge 0 s,loo_min,29.9,29.9,True
+R-4 von,Marge 0 s,loo_max,30.0,29.9,False
+R-4 bis,Marge 0 s,loo_min,61.6,33.6,False
+R-4 bis,Marge 0 s,loo_max,61.8,33.6,False
+R-6 Austauschluecke,Talmitte,loo_min,0.075,2.0,False
+R-6 Austauschluecke,Talmitte,loo_max,0.075,2.0,False
+R-6 Nachlaufkette,Talmitte,loo_min,0.075,2.0,False
+R-6 Nachlaufkette,Talmitte,loo_max,0.075,2.0,False
+R-6 ACK-Frist,max x 4,loo_min,0.0463,0.1,False
+R-6 ACK-Frist,max x 4,loo_max,0.0853,0.1,False
+R-3 Kontextbeginn,98 %,falte_1,0.4,0.5,False
+R-3 Kontextbeginn,95 %,falte_1,0.3,0.5,False
+R-3 Kontextbeginn,98 %,falte_2,0.5,0.5,True
+R-3 Kontextbeginn,95 %,falte_2,0.4,0.5,False
+R-3 Kontextbeginn,98 %,alle,0.5,0.5,True
+R-3 Kontextbeginn,95 %,alle,0.3,0.5,False
+R-3 Kontextbeginn,98 %,loo_min,0.4,0.5,False
+R-3 Kontextbeginn,98 %,loo_max,0.5,0.5,True
+R-3 Kontextbeginn,95 %,loo_min,0.3,0.5,False
+R-3 Kontextbeginn,95 %,loo_max,0.3,0.5,False
+R-5 Blockpause dns_53,"3 je Dekade, 0.05 %",falte_1,0.4642,0.3162,False
+R-5 Blockpause nicht_ip,"3 je Dekade, 0.05 %",falte_1,0.0147,0.0178,False
+R-5 Blockpause ntp_123,"3 je Dekade, 0.05 %",falte_1,4.6416,4.217,False
+R-5 Blockpause sonstige,"3 je Dekade, 0.05 %",falte_1,46.4159,42.1697,False
+R-5 Blockpause tcp_443,"3 je Dekade, 0.05 %",falte_1,2.1544,1.0,False
+R-5 Blockpause tcp_8444,"3 je Dekade, 0.05 %",falte_1,0.3162,0.2371,False
+R-5 Blockpause dns_53,"3 je Dekade, 0.1 %",falte_1,0.4642,0.3162,False
+R-5 Blockpause nicht_ip,"3 je Dekade, 0.1 %",falte_1,0.0215,0.0178,False
+R-5 Blockpause ntp_123,"3 je Dekade, 0.1 %",falte_1,4.6416,4.217,False
+R-5 Blockpause sonstige,"3 je Dekade, 0.1 %",falte_1,46.4159,42.1697,False
+R-5 Blockpause tcp_443,"3 je Dekade, 0.1 %",falte_1,1.0,1.0,True
+R-5 Blockpause tcp_8444,"3 je Dekade, 0.1 %",falte_1,0.3162,0.2371,False
+R-5 Blockpause dns_53,"3 je Dekade, 0.2 %",falte_1,0.4642,0.3162,False
+R-5 Blockpause nicht_ip,"3 je Dekade, 0.2 %",falte_1,0.0681,0.0178,False
+R-5 Blockpause ntp_123,"3 je Dekade, 0.2 %",falte_1,4.6416,4.217,False
+R-5 Blockpause sonstige,"3 je Dekade, 0.2 %",falte_1,46.4159,42.1697,False
+R-5 Blockpause tcp_443,"3 je Dekade, 0.2 %",falte_1,1.0,1.0,True
+R-5 Blockpause tcp_8444,"3 je Dekade, 0.2 %",falte_1,0.3162,0.2371,False
+R-5 Blockpause dns_53,"4 je Dekade, 0.05 %",falte_1,0.3162,0.3162,True
+R-5 Blockpause nicht_ip,"4 je Dekade, 0.05 %",falte_1,0.0178,0.0178,True
+R-5 Blockpause ntp_123,"4 je Dekade, 0.05 %",falte_1,4.217,4.217,True
+R-5 Blockpause sonstige,"4 je Dekade, 0.05 %",falte_1,42.1697,42.1697,True
+R-5 Blockpause tcp_443,"4 je Dekade, 0.05 %",falte_1,2.3714,1.0,False
+R-5 Blockpause tcp_8444,"4 je Dekade, 0.05 %",falte_1,0.2371,0.2371,True
+R-5 Blockpause dns_53,"4 je Dekade, 0.1 %",falte_1,0.3162,0.3162,True
+R-5 Blockpause nicht_ip,"4 je Dekade, 0.1 %",falte_1,0.0178,0.0178,True
+R-5 Blockpause ntp_123,"4 je Dekade, 0.1 %",falte_1,4.217,4.217,True
+R-5 Blockpause sonstige,"4 je Dekade, 0.1 %",falte_1,42.1697,42.1697,True
+R-5 Blockpause tcp_443,"4 je Dekade, 0.1 %",falte_1,1.0,1.0,True
+R-5 Blockpause tcp_8444,"4 je Dekade, 0.1 %",falte_1,0.2371,0.2371,True
+R-5 Blockpause dns_53,"4 je Dekade, 0.2 %",falte_1,0.3162,0.3162,True
+R-5 Blockpause nicht_ip,"4 je Dekade, 0.2 %",falte_1,0.0562,0.0178,False
+R-5 Blockpause ntp_123,"4 je Dekade, 0.2 %",falte_1,4.217,4.217,True
+R-5 Blockpause sonstige,"4 je Dekade, 0.2 %",falte_1,42.1697,42.1697,True
+R-5 Blockpause tcp_443,"4 je Dekade, 0.2 %",falte_1,1.0,1.0,True
+R-5 Blockpause tcp_8444,"4 je Dekade, 0.2 %",falte_1,0.2371,0.2371,True
+R-5 Blockpause dns_53,"5 je Dekade, 0.05 %",falte_1,0.3981,0.3162,False
+R-5 Blockpause nicht_ip,"5 je Dekade, 0.05 %",falte_1,0.0158,0.0178,False
+R-5 Blockpause ntp_123,"5 je Dekade, 0.05 %",falte_1,5.0119,4.217,False
+R-5 Blockpause sonstige,"5 je Dekade, 0.05 %",falte_1,50.1187,42.1697,False
+R-5 Blockpause tcp_443,"5 je Dekade, 0.05 %",falte_1,1.2589,1.0,False
+R-5 Blockpause tcp_8444,"5 je Dekade, 0.05 %",falte_1,0.2512,0.2371,False
+R-5 Blockpause dns_53,"5 je Dekade, 0.1 %",falte_1,0.3162,0.3162,True
+R-5 Blockpause nicht_ip,"5 je Dekade, 0.1 %",falte_1,0.0501,0.0178,False
+R-5 Blockpause ntp_123,"5 je Dekade, 0.1 %",falte_1,5.0119,4.217,False
+R-5 Blockpause sonstige,"5 je Dekade, 0.1 %",falte_1,50.1187,42.1697,False
+R-5 Blockpause tcp_443,"5 je Dekade, 0.1 %",falte_1,1.2589,1.0,False
+R-5 Blockpause tcp_8444,"5 je Dekade, 0.1 %",falte_1,0.2512,0.2371,False
+R-5 Blockpause dns_53,"5 je Dekade, 0.2 %",falte_1,0.3162,0.3162,True
+R-5 Blockpause nicht_ip,"5 je Dekade, 0.2 %",falte_1,0.0501,0.0178,False
+R-5 Blockpause ntp_123,"5 je Dekade, 0.2 %",falte_1,5.0119,4.217,False
+R-5 Blockpause sonstige,"5 je Dekade, 0.2 %",falte_1,50.1187,42.1697,False
+R-5 Blockpause tcp_443,"5 je Dekade, 0.2 %",falte_1,1.0,1.0,True
+R-5 Blockpause tcp_8444,"5 je Dekade, 0.2 %",falte_1,0.2512,0.2371,False
+R-5 Blockpause dns_53,"3 je Dekade, 0.05 %",falte_2,6.8129,10.0,False
+R-5 Blockpause nicht_ip,"3 je Dekade, 0.05 %",falte_2,0.0681,0.0562,False
+R-5 Blockpause ntp_123,"3 je Dekade, 0.05 %",falte_2,21.5443,17.7828,False
+R-5 Blockpause sonstige,"3 je Dekade, 0.05 %",falte_2,46.4159,56.2341,False
+R-5 Blockpause tcp_443,"3 je Dekade, 0.05 %",falte_2,2.1544,1.7783,False
+R-5 Blockpause tcp_8444,"3 je Dekade, 0.05 %",falte_2,0.3162,0.2371,False
+R-5 Blockpause dns_53,"3 je Dekade, 0.1 %",falte_2,14.678,10.0,False
+R-5 Blockpause nicht_ip,"3 je Dekade, 0.1 %",falte_2,0.0681,0.0562,False
+R-5 Blockpause ntp_123,"3 je Dekade, 0.1 %",falte_2,21.5443,17.7828,False
+R-5 Blockpause sonstige,"3 je Dekade, 0.1 %",falte_2,46.4159,56.2341,False
+R-5 Blockpause tcp_443,"3 je Dekade, 0.1 %",falte_2,1.4678,1.7783,False
+R-5 Blockpause tcp_8444,"3 je Dekade, 0.1 %",falte_2,0.3162,0.2371,False
+R-5 Blockpause dns_53,"3 je Dekade, 0.2 %",falte_2,10.0,10.0,True
+R-5 Blockpause nicht_ip,"3 je Dekade, 0.2 %",falte_2,0.0681,0.0562,False
+R-5 Blockpause ntp_123,"3 je Dekade, 0.2 %",falte_2,21.5443,17.7828,False
+R-5 Blockpause sonstige,"3 je Dekade, 0.2 %",falte_2,46.4159,56.2341,False
+R-5 Blockpause tcp_443,"3 je Dekade, 0.2 %",falte_2,1.4678,1.7783,False
+R-5 Blockpause tcp_8444,"3 je Dekade, 0.2 %",falte_2,0.2154,0.2371,False
+R-5 Blockpause dns_53,"4 je Dekade, 0.05 %",falte_2,5.6234,10.0,False
+R-5 Blockpause nicht_ip,"4 je Dekade, 0.05 %",falte_2,0.0562,0.0562,True
+R-5 Blockpause ntp_123,"4 je Dekade, 0.05 %",falte_2,17.7828,17.7828,True
+R-5 Blockpause sonstige,"4 je Dekade, 0.05 %",falte_2,56.2341,56.2341,True
+R-5 Blockpause tcp_443,"4 je Dekade, 0.05 %",falte_2,1.7783,1.7783,True
+R-5 Blockpause tcp_8444,"4 je Dekade, 0.05 %",falte_2,0.2371,0.2371,True
+R-5 Blockpause dns_53,"4 je Dekade, 0.1 %",falte_2,10.0,10.0,True
+R-5 Blockpause nicht_ip,"4 je Dekade, 0.1 %",falte_2,0.0562,0.0562,True
+R-5 Blockpause ntp_123,"4 je Dekade, 0.1 %",falte_2,17.7828,17.7828,True
+R-5 Blockpause sonstige,"4 je Dekade, 0.1 %",falte_2,56.2341,56.2341,True
+R-5 Blockpause tcp_443,"4 je Dekade, 0.1 %",falte_2,1.7783,1.7783,True
+R-5 Blockpause tcp_8444,"4 je Dekade, 0.1 %",falte_2,0.2371,0.2371,True
+R-5 Blockpause dns_53,"4 je Dekade, 0.2 %",falte_2,10.0,10.0,True
+R-5 Blockpause nicht_ip,"4 je Dekade, 0.2 %",falte_2,0.0562,0.0562,True
+R-5 Blockpause ntp_123,"4 je Dekade, 0.2 %",falte_2,17.7828,17.7828,True
+R-5 Blockpause sonstige,"4 je Dekade, 0.2 %",falte_2,56.2341,56.2341,True
+R-5 Blockpause tcp_443,"4 je Dekade, 0.2 %",falte_2,1.7783,1.7783,True
+R-5 Blockpause tcp_8444,"4 je Dekade, 0.2 %",falte_2,0.2371,0.2371,True
+R-5 Blockpause dns_53,"5 je Dekade, 0.05 %",falte_2,10.0,10.0,True
+R-5 Blockpause nicht_ip,"5 je Dekade, 0.05 %",falte_2,0.0631,0.0562,False
+R-5 Blockpause ntp_123,"5 je Dekade, 0.05 %",falte_2,15.8489,17.7828,False
+R-5 Blockpause sonstige,"5 je Dekade, 0.05 %",falte_2,63.0957,56.2341,False
+R-5 Blockpause tcp_443,"5 je Dekade, 0.05 %",falte_2,1.9953,1.7783,False
+R-5 Blockpause tcp_8444,"5 je Dekade, 0.05 %",falte_2,0.2512,0.2371,False
+R-5 Blockpause dns_53,"5 je Dekade, 0.1 %",falte_2,12.5893,10.0,False
+R-5 Blockpause nicht_ip,"5 je Dekade, 0.1 %",falte_2,0.0631,0.0562,False
+R-5 Blockpause ntp_123,"5 je Dekade, 0.1 %",falte_2,15.8489,17.7828,False
+R-5 Blockpause sonstige,"5 je Dekade, 0.1 %",falte_2,63.0957,56.2341,False
+R-5 Blockpause tcp_443,"5 je Dekade, 0.1 %",falte_2,1.9953,1.7783,False
+R-5 Blockpause tcp_8444,"5 je Dekade, 0.1 %",falte_2,0.2512,0.2371,False
+R-5 Blockpause dns_53,"5 je Dekade, 0.2 %",falte_2,12.5893,10.0,False
+R-5 Blockpause nicht_ip,"5 je Dekade, 0.2 %",falte_2,0.0631,0.0562,False
+R-5 Blockpause ntp_123,"5 je Dekade, 0.2 %",falte_2,15.8489,17.7828,False
+R-5 Blockpause sonstige,"5 je Dekade, 0.2 %",falte_2,63.0957,56.2341,False
+R-5 Blockpause tcp_443,"5 je Dekade, 0.2 %",falte_2,1.5849,1.7783,False
+R-5 Blockpause tcp_8444,"5 je Dekade, 0.2 %",falte_2,0.2512,0.2371,False

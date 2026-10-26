@@ -1,0 +1,7 @@
+label,label_ns,anker_id,abstand_s
+control_window_open,1787418245062373632,A3-PILOT_run01_z001,-0.415
+control_window_close,1787418261966995968,A3-PILOT_run01_z003,-0.291
+attack_window_open,1787418320245388288,A3-PILOT_run01_z005,-0.128
+attack_window_close,1787418337889302016,A3-PILOT_run01_z007,-0.433
+post_control_window_open,1787418452442215936,A3-PILOT_run01_z009,-0.057
+post_control_window_close,1787418468926533120,A3-PILOT_run01_z011,-0.278

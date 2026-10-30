@@ -151,3 +151,71 @@ e7_countdown() {  # sekunden text
     done
     printf "\n"
 }
+
+# ---- Halt-Probelauf (Nachtrag 1.1, 29.10.2026) -------------------------------------------
+# Der Client laeuft in einer eigenen Prozessgruppe (setsid in e7_client_start): Wrapper-bash,
+# start_longpoll.sh, die Befehlssubstitution mit curl (haelt die offene Abfrage) und die
+# Protokollschleife. SIGSTOP/SIGCONT gehen an die ganze Gruppe; start_longpoll.sh bleibt unveraendert.
+HALT_BASE="${BL_DIR}/dataset/attacks"
+
+e7_client_pgid() {  # RUN_DIR -> Prozessgruppe des Clients
+    local pid; pid=$(cat "$1/client.pid" 2>/dev/null) || return 1
+    ps -o pgid= -p "${pid}" 2>/dev/null | tr -d ' '
+}
+
+e7_gruppe() {  # PGID -> "pid pgid stat comm" aller Prozesse der Gruppe
+    ps -eo pid=,pgid=,stat=,comm= 2>/dev/null | awk -v g="$1" '$2==g'
+}
+
+e7_alle_gestoppt() {  # PGID -> 0, wenn jeder Prozess der Gruppe im Zustand T ist
+    local n_all n_t
+    n_all=$(e7_gruppe "$1" | wc -l)
+    n_t=$(e7_gruppe "$1" | awk '$3 ~ /^T/' | wc -l)
+    [ "${n_all}" -gt 0 ] && [ "${n_all}" -eq "${n_t}" ]
+}
+
+e7_keiner_gestoppt() {  # PGID -> 0, wenn kein Prozess der Gruppe im Zustand T ist
+    [ "$(e7_gruppe "$1" | awk '$3 ~ /^T/' | wc -l)" -eq 0 ]
+}
+
+e7_verbindungen() {  # Momentaufnahme aller :8444-Verbindungen mit Zustand und TCP-Details
+    ss -tnio state all "( dport = :${API_PORT} )" 2>/dev/null
+}
+
+e7_monitor_start() {  # RUN_DIR PGID -> monitor.log (je Sekunde Prozesszustaende und Verbindungen)
+    local dir="$1" pgid="$2"
+    ( while :; do
+        t=$(e7_now)
+        e7_gruppe "${pgid}" | sed "s/^/${t} PS /"
+        ss -tn state all "( dport = :${API_PORT} )" 2>/dev/null | awk -v t="${t}" 'NR>1{print t" SS "$0}'
+        sleep 1
+      done ) >> "${dir}/monitor.log" 2>&1 &
+    echo $! > "${dir}/monitor.pid"
+}
+
+e7_monitor_stop() {  # RUN_DIR
+    [ -f "$1/monitor.pid" ] && kill "$(cat "$1/monitor.pid")" 2>/dev/null || true
+}
+
+e7_warte_auf_antwort() {  # JSONL [max_s] -> wartet auf die naechste neue Antwortzeile, gibt ihre Erkennungszeit aus
+    local f="$1" max="${2:-70}" n0 n i
+    n0=$(wc -l < "${f}")
+    for i in $(seq 1 $((max * 10))); do
+        n=$(wc -l < "${f}")
+        if [ "${n}" -gt "${n0}" ]; then e7_now; return 0; fi
+        sleep 0.1
+    done
+    return 1
+}
+
+e7_client_halt() {  # PGID -> 0, wenn danach alle Prozesse der Gruppe gestoppt sind
+    kill -STOP -- "-$1" 2>/dev/null || return 1
+    sleep 0.3
+    e7_alle_gestoppt "$1"
+}
+
+e7_client_weiter() {  # PGID -> 0, wenn danach kein Prozess der Gruppe mehr gestoppt ist
+    kill -CONT -- "-$1" 2>/dev/null || return 1
+    sleep 0.3
+    e7_keiner_gestoppt "$1"
+}

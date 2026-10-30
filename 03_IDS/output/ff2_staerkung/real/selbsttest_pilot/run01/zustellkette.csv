@@ -1,0 +1,13 @@
+event_id,meldungsart,ereignisart,anker_ns,phase,abfrage_offen_beim_ereignis,zuordnung,strom,uebertragung_ns,nutzlast_s2c,a3_meldungsart,kernel_ack_ns,verbindungsende_ns,beendet_von,anwendung_ns,uebertragung_nach_anker_s,kernel_ack_nach_anker_s,verbindungsende_nach_anker_s,anwendung_nach_anker_s,nachlieferung_ueber_60s
+A3-PILOT_run01_z001,window_open,primaer,1787418244647276000,ohne_halt,True,regel_m,8,1.787418244653554e+18,1004.0,window_open,1.787418244694141e+18,1.7874182446967148e+18,client,1.7874182448141903e+18,0.006,0.047,0.049,0.167,False
+A3-PILOT_run01_z002,shock,folge_induziert,1787418246765516000,ohne_halt,True,regel_m,9,1.7874182467696248e+18,1060.0,shock,1.7874182468100882e+18,1.7874182468120115e+18,client,1.7874182468773473e+18,0.004,0.045,0.046,0.112,False
+A3-PILOT_run01_z003,window_close,primaer,1787418261675873000,ohne_halt,True,regel_m,10,1.7874182616791286e+18,1006.0,window_close,1.787418261722145e+18,1.7874182617246164e+18,client,1.7874182618460572e+18,0.003,0.046,0.049,0.17,False
+A3-PILOT_run01_z004,restore,folge_restore,1787418294131914000,ohne_halt,True,regel_m,14,1.7874182942421473e+18,1835.0,restore,1.7874182942422367e+18,1.787418294355839e+18,client,1.787418294420804e+18,0.11,0.11,0.224,0.289,False
+A3-PILOT_run01_z005,window_open,primaer,1787418320117536000,ohne_halt,False,,,,,,,,,,,,,,
+A3-PILOT_run01_z006,shock,folge_induziert,1787418321894117000,ohne_halt,False,,,,,,,,,,,,,,
+A3-PILOT_run01_z007,window_close,primaer,1787418337456394000,ohne_halt,False,,,,,,,,,,,,,,
+A3-PILOT_run01_z008,restore,folge_restore,1787418369896208000,ohne_halt,False,,,,,,,,,,,,,,
+A3-PILOT_run01_z009,window_open,primaer,1787418452385561000,ohne_halt,True,regel_m,18,1.7874184523575741e+18,1004.0,window_open,1.787418452398139e+18,1.787418452400604e+18,client,1.7874184525110185e+18,-0.028,0.013,0.015,0.125,False
+A3-PILOT_run01_z010,shock,folge_induziert,1787418454108398000,ohne_halt,True,regel_m,19,1.7874184540772416e+18,1060.0,shock,1.7874184541181025e+18,1.7874184541200635e+18,client,1.7874184541856108e+18,-0.031,0.01,0.012,0.077,False
+A3-PILOT_run01_z011,window_close,primaer,1787418468648763000,ohne_halt,True,regel_m,20,1.7874184686175342e+18,1006.0,window_close,1.7874184686581358e+18,1.787418468660781e+18,client,1.7874184687770094e+18,-0.031,0.009,0.012,0.128,False
+A3-PILOT_run01_z012,restore,folge_restore,1787418501075556000,ohne_halt,True,regel_m,22,1.7874185011479357e+18,1835.0,restore,1.7874185011479913e+18,1.787418501263891e+18,client,1.7874185013291592e+18,0.072,0.072,0.188,0.254,False

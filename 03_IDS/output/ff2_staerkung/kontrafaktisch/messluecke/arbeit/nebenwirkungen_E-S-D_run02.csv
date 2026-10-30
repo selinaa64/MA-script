@@ -1,0 +1,17 @@
+zelle,condition,run,ziel_root,L_s,P,andere_root,abstand_s,IDS0_vorher,IDS1_vorher,IDS1_grund_vorher,IDS0_nachher,IDS1_nachher,IDS1_grund_nachher
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,2,P1,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,5,P1,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,5,P2,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,10,P1,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,10,P2,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,20,P1,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,20,P2,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,29,P1,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,29,P2,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,31,P1,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,31,P2,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,45,P1,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,nicht_entscheidbar,pfad:eth0_still
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00001,45,P2,E-S-D_run02_k00002,30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00002,45,P1,E-S-D_run02_k00004,62.86,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00002,45,P2,E-S-D_run02_k00001,-30.005,konsistent,konsistent,,alarm,alarm,
+classifier_lrxdetektor,E-S-D,run02,E-S-D_run02_k00004,45,P1,E-S-D_run02_k00005,53.225,konsistent,konsistent,,alarm,alarm,

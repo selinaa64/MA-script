@@ -1,0 +1,2 @@
+satz,condition,run,kandidaten_soll,kandidaten_ist,kandidaten_gleich,entscheidungen,werte_abweichend,bestanden
+Pilot,A3-PILOT,run01,10,10,True,21,0,True

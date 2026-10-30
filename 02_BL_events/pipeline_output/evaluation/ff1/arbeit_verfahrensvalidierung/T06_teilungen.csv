@@ -1,0 +1,10 @@
+teilung,system,konfigurationen,problem_a_macro_f1,macro_f1,richtige_ziele,ziele,fehlalarme,ziele_unterdrueckt,recall_window_open,recall_window_close,recall_motion,recall_shock
+T06,S0,lr/kern+abstand,0.8736,0.8189,169,197,33,2,0.9184,0.5918,0.9796,0.94
+T06,S1,lr/kern+abstand,0.8736,0.8146,168,197,35,3,0.9184,0.5918,0.9796,0.92
+T06,S2a,rf/kern+abstand,0.8362,0.7579,159,197,49,4,0.9184,0.6327,1.0,0.68
+T06,S2b,lr/kern+abstand|rf/kern+abstand,0.8573,0.7964,166,197,40,3,0.9184,0.6122,1.0,0.84
+T06,K:d7,d7,0.6903,0.6058,143,197,23,2,0.9184,0.0,1.0,0.98
+T06,K:lr/kern,lr/kern,0.7625,0.671,148,197,35,3,0.8776,0.2041,1.0,0.92
+T06,K:lr/kern+abstand,lr/kern+abstand,0.8736,0.8146,168,197,35,3,0.9184,0.5918,0.9796,0.92
+T06,K:rf/kern,rf/kern,0.7376,0.6362,136,197,50,4,0.7551,0.3469,1.0,0.66
+T06,K:rf/kern+abstand,rf/kern+abstand,0.8362,0.7579,159,197,49,4,0.9184,0.6327,1.0,0.68

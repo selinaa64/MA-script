@@ -268,3 +268,42 @@ def validate_paths() -> None:
 # ausschliesslich von 03_IDS/scripts/run_e7.py ueber problem_b/eval_holdout.
 # E-V-B-PROBE: Probeordner fuer Trocken-/Probelaeufe der Skripte, nie als E7 ausgewertet.
 E7_BEDINGUNGEN = frozenset({"E-V-B", "E-V-B-PROBE"})
+
+
+# =============================================================================
+# ROLLEN DER AUFNAHMEN (einheitliche Definition, 27.10.2026)
+# =============================================================================
+#
+# Jede Kennzahl der Arbeit braucht eine eindeutige Bezugsmenge. Die Rollen sind
+# hier EINMAL definiert; Analysen, FF1-Nachauswertungen, IDS und Thesis-Zahlen
+# lesen sie von hier (ff1_auswertung/ff1_gemeinsam.py, 03_IDS/ids/konfig.py
+# pruefen ihre lokale Kopie gegen diese Definition).
+#   Entwicklung   13 Baselines (B-*) und 30 Ereignisruns E-{W,M,S}-{A,B,C,D}
+#                 (43 Runs): Analyse, Merkmale, Modelle, Faltenstabilitaet
+#   Holdout       E-W-B-GEN, genau einmal ausgewertet (problem_b_gen.md)
+#   Stresstest    E-COMBI, Ueberlagerungen (problem_b_combi.md)
+#   E7            E-V-B (Abonnementverfall, FF2); E-V-B-PROBE nie ausgewertet
+#   Gesamt        alle Runs in run_index.csv; make_thesis_numbers.py laesst E7
+#                 schon beim Einlesen weg (FF1-Datensatz = Gesamt ohne E7)
+HOLDOUT_BEDINGUNGEN = frozenset({"E-W-B-GEN"})
+STRESSTEST_BEDINGUNGEN = frozenset({"E-COMBI"})
+NICHT_ENTWICKLUNG = frozenset(HOLDOUT_BEDINGUNGEN | STRESSTEST_BEDINGUNGEN | E7_BEDINGUNGEN)
+
+
+def ist_entwicklung(condition: str) -> bool:
+    """True fuer die 43 Entwicklungsruns (Baselines und Ereignisruns)."""
+    return condition not in NICHT_ENTWICKLUNG
+
+
+def datensatzrolle(condition: str) -> str:
+    """Rolle einer Bedingung: entwicklung_baseline, entwicklung_ereignis,
+    holdout, stresstest, e7, e7_probe."""
+    if condition in HOLDOUT_BEDINGUNGEN:
+        return "holdout"
+    if condition in STRESSTEST_BEDINGUNGEN:
+        return "stresstest"
+    if condition == "E-V-B-PROBE":
+        return "e7_probe"
+    if condition in E7_BEDINGUNGEN:
+        return "e7"
+    return "entwicklung_baseline" if condition.startswith("B-") else "entwicklung_ereignis"

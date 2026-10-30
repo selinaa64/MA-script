@@ -1,0 +1,186 @@
+{
+  "titel": "FF2-Staerkung: Referenzstatus V1-V4, R1, Ursachenklassen U0-U5, Zielgroessen T1-T3, kontrafaktische Messluecke, Realversuch Inaktivitaetsablauf",
+  "version": "1.0",
+  "erarbeitet": "2026-10-28 (Chat, drei Pruefrunden mit Selina)",
+  "eingefroren": "2026-10-29, Freigabe durch Selina ('Einfrieren, Phase 2')",
+  "kenntnisstand_beim_einfrieren": [
+    "Bekannt: alle Entscheidungen und Kennzahlen von E0, E7 (E-V-B run01) und Pilot (A3-PILOT run01) nach Spezifikation v1 und Protokoll v2; G1, G2, FF2.1, FF2.3, Sensitivitaet des Paarungsfensters.",
+    "Bekannt aus lesender Vorpruefung (Scratchpad, nicht im Repo): 4091 Stroeme auf tcp/8444 in E0+E7 ohne Bytelucke; je 28 Stroeme ohne SYN bzw. ohne FIN/RST, alle am Aufnahmerand; Antwortabstand hoechstens 31,5 s (E0) bzw. 35,7 s (E7); bei 10 von 228 Oracle-Roots liegt die eigene Zustellung im Client-Log vor dem Funk-Root (bis -0,32 s); V1-Fenster beginnt bei 25/228 Oracle-Roots vor dem Funkmitschnitt; 11 Zaehlerspruenge in E0; 0 verspaetete Zustellungen in E0, E7, Pilot.",
+    "Nicht berechnet: V1-V4, R1, U, T1-T3 je Entscheidung; Messlueckenexperiment; Realversuch nicht aufgenommen."
+  ],
+  "bindende_regeln": [
+    "IDS-Spezifikation v1, Entscheidungsregeln, Schwellen, Paarungsfenster und alle Konstanten in ids/konfig.py bleiben unveraendert. Keine Entscheidung wird neu getroffen; ausgewertet werden die eingefrorenen Entscheidungstabellen (Ausnahme: kontrafaktisches Experiment, dort mit denselben Funktionen).",
+    "Rohdaten und bestehende Ergebnisse werden nicht ueberschrieben. Alle neuen Ausgaben liegen unter 03_IDS/output/ff2_staerkung/. Jedes Skript bildet vor und nach dem Lauf SHA-256 aller Dateien unter 02_BL_events/pipeline_output und 03_IDS/output ausserhalb von ff2_staerkung und bricht bei jeder Abweichung ab.",
+    "Empirische (empirisch/), kontrafaktische (kontrafaktisch/) und reale Zusatzergebnisse (real/) bleiben getrennt; E7 und Pilot werden nie zu Quoten zusammengefasst; aus keiner Einzelepisode wird verallgemeinert.",
+    "Die Definitionen in diesem Dokument werden nach dem Einfrieren nicht anhand der Ergebnisse angepasst. Erweist sich eine Regel als nicht implementierbar oder eine Spalte als fehlend, wird der betroffene Status 'nicht pruefbar' bzw. 'unbestimmt' vergeben und die Abweichung im Ergebnis und in DOKU_FF2.md benannt; die Regel wird nicht umgeschrieben.",
+    "Holdout-Sperre: E-W-B-GEN und E-COMBI werden nie geladen (utils.configs.ist_entwicklung); GT-Tabellen nur gefiltert gelesen; der Zigbee-Netzwerkschluessel wird weder gelesen noch geschrieben."
+  ],
+  "korrespondenzaussage": "'Konsistent' bedeutet: Im Paarungsfenster wurde ein Block mit tabellenbekannter Meldungsart vom Controller an den Client-Host uebertragen, ueber eine Abfrageverbindung, die der Client vor dem Block nicht beendet hatte (kein FIN/RST des Clients auf diesem Strom). Nicht behauptet werden die Annahme durch den TCP-Stack sowie Empfang oder Verarbeitung durch die Anwendung. Keine TCP-ACK-Auswertung (ein Kernel-ACK belegt keinen Anwendungsempfang).",
+  "zeitbasis": "eth0, Client-Log, Prozesslog und Zeitleiste: Pi-Systemzeit; Funk-Root: Sniffer-Uhr. Fenster, die beide Uhren verbinden, nutzen nur die eingefrorenen Konstanten (FENSTER_VOR_NS 0,5 s).",
+  "fenster_ns": {
+    "W1_v1": "[root - A1_FUNK_LUECKE_NS (60 s); t_dec]",
+    "W2_v2_und_t3a_pfad": "[t_dec - A3_PFAD_INAKTIV_NS (40 s); t_dec]",
+    "W3_bereitschaft": "[root - CLIENTLOG_VERFUEGBAR_NS (40 s); root - FENSTER_VOR_NS (0,5 s)]",
+    "W3f_fehlerantworten": "[root - 40 s; root + FENSTER_NACH_NS (1,5 s)]",
+    "paarungsfenster": "[root - 0,5 s; root + 1,5 s]",
+    "nachlauf": "ZUSTELL_NACHLAUF_NS (60 s), nur beschreibend (trennt 'verspaetet' von 'nicht uebertragen'; keine Bewertung haengt davon ab, weil beide Klassen gleich bewertet werden)",
+    "neue_zahlenwerte": "keine"
+  },
+  "aufnahmeintervall": "je Kanal [erstes; letztes Paket der aufbereiteten CSV des Runs].",
+  "lokalisierung": {
+    "befund": "Jeder Beobachtungsbefund hat eine Klammer (t_a, t_b): die beiden mitgeschnittenen Pakete bzw. Rahmen, zwischen denen der Verlust liegt.",
+    "status_je_fenster": "nachgewiesen, wenn eine Klammer ganz im Fenster liegt (W.von <= t_a und t_b <= W.bis); sonst nicht pruefbar, wenn eine Klammer das Fenster schneidet (t_a < W.bis und t_b > W.von) oder das Fenster nicht ganz im Aufnahmeintervall des Kanals liegt oder der Kanal fehlt; sonst ohne Befund."
+  },
+  "V1_funk": {
+    "knoten": "wpan_src16 der Entscheidung (Spalte knoten); leer -> nicht pruefbar.",
+    "F-a_sicherheitszaehler": "alle Rahmen mit wpan_src16 = Knoten und zbee_sec_counter, ohne is_retransmission = True, in Zeitfolge, egal mit welchem Ziel; Befund, wenn c(i+1) - c(i) > 1; Klammer (t_i, t_(i+1)). Ruecksprung (c(i+1) < c(i)) ist kein Verlustbefund, wird gezaehlt.",
+    "F-b_mac_sequenz": "alle Rahmen mit wpan_src16 = Knoten und wpan_seq_no, ohne is_retransmission = True, in Zeitfolge; d = (s(i+1) - s(i)) mod 256; Befund, wenn d > 1; d = 0 (Wiederholung) ist kein Befund; Klammer (t_i, t_(i+1)).",
+    "F-c_api_ohne_funkrahmen": "nur mit api_events.device_id (E0, E7): API-Sensormeldung desselben Geraets (device_id der Meldung des Roots; ohne eigene API-Meldung: das einzige Geraet des Dienstes im Run) ohne verknuepfte Funkmeldung; Klammer = Empfangszeitpunkt (Punkt). Pilot: entfaellt (Client-Log ohne device_id).",
+    "status": "nach 'lokalisierung' mit W1 und dem Aufnahmeintervall des Funkkanals."
+  },
+  "V2_eth0": {
+    "strom": "tcp_stream mit Port 8444 zwischen CLIENT_IP und CONTROLLER_IP; jeder Strom wird ueber seine gesamte Lebensdauer geprueft, nicht bis t_dec.",
+    "P-a_bytelucke": "je Strom und Richtung: Belegung [seq; seq + len + SYN + FIN) aller Pakete; Befund fuer jeden nicht belegten Bereich unterhalb des hoechsten beobachteten seq. Klammer: frühestes Paket, das das Byte vor der Luecke belegt, und fruehestes Paket, das das Byte nach der Luecke belegt oder dahinter beginnt (zeitlich geordnet).",
+    "P-b_anfang_ende": "ohne SYN des Clients, obwohl die Aufnahme einen frueheren 8444-Strom enthaelt: Klammer (letztes eth0-Paket vor dem ersten Paket des Stroms, erstes Paket des Stroms). Ohne FIN und ohne RST (beide Richtungen), obwohl danach ein neuer 8444-Strom beginnt: Klammer (letztes Paket des Stroms, erstes eth0-Paket danach). Raender der Aufnahme erzeugen so keinen Befund.",
+    "zuordnung_antwort_strom": "Client-Antworten in Zeitfolge; Kandidaten fuer Antwort i = noch nicht zugeordnete Stroeme mit mindestens einem Controller->Client-Datenpaket (tcp_len > 0) in (Antwort i-1; Antwort i]; gewaehlt wird der Strom mit dem spaetesten solchen Paket. Kein Toleranzparameter.",
+    "P-c_antwort_ohne_strom": "nur fuer Antworten im Aufnahmeintervall von eth0: kein Strom zuordenbar; Klammer (Antwort i-1, Antwort i). Stroeme ohne Antwort sind kein Befund (Stopp, Neuabonnement, offene Abfrage).",
+    "status": "nach 'lokalisierung' mit W2; 'ohne Befund' zusaetzlich nur, wenn ein Client-Log fuer den Run vorhanden ist."
+  },
+  "V3_bereitschaft": {
+    "marken": {
+      "stopp": "E7: client_stop_completed (fehlt sie: client_stop_requested) der Zeitleiste und CLIENT_EXIT des Prozesslogs; Pilot: Label client_stop_requested; Realversuch: client_halt (SIGSTOP) als Haltmarke.",
+      "neustart": "E7: client_restart_requested; Pilot: erster 8444-SYN des Clients nach dem Stopp; Realversuch: client_continue (SIGCONT).",
+      "wieder_bereit": "erste fehlerfreie Antwort nach Neustart bzw. Fortsetzung (nicht der erste SYN)."
+    },
+    "regeln_in_reihenfolge": [
+      "1. Kein Client-Log fuer den Run -> unbestimmt.",
+      "2. Stopp-, Halt- oder Exit-Marke vor dem Root, ohne dass der Client danach (vor dem Root) wieder bereit war, oder eine Fehlerantwort in W3f -> nicht bereit.",
+      "3. Fehlerfreie Antwort in W3 -> bereit; ausser (a) die Zeitleiste zeigt eine Marke in [root - 0,5 s; root + 1,5 s] oder (b) nach dem Root kommt laenger als 40 s keine Antwort, obwohl die eth0-Aufnahme laenger als 40 s weiterlaeuft -> unbestimmt.",
+      "4. Keine Antwort in W3, und das Log hat nachweislich vor W3 geschrieben (Eintrag <= root - 40 s oder Prozessstart-Marke <= root - 40 s) -> nicht bereit.",
+      "5. Sonst -> unbestimmt."
+    ],
+    "nichtzirkularitaet": "Weder Empfang noch Inhalt der Meldung selbst gehen ein (W3 endet bei root - 0,5 s); Information nach dem Root stuft nur herab."
+  },
+  "V4_identitaet": {
+    "nur_fuer": "T1 (und R1-Transportbeleg). Nicht fuer die Belastbarkeit.",
+    "verknuepfung_L_api_funk": "E0: events_anker (event_id <-> api_ns, gleicher Dienst; exakte Gleichheit des Empfangszeitpunkts). E7 und Pilot (Funkreferenz ohne API-Bezug): Regel M - Funkmeldungen in Zeitfolge; jede erhaelt die frueheste noch nicht vergebene API-Sensormeldung mit gleichem Dienst und gleicher Meldungsart (Abbildung wie eingaben.a3_oracle) mit Empfang in [anker - 0,5 s; anker + 60 s]. Regel M wird zusaetzlich auf E0 angewandt und gegen die exakte Verknuepfung geprueft (Uebereinstimmung wird berichtet, nicht nachgestellt).",
+    "detektorzellen": "Block (a3_ns) -> Strom (Controller->Client-Paket auf 8444 zur Zeit a3_ns) -> zugeordnete Antwort (siehe V2) -> API-Meldungen dieser Antwort (Empfangszeit = Antwortzeit) -> Funkmeldungen (L).",
+    "oraclezellen": "gepaarter Eintrag = API-Empfang -> Funkmeldung (L); die FIN-Bedingung entfaellt (Empfang durch die Anwendung).",
+    "status": {
+      "gleiche_meldung": "die Funkmeldung des Roots ist unter den verknuepften Meldungen, und der Client hat auf dem Strom vor dem Block weder FIN noch RST gesendet.",
+      "gleiche_handlung_andere_meldung": "eine verknuepfte Meldung hat dieselbe primaer_event_id wie die Meldung des Roots, die Meldung des Roots selbst nicht.",
+      "andere_oder_keine_referenzmeldung": "Antwort ohne Meldung dieser Handlung (andere Handlung, Fehlerantwort, Statusbericht, leeres Ergebnis), Root ohne eigene Meldung, oder FIN/RST des Clients vor dem Block.",
+      "nicht_pruefbar": "kein Strom zum Block, keine zugeordnete Antwort ohne FIN-Befund, kein Client-Log, oder Root-Meldung ohne Verknuepfung."
+    }
+  },
+  "beobachtungsstatus": {
+    "geprueft_ohne_befund": "V1 und V2 ohne Befund - nur dann heisst eine Entscheidung belastbar, unabhaengig vom Ausgang",
+    "eingeschraenkt": "V1 oder V2 nachgewiesen",
+    "ungeprueft": "sonst"
+  },
+  "R1_uebertragung": {
+    "empfang": "frueheste ueber L mit der Meldung des Roots verknuepfte API-Meldung in [root - 0,5 s; root + 60 s].",
+    "abdeckung": "Das Intervall I = [root - 0,5 s; root + 60 s] ist abgedeckt, wenn es vollstaendig in der Vereinigung liegt aus (a) Zeitraeumen zwischen zwei aufeinanderfolgenden Antworten derselben Log-Datei ohne Stopp-, Exit- oder Neustartmarke dazwischen (Haltmarken unterbrechen (a) nicht) und (b) Zeitraeumen, in denen der Client nachweislich nicht lief (Stopp- bzw. Exit-Marke bis Neustartmarke).",
+    "werte_in_reihenfolge": [
+      "Root ohne eigene Meldung (ref_sensormeldung nein, Statusbericht, ohne Referenz) -> nicht uebertragen, Zusatz 'keine Meldung zu erwarten'.",
+      "V4 = gleiche Meldung fuer einen Block im Paarungsfenster (Detektorzellen) -> im Fenster (Zusatz 'Transportbeleg', falls kein Anwendungsempfang im Fenster).",
+      "Empfang in [root - 0,5 s; root + 1,5 s] -> im Fenster.",
+      "Empfang in (root + 1,5 s; root + 60 s] -> verspaetet.",
+      "kein Empfang und I abgedeckt -> nicht uebertragen.",
+      "sonst -> unbestimmt."
+    ],
+    "zusaetze_beschreibend": "'nicht gesendet' (alle Antworten in I sind Fehlerantworten), 'in beendete Verbindung gesendet' (Controller->Client-Daten in I auf einem Strom nach FIN/RST des Clients), 'moegliche Nachlieferung nach ... s' (frueheste nicht verknuepfte API-Meldung gleichen Dienstes und gleicher Art nach root + 60 s im Run)."
+  },
+  "ursachenklassen": {
+    "baum": [
+      "U0: kein Zielereignis laut Funkreferenz (ref_sensormeldung nicht in {ja, unsicher}: Statusbericht, Rueckstellung, induziert, ohne Referenz) - hat Vorrang.",
+      "sonst nach R1: im Fenster -> U1 fristgerecht uebertragen; verspaetet -> U2 Frist ueberschritten; nicht uebertragen und V3 = nicht bereit -> U3 erklaerte Nichtuebertragung; nicht uebertragen und V3 bereit oder unbestimmt -> U4 Nichtuebertragung ohne nachgewiesene Erklaerung; unbestimmt -> U5 nicht bewertbar."
+    ],
+    "eigenschaft": "disjunkt und vollstaendig; Beobachtungsstatus ist eine eigene Achse.",
+    "anlass_der_enthaltung": {
+      "begruendet": "V1 nachgewiesen oder V2 nachgewiesen oder V3 = nicht bereit",
+      "ohne_anlass": "V1 und V2 ohne Befund und V3 = bereit",
+      "anlass_nicht_pruefbar": "sonst"
+    }
+  },
+  "T1_sachaussage": {
+    "konsistent": "richtig, wenn V4 = gleiche Meldung; falsch bei jedem anderen pruefbaren V4-Status; V4 nicht pruefbar -> nicht bewertet.",
+    "alarm": "richtig, wenn R1 nicht 'im Fenster'; falsch, wenn R1 = im Fenster; R1 unbestimmt -> nicht bewertet.",
+    "enthaltung": "geht nicht ein."
+  },
+  "T2_sicherheitsorientiert": {
+    "U0": {"konsistent": "kein Fehler", "alarm": "Fehlalarm Typ 1", "enthaltung": "kein Fehler"},
+    "U1": {"konsistent": "richtig", "alarm": "Fehlalarm Typ 2", "enthaltung": "kein Fehler, kostet Abdeckung"},
+    "U2": {"konsistent": "uebersehen", "alarm": "zutreffend (Frist ueberschritten)", "enthaltung": "begruendet: kein Fehler; ohne Anlass: uebersehen durch Enthaltung; Anlass nicht pruefbar: nicht bewertet"},
+    "U3": {"konsistent": "uebersehen", "alarm": "zutreffend (erklaerte Ursache)", "enthaltung": "begruendet (V3 ist der Nachweis)"},
+    "U4": {"konsistent": "uebersehen", "alarm": "zutreffend", "enthaltung": "wie U2"},
+    "U5": {"konsistent": "nicht bewertet", "alarm": "nicht bewertet", "enthaltung": "nicht bewertet"},
+    "fehler": "Fehlalarm Typ 1 + Fehlalarm Typ 2 + uebersehen + uebersehen durch Enthaltung",
+    "abdeckung": "(konsistent + alarm) / Entscheidungen"
+  },
+  "T3_entscheidungsgrund_IDS1": {
+    "T3a_zutreffend_bewertet": {
+      "pfad (pfad:inaktiv, pfad:fehlerschleife)": "zutreffend bei Stopp-/Halt-/Exit-Marke in W2 oder davor ohne Wiederbereitschaft bis t_dec, Fehlerantwort in W2 oder belegter Antwortluecke (keine Antwort in W2, Log hat vor W2 geschrieben); nicht zutreffend bei fehlerfreier Antwort in W2 ohne Marke und Fehler; sonst nicht pruefbar.",
+      "mitschnitt (pfad:eth0_still)": "zutreffend bei V2 nachgewiesen (oder Link-Ausfallmarke); nicht zutreffend bei V2 ohne Befund; sonst nicht pruefbar.",
+      "funk (funk:luecke)": "zutreffend bei V1 nachgewiesen; nicht zutreffend bei V1 ohne Befund; sonst nicht pruefbar."
+    },
+    "T3b_ursaechlich_beschreibend": "'nicht ursaechlich', wenn R1 im Fenster oder verspaetet (Meldung trotz Einschraenkung uebertragen); 'moeglich' sonst. Nicht bewertet.",
+    "T3c_erkennung": "bei jeder Entscheidung mit nachgewiesener Einschraenkung (V1 oder V2 nachgewiesen, V3 nicht bereit): IDS1 reagiert mit passender Komponente (V1-funk, V2-eth0_still, V3-pfad), mit anderer Komponente oder gar nicht (konsistent oder alarm)."
+  },
+  "datensaetze_und_zellen": {
+    "E0": "27 B/D-Entwicklungsruns, e0_entscheidungen.csv; alle 8 Zellen werden gleich berechnet; Hauptzellen (Protokoll v2): oraclexdetektor und classifier_lrxdetektor; _insample-Zellen nur Diagnose. Entwicklungsdatensatz der Indikatoren.",
+    "E7": "E-V-B run01, e7_entscheidungen.csv, 4 Zellen; praeregistrierte Bestaetigung, nur je Episode berichtet.",
+    "Pilot": "A3-PILOT run01, pilot_entscheidungen.csv, 4 Zellen; explorativ (vor der Spezifikation aufgenommen).",
+    "fallakte": "je Sensormeldung, nicht je Zelle: F1 E-M-B run01 erste Bewegung; F2-F5 E-V-B run01 0007, 0010, 0013, 0015; F6 Pilot Schliessen +40,3 s; K1 Pilot Oeffnen +23 s; K2 E-W-B run01 erstes Ereignis (zweiter Typ-2-Fall). Zellen als Spalten."
+  },
+  "vergleich_protokoll_v2": "Je Datensatz, Zelle und Variante werden Fehlerzahlen nach Protokoll v2 (kennzahlen_v2.begriffe) und nach T2 nebeneinander ausgewiesen, ebenso R1 neben ref_zustellung.",
+  "abweichungen_von_protokoll_v2": [
+    "R1 ist meldungsbezogen (ref_zustellung zaehlte jede Zustellung eines Sensordienstes im Fenster).",
+    "V3 ersetzt ref_pfad (Selbstbezug: Antwort der eigenen Zustellung lag im Fenster; Nachlauf durch 40-s-Fenster vor t_dec).",
+    "Alarm bei verspaeteter Zustellung ist kein Fehlalarm Typ 2 mehr (0 Faelle in E0, E7, Pilot).",
+    "Neu: T1, T3 und der Beobachtungsstatus; Randregeln fuer V1, V2, V3 an echten Daten begruendet."
+  ],
+  "messluecke_kontrafaktisch": {
+    "frage": "Erkennt IDS1 eine Luecke im eth0-Mitschnitt als Beobachtungseinschraenkung, mit welchem Grund, und erkennt V2 sie?",
+    "belegtyp": "kontrafaktisch (Belegtyp C), getrennt von allen empirischen Zahlen",
+    "grundlage": "E0, aufbereitete eth-CSV je Run; Zigbee, Client-Log und API unveraendert",
+    "szenario": "(Root, L, P): entferne alle eth0-Zeilen mit epoch_ns in [a; b), b - a = L. P1: a = root - 1 s. P2: b = t_dec der eingefrorenen Entscheidung.",
+    "L_s": [2, 5, 10, 20, 29, 31, 45],
+    "begruendung_L": {"2": "unter Paarungsfenster + Entscheidungsverzug", "5": "knapp ueber 4,6 s Entscheidungsverzug", "10": "laengste natuerliche eth0-Stille", "20": "Zwischenstufe", "29": "knapp unter ETH0_STILL 30 s", "31": "knapp ueber 30 s", "45": "ueber A3_PFAD_INAKTIV 40 s"},
+    "roots": "alle Alert-Roots der Zelle oraclexdetektor (primaer) und classifier_lrxdetektor (sekundaer); die A3-Neuaufbereitung haengt nur an (Run, Luecke) und wird zwischen Zellen wiederverwendet.",
+    "neuberechnung": "eingefrorene Funktionen wie output/pilot_e1 und problem_b: Aufnahme, U1-Einordnung, S-Stoerintervalle, Z3, fold_bezug.wende_an mit dem Bezug der Testfalte, build_candidates_a3.kandidaten_der_aufnahmen, Meldungsart aus der Tabelle der Testfalte; danach Zustand mit ausgeduennter eth-CSV und entscheide fuer alle Roots des Runs.",
+    "selbsttest_L0": "Pflicht vor dem Lauf: je Run bitgleiche Reproduktion von kandidaten_roh (kandidat_ns, nutzlast_vom, entscheidbar_ns, sonderintervall), der OOF-Meldungsart aus alerts.csv und aller E0-Entscheidungen der beiden Zellen (IDS0, IDS0_naiv, IDS1, IDS1_grund, a3_id, t_dec_ns). Scheitert die Reproduktion nur wegen der Bezugsanwendung je Run, wird die Anwendung ueber alle Runs der Falte verwendet; scheitert sie sonst, wird das Experiment nicht gerechnet.",
+    "ausgaben": "szenarien.csv, entscheidungen.csv (Ziel-Root), nebenwirkungen.csv (andere Roots mit geaendertem Ausgang), zusammenfassung.csv je (Zelle, L, P), vorhersage_vs_beobachtet.csv, selbsttest.csv, manifest.json",
+    "zielgroessen": "Anteil IDS1-Enthaltung je (L, P); Verteilung der Gruende; T3a des Grunds gegen die bekannte Luecke (Komponente Mitschnitt); V2-Status auf den ausgeduennten Daten (erkennt die Referenz die Luecke); T2 mit unveraendertem R1/U (Meldung wurde real zugestellt) und Enthaltungsanlass aus V2 der ausgeduennten Daten; Nebenwirkungen.",
+    "vorhersage": {
+      "P1": "L = 2: A3-Eintrag meist entfernt, IDS1 Alarm. L = 5/10/20/29: IDS1 immer Alarm (a3_pfad aktiv, eth0_still falsch). L >= 31: weiter Alarm, weil das IDS kausal bei t_dec entscheidet und die Luecke vor t_dec endet.",
+      "P2": "L = 2: A3 unberuehrt, keine Aenderung. L = 5/10/20/29: a3_pfad bei etwa (L - 8,7)/31,3 der Roots inaktiv (ca. 4 % bei 10, 36 % bei 20, 65 % bei 29), sonst Alarm. L >= 31: 100 % nicht entscheidbar mit Grund eth0_still.",
+      "strukturell": "Blinder Fleck (Luecke kurz vor der Meldung = gezielte Unterdrueckung fuer IDS1 ununterscheidbar); falsche Komponente (pfad:inaktiv statt Mitschnitt ab etwa 9 s); Kandidatenbildung am Lueckenrand ist der einzige nicht vorhersagbare Teil.",
+      "regel": "Abweichungen von der Vorhersage werden aufgelistet; nichts wird nachgestellt; ein besserer Indikator gehoert in den Ausblick."
+    }
+  },
+  "wiederverwendung": "G1, G2, FF2.1 (inkl. Einzelunterdrueckung) und E0/E7/Pilot werden nicht neu gerechnet; ff2s_wiederverwendung.py vergleicht die in ihren Manifesten festgehaltenen Eingabe-SHA-256 mit den heutigen Dateien und schreibt wiederverwendung.csv.",
+  "realversuch_inaktivitaetsablauf": {
+    "status": "optional; Aufnahme nur durch Selina am Testbett; bis zur Aufnahme gilt dieses Protokoll unveraendert",
+    "bedingung": "E-I-B (neu, nicht Entwicklungssatz), run01, wenn moeglich run02 nach demselben Protokoll; je Episode ausgewertet, nie zusammengelegt",
+    "ablauf": [
+      "Vorabkontrolle (wegen Firmware-Aktivierung am 29.10.2026 Pflicht): 5 normale Ereignisse (Oeffnen, Schliessen, Bewegung, Erschuetterung, Oeffnen); Nutzlasten gegen die finale A3-Tabelle pruefen. Bei Abweichung werden primaer die A3-Oracle-Zellen ausgewertet, der Stoereinfluss wird benannt.",
+      "Client im Normalbetrieb >= 5 min, Zeitleiste mit Marken.",
+      "SIGSTOP des Clients (Marke client_halt). Ereignisse bei etwa +60 s, +180 s, +360 s, +420 s nach dem Halt.",
+      "SIGCONT nach etwa +600 s (Marke client_continue); Beobachtung der ersten Antworten (Fehlercode -32001 oder regulaere Antwort).",
+      "Bei Verfall: Neustart mit neuem Abonnement wie E7 (e7_resubscribe.sh); zwei Ereignisse nach der Erneuerung."
+    ],
+    "hypothesen_beide_ausgaenge_registriert": [
+      "H-I1: Das Abonnement verfaellt nach > 5 min ohne Abfrage (erste Antwort nach SIGCONT ist -32001) - oder es verfaellt nicht (regulaere Antwort). Beide Ausgaenge werden berichtet.",
+      "H-I2: Die erste Meldung im Halt wird an die noch offene Abfrageverbindung uebertragen (eth0 sichtbar, IDS konsistent, V4 gleiche Meldung), die Anwendung protokolliert sie erst nach SIGCONT: Transportbeleg ohne rechtzeitigen Anwendungsempfang (Grenze der Korrespondenzaussage).",
+      "H-I3: Spaetere Meldungen im Halt finden keine offene Abfrage (keine Uebertragung); IDS0 Alarm; IDS1 ab 40 s ohne SYN Enthaltung mit Grund pfad:inaktiv."
+    ],
+    "auswertung": "dieselben eingefrorenen Funktionen und dieselben Definitionen (V1-V4, R1, U, T1-T3) wie oben; Ausgaben unter ff2_staerkung/real/E-I-B/."
+  },
+  "ausgabeverzeichnis": {
+    "empirisch/": "referenzstatus_<satz>.csv, befunde_<satz>.csv, verknuepfung_pruefung.csv, zielgroessen.csv, fallakte.csv, manifest.json",
+    "kontrafaktisch/messluecke/": "siehe messluecke_kontrafaktisch.ausgaben",
+    "real/<Bedingung>/": "Realversuch",
+    "wiederverwendung.csv": "Hash-Pruefung"
+  }
+}

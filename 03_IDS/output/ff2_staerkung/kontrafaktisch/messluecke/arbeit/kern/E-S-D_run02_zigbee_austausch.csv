@@ -1,0 +1,13 @@
+condition,run,konfiguration,rolle,umfang,knoten,signatur,frames,anzahl,rate_pro_h,dauer_median_s,abstaende,abstand_median_s,abstand_q25_s,abstand_q75_s,abstand_min_s,abstand_max_s
+E-S-D,run02,D,ereignis,alles,bewegung,K>C:46 C>K:43 C>K:49 C>K:49 K>C:48 K>C:43 C>K:43,7,1,5.976,1.009,0,,,,,
+E-S-D,run02,D,ereignis,alles,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43,6,1,5.976,1.006,0,,,,,
+E-S-D,run02,D,ereignis,alles,bewegung,K>C:50 C>K:43,2,1,5.976,0.507,0,,,,,
+E-S-D,run02,D,ereignis,alles,bewegung,K>C:51 C>K:43 C>K:48 K>C:43,4,1,5.976,0.518,0,,,,,
+E-S-D,run02,D,ereignis,alles,kontakt,K>C:46 C>K:43 C>K:49 K>C:43,4,1,5.976,1.023,0,,,,,
+E-S-D,run02,D,ereignis,alles,kontakt,K>C:52 C>K:43,2,10,59.758,0.501,9,30.026,30.012,41.151,30.005,77.19
+E-S-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 C>K:49 K>C:48 K>C:43 C>K:43,7,1,5.976,1.009,0,,,,,
+E-S-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43,6,1,5.976,1.006,0,,,,,
+E-S-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:50 C>K:43,2,1,5.976,0.507,0,,,,,
+E-S-D,run02,D,ereignis,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:48 K>C:43,4,1,5.976,0.518,0,,,,,
+E-S-D,run02,D,ereignis,ohne_sonderintervalle,kontakt,K>C:46 C>K:43 C>K:49 K>C:43,4,1,5.976,1.023,0,,,,,
+E-S-D,run02,D,ereignis,ohne_sonderintervalle,kontakt,K>C:52 C>K:43,2,10,59.758,0.501,9,30.026,30.012,41.151,30.005,77.19

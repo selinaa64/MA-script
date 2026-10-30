@@ -1,0 +1,4 @@
+satz,zellen,entscheidungen,entscheidungen_gleich,eindeutige_roots,roots_gleich_in_allen_zellen,kandidaten_fehlend_im_praefix,kandidaten_neu_im_praefix,kandidaten_geaendert,kandidaten_bei_schnitt_noch_nicht_entscheidbar_gleich,kandidaten_bei_schnitt_noch_nicht_entscheidbar_anders
+E0,6,804,804,154,154,0,0,0,0,0
+E7,2,16,16,8,8,0,0,0,2,0
+Pilot,2,12,12,6,6,0,0,0,0,0

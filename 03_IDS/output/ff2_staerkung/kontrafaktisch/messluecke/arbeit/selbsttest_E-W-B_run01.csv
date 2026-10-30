@@ -1,0 +1,2 @@
+condition,run,falte,kandidaten_soll,kandidaten_ist,kandidaten_gleich,meldungsart_gleich,entscheidungen,entscheidungen_abweichend,bestanden,laufzeit_a3_s,laufzeit_gesamt_s
+E-W-B,run01,1,22,22,True,True,38,0,True,0.51,0.55

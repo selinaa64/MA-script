@@ -1,0 +1,3 @@
+zelle,condition,run,ziel_root,L_s,P,andere_root,vorher_IDS0,vorher_IDS1,nachher_IDS0,nachher_IDS1,mechanismus,syn_in_luecke,pakete_verbindung_in_luecke,davon_vor_dem_block,i_verbindung_behalten_wie_vorher
+classifier_lrxdetektor,E-M-B,run04,E-M-B_run04_k00003,45,P1,E-M-B_run04_k00005,alarm,alarm,alarm,nicht_entscheidbar,kein_gepaarter_block_vorher,,,,
+classifier_lrxdetektor,E-M-B,run04,E-M-B_run04_k00005,45,P2,E-M-B_run04_k00003,konsistent,konsistent,alarm,alarm,eigener_block_in_luecke,False,11.0,0.0,True

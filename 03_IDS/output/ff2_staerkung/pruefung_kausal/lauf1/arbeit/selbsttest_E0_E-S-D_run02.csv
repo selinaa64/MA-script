@@ -1,0 +1,2 @@
+satz,condition,run,kandidaten_soll,kandidaten_ist,kandidaten_gleich,entscheidungen,werte_abweichend,bestanden
+E0,E-S-D,run02,10,10,True,60,0,True

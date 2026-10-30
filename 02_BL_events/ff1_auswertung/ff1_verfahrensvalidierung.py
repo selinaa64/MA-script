@@ -4,6 +4,10 @@
 Aufruf aus 02_BL_events/:
     python ff1_auswertung/ff1_verfahrensvalidierung.py                    alle 24 Teilungen (1-2 h)
     python ff1_auswertung/ff1_verfahrensvalidierung.py --nur-eingefroren  nur die eingefrorene Teilung
+    ... --weiter   nach einem Abbruch die fertigen Teilungen aus arbeit_verfahrensvalidierung/ uebernehmen
+Jede Teilung laeuft in einem eigenen Prozess und schreibt nach
+pipeline_output/evaluation/ff1/arbeit_verfahrensvalidierung/; in einem einzigen Prozess wuchs der
+Speicher ueber die Teilungen, bis der Lauf abbrach (26.10.2026, nach T17).
 
 FRAGE
     Wie stark sind die eingefrorenen FF1-Kennzahlen dadurch geschoent, dass Variante
@@ -76,6 +80,7 @@ import io
 import itertools
 import json
 import math
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -110,6 +115,7 @@ TEILUNGEN_CSV = AUS_DIR / "ff1_verfahrensvalidierung_teilungen.csv"
 FALTEN_CSV = AUS_DIR / "ff1_verfahrensvalidierung_falten.csv"
 INNEN_CSV = AUS_DIR / "ff1_verfahrensvalidierung_innen.csv"
 MELDUNGEN_CSV = AUS_DIR / "ff1_verfahrensvalidierung_meldungen.csv"
+ARBEIT = AUS_DIR / "arbeit_verfahrensvalidierung"
 PA_EINGEFROREN = EVALUATION_DIR / "problem_a" / "ablation_kern+abstand"
 
 
@@ -383,36 +389,71 @@ def bootstrap(oof_ev: dict, runs: pd.DataFrame, systeme: list[str]) -> pd.DataFr
 
 
 # ----------------------------------------------------------------------------- Ablauf
+HAUPT = ["S0", "S1", "S2a", "S2b"]
+MELDUNG_SPALTEN = ["system", "konfiguration", "falte", "kandidat_id", "condition", "run", "knoten_im_run",
+                   "kandidat_ns", "vorhersage", "unterdrueckt", "gemeldet", "herkunft", "gt_klasse"]
+
+
+def rechne_teilung(i: int) -> None:
+    """Eine Teilung in einem eigenen Prozess (sonst waechst der Speicher ueber die 24 Teilungen);
+    das Ergebnis geht als CSV nach ARBEIT, main() fuehrt zusammen."""
+    fenster, roots, spalten = lade()
+    teilung = teilungen(runs_tabelle(fenster))[i]
+    name = f"T{i:02d}"
+    zeilen_falten, zeilen_innen, zeilen_teil = [], [], []
+    oof_ev, oof_pa = aussen(fenster, roots, spalten, teilung, name, zeilen_falten, zeilen_innen)
+    if i == 0:
+        selbsttest(oof_ev, oof_pa, pd.DataFrame(zeilen_falten), roots)
+    for system in oof_ev:
+        p = pd.concat(oof_pa[system], ignore_index=True)
+        wahl = sorted({z["konfiguration"] for z in zeilen_falten if z["system"] == system})
+        zeilen_teil.append({"teilung": name, "system": system, "konfigurationen": "|".join(wahl),
+                            "problem_a_macro_f1": kennwerte_a(p["klasse"], p["vorhersage"])[0]}
+                           | ereignis_kennzahlen(pd.concat(oof_ev[system])))
+    ARBEIT.mkdir(parents=True, exist_ok=True)
+    for teil, zeilen in (("falten", zeilen_falten), ("innen", zeilen_innen), ("teilungen", zeilen_teil)):
+        pd.DataFrame(zeilen).to_csv(ARBEIT / f"{name}_{teil}.csv", index=False, lineterminator="\n")
+    if i == 0:
+        m = pd.concat([x for s in HAUPT for x in oof_ev[s]], ignore_index=True)[MELDUNG_SPALTEN]
+        m.to_csv(ARBEIT / f"{name}_meldungen.csv", index=False, lineterminator="\n")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--nur-eingefroren", action="store_true", help="nur Teilung T00")
+    parser.add_argument("--teilung", type=int, help="intern: nur diese Teilung rechnen")
+    parser.add_argument("--weiter", action="store_true",
+                        help="vorhandene Arbeitsdateien eines abgebrochenen Laufs weiterverwenden")
     argumente = parser.parse_args()
+    if argumente.teilung is not None:
+        rechne_teilung(argumente.teilung)
+        return
     t0 = time.time()
-    fenster, roots, spalten = lade()
+    fenster, _, _ = lade()
     runs = runs_tabelle(fenster)
-    alle = teilungen(runs)
-    if argumente.nur_eingefroren:
-        alle = alle[:1]
-    zeilen_falten, zeilen_innen, zeilen_teil = [], [], []
-    oof_t00 = None
-    for i, teilung in enumerate(alle):
+    anzahl = 1 if argumente.nur_eingefroren else len(teilungen(runs))
+    if not argumente.weiter and ARBEIT.exists():
+        for i in range(anzahl):
+            for p in ARBEIT.glob(f"T{i:02d}_*.csv"):
+                p.unlink()
+    for i in range(anzahl):
         name = f"T{i:02d}"
-        oof_ev, oof_pa = aussen(fenster, roots, spalten, teilung, name, zeilen_falten, zeilen_innen)
-        if i == 0:
-            oof_t00 = (oof_ev, oof_pa)
-            selbsttest(oof_ev, oof_pa, pd.DataFrame([z for z in zeilen_falten if z["teilung"] == "T00"]), roots)
-        for system in oof_ev:
-            p = pd.concat(oof_pa[system], ignore_index=True)
-            wahl = sorted({z["konfiguration"] for z in zeilen_falten
-                           if z["teilung"] == name and z["system"] == system})
-            zeilen_teil.append({"teilung": name, "system": system, "konfigurationen": "|".join(wahl),
-                                "problem_a_macro_f1": kennwerte_a(p["klasse"], p["vorhersage"])[0]}
-                               | ereignis_kennzahlen(pd.concat(oof_ev[system])))
+        if not (ARBEIT / f"{name}_teilungen.csv").exists():
+            r = subprocess.run([sys.executable, str(Path(__file__).resolve()), "--teilung", str(i)],
+                               capture_output=True, text=True)
+            if r.returncode != 0:
+                raise SystemExit(f"{name} abgebrochen:\n{r.stdout[-1500:]}\n{r.stderr[-3000:]}")
+            if i == 0:
+                print(r.stdout.strip().splitlines()[0])
         print(f"   {name} fertig, {time.time() - t0:.0f} s", flush=True)
 
-    falten_df, innen_df, teil_df = pd.DataFrame(zeilen_falten), pd.DataFrame(zeilen_innen), pd.DataFrame(zeilen_teil)
-    haupt = ["S0", "S1", "S2a", "S2b"]
-    boot = bootstrap(oof_t00[0], runs, haupt)
+    def lies(teil: str) -> pd.DataFrame:
+        return pd.concat([pd.read_csv(ARBEIT / f"T{i:02d}_{teil}.csv") for i in range(anzahl)], ignore_index=True)
+
+    falten_df, innen_df, teil_df = lies("falten"), lies("innen"), lies("teilungen")
+    m = pd.read_csv(ARBEIT / "T00_meldungen.csv")
+    haupt = HAUPT
+    boot = bootstrap({s: [m[m["system"] == s]] for s in haupt}, runs, haupt)
     zus = []
     for s in teil_df["system"].unique():
         t = teil_df[teil_df["system"] == s].set_index("teilung")
@@ -445,9 +486,6 @@ def main() -> None:
         if argumente.nur_eingefroren:
             pfad = pfad.with_name(pfad.stem + "_t00.csv")
         schreibe(pfad, df)
-    m = pd.concat([x for s in haupt for x in oof_t00[0][s]], ignore_index=True)
-    m = m[["system", "konfiguration", "falte", "kandidat_id", "condition", "run", "knoten_im_run", "kandidat_ns",
-           "vorhersage", "unterdrueckt", "gemeldet", "herkunft", "gt_klasse"]]
     schreibe(MELDUNGEN_CSV.with_name(MELDUNGEN_CSV.stem + "_t00.csv") if argumente.nur_eingefroren
              else MELDUNGEN_CSV, m)
     for df in (falten_df, innen_df, teil_df, m):

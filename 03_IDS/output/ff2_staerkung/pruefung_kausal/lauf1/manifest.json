@@ -1,0 +1,26 @@
+{
+  "skript": "scripts/ff2s_praefix.py",
+  "art": "Diagnose: Kausalitaet (Praefix je Root)",
+  "praeregistrierung_sha256": "235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472",
+  "eindeutige_roots": 168,
+  "laeufe": 21,
+  "vergleichsspalten": [
+    "IDS0",
+    "IDS0_naiv",
+    "IDS1",
+    "IDS1_grund",
+    "a3_id",
+    "a3_meldungsart",
+    "t_dec_ns",
+    "a3_pfad",
+    "eth0_still",
+    "a1_funk"
+  ],
+  "eingaben_sha256": {
+    "03_IDS\\output\\e0_entscheidungen.csv": "571bd5e65b569f88d3f9190081f0d1e5c85e264c1cb9ed26c6fb8464796eabd2",
+    "03_IDS\\output\\e7\\E-V-B\\e7_entscheidungen.csv": "2557ce5471a8f4cfe521916cc69fe78d67d64e2e96a8d107b2d83705754616ec",
+    "03_IDS\\output\\pilot_e1\\pilot_entscheidungen.csv": "5cc58556ff3ce4f93559903f01b86b5a3c01a0a10be9703a6915eb2dd4aa4e41"
+  },
+  "geschuetzte_dateien_unveraendert": 1010,
+  "laufzeit_s": 430.0
+}

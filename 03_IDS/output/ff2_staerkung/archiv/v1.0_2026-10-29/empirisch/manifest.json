@@ -1,0 +1,30 @@
+{
+  "skript": "scripts/ff2s_referenzstatus.py",
+  "praeregistrierung_sha256": "235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472",
+  "belegtyp": "empirisch",
+  "saetze": {
+    "E0": "Entwicklungsdatensatz (27 B/D-Runs, 8 Zellen; Hauptzellen oraclexdetektor, classifier_lrxdetektor)",
+    "E7": "praeregistrierte Bestaetigung E-V-B run01 (eine Episode, keine Quote)",
+    "Pilot": "explorativ A3-PILOT run01"
+  },
+  "verknuepfung": {
+    "E0": "exakt (events_anker.api_ns, Mikrosekunden)",
+    "E7": "Regel M",
+    "Pilot": "Regel M",
+    "regel_m_auf_e0_gleich": 231,
+    "regel_m_auf_e0_gesamt": 232
+  },
+  "eingaben_sha256": {
+    "output\\e0_entscheidungen.csv": "571bd5e65b569f88d3f9190081f0d1e5c85e264c1cb9ed26c6fb8464796eabd2",
+    "output\\e7\\E-V-B\\e7_entscheidungen.csv": "2557ce5471a8f4cfe521916cc69fe78d67d64e2e96a8d107b2d83705754616ec",
+    "output\\pilot_e1\\pilot_entscheidungen.csv": "5cc58556ff3ce4f93559903f01b86b5a3c01a0a10be9703a6915eb2dd4aa4e41",
+    "02_BL_events\\pipeline_output\\analysis_new\\events\\events_anker.csv": "a71ad20b7fa2cad4e10f30d2db5f316e3ab17be3507b2f0ec9eed3dfca3fe52b",
+    "02_BL_events\\pipeline_output\\prepared\\ground_truth\\api_events.csv": "d4811d0b438a3882ed6db05f679d6316f2f3e026d24ac1589857f175b6185097",
+    "02_BL_events\\pipeline_output\\prepared\\run_index.csv": "f384cc67d82b3fbb3d05c6631c69038f7ba6b25bd88d1500aa68112ecb79c406",
+    "03_IDS\\output\\e7\\E-V-B\\holdoutpfad\\anker.csv": "e2dc66edc772caf0365b41f94890fc967809c7e831ae141394143dedbdc9e76a",
+    "03_IDS\\output\\pilot_e1\\pilot_anker.csv": "a88c7cf73bddbb6fed8ce9c0aeb504c8b4ceaa5074d6c0f25a8481663755ae0d",
+    "03_IDS\\output\\pilot_e1\\arbeit\\api_events.csv": "92b4ce960110b9ea2573acdd04ea7de3ad411610782e107f849f288b5900eb36"
+  },
+  "geschuetzte_dateien_unveraendert": 1010,
+  "laufzeit_s": 17.7
+}

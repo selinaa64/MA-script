@@ -151,7 +151,7 @@ Explorativ: diese Befunde dürfen Regeln, Merkmale oder Schwellen nur mit neuer 
 
 **Korrekturprotokoll zu Phase 1 (fünf geprüfte Hinweise, alle bestätigt):** (1) Abonnementverfall ist bis E7 nur als Fehlerzustand belegt, Nichtzustellung Hypothese H7-b; (2) „92,5 s Fehlerschleife“ = Zeit ab erster Fehlerantwort im Fenster, Indikatorzeit 89,9 s, 74 Fehlerantworten im Fenster, 2 939 im 62 min längeren Log; (3) `abb_counter_latenz` zeigt eine obere Schranke, keine Latenz (einziger Fall mit bekanntem Verlustzeitpunkt E-W-D run01: Latenz 30,0 s bei Schranke 32,2 s); (4) `abb_e0_bewertung` in zwei Tafeln getrennt (Entscheidungen vs. Sensormeldungen); (5) Fehlauslösung über die gesamte Laufzeit gemessen (Zeitanteile `zeit_*`): `inaktiv` nur Startphase, Fehlerschleife 89,9 s B-LONG und 3,1 s E-W-B run01.
 
-**Analyse 1: Statusreports ohne Zustandswechsel.** Frage: Welche 52-B-Frames des Kontaktsensors entsprechen keinem Statuswechsel, woher kommen sie, kann ein passiver Beobachter sie trennen? Daten: alle Datenframes beider Sensoren in den 43 Entwicklungsruns, Statuswechsel aus `zigbee_events.csv`, LR-Vorhersagen (Train und Test gemischt, explorativ). Ergebnisse [V]: 358 52-B-Frames des Kontaktsensors, 337 mit Wechsel, **21 ohne**; davon 16 in den Langzeit-Baselines mit Abstand exakt **7 201,3 s** zum vorherigen 52-B-Frame (Periode über 24 h stabil ±0,1 s), 3 in Ereignisruns (E-M-B run03/run04; E-W-D run01 ist ein Rückstellreport nach einem verlorenen Erschütterungsframe); erster 2-h-Bericht in B-LONG-A 2,9997 Perioden nach dem letzten Statuswechsel des Sensors (Zählerneustart bei jedem Statusreport); 46-B-Frames (Check-in alle 1 620,3 s) nie Kandidat; Rückstellspur bei LR-Alert `shock`: eigenständige Erschütterungen 66/67 mit 52-B-Frame 29–35 s später, 2-h-Berichte 0/17, Statusreports ohne Wechsel 0/3, Rückstellungen 11/110. Interpretation: ein periodischer Bericht nach 2 h Sensorruhe mit Neustart des Zählers bei jedem Statusreport; trägt die Primärsignatur einer Ereignismeldung, im Merkmalsraum nicht trennbar, passiv nur rückblickend über die fehlende Rückstellung. Limitationen: Cluster/Attribut ohne Schlüssel nicht bestimmbar (ZCL erlaubt periodische Zone-Status-Meldungen); Zählerneustart mit einem sauberen Fall belegt. Folgen: FF1.1 Hintergrund als ein Mechanismus (Fehlalarmrate = 1 je 2 h Sensorruhe); FF2.3 alle A1-Fehlalarme auf E0 sind dieser Mechanismus; E7-Vorlauf 24 h erzeugt 11–12 Berichte (getrennt von Verfallsentscheidungen zählen). Eine rückblickende Entwertung ohne Rückstellung wäre mechanistisch begründet, bleibt aber Vorschlag (Regel eingefroren; würde 1/67 echte Erschütterungen kosten).
+**Analyse 1: Statusreports ohne Zustandswechsel.** Frage: Welche 52-B-Frames des Kontaktsensors entsprechen keinem Statuswechsel, woher kommen sie, kann ein passiver Beobachter sie trennen? Daten: alle Datenframes beider Sensoren in den 43 Entwicklungsruns, Statuswechsel aus `zigbee_events.csv`, LR-Vorhersagen (Train und Test gemischt, explorativ). Ergebnisse [V]: 358 52-B-Frames des Kontaktsensors, 337 mit Wechsel, **21 ohne**; davon 16 in den Langzeit-Baselines mit Abstand exakt **7 201,3 s** zum vorherigen 52-B-Frame (Periode über 24 h stabil ±0,1 s), 3 in Ereignisruns (E-M-B run03/run04; E-W-D run01 ist ein Rückstellreport nach einem verlorenen Erschütterungsframe); erster 2-h-Bericht in B-LONG-A 2,9997 Perioden nach dem letzten Statuswechsel des Sensors (Zählerneustart bei jedem Statusreport); 46-B-Frames (Check-in alle 1 620,3 s) nie Kandidat; Rückstellspur bei LR-Alert `shock` (korrigiert 27.10.2026: Suche beim Sender des Root-Frames, Aufschlüsselung nach Referenzklasse): als `shock` gemeldete Zielereignisse 66/67 mit 52-B-Frame 29–35 s später, davon eigenständige Erschütterungen 46/46, Schließen 17/17 und Öffnen 3/4 (bei Schließen/Öffnen ist der Frame die Rückstellung der kontaktinduzierten Erschütterung, kein Beleg für einen eigenständigen Stoß); 52-B-Frames ohne zugeordneten Statuswechsel 0/20 (17 2-h-Berichte, 3 ohne Referenz), Rückstellungen 11/110. Alle 197 shock-Roots stammen vom Kontaktknoten und haben ≥ 127 s Nachlauf; 11 haben einen weiteren 52-B-Frame vor dem Suchfenster (Überlagerung). Die Spur ist eine rückblickende Beobachtung mit ≥ 35 s Verzögerung, keine validierte Regel. Interpretation: ein periodischer Bericht nach 2 h Sensorruhe mit Neustart des Zählers bei jedem Statusreport; trägt die Primärsignatur einer Ereignismeldung, im Merkmalsraum nicht trennbar, passiv nur rückblickend über die fehlende Rückstellung. Limitationen: Cluster/Attribut ohne Schlüssel nicht bestimmbar (ZCL erlaubt periodische Zone-Status-Meldungen); Zählerneustart mit einem sauberen Fall belegt. Folgen: FF1.1 Hintergrund als ein Mechanismus (Fehlalarmrate = 1 je 2 h Sensorruhe); FF2.3 alle A1-Fehlalarme auf E0 sind dieser Mechanismus; E7-Vorlauf 24 h erzeugt 11–12 Berichte (getrennt von Verfallsentscheidungen zählen). Eine rückblickende Entwertung ohne Rückstellung wäre mechanistisch begründet, bleibt aber Vorschlag (Regel eingefroren; würde 1/67 echte Erschütterungen kosten).
 
 **Analyse 2: +781-B-Verschmelzung der A3-Nutzlast.** Frage: Wann ist die Nutzlast eines Zustellblocks um 781 B größer (1785 = 1004 + 781)? Daten: 314 A3-Kandidaten der 27 B/D-Runs, Blockfolge, Zyklusphase = Blockbeginn minus letzter 8444-SYN. Ergebnisse [V]: 28 Kandidaten mit zwei Blöcken (`4226|1551 > neu X|1488`), alle Nutzlast = Basis + 781 (18 restore 1835, 8 shock 1841, 1 motion 1818, 1 open 1785), Zyklusphase **1,035–1,048 s**; 207 Dreiblock-Fälle mit Basisnutzlast, Phase 1,39–31,1 s (Median 14,6 s), keiner unter 1,2 s; 0 von 9 Kandidaten des ersten Zyklus nach Client-Start betroffen; Anteil je Art restore 25 %, shock 11 %, motion/open je 1/30, close 0/30. Interpretation: trifft eine Meldung ein, bevor der Client ≈ 1,04 s nach dem SYN seine Anfrage/781-B-Antwort ausgetauscht hat, verschmilzt die Antwort mit dem 781-B-Block; hängt an der Zyklusphase, nicht am Abonnementbeginn; Rückstellungen überproportional, weil sie ≈ 30,0 s nach der Erschütterung kommen (Long-Poll-Timeout 30 s). Limitationen: Blockbedeutung aus Metadaten abgeleitet; Aufbaufenster aus 28 Fällen; anderer Client-Takt verschiebt alles. Folgen: `a3_nur_unknown` ist ein Nutzlast-/Zuordnungsfehler mit bekanntem Mechanismus (Kosten auf E0: 1 von 117 Zielen); E7 selbst erzeugt keine +781-Fälle; die Fehlerschleife (1630 B) ist eine andere Blockfolge; Tabellenerweiterung um Basis + 781 für open/close wäre v2 (E0 dann Entwicklungsdaten).
 
@@ -525,6 +525,382 @@ Befehl aus `03_IDS/`: `python scripts/ff21_beobachtbarkeit.py`. **Tests (25.10.2
 **Einschränkungen.** E0 ist Entwicklungsdatensatz des Fensters (In-sample); das Raster prüft nur die Obergrenze; die Zustellreferenz bleibt beim eingefrorenen Fenster (bei Fenstern > +1,5 s könnte eine Klartext-Zustellung zwischen 1,5 und 2,0 s als `verspaetet` zählen, was auf E0 nicht vorkommt: max. Versatz 1,299 s); Mehrdeutigkeit misst nur, dass ein zweiter Eintrag im Fenster liegt, nicht dessen Nähe zum Root; keine Angriffs- oder Störungsszenarien; fremde Paarungen sind nur dort prüfbar, wo A3-Einträge eine Referenz haben (Detektor: `kandidaten_gt`; Oracle: Klartext; in E7 nur Mehrdeutigkeit).
 
 **Darstellung in Kapitel 8.** Ein Absatz in der Diskussion („Robustheit des Paarungsfensters“) mit `tab_sens_fenster.tex` (LR×Detektor und Oracle×Detektor, IDS0 je Fenster, Spalten mehrdeutig/fremd/geändert); die fünf betroffenen Ereignisse als Satz, nicht als Tabelle. Nach E7 dieselbe Tabelle je Phase als Ergänzung.
+
+### E.15 FF2-Stärkung: Referenzstatus, Ursachenklassen, Zielgrößen T1–T3 und kontrafaktische Messlücke (29.10.2026)
+
+**Zweck.** FF2 wird methodisch gestärkt, ohne das IDS zu verändern. Drei Fragen werden getrennt, die Protokoll v2 vermischt hatte:
+- Wie belastbar war die Beobachtungsgrundlage einer Entscheidung (FF2.1)?
+- Stimmt die Aussage in der Sache, und wie ist sie sicherheitsorientiert einzuordnen (FF2.2)?
+- Stimmt bei einer Enthaltung von IDS1 der genannte Grund?
+
+Spezifikation v1, Regeln, Schwellen, Paarungsfenster und Konstanten bleiben unverändert. Ausgewertet werden die eingefrorenen Entscheidungstabellen; nur das kontrafaktische Experiment ruft dieselben Funktionen auf ausgedünnten Daten auf.
+
+**Präregistrierung.** `output/ff2_staerkung/praeregistrierung.json`, SHA-256 `235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472` (`praeregistrierung.sha256`, 29.10.2026 10:36). Jedes Skript prüft diesen Hash und bricht bei Abweichung ab.
+- **Erarbeitet** am 28.10.2026 in drei Prüfrunden mit Selina, **eingefroren** am 29.10.2026 auf ihre Freigabe.
+- **Bekannt beim Einfrieren:** alle Entscheidungen und Kennzahlen von E0, E7 und Pilot nach Protokoll v2 sowie eine lesende Vorprüfung der V2/V3-Regeln an echten Daten (4 091 Ströme ohne Bytelücke; Ströme ohne SYN bzw. ohne Ende nur am Aufnahmerand; Selbstbezug bei 10 von 228 Oracle-Roots). Die Definitionen sind also **in Kenntnis der Ergebnisse** entstanden, wie schon Protokoll v2. Dagegen spricht: kein neuer Zahlenwert, alle Fenster sind eingefrorene Konstanten, und die einzige Regel, die IDS1 begünstigt hätte, wurde vor dem Einfrieren gestrichen.
+- **Nicht bekannt:** V1–V4, R1, U, T1–T3 je Entscheidung, das Messlückenexperiment und der Realversuch.
+
+**Abweichungen von Protokoll v2** (alle vorab festgelegt):
+1. R1 ist meldungsbezogen. `ref_zustellung` zählte jede Zustellung irgendeines Sensordienstes im Fenster.
+2. V3 ersetzt `ref_pfad`. `ref_pfad` war selbstbezüglich (die Antwort der eigenen Zustellung lag im Fenster) und lief durch das 40-s-Fenster vor `t_dec` nach.
+3. Ein Alarm bei verspäteter Zustellung ist kein Fehlalarm Typ 2 mehr. Das betrifft 0 Fälle in E0, E7 und Pilot.
+4. Neu sind T1, T3 und der Beobachtungsstatus.
+
+**Definitionen (Kurzfassung; maßgeblich ist die Präregistrierung).**
+
+| Größe | Bedeutung | Werte |
+|---|---|---|
+| Korrespondenzaussage | „Konsistent“ = Block mit tabellenbekannter Meldungsart im Paarungsfenster an den Client-Host übertragen, über eine vom Client nicht beendete Verbindung. Nicht behauptet: TCP-Annahme, Empfang oder Verarbeitung durch die Anwendung | – |
+| Lokalisierung | Jeder Befund hat eine Klammer (die beiden mitgeschnittenen Pakete um den Verlust). Klammer ganz im Fenster → nachgewiesen; schneidet sie das Fenster oder liegt das Fenster nicht ganz in der Aufnahme → nicht prüfbar | – |
+| V1 Funk, W1 = [Root − 60 s; `t_dec`] | am Knoten des Roots, alle Ziele: F-a Zählersprung, F-b MAC-Sequenzsprung, F-c API-Meldung des Geräts ohne Funkmeldung | nachgewiesen / ohne Befund / nicht prüfbar |
+| V2 eth0, W2 = [`t_dec` − 40 s; `t_dec`] | je 8444-Strom über die ganze Lebensdauer: P-a Bytelücke, P-b fehlender SYN bzw. fehlendes Ende (nur, wenn ein früherer bzw. späterer Strom existiert), P-c Antwort im Aufnahmeintervall ohne zuordenbaren Strom | wie V1 |
+| V3 Empfangsbereitschaft | fünf Regeln in fester Reihenfolge; Belege nur aus [Root − 40 s; Root − 0,5 s], spätere Information stuft nur herab | bereit / nicht bereit / unbestimmt |
+| V4 Identität (nur T1) | Block → Strom → zugeordnete Antwort → API-Meldungen → Funkmeldung; „gleiche Meldung“ nur ohne FIN/RST des Clients vor dem Block | gleiche Meldung / gleiche Handlung, andere Meldung / andere oder keine / nicht prüfbar |
+| Beobachtungsstatus (= Belastbarkeit) | V1 und V2 ohne Befund → geprüft ohne Befund; V1 oder V2 nachgewiesen → eingeschränkt; sonst ungeprüft. Gilt für jeden Ausgang gleich | – |
+| R1 Übertragung dieser Meldung | Empfang bzw. Transportbeleg im Fenster; verspätet bis +60 s; nicht übertragen nur, wenn das Client-Log [Root − 0,5 s; Root + 60 s] abdeckt (Antwortfolge desselben Prozesses oder nachweislich gestoppter Client) | im Fenster / verspätet / nicht übertragen / unbestimmt |
+| U0–U5 | U0 kein Zielereignis (Vorrang); sonst nach R1: U1 fristgerecht, U2 verspätet, U3 nicht übertragen und V3 nicht bereit, U4 nicht übertragen sonst, U5 unbestimmt | disjunkt und vollständig |
+| T1 Sachaussage | konsistent richtig ⇔ V4 = gleiche Meldung; Alarm richtig ⇔ R1 ≠ im Fenster | richtig / falsch / nicht bewertet |
+| T2 sicherheitsorientiert | Alarm ist genau dann Fehlalarm, wenn U0 (Typ 1) oder U1 (Typ 2). Konsistent in U2–U4 = übersehen. Enthaltung in U2/U4 ohne Anlass = übersehen durch Enthaltung | Fehler = Typ 1 + Typ 2 + übersehen + übersehen durch Enthaltung |
+| T3 Grund von IDS1 | T3a zutreffend (bewertet), T3b ursächlich (nur beschreibend), T3c Erkennung bei nachgewiesener Einschränkung | – |
+
+**Umsetzungsdetails ohne Wirkung auf die Definition.**
+- `api_events.csv` und das Client-Log stellen denselben Gleitkomma-Zeitstempel verschieden dar (Abweichung < 1 µs, z. B. …807500 gegenüber …807360 ns). API-Meldungen werden deshalb der Client-Antwort zugeordnet, die weniger als 1 µs entfernt liegt; das ist die Auflösung des Logs. Ohne diese Zuordnung waren im ersten Lauf 10 Blöcke fälschlich „andere Meldung“ (Berichtigung 1, nachgeprüft in E.16).
+- F-a/F-b werden auch für den Koordinator gerechnet; kein Root liegt dort, sie gehen in keinen Status ein.
+- T3c wird zusätzlich nach Ausgang getrennt ausgewiesen (`T3c_keine_reaktion_konsistent/_alarm`), nur zur Darstellung.
+
+**Dateien.** Neu: `ids/referenzstatus.py` (reine Bewertungsfunktionen, nie von `entscheider` oder `zustand` importiert), `scripts/ff2s_gemeinsam.py` (Präregistrierungs-SHA, SHA-256-Schnappschuss aller Dateien unter `02_BL_events/pipeline_output` und `03_IDS/output` außerhalb von `ff2_staerkung` vor und nach jedem Lauf), `scripts/ff2s_referenzstatus.py`, `scripts/ff2s_fallakte.py`, `scripts/ff2s_wiederverwendung.py`, `scripts/ff2s_messluecke.py`, `tests/test_ff2s_referenzstatus.py` (9 konstruierte Fälle) und `tests/test_ff2s_ausgaben.py`. Ausgaben unter `output/ff2_staerkung/`: `empirisch/` (Referenzstatus je Satz, Befunde, Zielgrößen, Statusverteilung, Verknüpfungsprüfung, Fallakte, Manifest), `kontrafaktisch/messluecke/`, `wiederverwendung.csv`.
+
+**Verknüpfung Meldung ↔ API.** In E0 exakt über `events_anker`; in E7 und Pilot über Regel M (früheste freie API-Meldung gleichen Dienstes und gleicher Art in [Anker − 0,5 s; Anker + 60 s]). Regel M stimmt auf E0 in **231 von 232** Meldungen mit der exakten Verknüpfung überein. Die eine Abweichung ist der zeitunsichere Anker E-W-B run04 0004: Dort liegt die API-Meldung 2,38 s *vor* dem Funkrahmen (Rahmen nach einer Sniffer-Lücke, vgl. 27.10.2026, Befund D).
+
+**Ergebnisse, empirisch (Stand v1.1 nach Berichtigung 2, siehe E.16; Hauptzellen; alle Zellen in `zielgroessen.csv`).** Geänderte Werte gegenüber dem ersten Bericht (v1.0, archiviert) sind mit † markiert.
+
+| | E0 LR × Det | E0 Oracle × Det | E7 LR × Det | Pilot LR × Det |
+|---|---|---|---|---|
+| Entscheidungen | 143 | 117 | 8 | 6 |
+| Beobachtungsstatus: ohne Befund / eingeschränkt / ungeprüft | 114 / 10 / 19 | 92 / 6 / 19 | 8 / 0 / 0 | 5 / 0 / 1 |
+| V2 (eth0) | 143 ohne Befund | 117 ohne Befund | 8 ohne Befund | 6 ohne Befund |
+| V3 | 143 bereit | 117 bereit | 4 bereit, 4 nicht bereit | 4 bereit, 2 nicht bereit |
+| R1 | 128† im Fenster, 15† nicht übertragen (14 keine Meldung zu erwarten, 1 Empfang vor dem Fenster) | 117 im Fenster | 4 im Fenster, 3 nicht übertragen (nicht gesendet), 1 unbestimmt | 4 im Fenster, 2 nicht übertragen |
+| U | U0 25, U1 117†, U4 1† | U1 117 | U1 4, U3 3, U5 1 | U1 4, U3 2 |
+| T1 IDS0 richtig / falsch / n. b. | 140† / 3† / 0 | 115 / 2 / 0 | 7 / 0 / 1 | 6 / 0 / 0 |
+| T2-Fehler IDS0 / IDS0_naiv / IDS1 | 17† / 15† / 16† | 2 / 0 / 1 | 0 / 3 / 0 | 0 / 0 / 0 |
+| Protokoll v2 (Fehler entschieden) | 16 / 14 / 15 | 2 / 0 / 1 | 0 / 4 / 0 | 0 / 0 / 0 |
+| T3a IDS1 zutreffend | 1 von 1 | 1 von 1 | 4 von 4 | 1 von 1 |
+| T3c IDS1 passend / keine Reaktion | 1 / 9 (alle konsistent) | 1 / 5 (alle konsistent) | 4 / 0 | 1 / 1 (Alarm, K1) |
+
+Lesart:
+- **Fehlerzahlen (berichtigt, E.16).** In den Oracle-Zellen von E0 und im Pilot sind sie für alle Varianten gleich wie in Protokoll v2. In den fünf Classifier-Zellen von E0 hat jede Variante genau einen Fehler mehr: E-W-B run04 k00004 ist nach den eingefrorenen Regeln U4, und „konsistent“ zählt dort als übersehen. Das ist ein Referenzartefakt: Der Funkanker ist zeitunsicher, und die API hat das Schließen 2,38 s *vor* dem Rahmen zugestellt. Die Entscheidung ist zugleich „eingeschränkt“ (V1: Funklücke vor dem Rahmen). Die Regel wird nicht angepasst; der Fall wird einzeln benannt. Im ersten Bericht stand hier „gleich wie in Protokoll v2“; das beruhte auf Berichtigung 2. In E7 hat IDS0_naiv 3 statt 4 Fehler, weil k00015 jetzt U5 ist. Der Empfang ist dort nicht belegbar: Die letzte Antwort des ersten Clients kam bei Root + 29,9 s, der Stopp bei + 30,6 s, und die erste Antwort des erneuerten Clients erst bei + 65,7 s. Das Client-Log deckt [Root − 0,5 s; Root + 60 s] also nicht ab.
+- **R1 gegen `ref_zustellung`.** In E0 stimmen beide in jeder Entscheidung überein bis auf k00004 (`ref_zustellung` ja, weil die induzierte Erschütterung im Fenster zugestellt wurde; R1 meldungsbezogen „nicht übertragen“). Genau dort zeigt sich der Unterschied zwischen beiden Fassungen.
+- **V2 ist in allen Entscheidungen „ohne Befund“.** Mit den Randregeln erzeugen die 28 Ströme am Aufnahmeanfang bzw. -ende und die jeweils offene Abfrage keinen Fehlbefund.
+- **V1 ist nicht prüfbar bei 19 Entscheidungen**, davon 16 jeweils das erste Ereignis eines Runs (W1 beginnt vor dem Funkmitschnitt). **Nachgewiesen ist es bei 10 bzw. 6**, darunter F1 und die Kontaktsensor-Fälle mit Zähler- oder MAC-Sequenzlücke, z. B. E-W-D run01 k00016 und k00018 mit F-c, weil zwei API-Meldungen dort keinen Funkrahmen haben.
+- **Belastbarkeit der Alarme in E0 LR × Det.** 14 der 16 Alarme sind belastbar: die 14 Statusberichte, Typ 1, deren Fehler in A1 liegt. F1 ist eingeschränkt, K2 ungeprüft. Die beiden Typ-2-Fälle (F1, K2) sind also gerade die nicht belastbaren Entscheidungen.
+- **T3c „keine Reaktion“** gibt es in E0 nur bei konsistenten Entscheidungen. IDS1 fragt seine Indikatoren nur ohne Zustellnachweis ab, das ist also kein Erkennungsmangel. Die einzige Nichterkennung mit Alarm ist K1 (Pilot z005: Stopp 23 s vor dem Root, letzter SYN unter 40 s).
+
+**Fallakte** (`empirisch/fallakte.csv`, je Sensormeldung; Langform je Zelle `fallakte_zellen.csv`):
+
+| Fall | Meldung | R1 | V3 | U | Beobachtung | IDS0 (T2) | IDS0_naiv (T2) | IDS1 (T2; T3a/T3b/T3c) |
+|---|---|---|---|---|---|---|---|---|
+| F1 E-M-B run01 0001 | Bewegung | im Fenster (+0,64 s) | bereit | U1 | eingeschränkt (V1: F-a, F-b) | Alarm, Typ 2 | konsistent, richtig | Enthaltung, kostet Abdeckung; zutreffend / nicht ursächlich / passend |
+| F2 E-V-B 0007 (rand) | Öffnen | nicht übertragen (nicht gesendet) | nicht bereit (Fehlerantwort) | U3 | ohne Befund | Alarm, zutreffend | konsistent (Fehlerantwort), übersehen; T1 falsch | Enthaltung begründet; zutreffend / möglich / passend |
+| F3 E-V-B 0010 (streng) | Schließen | wie F2 | wie F2 | U3 | ohne Befund | wie F2 | wie F2 | wie F2 |
+| F4 E-V-B 0013 (streng) | Erschütterung | wie F2 | wie F2 | U3 | ohne Befund | wie F2 | wie F2 | wie F2 |
+| F5 E-V-B 0015 (unbelegt) | Bewegung | unbestimmt | nicht bereit | U5 | ohne Befund | nicht bewertet | nicht bewertet | nicht bewertet; zutreffend / unbestimmt / passend |
+| F6 Pilot z007 | Schließen (+40,3 s nach Stopp) | nicht übertragen | nicht bereit (Stoppmarke) | U3 | ohne Befund | Alarm, zutreffend | Alarm, zutreffend | Enthaltung begründet; zutreffend / möglich / passend |
+| K1 Pilot z005 | Öffnen (+23 s nach Stopp) | nicht übertragen (in beendete Verbindung gesendet) | nicht bereit | U3 | ohne Befund | Alarm, zutreffend | Alarm, zutreffend | Alarm, zutreffend; T3c keine Reaktion |
+| K2 E-W-B run01 0001 | Öffnen (1785 B) | im Fenster (+1,30 s) | bereit | U1 | ungeprüft (V1 vor Funkmitschnitt) | Alarm, Typ 2 | konsistent, richtig | Alarm, Typ 2 |
+
+Pilot und E7 bleiben Einzelfälle; aus ihnen wird keine Quote gebildet.
+
+**Wiederverwendung** (`wiederverwendung.csv`). Alle 96 in den Manifesten von E0, G1, G2, FF2.1 (mit Einzelunterdrückung), FF2.2, FF2.3, E7, Pilot und der Sensitivität festgehaltenen SHA-256 stimmen mit den heutigen Dateien überein. Diese Ergebnisse gelten unverändert und werden nicht neu gerechnet.
+
+**Kontrafaktische Messlücke** (Belegtyp C, `kontrafaktisch/messluecke/`; getrennt von allen empirischen Zahlen).
+- **Ablauf.** Je Alert-Root der Zellen Oracle × Det (117, primär) und LR × Det (143, sekundär) werden 7 Lückenlängen und 2 Positionen gerechnet, zusammen 3 640 Szenarien in 19 Runs. Dafür werden alle eth0-Zeilen in [a; b) entfernt; P1: a = Root − 1 s, P2: b = `t_dec`. Danach folgt der volle A3-Neuaufbau mit den eingefrorenen Funktionen (U1, S, Z3, `fold_bezug.wende_an` mit dem Bezug der Testfalte, `kandidaten_der_aufnahmen`, Tabelle der Testfalte) und anschließend `Zustand` und `entscheide` für alle Roots des Runs.
+- **Selbsttest L = 0** (Pflicht vor dem Lauf, `selbsttest.csv`): bestanden in **19 von 19 Runs**. Kandidaten (Zeit, Nutzlast, Blockende, Sonderintervall), OOF-Meldungsart und alle Entscheidungen beider Zellen sind bitgleich, auch B-LONG. Die Bezugsanwendung je Run reicht, der Rückfall „über alle Runs“ wurde nicht gebraucht.
+- **Referenz.** R1, U, V1 und V3 bleiben wie empirisch; V2 wird auf den ausgedünnten Daten neu bestimmt.
+
+**Ergebnis (berichtigte Darstellung, E.16 Punkt A2/A3).** Einträge sind **Anzahlen der 117 Zielmeldungen** aus 18 Runs (4–10 je Run). Je Zeile wird für jede Meldung genau eine Lücke konstruiert; dieselben 117 Meldungen kehren in jeder Zeile wieder. Die Zahlen sind eine deterministische Sensitivitätsanalyse über die Lückenlänge, keine Häufigkeiten unabhängiger Störungen und darum ohne Konfidenzintervalle.
+
+| Lücke | IDS1 Alarm | IDS1 Enthaltung `inaktiv` / `eth0_still` | IDS1 `funk` (schon vorher) | V2 rückblickend nachgewiesen (Klammer trifft die Lücke) | V2 kausal-passiv bei `t_dec` | weitere Meldungen ohne Korrespondenz (Verbindungsanfang / eigener Block) |
+|---|---|---|---|---|---|---|
+| P1, L = 2 | 114 | 0 / 0 | 3 | 117 (115) | 117 | 2 (2 / 0) |
+| P1, L = 5 | 114 | 0 / 0 | 3 | 100 (44) | 1 | 17 (17 / 0) |
+| P1, L = 10–45 | 114 | 0 / 0 | 3 | 100 (44) | 0 | 17–23 (0–11 / 6–21) |
+| P2, L = 2 | 1 (K2, schon vorher) | 0 / 0 | 1 | 0 | 0 | 1 (1 / 0) |
+| P2, L = 5 | 114 | 0 / 0 | 3 | 100 (41) | 0 | 17 (17 / 0) |
+| P2, L = 10 | 110 | 4 / 0 | 3 | 105 (65) | 0 | 17 (17 / 0) |
+| P2, L = 20 | 75 | 39 / 0 | 3 | 113 (93) | 0 | 23 (17 / 6) |
+| P2, L = 29 | 23 | 10 / 82 | 2 | 113 (100) | 0 | 29 (17 / 12) |
+| P2, L = 31 und 45 | 0 | 0 / 117 | 0 | 107 bzw. 113 (101 bzw. 113) | 0 | 29 bzw. 34 |
+
+Die drei P1-Enthaltungen mit `funk:luecke` (darunter F1) bestehen schon ohne eth0-Lücke. Von den 114 P1-Alarmen war einer (K2) schon empirisch ein Typ-2-Fehlalarm; 113 entstehen erst durch die konstruierte Lücke. In P1 ist es bei jeder Länge dieselbe Menge von 114 Meldungen. LR × Det verhält sich gleich (`zusammenfassung.csv`).
+
+**Vergleich mit der Vorhersage** (`vorhersage_vs_beobachtet.csv`; Abweichungen werden nur berichtet, nichts wird nachgestellt):
+- **P1 trifft zu.** IDS1 meldet bei jeder Länge Alarm. Die Begründung der Präregistrierung für L ≥ 31 („die Lücke endet vor `t_dec`“) war ungenau: Die Lücke reicht dann über `t_dec` hinaus. Der Alarm entsteht, weil sie bei `t_dec` erst 5,6 s alt ist, also unter beiden Schwellen liegt.
+- **P2 trifft zu für L = 2, 5, 10, 20, 31 und 45.** Vorhergesagt waren 4 % bzw. 36 % `inaktiv`, beobachtet 4 bzw. 39 von 117.
+- **P2 weicht ab für L = 29.** Vorhergesagt waren etwa 65 % `inaktiv`. Beobachtet sind 10 `inaktiv` und 82 `eth0_still`, zusammen 92 Enthaltungen. Ursache: Die natürliche eth0-Stille vor der Lücke ergänzt die 29 s oft auf über 30 s, und `eth0_still` steht im Grund vor `a3_pfad`. Das Problem war in Phase 1 qualitativ benannt, aber nicht in die Vorhersage übernommen.
+- **Nicht vorhergesagt:** der Verlust der Korrespondenz späterer Meldungen (Befund 4).
+
+**Befunde aus dem Experiment** (berichtigt nach Prüfung Teil A, E.16).
+1. **Blinder Fleck.** Eine Lücke über der Meldung (P1) ist für IDS1 bei jeder Länge nicht von gezielter Unterdrückung zu unterscheiden. Es gibt 114 Alarme; kontrafaktisch sind das Fehlalarme Typ 2, weil die Meldung real zugestellt wurde.
+   - **Zum Entscheidungszeitpunkt:** Eine kausal-passive Prüfung der 8444-Ströme sieht nur bei L = 2 etwas. Dort endet die Lücke vor `t_dec`, und der nächste Strom ohne SYN ist schon sichtbar. Bei L ≥ 5 ist die Lücke bis `t_dec` aus eth0 allein nicht erkennbar.
+   - **Rückblickend:** Die Referenz V2 findet bei L ≥ 5 in 100 von 117 Fällen einen Befund im Fenster, aber nur 44 davon klammern die tatsächliche Lücke. Die übrigen sind P-b-Befunde, deren Klammer nach der eingefrorenen Regel („erstes eth0-Paket danach“) vor der Lücke endet. V2 erkennt also eine Unregelmäßigkeit, verortet sie aber oft zu früh.
+   - **Berichtigung:** Die frühere Aussage „V2 erkennt die Lücke in 85–100 %, übersieht sie nie“ war in diesem Sinn zu weit.
+2. **Falsche Komponente.** Bei P2 mit 10–29 s nennt IDS1 `pfad:inaktiv` für eine Mitschnittlücke. T3a ist dann „nicht zutreffend“ (L = 20: 39 von 42 Enthaltungen), weil das Client-Log einen funktionierenden Pfad zeigt. Erst ab etwa 30 s nennt IDS1 die richtige Komponente (`eth0_still`, T3a zutreffend 107 von 117 bei L = 31).
+3. **Kandidatenbildung am Lückenrand.** Ein in der Lücke liegender Block wird nicht zu „unknown“, er verschwindet. In allen 3 640 Szenarien ändert sich kein fortbestehender Kandidat (Nutzlast, Blockende), und nur einmal entsteht ein neuer (unknown, beim ohnehin alarmierten K2, ohne Wirkung).
+4. **Verlust der Korrespondenz späterer Meldungen (Mechanismus nachgewiesen, E.16 A1).** Liegt der Anfang einer Long-Poll-Verbindung in der Lücke, verliert die nächste Meldung, die über diese Verbindung kommt, ihre A3-Korrespondenz. Das gilt, obwohl ihr Block 0,3–28,5 s nach der Lücke vollständig mitgeschnitten ist.
+   - **Ursache:** der eingefrorene Generator `lp_zyklus` (`analyse_kern.kr_kandidatenrate`). Er wertet nur Verbindungen mit SYN und Ende aus, und er verankert den Kandidaten am ersten Block, der vom Leerlaufzyklus abweicht.
+   - **Umfang:** In Oracle × Det sind 19 verschiedene Meldungen betroffen, in P1 bei L = 5 schon 17. IDS1 meldet in allen diesen Fällen Alarm.
+   - **Reichweite:** begrenzt durch die Dauer einer Abfrageverbindung, also ein Abfragezyklus (etwa 31 s) nach dem Lückenende.
+
+**Einordnung (berichtigt, E.16).**
+- **FF2.1.** Die Beobachtungsgrundlage lässt sich je Entscheidung nachprüfbar einstufen. In E0 sind 80 % (LR × Det) bzw. 79 % (Oracle × Det) der Entscheidungen „geprüft ohne Befund“. Nicht prüfbar ist vor allem das erste Ereignis eines Runs (Funkfenster vor dem Mitschnitt).
+  - IDS1 erkennt nachgewiesene Einschränkungen nur dort, wo sie seine Indikatoren treffen: bei F1, E7 und z007 ja, beim Stopp vor z005 nicht. Mitschnittlücken unter 30 s erkennt es gar nicht oder mit falscher Komponente.
+  - Eine Mitschnittlücke wirkt außerdem bis zu einen Abfragezyklus über ihr Ende hinaus, weil die A3-Signaturerkennung angeschnittene Verbindungen verwirft. Auch das bleibt für IDS1 unsichtbar.
+  - Rückblickend, mit späteren Paketen und dem Client-Log, ist die Lücke meist als Unregelmäßigkeit der 8444-Ströme erkennbar. Zum Entscheidungszeitpunkt aus eth0 allein ist sie dagegen fast nie erkennbar. Ein Indikator daraus gehört in den Ausblick; die Regeln bleiben unverändert.
+- **FF2.2.**
+  - Gegenüber Protokoll v2 ändert sich keine Fehlerzahl in den Oracle-Zellen und im Pilot. In den Classifier-Zellen kommt in jeder Variante genau ein Fehler hinzu: der einzige U4-Fall (Referenzartefakt, zeitunsicherer Anker).
+  - Neu ist die Sachaussage T1: Beide Systeme treffen dieselbe richtige Aussage, außer bei den zwei Typ-2-Fällen und bei k00004. Neu ist auch, dass genau diese drei Entscheidungen nicht belastbar sind (eingeschränkt oder ungeprüft).
+  - IDS1 vermeidet einen Typ-2-Fall (F1) mit zutreffendem, aber nicht ursächlichem Grund und bekommt dafür keinen Mechanismusnutzen gutgeschrieben.
+  - Bei erklärter Nichtübertragung (U3) sind Alarm und begründete Enthaltung beide fehlerfrei; der Unterschied liegt in Abdeckung und Grund.
+- **FF2.3.** Der Folgeschaden aus Befund 4 entsteht in der IP-Signaturerkennung, nicht in A1 und nicht in der Konsistenzregel. In den Zellen mit A3-Referenz (Klartext-Zustellung) tritt er nicht auf. Er zeigt also, wie ein Beobachtungsverlust über einen Fehler der Signaturerkennung zu einer Fehlentscheidung wird.
+- **Grenzen.**
+  - E0 ist Entwicklungsdatensatz. E7 ist eine Episode, der Pilot ist explorativ.
+  - Echte U4-Fälle (Nichtübertragung ohne nachgewiesene Erklärung) kommen empirisch nicht vor; der einzige U4-Fall in E0 ist das Referenzartefakt k00004. Sonst ist U4 nur kontrafaktisch belegt (Einzelunterdrückung, Messlücke).
+  - Die Messlücke modelliert nur zusammenhängende Totallücken, je Szenario eine.
+  - V2 prüft nur tcp/8444 und ist nicht kausal; eine Lücke ohne 8444-Verkehr bleibt „ohne Befund“ (P2, L = 2).
+  - Zeitliche Kausalität der Entscheidungen selbst: abgesichert durch den Präfixlauf (E.17, 832/832 Entscheidungen mit Daten nur bis `t_dec` gleich).
+
+**Offen.** Der Realversuch Inaktivitätsablauf (Bedingung E-I-B) ist präregistriert, aber nicht aufgenommen. Er braucht Selina am Testbett, die Vorabkontrolle der Nutzlasten (Firmware 29.10.2026) und neue Halt-/Fortsetzungsmarken in `ids/e7.py` sowie die Bedingung in `utils/configs.py`.
+
+**Befehle** (aus `03_IDS/`): `python scripts/ff2s_referenzstatus.py`, `python scripts/ff2s_fallakte.py`, `python scripts/ff2s_wiederverwendung.py`, `python scripts/ff2s_messluecke.py --selbsttest`, dann `python scripts/ff2s_messluecke.py` (80 min, davon B-LONG gut die Hälfte). Tests: `test_ff2s_referenzstatus` 9/9, `test_ff2s_ausgaben` 7/7. Bei jedem Lauf blieben alle geschützten Dateien unverändert (SHA-Schnappschuss). Nicht committet.
+
+### E.16 Prüfung Teil A und Berichtigungen (29.10.2026; `scripts/ff2s_pruefung_a.py`, `output/ff2_staerkung/pruefung_a/`)
+
+**Zweck und Abgrenzung.** Selina hat vier Punkte der Phase 2 zur Nachprüfung gestellt (A1 Nebenwirkungen der Mitschnittlücken, A2 Nenner und Aussagekraft, A3 V2 und kausale Erkennung, A4 Zeitstempelkorrektur).
+- Die Prüfung ist reine Diagnose. Sie erzeugt keine neue FF2-Größe und ändert keine Regel, keine Definition und kein eingefrorenes Ergebnis.
+- Ihre Ausgaben liegen getrennt unter `pruefung_a/`.
+- Vor und nach jedem Lauf werden per SHA-256 verglichen: die geschützten Ausgaben (1 010 Dateien) und alle übrigen Dateien unter `ff2_staerkung` (169).
+- Dabei kamen zwei Implementierungsfehler der Phase 2 ans Licht (Berichtigungen 1 und 2). Ihre Wirkung ist vollständig ausgewiesen.
+- Der ursprüngliche Ergebnisstand v1.0 ist samt Code unverändert archiviert: `archiv/v1.0_2026-10-29/`, `ARCHIV.json` mit SHA-256 von 22 Ergebnis- und 8 Codedateien.
+
+**Berichtigungen** (auch in `STAND_v1.1.json`):
+
+| Nr. | Art | Inhalt | Wirkung |
+|---|---|---|---|
+| 1 | Implementierungsberichtigung (schon im Phase-2-Lauf, hier nachgeprüft) | Zuordnung API-Meldung → Client-Antwort: Dieselbe Gleitkommazeit ist in `api_events.csv` und im Client-Log bis 192 ns verschieden dargestellt. Zugeordnet wird die einzige Antwort < 1 µs | nur V4 und T1; E0 je Oracle-Zelle 10, je Classifier-Zelle 11 Entscheidungen; E7 und Pilot keine |
+| 2 | Implementierungsberichtigung (neu) | Eigene Meldung des Roots, wenn ein Funkrahmen zwei Meldungen trägt (E0 nur einmal: E-W-B run04, Schließen 0004 und induzierte Erschütterung 0005). Ein Wörterbuch nach Rahmenzeit behielt nur die letzte; Root k00004 wurde gegen 0005 bewertet. Jetzt entscheidet die Referenz der Entscheidung (Oracle: `event_id`, Ziel: `gt_primaer_id`, Folge: `ereignisart`) | k00004 in 5 Classifier-Zellen: R1 nicht übertragen, U4, V4 gleiche Handlung/andere Meldung, T1 falsch, T2 übersehen; je Variante +1 Fehler. Messlücke: 14 Zeilen (R1, U, T2), keine Entscheidung |
+| 3 | Robustheit ohne Ergebniswirkung | `stroeme()` bei leerer Eingabe | `referenzstatus_e0.csv` bitgleich (SHA `afde87f5…`) |
+| 4 | Infrastruktur ohne Ergebniswirkung | Wegwerftabellen der Kernschritte im lokalen Temp-Ordner statt unter OneDrive (Abbruch `OSError 22` im ersten v1.1-Lauf) | Selbsttest L = 0 19/19 bitgleich |
+| 5 | Protokollierung | Der Selbsttest der Messlücke schreibt `manifest_selbsttest.json` und überschreibt das Laufmanifest nicht mehr | – |
+
+**A4 – Zeitstempelzuordnung** (`pruefung_a/zeitstempel/`).
+- **Eindeutigkeit.** In E0 und E7 hat jede der 246 API-Meldungen genau eine Client-Antwort im Abstand < 1 µs (höchstens 192 ns). Aufeinanderfolgende Antworten liegen mindestens 1,25 s auseinander, eine Verwechslung naher Antworten ist also ausgeschlossen. Ohne Zuordnung fielen 16 von 246 Meldungen in eine andere Mikrosekunde. Im Pilot sind beide Zeiten dieselbe Darstellung.
+- **Die zehn Blöcke.** Für alle zehn (Oracle × Det) führt die Kette Block → Strom → Antwort → API-Meldung (|Δ| ≤ 140 ns) → Funkmeldung auf die Meldung des Roots.
+  - **Unabhängige Gegenprobe:** die A3-Referenz `kandidaten_gt.csv`, die Blöcke nur über die Zeit (±0,5 s um den Anker) zuordnet, ohne API. Sie stimmt bei 115 von 117 (Oracle × Det) bzw. 126 von 129 (LR × Det) Paarungen überein.
+  - **Abweichungen:** E-S-D run01 0007 (Block +0,98 s) und K2 (+1,12 s) liegen außerhalb der ±0,5 s der A3-Referenz. E-W-B run04 k00004 ist der Doppelrahmen aus Berichtigung 2, und dort ist V4 genauer als die rein zeitliche A3-Referenz.
+- **Vorher/nachher** (`zeitstempel_unterschiede.csv`). Ohne die Zuordnung wären 10 bzw. 11 Blöcke „andere Meldung“ und ihre konsistenten Entscheidungen in T1 „falsch“. R1, U, T2 und der Beobachtungsstatus hängen davon nicht ab und ändern sich nicht. Die im ersten Lauf kurz erzeugte, falsche Fassung wurde überschrieben, bevor über sie berichtet wurde; sie ist hier rekonstruiert.
+- **Selbsttest L = 0** erneut bestanden: 19/19 in `pruefung_a/selbsttest_l0/` und 19/19 im v1.1-Lauf der Messlücke.
+- **Unverändert:** die eingefrorenen IDS0/IDS1-Entscheidungen (alle Manifest-Hashes gleich) und die Präregistrierung (SHA `235ec4e4…`).
+
+**A1 – Nebenwirkungen der Mitschnittlücken** (`pruefung_a/nebenwirkungen/`).
+- **Was die 597 Zeilen sind.** Kombinationen aus Zelle, Szenario (Ziel-Root, L, P) und betroffener *anderer* Entscheidung; Duplikate gibt es keine.
+
+  | | Zeilen | Szenarien mit Nebenwirkung | verschiedene betroffene Entscheidungen |
+  |---|---|---|---|
+  | Oracle × Det | 260 | 260 | 40 |
+  | LR × Det | 337 | 324 | 57 |
+
+  Die Aussage im ersten Bericht, in Oracle × Det wechselten „80 Entscheidungen“ (P1) von konsistent zu Alarm, ist zu berichtigen: Es sind 80 Kombinationen. Betroffen sind in P1 23 verschiedene Meldungen, davon 19 über den Verbindungsanfang (siehe unten).
+- **Repräsentativer Fall auf Paketebene** (E-W-D run01, Lücke 2 s, P1 um Root 0015, Öffnen; betroffen ist 0016, Schließen).
+  1. Die Lücke [Root − 1 s; Root + 1 s) entfernt den Antwortblock von 0015 und dessen FIN/RST (Strom 34, −0,09 bis −0,04 s).
+  2. Sie entfernt außerdem SYN, Handshake und Anfrage der nächsten Abfrageverbindung (Strom 35, +0,12 bis +0,14 s).
+  3. Der Block von 0016 liegt in Strom 35 bei +29,43 s, also 28 s nach der Lücke, und ist vollständig mitgeschnitten.
+  4. **Generatorebene:** Original hat Strom 35 SYN und Ende, Blockfolge `4226|1551 > 781|1457 > neu 1006|31`. Sie weicht am dritten Block vom Leerlaufzyklus `… > 787|31` ab, daraus entsteht der Kandidat bei +29,43 s mit 1006 B (window_close). Mit Lücke fehlt der SYN; `lp_zyklus` nimmt nur Verbindungen mit `mit_syn & mit_ende` (`analyse_kern.py`, `kr_kandidatenrate`), also gibt es keinen Kandidaten.
+  5. **Entscheidungsebene:** Root 0016 hat keinen Eintrag im Paarungsfenster; IDS0 und IDS1 melden Alarm (`a3_pfad` aktiv, `eth0_still` falsch).
+- **Diagnoseeingriffe.** Belegt ist der Mechanismus, nicht nur vermutet.
+
+  | Eingriff | Oracle × Det | LR × Det |
+  |---|---|---|
+  | (i) Lücke, aber alle Pakete der Verbindung des betroffenen Blocks bleiben erhalten | ursprüngliche Entscheidung in 260/260 Fällen zurück | 336/336 (eine Zeile ohne gepaarten Block, siehe unten) |
+  | (ii) keine Lücke, nur der Anfang dieser Verbindung (Pakete vor dem Block, die in der Lücke lagen) wird entfernt | reproduziert die Entscheidung mit Lücke in 146/146 Verbindungsanfangsfällen | 188/188 |
+  | (iii) keine Lücke, **nur der SYN des Clients** dieser Verbindung wird entfernt | reproduziert sie ebenfalls, 146/146 | 188/188 |
+  | (vorab) Lücke, aber SYN/FIN/RST auf tcp/8444 bleiben erhalten | stellt **keinen** Fall wieder her (0/145) | 0/187 |
+
+  Warum der Vorab-Eingriff nichts wiederherstellt: Dann fehlt der erste Block der Verbindung (TLS-Handshake und Anfrage), die Blockfolge beginnt mit `leer 2|74|74`, und der Kandidat wird am leeren Block bei +0,12 s verankert statt bei +29,43 s. Es gibt also zwei Wege, beide durch den Verlust des Verbindungsanfangs: Der fehlende SYN schließt die Verbindung aus, der fehlende erste Block verschiebt den Anker. Diese Vorab-Diagnose stand in der ersten Fassung dieses Abschnitts nicht und hat die Aussage „wahrscheinlich der SYN“ zunächst *nicht* bestätigt. Erst (i)–(iii) belegen den Mechanismus.
+- **Zwei Klassen von Nebenwirkungen** (Oracle × Det):
+  - **„Eigener Block in der Lücke“:** 114 Zeilen, 38 Entscheidungen. Eine lange Lücke überdeckt eine weitere Meldung direkt (P2 frühere, P1 bei L ≥ 10 spätere). Ein naheliegender Effekt der Lückenlänge, kein eigener Mechanismus.
+  - **„Verbindungsanfang in der Lücke“:** 146 Zeilen, 19 Entscheidungen. Die betroffene Meldung liegt 0,3–28,5 s *nach* dem Lückenende. Begrenzt ist das durch die Dauer einer Abfrageverbindung, also höchstens etwa einen Abfragezyklus (31,3 s) nach dem Lückenende. Bei langen Lücken kann ein weiterer Zyklus betroffen sein, wenn auch der nächste Verbindungsanfang in der Lücke liegt.
+- **Weitere Fälle.** Eine Zeile in LR × Det (E-M-B run04 k00005, L = 45, P1) hatte schon vorher keinen gepaarten Block. Dort ändert sich nur der IDS1-Grund (Alarm → `pfad:eth0_still`), weil die Lücke bis an `t_dec` reicht.
+- **Implementierungsartefakt ausgeschlossen.**
+  - Der Selbsttest L = 0 ist bitgleich.
+  - Eingriff (i) stellt jede Kandidaten-Nebenwirkung wieder her, und (iii) erzeugt sie ohne jede Lücke allein durch das Fehlen eines SYN.
+  - Das Verhalten steht im eingefrorenen Generatorcode, nicht in der neuen Auswertung.
+  - Nur die Oracle-A3-Zellen (Klartext-Zustellung) sind davon unberührt; dort gibt es keine Kandidatenbildung.
+- **Erkenntnisgewinn.**
+  - FF2.1: Eine Beobachtungslücke wirkt über ihr Ende hinaus, für IDS1 unsichtbar.
+  - FF2.2: Die Folge sind Fehlalarme Typ 2 bei Meldungen, deren eigener Verkehr vollständig beobachtet ist; Belastbarkeit muss deshalb die Verbindung einschließen, nicht nur das Fenster.
+  - FF2.3: Der Fehler entsteht in der IP-Signaturerkennung (Kandidatenbildung). Er ist ein Beispiel für einen Rekonstruktionsfehler, der erst durch eine Beobachtungseinschränkung ausgelöst wird.
+
+**A2 – Zähler, Nenner, Aussagekraft.**
+- **Nenner.** Oracle × Det: die 117 Alert-Roots (Zielmeldungen mit sicherem Anker) aus 18 Runs, 4–10 je Run. LR × Det: 143 Entscheidungen aus 19 Runs, mit B-LONG.
+- **Wiederverwendung.** Jede Meldung geht in alle 14 Konfigurationen (7 L × 2 P) ein. 3 640 = (117 + 143) × 14 Zeilen beruhen auf 2 030 verschiedenen konstruierten Lücken, weil Oracle- und LR-Zelle dieselben Roots teilen. Es gibt keine 3 640 unabhängigen Experimente.
+- **„114 von 117 Fehlalarme Typ 2“.**
+  - **Zähler:** IDS1-Alarme in Oracle × Det bei Lücke über der Meldung (P1), bei jeder Länge 2–45 s dieselben 114 Meldungen.
+  - **Nenner:** 117 Meldungen.
+  - **Zusammensetzung:** 113 entstehen erst durch die Lücke, 1 (K2) war schon empirisch Typ 2. 3 Enthaltungen kommen vom schon vorher gesetzten Funkindikator.
+  - „Typ 2“ heißt hier: kontrafaktisch, weil die Meldung real zugestellt wurde (U1). Es ist keine beobachtete Fehlalarmrate.
+  - Für IDS0 sind es 117 Alarme, 115 neu.
+- **Deterministisch vs. empirisch.**
+  - Die Lückenszenarien sind deterministisch: gleiche Eingabe, gleiches Ergebnis, kein Zufall. Ihre Anteile beschreiben, bei wie vielen der 117 realen Meldungen eine solche Lücke zu einem Ausgang *führen würde*.
+  - Empirisch daran ist nur der Hintergrund jeder Meldung (Abfragetakt, Lage im Zyklus, Folgeereignisse). Er erklärt die Streuung, etwa bei P2 L = 20 (`inaktiv` je nach SYN-Lage).
+  - Meldungen desselben Runs teilen diesen Hintergrund und sind nicht unabhängig.
+  - Empirische Beobachtungen im engen Sinn sind nur der Selbsttest (L = 0) und die realen Entscheidungen in E0, E7 und Pilot.
+- **Darstellung (Empfehlung).**
+  1. Eine Tabelle: die Ergebnistabelle in E.15, Anzahlen von 117, P1 in einer Zeile zusammengefasst, weil sie von L nicht abhängt.
+  2. Höchstens eine Abbildung: P2, IDS1-Ausgang über L als gestapelte Balken, mit der Vorhersage als Marke.
+  3. Ein Satz zu LR × Det.
+  4. Ein Absatz zum Mechanismus der Folgeschäden mit dem Paketbeispiel.
+  - Keine Prozentangaben über 3 640 Szenarien, keine Konfidenzintervalle, kein Vergleich mit empirischen Fehlalarmraten.
+
+**A3 – V2 rückblickend, kausal-passiv und IDS1** (`pruefung_a/kausal/v2_kausal_oraclexdetektor.csv`). Drei Ebenen werden getrennt:
+1. **Der Eingriff.** Die Lücke ist bekannt und liegt in jedem Szenario vor (117/117). Ob sie die Entscheidung berühren kann, hängt von P und L ab.
+2. **Rückblickende Erkennbarkeit durch V2.** So ist V2 präregistriert: ganze Stromlebensdauer, Pakete nach `t_dec` und das Client-Log (P-c). V2 meldet in P1 bei L ≥ 5 100 von 117 „nachgewiesen“, aber nur 44 Klammern treffen die tatsächliche Lücke. Die übrigen sind P-b-Befunde mit der eingefrorenen Klammer „erstes eth0-Paket danach“, die vor der Lücke endet, wenn anderer Verkehr folgt. In P2 beruhen bis zu 75 von 117 Befunden allein auf dem Client-Log (P-c), das einem passiven IDS nicht zur Verfügung steht.
+3. **Kausal-passive Erkennbarkeit bei `t_dec`.** Diagnosevariante: nur eth0-Pakete ≤ `t_dec`, kein Client-Log, also nur P-a und P-b. Nachweisbar nur bei P1 L = 2 (117/117, 115 treffen die Lücke), sonst 0–1 von 117.
+
+**IDS1 selbst** reagiert bei P1 nie, bei P2 ab L = 10 mit falscher Komponente und ab L = 29 mit `eth0_still`.
+
+**Berichtigte Lesart:** Die frühere Aussage, V2 erkenne die Lücke „in 85–100 %“ und Mitschnittlücken seien „aus den 8444-Strömen passiv nachweisbar“, vermischte Ebene 2 mit Ebene 3.
+- Richtig ist: Rückblickend ist eine Unregelmäßigkeit fast immer erkennbar, teils nur über das Client-Log und teils zu früh verortet.
+- Zum Entscheidungszeitpunkt ist sie aus eth0 allein fast nie erkennbar.
+
+Die eingefrorenen Definitionen bleiben, wie sie sind: V2 ist als nicht kausale Referenz festgelegt. Die Präzisierung betrifft nur die Interpretation.
+
+**Sicherung.** Der vollständige Stand wird mit `python scripts/ff2s_sicherung.py --stand v1.1` in `output/ff2_staerkung/STAND_v1.1.json` festgehalten. Darin stehen Git-HEAD, Python- und Bibliotheksversionen, SHA-256 aller beteiligten Code-, Bezugs- und Ergebnisdateien, das Archiv v1.0 und die Berichtigungen; ein bestehender Stand wird nie überschrieben. Tests: `test_ff2s_referenzstatus` 10/10 (neu: gemeinsamer Rahmen), `test_ff2s_ausgaben` 9/9 (neu: Eingriffe, Zeitstempel, Selbsttest). Nicht committet.
+
+### E.17 Zeitliche Kausalität der FF2-Evaluation (29.10.2026; `scripts/ff2s_praefix.py`, `output/ff2_staerkung/pruefung_kausal/`)
+
+**Frage.** Nutzt die Offline-Auswertung Information, die bei `t_dec` noch nicht vorlag? Anlass ist, dass `lp_zyklus` Kandidaten nur aus Verbindungen mit SYN *und* Ende bildet (`analyse_kern.py:3482`, `mit_syn & mit_ende`). Die Prüfung ist reine Diagnose; Regeln, Schwellen, Tabellen, Definitionen und eingefrorene Ergebnisse bleiben unverändert.
+
+**Analytische Prüfung des Verarbeitungspfads.**
+
+| Schritt | Spätere Information? | Ergebnis |
+|---|---|---|
+| tshark-Extraktion | nein (kein Zwei-Durchgangs-Modus; Wiederholungen aus früheren Paketen) | – |
+| U1 Einordnen | nein, je Paket | – |
+| E2 Blockbildung | Blockende erst nach der Blockpause (0,237 s) | abgedeckt durch `entscheidbar_ns = bis_ns + Blockpause` |
+| `angeschnitten`, `im_sonderintervall`, `sonderintervall` | ja (Gültigkeitsfenster, Referenzen) | nur Kennzeichnung; weder `lp_zyklus` noch `entscheider`/`zustand` nutzen sie |
+| `lp_zyklus` Verbindungsende | **formal ja** | in allen 585 Kandidaten (E0 314, E7 261, Pilot 10) liegt das erste FIN/RST im Ankerblock, 0,238 s **vor** `entscheidbar_ns`; Anker nie vorletzter Block, kein Leerlauf-Präfix |
+| Paarung in Root-Reihenfolge | nur, wenn `t_dec` > Root + 4,6 s | in 1 120 Entscheidungen nie |
+| Indikatoren (`zustand.at`) | nein, nur Pakete ≤ t | – |
+| A1 | nein | Replay Streaming gegen Offline (`problem_b/live/replay_vergleich.json`): 43 Entwicklungsruns, 457 Kandidaten, 339 Roots, 0 Abweichungen; in E7 Entscheidung genau 4,6 s nach dem Kandidaten (90/90) |
+| Referenzen (R1, V1–V4, Client-Log, `ref_*`) | ja, absichtlich | nur Bewertung |
+
+**Präfixlauf (unabhängige Bestätigung).** Für jede eindeutige Root aus E0 (6 Detektorzellen), E7 und Pilot werden eth0 und Zigbee bei ihrem `t_dec` abgeschnitten. Danach laufen erneut:
+- der A3-Neuaufbau mit den eingefrorenen Funktionen (E0: Bezug und Tabelle der Testfalte, für `*_insample` die finale Tabelle; E7 und Pilot: Holdout-Pfad wie `eval_holdout.lade/werte_aus` bzw. `pilot_e1.py`);
+- `Zustand` aus den abgeschnittenen Daten;
+- `entscheide` für die Roots der Zelle.
+
+Die A1-Roots kommen unverändert aus den eingefrorenen Tabellen.
+
+| Prüfung | Ergebnis |
+|---|---|
+| Selbsttest volle Länge (Kandidaten und alle Entscheidungen bitgleich) | 21/21 Runs (584 Kandidaten in Runs mit Entscheidungen, 1 333 Entscheidungszeilen) |
+| Entscheidungen mit Präfix bis `t_dec` gleich (IDS0, IDS0_naiv, IDS1, Grund, gepaarter Kandidat, Meldungsart, `t_dec`, `a3_pfad`, `eth0_still`, `a1_funk`) | **832/832**, 168/168 eindeutige Roots (E0 154, E7 8, Pilot 6) |
+| Kandidaten bis `t_dec` entscheidbar: fehlend, neu, geändert | 0 / 0 / 0 |
+| Schnittartefakt | 2 E7-Blöcke der Fehlerschleife (1630 B), deren Blockpause am Schnitt noch lief (entscheidbar 0,06 und 0,15 s danach). Sie sind identisch mit den eingefrorenen Kandidaten, liegen 3 s außerhalb des Fensters ihrer Root und sind ohne Wirkung. Im ersten Probelauf hatte der einseitige Vergleich sie als „neu“ gezählt; der Vergleich ist jetzt symmetrisch. |
+| Reproduzierbarkeit | Lauf 1 = Lauf 2, alle vier Ergebnisdateien hashgleich (`reproduzierbarkeit.csv`) |
+| Geschützte Ausgaben | 1 010 Dateien unverändert, Laufzeit 430 s je Lauf |
+
+**Bewertung: unproblematisch.**
+- Die bisherigen Entscheidungen aus E0, E7 und Pilot sind mit genau den bis `t_dec` vorliegenden Paketen reproduzierbar, im Ergebnis und im Zeitpunkt.
+- Zukunftsinformation ist nicht nachgewiesen. Der Präfixlauf bestätigt die analytische Prüfung.
+
+**Weiter geltende Einschränkungen.**
+1. Die Vollständigkeitsbedingung von `lp_zyklus` hält nur unter dem beobachteten Verbindungsmuster: Der Client schließt im Ereignisblock. Bleibt eine Verbindung nach dem Ereignisblock offen (angehaltener Client, Keep-alive, geänderte API), gibt es bei `t_dec` keinen Kandidaten. Rückblickend entstünde er.
+2. Die A1-Kausalität ist per Replay für die 43 Entwicklungsruns belegt. Für E7 und den Pilot läuft derselbe Code offline; die Entscheidungszeit ist dort genau 4,6 s, ein eigener Replay fehlt.
+3. Die Offline-Auswertung bleibt eine Auswertung mit eingefrorenen, an anderen Runs gelernten Komponenten. Kausal heißt hier: zeitlich ausführbar, nicht unabhängig vom Entwicklungsdatensatz.
+
+**Formulierung für die Arbeit (Vorschlag).** „Die Konsistenzentscheidungen wurden offline mit eingefrorenen Komponenten berechnet. Eine Kontrollauswertung, die für jede Entscheidung nur die bis zum Entscheidungszeitpunkt aufgezeichneten Pakete verwendet, reproduziert alle 832 Entscheidungen der Detektorzellen (168 Ereignisse) unverändert; für die Funkseite belegt ein Replay des fortlaufenden Trackers die Übereinstimmung mit der Offline-Auswertung. Die IP-Signaturerkennung setzt dabei voraus, dass die Abfrageverbindung mit dem Ereignisblock endet; das war in allen Aufnahmen der Fall.“
+
+**Folgerung für den geplanten SIGSTOP-Versuch** (in Nachtrag 1.1 festzulegen):
+- Im Halt bleibt die Verbindung nach dem Ereignisblock offen, bis SIGCONT kommt oder der Server sie schließt.
+- **Primäres IDS-Ergebnis ist deshalb das Präfixergebnis bei `t_dec`.** Das entspricht der Festlegung der Einleitung („ausschließlich auf den bis zum jeweiligen Entscheidungszeitpunkt verfügbaren Beobachtungen“).
+- Ein nur in der Gesamtauswertung entstehendes „konsistent“ wird als „rückblickend konsistent, Verbindungsende nach `t_dec`“ ausgewiesen, mit dem Zeitpunkt, zu dem der Kandidat vollständig war. Es wird nie als Echtzeitentscheidung dargestellt.
+- **Vermutung, im Probelauf zu prüfen:**
+  - Schließt erst der Client nach SIGCONT, meldet das IDS in Echtzeit Alarm.
+  - Schließt der Server die Verbindung vorher, entsteht der Kandidat zu diesem Zeitpunkt. Die Bedingung „Verbindungsende“ wirkt dann wie eine indirekte Empfangsquittung.
+
+### E.18 Halt-Probelauf: Nachtrag 1.1, Vorbereitung und Anleitung (29.10.2026; explorativ, noch nicht aufgenommen)
+
+**Nachtrag 1.1.** `output/ff2_staerkung/nachtrag_1_1.json`, SHA-256 `c21f90ab232c3f24297dd36ea912df8aaf67fb70bec6e0c4a9fb6ea2324ac9db` (`nachtrag_1_1.sha256`, 29.10.2026 18:52), festgelegt vor jeder Probe- oder Evaluationsaufnahme. Er ändert nur den Ablauf des Realversuchs und legt Folgendes fest:
+- **Primär** gilt das IDS-Ergebnis aus den bis `t_dec` verfügbaren Daten (Präfixverfahren, E.17). Ein erst in der Gesamtauswertung entstehendes Ergebnis wird als „rückblickend“ mit dem Zeitpunkt ausgewiesen, ab dem der Kandidat vollständig war.
+- **Marken:** `client_halt` = Halt, `client_continue` = Fortsetzung. Das klärt die Unschärfe in 1.0, wo die Fortsetzung unter „Neustart“ stand; maßgeblich ist die R1-Regel, nach der Haltmarken die Abdeckung (a) nicht unterbrechen.
+- **Zustellkette** je Meldung: IP-Übertragung, Kernel-ACK, Verbindungsende (wer), Eintrag im Client-Log. Nachlieferungen nach mehr als 60 s werden beschrieben, R1 bleibt eingefroren.
+- **Erwartungen** für E1 und E2 mit beiden zulässigen Ausgängen, dazu Go/No-Go G1–G5 mit Zweigen.
+- **Abgrenzung:** keine Regel, Schwelle, Tabelle oder Definition geändert; der Probelauf ist nie Evaluationsergebnis.
+
+**Kritische Prüfung vor der Umsetzung.**
+- **Situation 1 (Übertragung im Halt).** Der Halt kommt 3 s nach Beginn einer Abfrage. Nach 1 s läge er im Normalzyklus womöglich *vor* der Long-Poll-Anfrage, denn der Block `781|1457` kommt erst etwa 1,04 s nach dem SYN. E1 bei +8 s findet damit sicher die offene Abfrage, die noch etwa 27 s läuft.
+- **Situation 2 (Pufferung).** Nach der Antwort auf E1 (bzw. spätestens nach dem 30-s-Ablauf) ist keine Abfrage mehr offen. E2 bei +45 s trifft also sicher den gewünschten Zustand.
+- **Interpretierbar sind beide Ausgänge:**
+  - Für E1 entscheidet, wer die Verbindung im Halt beendet. Der Server: Kandidat in Echtzeit. Der Client erst nach SIGCONT: Echtzeitalarm, nur rückblickend konsistent.
+  - Für E2: Nachlieferung (U2) oder keine (Pufferung widerlegt).
+- **Grenzen:** je Mechanismus n = 1, explorativ; Firmware möglicherweise 10.36; Bewegungsmelder-Sperre (~180 s) im Ablauf berücksichtigt.
+
+**Prozessstruktur (aus dem Code).**
+- `e7_client_start` startet den Client mit `setsid bash -c …` in einer eigenen Prozessgruppe (PGID = `client.pid`). Dazu gehören: Wrapper-bash, `start_longpoll.sh`, die Befehlssubstitution mit `curl` (hält die offene Abfrage, ohne Zeitgrenze), die Protokollschleife sowie `python3` und `tee` je Antwort.
+- `kill -STOP/-CONT -- -PGID` wirkt auf alle diese Prozesse.
+- `curl` liest nach SIGCONT die im Kernel gepufferte Antwort zu Ende. `set -e` greift nur bei einem Transportfehler.
+- `start_longpoll.sh` bleibt unverändert.
+
+**Neue und geänderte Dateien.**
+
+| Datei | Zweck |
+|---|---|
+| `scripts/pi/e7_lib.sh` (ergänzt) | `e7_client_pgid`, `e7_gruppe`, `e7_alle_gestoppt`, `e7_keiner_gestoppt`, `e7_verbindungen`, `e7_monitor_start/stop` (je Sekunde Prozesszustände und `ss`-Zustände in `monitor.log`), `e7_warte_auf_antwort`, `e7_client_halt`, `e7_client_weiter` |
+| `scripts/pi/capture_halt_probe.sh` | Trockenlauf (`--trocken`, ohne Sensoren und Zigbee) und Probelauf (`--probe`). Rohdaten unter `02_BL_events/dataset/attacks/A3-HALT-{TROCKEN,PROBE}/runNN/`, nie überschrieben. Zeitleiste, Labels, Momentaufnahmen, Kurzprüfung. Bei Abbruch setzt `cleanup()` einen gestoppten Client fort und beendet ihn sowie die Mitschnitte. |
+| `scripts/pi/halt_notfall.sh` | Notfall: fortsetzen, beenden, Restprozesse und Mitschnitte anzeigen |
+| `scripts/ff2s_haltprobe.py` | Auswertung (`--trocken`, `--probe`, `--selbsttest-pilot`) mit denselben Pipeline-Funktionen wie `pilot_e1.py`. Primär Präfix, zusätzlich rückblickend, Referenzstatus, Zustellkette, Kontrollnutzlasten, Technik, Go/No-Go wörtlich nach Nachtrag 1.1 (nicht vorgesehene Kombinationen: `nicht_geregelt`). Ausgaben unter `output/ff2_staerkung/real/`. |
+| `tests/test_ff2s_haltprobe.py` | Monitorauswertung, Go/No-Go-Zweige, Nachtrag-SHA, Pilot-Selbsttest (5/5) |
+
+**Selbsttest der Auswertung am Pilot** (`real/selbsttest_pilot/run01/`):
+- Kandidaten und alle 24 Entscheidungen bitgleich zu `pilot_e1`, Präfix = Gesamtauswertung (24/24).
+- Referenzstatus gleich `empirisch/referenzstatus_pilot.csv` (0 Abweichungen).
+- Zustellkette plausibel: Daten der Zentrale, Kernel-ACK nach etwa 40 ms, der Client schließt, Eintrag im Log nach 110–170 ms; Rückstellungen als `1835` (+781) erkannt.
+
+**Trockenlauf.** Er läuft nur auf dem Pi und ist Pflicht vor dem Probelauf (das Skript verweigert `--probe` ohne Trockenlauf). Auf dem Entwicklungsrechner war er nicht ausführbar (kein `setsid`/`ss`/Pi-Prozessbaum); geprüft sind hier nur die Shell-Syntax und die Auswertelogik.
+
+**Anleitung (Pi).**
+1. **Vorher:**
+   - Firmware in der App ablesen.
+   - Die drei Skripte nach `03_IDS/scripts/pi/` auf den Pi kopieren.
+   - `bash 03_IDS/scripts/pi/pi_iststand.sh` ausführen.
+   - `pgrep -af start_longpoll` und `ss -tn state established '( dport = :8444 )'` müssen leer sein.
+   - Fenster geschlossen, niemand im Bereich des Bewegungsmelders, Sniffer eingesteckt.
+2. **Trockenlauf:** `bash 03_IDS/scripts/pi/capture_halt_probe.sh --trocken 1`
+   - Firmware eingeben, mit `j` bestätigen, etwa 5 min nichts tun.
+   - Erwartete Ausgaben: „OK: alle Prozesse der Gruppe gestoppt (Zustand T)“, „OK: Client fortgesetzt“ und am Ende „TECHNISCH BESTANDEN“.
+3. **Probelauf** (nur nach bestandenem Trockenlauf): `bash 03_IDS/scripts/pi/capture_halt_probe.sh --probe 1`, Dauer etwa 15–20 min. Jede Aktion erst auf Ansage, danach sofort ENTER. Ansagen in dieser Reihenfolge:
+   1. Bewegung (gehen);
+   2. Fenster öffnen, 60 s warten, Fenster schließen;
+   3. Wartezeit (nichts tun);
+   4. HALT;
+   5. E1: Bewegung (Countdown);
+   6. E2: am Fenster klopfen (Countdown);
+   7. Fortsetzung (automatisch);
+   8. Fenster öffnen, 60 s warten, Fenster schließen;
+   9. Nachlauf.
+
+   Zwischen den Ansagen keine Sensoren berühren und nicht in den Bereich des Bewegungsmelders gehen.
+4. **Halt prüfen** (optional, zweites Terminal): `ps -eo pid,pgid,stat,comm | awk -v g=$(cat <RUN_DIR>/client.pid) '$2==g'` zeigt im Halt nur `T`, danach `S`/`R`.
+5. **Abbruch und Wiederherstellung:**
+   - Strg+C setzt automatisch fort und beendet.
+   - Ist das Terminal verloren: `bash 03_IDS/scripts/pi/halt_notfall.sh <RUN_DIR>`.
+   - Danach müssen leer sein: `pgrep -af start_longpoll`, gestoppte Prozesse und `pgrep -af tshark`.
+   - Ein normaler Client wird nur wie bisher gestartet, wenn er gebraucht wird.
+6. **Für die Auswertung:**
+   - Den ganzen Run-Ordner `02_BL_events/dataset/attacks/A3-HALT-…/run01/` an dieselbe Stelle des Entwicklungsrechners kopieren: pcaps, `labels.csv`, `e7_timeline.csv`, `longpoll_events.jsonl`, `longpoll_prozess.log`, `monitor.log`, `momentaufnahmen.txt`, `kurzpruefung.txt`, `client.pid`. Dazu die `pi_iststand`-Ausgabe.
+   - Auswertung aus `03_IDS/`: `python scripts/ff2s_haltprobe.py --trocken` bzw. `--probe`. Ergebnis und Zweig in `real/…/go_nogo.csv`.
 
 ## F. Fallbeispiele
 

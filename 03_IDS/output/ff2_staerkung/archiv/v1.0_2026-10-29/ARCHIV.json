@@ -1,0 +1,42 @@
+{
+ "stand": "v1.0 (Phase 2, wie am 29.10.2026 berichtet)",
+ "archiviert": "2026-10-29T13:28:59",
+ "grund": "vor Berichtigung 2 (eigene Meldung bei zwei Funkmeldungen im selben Rahmen); nichts wird still ueberschrieben",
+ "bekannte_fehler": [
+  "eigene Meldung: Rahmen E-W-B run04 mit window_close 0004 und folge_induziert 0005, Root k00004 gegen 0005 statt 0004 bewertet"
+ ],
+ "ergebnisse_sha256": {
+  "empirisch/befunde_e0.csv": "04f249df2d858f058c8e3c329badea8ed72f86dd5d4442f406815a68d0b78d38",
+  "empirisch/befunde_e7.csv": "9d016f25461938253c56698cd3d28ea153d68fa9ee4b6361365cb03ca0ad3420",
+  "empirisch/befunde_pilot.csv": "9d016f25461938253c56698cd3d28ea153d68fa9ee4b6361365cb03ca0ad3420",
+  "empirisch/fallakte.csv": "fb1a44e03820268f563bc4f433bcb3ebc4dc744acb2b22496da7a9cd3924b77c",
+  "empirisch/fallakte_zellen.csv": "472d5cc93b45535f6109e00e3aa433d84651fe55aa45986348c1e881ef0d8c89",
+  "empirisch/manifest.json": "a6c8dfd473752ce24d00bd263010197a73c6335080763449f6909ec7544b9bbf",
+  "empirisch/referenzstatus_e0.csv": "6eef875929c07f584107fa32e508f92b54bf0b80c64926c10ba2d8b9da455262",
+  "empirisch/referenzstatus_e7.csv": "7a8ed73817c642c558b1b596cf12bfa1a28611bed04b7132a6ca80bfeec9251d",
+  "empirisch/referenzstatus_pilot.csv": "9f6993367548c5c8f9868b493070483bc0db6298748ab0b0d7979635ec43316c",
+  "empirisch/status_verteilung.csv": "73fee31b84a6665f1e23c182070c99779e291f1539325a41023d92ca84e60d04",
+  "empirisch/verknuepfung_pruefung.csv": "737a493f4614a2266ed1404372cedb8d75726a9fe1b1854a825ba6fd98836091",
+  "empirisch/zielgroessen.csv": "8bb9b6c6823b01147a767274ffc05a6cdb4e4930838cda95b7e619b01ea94fcf",
+  "kontrafaktisch/messluecke/entscheidungen.csv": "53fb74742778aac80b6c8a14edd99f1c470cbca686ecaa09f64a981ed32809d9",
+  "kontrafaktisch/messluecke/manifest.json": "bea713d2ee5250e996d7a0f8b75bbeb68b2e5dad93ff8e6ba8e3915a5648f086",
+  "kontrafaktisch/messluecke/nebenwirkungen.csv": "668e26a04f18bfb6996f38a0821acbf82449c7b71ce55c5148dc040ea1789976",
+  "kontrafaktisch/messluecke/selbsttest.csv": "b75b30bdcb9d2d8f80f5ece1b77cc4e7aee462dc89c85dcb64028c47ded69316",
+  "kontrafaktisch/messluecke/szenarien.csv": "472c5617c5341df1b7daae58bfa7f4bc7d5b13b631609936ee36c3c18a69cba5",
+  "kontrafaktisch/messluecke/vorhersage_vs_beobachtet.csv": "63cae04beaf16e342abdbda204392216e021708c72995952c81854c2dddedbd9",
+  "kontrafaktisch/messluecke/zusammenfassung.csv": "fba88e9cd1326badfde7560d70ebaf1635dfb0f5bf70e235a570b0d3a7fa00dc",
+  "praeregistrierung.json": "235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472",
+  "praeregistrierung.sha256": "95dbbe631ee08e76620178a8255e82d4556b028811ac4a9c65183aa343019daf",
+  "wiederverwendung.csv": "08c397d58ecdafdbb5e1348c92ecb6b8dbe61519d00e019b73abe4ac6716e420"
+ },
+ "code_sha256": {
+  "ids/referenzstatus.py": "38ac9b85db7f07f0cff28b7e6a56ad45e751ebd58ef3fa019a72ecc73309f81e",
+  "scripts/ff2s_gemeinsam.py": "8ca5f08370edee9d13ebb5bf514829fbf190c88f5f38bbb7122c1772f2428857",
+  "scripts/ff2s_referenzstatus.py": "d16dda2792360790bceed73c3e21dd27dcdd9362e6457eb48b43734d92eefea7",
+  "scripts/ff2s_fallakte.py": "00f27c667cb647d1a1d093d9393717d2678e2f1851690d72a85cdf820179bce0",
+  "scripts/ff2s_wiederverwendung.py": "23bd8981b73c6c6c4abef8c0acf47039599f7f09aa34ef87babcb7f0f4a4231a",
+  "scripts/ff2s_messluecke.py": "e658de6de1866e4c48101637d81469cacd5b1f56625064bd38e8050adb58caed",
+  "tests/test_ff2s_referenzstatus.py": "a8ced5b56d969380ddaec0c1dd3b7b840ea7340c9d756901c80f16367048ac82",
+  "tests/test_ff2s_ausgaben.py": "7183004cb099981801ca2d8c07c8340b5523fe28957abaf0d5e8dad2d9bfd01c"
+ }
+}

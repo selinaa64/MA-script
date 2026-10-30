@@ -1,0 +1,15 @@
+quote,zaehler,nenner,quelle,bezugsmenge_und_ausschluesse,anteil
+runs_entwicklung,43,46,run_index.csv,"Holdout 1, Stresstest 1, E7 1 (E-V-B-PROBE nicht im Index)",0.9348
+labels_physisch_entwicklung,200,230,"run_gt.csv, kind = sensor_event","Holdout 10, Stresstest 12, E7 8; B-SESSION hat nur 4 Kontextmarker (App), keine Sensorereignisse",0.8696
+referenzmeldungen_entwicklung,390,453,eval_events.csv,200 Primaermeldungen + 120 Rueckstellungen + 70 induzierte Erschuetterungen,0.8609
+anker_vorhanden,388,390,events_anker.csv,"2 Meldungen ohne Funkframe (E-W-D run01, Sniffer-Verlust)",0.9949
+anker_zeitlich_belastbar,384,390,events_anker.csv,"4 zeit_unsicher, 2 kein_zigbee",0.9846
+frames_eindeutig,387,388,events_anker.csv,"E-W-B run04 Frame 114 (Zone-Status 0x0032: CLOSED + VIBRATION) traegt zwei Referenzzeilen; der Frame des Schliessens fiel in eine Sniffer-Luecke, beide Anker zeit_unsicher",0.9974
+anker_mit_startannahme,29,388,zigbee_events.startannahme,"Zustand vor dem ersten Statusframe angenommen, nicht beobachtet",0.0747
+zielereignisse_ok,197,200,events_anker.csv,"Primaermeldungen der vier Zielklassen mit Status ok (Nenner der A1-Kennzahlen, 197)",0.985
+a3_koinzidenz_05,225,228,"events_folgeverkehr.csv, Referenzblock","nur Konfiguration B/D (lokaler Client), nur Anker ok; nicht enthalten: 162 Anker in A/C, 6 unsichere/fehlende; kein Gesamtrecall",0.9868
+a3_referenzblock_vorhanden,228,228,events_folgeverkehr.csv,API-Paarung 1:1 in allen 18 B/D-Runs,1.0
+a2_koinzidenz_05_eigener,130,153,"events_folgeverkehr.csv, naechster Kandidat","nur C/D (App verbunden), Anker ok; keine Zustellreferenz auf A2",0.8497
+a2_koinzidenz_05_ohne_app,0,231,events_folgeverkehr.csv,A/B: kein Kandidat in 5 s um einen Anker,0.0
+a1_roots_entwicklung,339,457,problem_b/kandidaten_gt.csv,Kandidaten nach R1 (Roots) von allen 52-B-Kandidaten,0.7418
+a1_baseline_fehlalarme_lr_b1,18,,problem_b/dedup/fehlalarme.csv,"Fehlalarme des finalen Detektors (LR, B1_trigger) in 38.72 h Baseline; die Kandidatenrate KR ist eine andere Groesse",

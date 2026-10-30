@@ -192,6 +192,7 @@ Einstufung: **ausgearbeitet** (≥ 8 Textzeilen), **kurz**, **Platzhalter** (nur
 | Statusreports, A3-Phase | `03_IDS/output/phase2/abb_statusreports.pdf`, `abb_a3_phase.pdf` | Periodik; Zyklusphase der +781-B-Fälle | explorativ kennzeichnen |
 | FF1-Tabellen | `evaluation/ff1/ff1_stufen_uebersicht.csv`, `ff1_positionen.csv`, `ff1_zustand_haltezeit.csv`, `ff1_sensitivitaet_*.csv`, `ff1_primaersignatur.csv` | CSV | noch keine `.tex`; Tabular-Writer aus `make_thesis_material.py` wiederverwendbar |
 | Holdout/COMBI | `holdout/gen_technischer_rerun_rohdatenpfad/kennzahlen.csv`, `holdout/combi/kennzahlen.csv`; Texte in `docs/problem_b_gen.md`, `problem_b_combi.md` | Wilson-Intervalle enthalten | n klein ausweisen |
+| Bilanz, Paarung, Kontrolle, Stabilität (27.10.2026) | `evaluation/ff1/ff1_referenzbilanz_{runs,meldungen,quoten}.csv`, `ff1_a3_paarung*.csv`, `ff1_kontrollverschiebung*.csv`, `ff1_zeitstabilitaet_*.csv`, `ff1_blockpause_wirkung*.csv` | Datengrundlage je Run (T1), Quoten mit Nenner, A3-Paarung mit Gegenproben, Kontrollvergleich zur Koinzidenz (A3-Abbildung), zeitliche Stabilität (T2/T4) | CSV, Text in `ff1_auswertung/README.md` Abschnitt „Prüfung der Baseline- und Ereignisanalyse“ |
 | Fallbeispiele | `03_IDS/docs/FALLBEISPIELE.md`, `MASTERARBEIT_PIPELINE_VERSTEHEN.md` Abschn. 7 und 10 | vollständig nachverfolgte Fälle | – |
 
 ---

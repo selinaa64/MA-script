@@ -1,0 +1,631 @@
+variante,kanten_je_dekade,talanteil,dienst,ebene,kennzahl,eingefroren,variante_wert,differenz,anmerkung
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,bezug,blockpause_s,1.778279,1.778279,0.0,Tal von 0.562 bis 5.62 s
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,bloecke,38398.0,38398.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,bloecke,6565.0,6565.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,bloecke_klasse_neu,409.0,409.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,bezug,blockpause_s,0.237137,0.237137,0.0,Tal von 0.0562 bis 1 s
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,bloecke,2107.0,2107.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,kandidaten_cloud_block,182.0,182.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,kandidaten_cloud_block,658.0,658.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"4 je Dekade, 0.1 %",4,0.001,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"4 je Dekade, 0.1 %",4,0.001,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,182.0,0.0,13 Baselines mit der Sicht
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.7002,0.0,38.72 h
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,144.0,0.0,13 Baselines mit der Sicht
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7523,0.0,38.38 h
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,225.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,130.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,0.0,0.0,228 ok-Anker mit A3-Sicht eingefroren
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"4 je Dekade, 0.1 %",4,0.001,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,0.0,0.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"4 je Dekade, 0.1 %",4,0.001,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,0.0,0.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,bezug,blockpause_s,1.778279,2.154435,0.376156,Tal von 1 bis 4.64 s
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,bloecke,38398.0,38380.0,-18.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,blockgrenzen_fehlend,0.0,18.0,18.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,bloecke,6565.0,6555.0,-10.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,blockgrenzen_fehlend,0.0,10.0,10.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,6.0,6.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,bloecke_klasse_neu,409.0,400.0,-9.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,bezug,blockpause_s,0.237137,0.316228,0.079091,Tal von 0.1 bis 1 s
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,bloecke,2107.0,2105.0,-2.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,2.0,2.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,kandidaten_cloud_block,182.0,180.0,-2.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,2.0,2.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,kandidaten_cloud_block,658.0,649.0,-9.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,9.0,9.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,2.0,2.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,2.0,2.0,
+"3 je Dekade, 0.05 %",3,0.0005,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"3 je Dekade, 0.05 %",3,0.0005,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"3 je Dekade, 0.05 %",3,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,180.0,-2.0,13 Baselines mit der Sicht
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.6486,-0.0516,38.72 h
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,142.0,-2.0,13 Baselines mit der Sicht
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7002,-0.0521,38.38 h
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,224.0,-1.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,122.0,-8.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,2.0,2.0,228 ok-Anker mit A3-Sicht eingefroren
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"3 je Dekade, 0.05 %",3,0.0005,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,2.0,2.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"3 je Dekade, 0.05 %",3,0.0005,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,15.0,15.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,bezug,blockpause_s,1.778279,1.467799,-0.31048,Tal von 0.464 bis 4.64 s
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,bloecke,38398.0,38401.0,3.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,blockgrenzen_neu,0.0,3.0,3.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,bloecke,6565.0,6571.0,6.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,blockgrenzen_neu,0.0,6.0,6.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,4.0,4.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,bloecke_klasse_neu,409.0,415.0,6.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,bezug,blockpause_s,0.237137,0.316228,0.079091,Tal von 0.1 bis 1 s
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,bloecke,2107.0,2105.0,-2.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,2.0,2.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,kandidaten_cloud_block,182.0,184.0,2.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,2.0,2.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,kandidaten_cloud_block,658.0,664.0,6.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,6.0,6.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,2.0,2.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,2.0,2.0,
+"3 je Dekade, 0.1 %",3,0.001,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"3 je Dekade, 0.1 %",3,0.001,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"3 je Dekade, 0.1 %",3,0.001,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,184.0,2.0,13 Baselines mit der Sicht
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.7519,0.0517,38.72 h
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,145.0,1.0,13 Baselines mit der Sicht
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7784,0.0261,38.38 h
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,224.0,-1.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,136.0,6.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,2.0,2.0,228 ok-Anker mit A3-Sicht eingefroren
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"3 je Dekade, 0.1 %",3,0.001,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,2.0,2.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"3 je Dekade, 0.1 %",3,0.001,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,12.0,12.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,bezug,blockpause_s,1.778279,1.467799,-0.31048,Tal von 0.464 bis 4.64 s
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,bloecke,38398.0,38401.0,3.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,blockgrenzen_neu,0.0,3.0,3.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,bloecke,6565.0,6571.0,6.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,blockgrenzen_neu,0.0,6.0,6.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,4.0,4.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,bloecke_klasse_neu,409.0,415.0,6.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,bezug,blockpause_s,0.237137,0.316228,0.079091,Tal von 0.1 bis 1 s
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,bloecke,2107.0,2105.0,-2.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,2.0,2.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,kandidaten_cloud_block,182.0,184.0,2.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,2.0,2.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,kandidaten_cloud_block,658.0,664.0,6.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,6.0,6.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,2.0,2.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,2.0,2.0,
+"3 je Dekade, 0.2 %",3,0.002,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"3 je Dekade, 0.2 %",3,0.002,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"3 je Dekade, 0.2 %",3,0.002,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,184.0,2.0,13 Baselines mit der Sicht
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.7519,0.0517,38.72 h
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,145.0,1.0,13 Baselines mit der Sicht
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7784,0.0261,38.38 h
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,224.0,-1.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,136.0,6.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,2.0,2.0,228 ok-Anker mit A3-Sicht eingefroren
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"3 je Dekade, 0.2 %",3,0.002,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,2.0,2.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"3 je Dekade, 0.2 %",3,0.002,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,12.0,12.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,bezug,blockpause_s,1.778279,1.778279,0.0,Tal von 0.562 bis 5.62 s
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,bloecke,38398.0,38398.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,bloecke,6565.0,6565.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,bloecke_klasse_neu,409.0,409.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,bezug,blockpause_s,0.237137,0.237137,0.0,Tal von 0.0562 bis 1 s
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,bloecke,2107.0,2107.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,kandidaten_cloud_block,182.0,182.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,kandidaten_cloud_block,658.0,658.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"4 je Dekade, 0.05 %",4,0.0005,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"4 je Dekade, 0.05 %",4,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,182.0,0.0,13 Baselines mit der Sicht
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.7002,0.0,38.72 h
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,144.0,0.0,13 Baselines mit der Sicht
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7523,0.0,38.38 h
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,225.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,130.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,0.0,0.0,228 ok-Anker mit A3-Sicht eingefroren
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"4 je Dekade, 0.05 %",4,0.0005,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,0.0,0.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"4 je Dekade, 0.05 %",4,0.0005,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,0.0,0.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,bezug,blockpause_s,1.778279,1.333521,-0.444758,Tal von 0.316 bis 5.62 s
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,bloecke,38398.0,38402.0,4.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,blockgrenzen_neu,0.0,4.0,4.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,bloecke,6565.0,6581.0,16.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,blockgrenzen_neu,0.0,16.0,16.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,4.0,4.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,bloecke_klasse_neu,409.0,425.0,16.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,bezug,blockpause_s,0.237137,0.237137,0.0,Tal von 0.0562 bis 1 s
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,bloecke,2107.0,2107.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,kandidaten_cloud_block,182.0,183.0,1.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,2.0,2.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,1.0,1.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,kandidaten_cloud_block,658.0,674.0,16.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,16.0,16.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"4 je Dekade, 0.2 %",4,0.002,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"4 je Dekade, 0.2 %",4,0.002,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,183.0,1.0,13 Baselines mit der Sicht
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.726,0.0258,38.72 h
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,144.0,0.0,13 Baselines mit der Sicht
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7523,0.0,38.38 h
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,225.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,146.0,16.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,0.0,0.0,228 ok-Anker mit A3-Sicht eingefroren
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"4 je Dekade, 0.2 %",4,0.002,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,0.0,0.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"4 je Dekade, 0.2 %",4,0.002,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,32.0,32.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,bezug,blockpause_s,1.778279,1.995262,0.216983,Tal von 0.631 bis 6.31 s
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,bloecke,38398.0,38389.0,-9.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,blockgrenzen_fehlend,0.0,9.0,9.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,bloecke,6565.0,6561.0,-4.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,blockgrenzen_fehlend,0.0,4.0,4.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,4.0,4.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,bloecke_klasse_neu,409.0,406.0,-3.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,bezug,blockpause_s,0.237137,0.251189,0.014052,Tal von 0.0631 bis 1 s
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,bloecke,2107.0,2106.0,-1.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,1.0,1.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,1.0,1.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,kandidaten_cloud_block,182.0,180.0,-2.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,2.0,2.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,kandidaten_cloud_block,658.0,655.0,-3.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,3.0,3.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,1.0,1.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,1.0,1.0,
+"5 je Dekade, 0.05 %",5,0.0005,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"5 je Dekade, 0.05 %",5,0.0005,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"5 je Dekade, 0.05 %",5,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,180.0,-2.0,13 Baselines mit der Sicht
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.6486,-0.0516,38.72 h
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,142.0,-2.0,13 Baselines mit der Sicht
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7002,-0.0521,38.38 h
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,225.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,127.0,-3.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,1.0,1.0,228 ok-Anker mit A3-Sicht eingefroren
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"5 je Dekade, 0.05 %",5,0.0005,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,1.0,1.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"5 je Dekade, 0.05 %",5,0.0005,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,5.0,5.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,bezug,blockpause_s,1.778279,1.995262,0.216983,Tal von 0.631 bis 6.31 s
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,bloecke,38398.0,38389.0,-9.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,blockgrenzen_fehlend,0.0,9.0,9.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,2.0,2.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,bloecke,6565.0,6561.0,-4.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,blockgrenzen_fehlend,0.0,4.0,4.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,4.0,4.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,bloecke_klasse_neu,409.0,406.0,-3.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,bezug,blockpause_s,0.237137,0.251189,0.014052,Tal von 0.0631 bis 1 s
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,bloecke,2107.0,2106.0,-1.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,1.0,1.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,1.0,1.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,bezug,klassen_vertreter,61.0,61.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,kandidaten_cloud_block,182.0,180.0,-2.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,2.0,2.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,kandidaten_cloud_block,658.0,655.0,-3.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,3.0,3.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,1.0,1.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,1.0,1.0,
+"5 je Dekade, 0.1 %",5,0.001,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"5 je Dekade, 0.1 %",5,0.001,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"5 je Dekade, 0.1 %",5,0.001,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,180.0,-2.0,13 Baselines mit der Sicht
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.6486,-0.0516,38.72 h
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,142.0,-2.0,13 Baselines mit der Sicht
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7002,-0.0521,38.38 h
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,225.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,127.0,-3.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,1.0,1.0,228 ok-Anker mit A3-Sicht eingefroren
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"5 je Dekade, 0.1 %",5,0.001,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,1.0,1.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"5 je Dekade, 0.1 %",5,0.001,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,5.0,5.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,bezug,blockpause_s,1.778279,1.258925,-0.519354,Tal von 0.251 bis 6.31 s
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,bloecke,38398.0,38403.0,5.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,blockgrenzen_neu,0.0,5.0,5.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,runs_mit_geaenderten_blockgrenzen,0.0,3.0,3.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,bloecke,6565.0,6582.0,17.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,blockgrenzen_neu,0.0,17.0,17.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,5.0,5.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,bloecke_klasse_neu,409.0,426.0,17.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,bezug,blockpause_s,0.237137,0.251189,0.014052,Tal von 0.0631 bis 1 s
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,bloecke,9112.0,9112.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,blockgrenzen_fehlend,0.0,0.0,0.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,runs_mit_geaenderten_blockgrenzen,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,bloecke_klasse_neu,0.0,0.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,bloecke,2107.0,2106.0,-1.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,blockgrenzen_neu,0.0,0.0,0.0,"Bloecke (condition, run, dienst, verbindung, von_ns), die eingefroren nicht beginnen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,blockgrenzen_fehlend,0.0,1.0,1.0,"eingefrorene Blockbeginne, die in der Variante fehlen"
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,runs_mit_geaenderten_blockgrenzen,0.0,1.0,1.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,bloecke_klasse_neu,236.0,236.0,0.0,robuste Klasse 'neu ...' (kein Vertreter des Bezugs)
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,bezug,klassen_vertreter,61.0,60.0,-1.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,bezug,wiederkehrende_klassen,10.0,10.0,0.0,1069|461; 31|0; 31|31; 35|31; 46|46; 5644|4727; 5748|5705; 62|62; 92|92; leer 2|66|66
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,bezug,klassen_vertreter,9.0,9.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,bezug,wiederkehrende_klassen,3.0,3.0,0.0,4226|1551; 781|1457; 787|31
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,bezug,leerlauf_zyklus_gleich,1.0,1.0,0.0,4226|1551 > 781|1457 > 787|31
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,kandidaten_cloud_block,182.0,182.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,kandidaten_cloud_block_neu,0.0,2.0,2.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,kandidaten_cloud_block_weggefallen,0.0,2.0,2.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,kandidaten_cloud_block,658.0,675.0,17.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,kandidaten_cloud_block_neu,0.0,17.0,17.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,kandidaten_cloud_block_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,kandidaten_lp_zyklus,79.0,79.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,kandidaten_lp_zyklus_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,kandidaten_lp_zyklus_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus,235.0,235.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus_neu,0.0,1.0,1.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,kandidaten_lp_zyklus_weggefallen,0.0,1.0,1.0,
+"5 je Dekade, 0.2 %",5,0.002,zigbee,baseline,kandidaten_zigbee_laenge,18.0,18.0,0.0,"Kontrolle, muss unveraendert sein"
+"5 je Dekade, 0.2 %",5,0.002,zigbee,baseline,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,zigbee,baseline,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,zigbee,ereignis,kandidaten_zigbee_laenge,445.0,445.0,0.0,"Kontrolle, muss unveraendert sein"
+"5 je Dekade, 0.2 %",5,0.002,zigbee,ereignis,kandidaten_zigbee_laenge_neu,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,zigbee,ereignis,kandidaten_zigbee_laenge_weggefallen,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_kandidaten,79.0,79.0,0.0,9 Baselines mit der Sicht
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_alles_pro_h,3.0407,3.0407,0.0,25.98 h
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_kandidaten,1.0,1.0,0.0,9 Baselines mit der Sicht
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,baseline,kandidatenrate_lp_zyklus_ohne_sonderintervalle_pro_h,0.0389,0.0389,0.0,25.69 h
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,kandidatenrate_cloud_block_alles_kandidaten,182.0,182.0,0.0,13 Baselines mit der Sicht
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,kandidatenrate_cloud_block_alles_pro_h,4.7002,4.7002,0.0,38.72 h
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_kandidaten,144.0,143.0,-1.0,13 Baselines mit der Sicht
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,baseline,kandidatenrate_cloud_block_ohne_sonderintervalle_pro_h,3.7523,3.7263,-0.026,38.38 h
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_paarung_runs,18.0,18.0,0.0,"Runs mit lokalem Client (B, D)"
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_paarung_runs_1zu1,18.0,18.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_paarung_kandidaten,235.0,235.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_paarung_gepaart,235.0,235.0,0.0,eingefroren: alle Kandidaten gepaart (1:1 in jedem Run)
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_anker_ok_mit_sicht,228.0,228.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_anker_mit_referenzblock,228.0,228.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_koinzidenz_0.5s,225.0,225.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_naechster_richtig,227.0,227.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_naechster_falsch,1.0,1.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,a2_anker_ok_cd,153.0,153.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,a2_koinzidenz_cd_eigener_0.5s,130.0,147.0,17.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,a2_anker_ok_ab,231.0,231.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,a2_koinzidenz_ab_eigener_0.5s,0.0,0.0,0.0,
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_ref_nutzlast_geaendert,0.0,1.0,1.0,228 ok-Anker mit A3-Sicht eingefroren
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_anker_ohne_referenz_in_variante,0.0,0.0,0.0,"Anker, deren Run in der Variante keine 1:1-Paarung hat"
+"5 je Dekade, 0.2 %",5,0.002,tcp_8444,ereignis,a3_ref_versatz_geaendert,0.0,1.0,1.0,a3_ref_versatz_s je Anker gegenueber eingefroren
+"5 je Dekade, 0.2 %",5,0.002,tcp_443,ereignis,a2_zuordnung_cd_geaendert,0.0,33.0,33.0,"(a2_versatz_s, a2_nutzlast_vom, a2_eigener) je ok-Anker in C/D (153)"

@@ -1,0 +1,48 @@
+condition,run,konfiguration,rolle,umfang,knoten,signatur,frames,anzahl,rate_pro_h,dauer_median_s,abstaende,abstand_median_s,abstand_q25_s,abstand_q75_s,abstand_min_s,abstand_max_s
+B-LONG,run01,B,lang,alles,bewegung,C>K:43 C>K:48 K>C:43,3,1,0.042,0.016,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:46 C>K:43 C>K:49 C>K:49 C>K:49 C>K:49 C>K:49 K>C:48 K>C:43 C>K:43,10,1,0.042,1.506,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:46 C>K:43 C>K:49 K>C:43 C>K:43,5,2,0.083,1.007,1,4867.814,4867.814,4867.814,4867.814,4867.814
+B-LONG,run01,B,lang,alles,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43,6,156,6.5,1.008,155,540.805,540.726,540.835,540.693,1081.735
+B-LONG,run01,B,lang,alles,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43 C>K:43 C>K:43 C>K:43 C>K:43,10,1,0.042,1.512,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:50 C>K:43,2,2,0.083,0.505,1,43266.791,43266.791,43266.791,43266.791,43266.791
+B-LONG,run01,B,lang,alles,bewegung,K>C:51 C>K:43 C>K:43 C>K:48 K>C:43,5,1,0.042,0.525,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:51 C>K:43 C>K:48 C>K:48 C>K:48 C>K:48 C>K:48 K>C:43,8,1,0.042,0.539,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:51 C>K:43 C>K:48 C>K:48 C>K:48 C>K:48 C>K:48 K>C:43 K>C:43,9,1,0.042,1.013,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:51 C>K:43 C>K:48 K>C:43,4,154,6.417,0.521,153,540.807,540.722,540.833,540.691,1081.724
+B-LONG,run01,B,lang,alles,bewegung,K>C:51 C>K:43 C>K:48 K>C:43 C>K:48 C>K:48 C>K:48,7,1,0.042,0.538,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:51 C>K:43 C>K:48 K>C:43 K>C:43,5,1,0.042,0.525,0,,,,,
+B-LONG,run01,B,lang,alles,bewegung,K>C:53 C>K:43,2,2,0.083,0.506,1,65628.308,65628.308,65628.308,65628.308,65628.308
+B-LONG,run01,B,lang,alles,bewegung,K>C:55 C>K:43 C>K:47 K>C:43,4,1,0.042,0.519,0,,,,,
+B-LONG,run01,B,lang,alles,kontakt,K>C:46 C>K:43 C>K:43 C>K:49 K>C:43,5,1,0.042,1.007,0,,,,,
+B-LONG,run01,B,lang,alles,kontakt,K>C:46 C>K:43 C>K:49 C>K:49 K>C:43,5,1,0.042,1.027,0,,,,,
+B-LONG,run01,B,lang,alles,kontakt,K>C:46 C>K:43 C>K:49 C>K:49 K>C:43 K>C:43,6,1,0.042,1.028,0,,,,,
+B-LONG,run01,B,lang,alles,kontakt,K>C:46 C>K:43 C>K:49 K>C:43,4,49,2.042,1.019,48,1620.307,1620.299,1620.314,1620.28,6481.206
+B-LONG,run01,B,lang,alles,kontakt,K>C:46 K>C:46 C>K:43 C>K:43 C>K:43 C>K:43 C>K:43 C>K:49 K>C:43,9,1,0.042,1.513,0,,,,,
+B-LONG,run01,B,lang,alles,kontakt,K>C:50 C>K:43,2,11,0.458,0.505,10,7201.365,7201.341,7201.379,7201.307,14402.679
+B-LONG,run01,B,lang,alles,kontakt,K>C:50 C>K:43 C>K:43 C>K:43 C>K:43 C>K:43,6,1,0.042,1.003,0,,,,,
+B-LONG,run01,B,lang,alles,kontakt,K>C:52 C>K:43,2,12,0.5,0.506,11,7201.344,7201.338,7201.371,7201.317,7201.387
+B-LONG,run01,B,lang,alles,kontakt,K>C:53 C>K:43,2,2,0.083,0.509,1,65546.328,65546.328,65546.328,65546.328,65546.328
+B-LONG,run01,B,lang,alles,kontakt,K>C:57 C>K:43 C>K:47 K>C:43,4,3,0.125,1.014,2,28807.194,28806.876,28807.511,28806.559,28807.829
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 C>K:49 C>K:49 C>K:49 C>K:49 K>C:48 K>C:43 C>K:43,10,1,0.042,1.506,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 K>C:43 C>K:43,5,2,0.084,1.007,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43,6,156,6.549,1.008,146,540.805,540.723,540.834,540.693,1081.641
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:46 C>K:43 C>K:49 K>C:48 K>C:43 C>K:43 C>K:43 C>K:43 C>K:43 C>K:43,10,1,0.042,1.512,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:50 C>K:43,2,2,0.084,0.505,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:43 C>K:48 K>C:43,5,1,0.042,0.525,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:48 C>K:48 C>K:48 C>K:48 C>K:48 K>C:43,8,1,0.042,0.539,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:48 C>K:48 C>K:48 C>K:48 C>K:48 K>C:43 K>C:43,9,1,0.042,1.013,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:48 K>C:43,4,152,6.381,0.52,142,540.808,540.722,540.832,540.691,1081.705
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:48 K>C:43 C>K:48 C>K:48 C>K:48,7,1,0.042,0.538,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:51 C>K:43 C>K:48 K>C:43 K>C:43,5,1,0.042,0.525,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:53 C>K:43,2,2,0.084,0.506,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,bewegung,K>C:55 C>K:43 C>K:47 K>C:43,4,1,0.042,0.519,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:46 C>K:43 C>K:43 C>K:49 K>C:43,5,1,0.042,1.007,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:46 C>K:43 C>K:49 C>K:49 K>C:43,5,1,0.042,1.027,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:46 C>K:43 C>K:49 C>K:49 K>C:43 K>C:43,6,1,0.042,1.028,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:46 C>K:43 C>K:49 K>C:43,4,49,2.057,1.019,41,1620.305,1620.296,1620.314,1620.28,1620.329
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:46 K>C:46 C>K:43 C>K:43 C>K:43 C>K:43 C>K:43 C>K:49 K>C:43,9,1,0.042,1.513,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:50 C>K:43,2,10,0.42,0.505,4,7201.369,7201.347,7201.378,7201.307,7201.379
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:50 C>K:43 C>K:43 C>K:43 C>K:43 C>K:43,6,1,0.042,1.003,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:52 C>K:43,2,12,0.504,0.506,5,7201.344,7201.341,7201.366,7201.317,7201.387
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:53 C>K:43,2,2,0.084,0.509,0,,,,,
+B-LONG,run01,B,lang,ohne_sonderintervalle,kontakt,K>C:57 C>K:43 C>K:47 K>C:43,4,3,0.126,1.014,0,,,,,

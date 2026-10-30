@@ -52,6 +52,8 @@ RUN_INDEX = PREPARED_DIR / "run_index.csv"
 SONDERINTERVALLE = ANALYSIS_NEW_DIR / "baseline" / "baseline_sonderintervalle.csv"
 
 NICHT_ENTWICKLUNG = ("E-W-B-GEN", "E-COMBI") + tuple(sorted(E7_BEDINGUNGEN))   # E7-Laeufe nie in E0
+from utils import configs as _configs  # noqa: E402
+assert set(NICHT_ENTWICKLUNG) == set(_configs.NICHT_ENTWICKLUNG), "Datensatzrollen weichen von utils/configs.py ab"
 AUSWERTUNG = "B+D combined"          # A3-Sicht gibt es nur in B und D
 A1_SCHEMA = "pooled"
 A1_VARIANTE = "B1_trigger"

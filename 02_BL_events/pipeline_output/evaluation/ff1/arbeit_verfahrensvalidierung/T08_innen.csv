@@ -1,0 +1,11 @@
+teilung,falte,konfiguration,innen_problem_a_macro_f1,innen_ereignis_macro_f1,innere_falten
+T08,1,d7,0.6807,0.5979,5
+T08,1,lr/kern,0.7894,0.7018,5
+T08,1,lr/kern+abstand,0.8654,0.8201,5
+T08,1,rf/kern,0.7589,0.6738,5
+T08,1,rf/kern+abstand,0.855,0.8011,5
+T08,2,d7,0.7002,0.6118,5
+T08,2,lr/kern,0.7534,0.6644,5
+T08,2,lr/kern+abstand,0.8576,0.7811,5
+T08,2,rf/kern,0.7871,0.6828,5
+T08,2,rf/kern+abstand,0.8666,0.7811,5

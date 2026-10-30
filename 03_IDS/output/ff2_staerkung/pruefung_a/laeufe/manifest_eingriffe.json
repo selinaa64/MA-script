@@ -1,0 +1,5 @@
+{
+  "skript": "scripts/ff2s_pruefung_a.py --nur-eingriffe",
+  "art": "Diagnose (zweite Ursachenpruefung)",
+  "laufzeit_s": 422.7
+}

@@ -1,0 +1,10 @@
+system,teilungen,t00_macro_f1,t00_richtige_ziele,t00_fehlalarme,t00_problem_a_macro_f1,mittel_macro_f1,sd_macro_f1,min_macro_f1,max_macro_f1,mittel_differenz_zu_S0,min_differenz_zu_S0,max_differenz_zu_S0,mittel_problem_a_macro_f1,gewaehlt_in_falten,bootstrap_ci_unten,bootstrap_ci_oben,differenz_zu_S0_ci_unten,differenz_zu_S0_ci_oben,entscheidung
+S0,24,0.8071,168,37,0.8664,0.8049,0.0135,0.7754,0.8264,0.0,0.0,0.0,0.8622,lr/kern+abstand 48,0.7698,0.8463,0.0,0.0,
+S1,24,0.8028,167,39,0.8664,0.802,0.0135,0.7711,0.8219,-0.0029,-0.0045,0.0,0.8622,lr/kern+abstand 48,0.7666,0.8406,-0.014,0.0,
+S2a,24,0.8028,167,39,0.8664,0.7951,0.0178,0.7579,0.8219,-0.0098,-0.061,0.0,0.8581,lr/kern+abstand 39; rf/kern+abstand 9,0.7666,0.8406,-0.014,0.0,Aussage unveraendert
+S2b,24,0.7705,161,46,0.8446,0.7929,0.0177,0.762,0.8219,-0.012,-0.0497,0.0,0.8572,lr/kern+abstand 38; rf/kern+abstand 10,0.7233,0.8187,-0.0703,-0.0076,
+K:d7,24,0.6058,143,23,0.6903,0.6058,0.0,0.6058,0.6058,-0.1991,-0.2206,-0.1696,0.6903,d7 48,,,,,
+K:lr/kern,24,0.6733,146,39,0.7679,0.6736,0.0176,0.6364,0.7077,-0.1313,-0.1687,-0.0921,0.7648,lr/kern 48,,,,,
+K:lr/kern+abstand,24,0.8028,167,39,0.8664,0.802,0.0135,0.7711,0.8219,-0.0029,-0.0045,0.0,0.8622,lr/kern+abstand 48,,,,,
+K:rf/kern,24,0.6502,139,50,0.7488,0.6437,0.0262,0.5744,0.691,-0.1612,-0.2381,-0.121,0.744,rf/kern 48,,,,,
+K:rf/kern+abstand,24,0.7558,158,48,0.8338,0.7752,0.0188,0.7249,0.799,-0.0297,-0.0876,-0.0003,0.8497,rf/kern+abstand 48,,,,,

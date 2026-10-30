@@ -1,0 +1,13 @@
+condition,run,event_id,anker_ns,service,state_value,event_class,event_role,ereignisart,anchor_status,primaer_event_id
+A3-PILOT,run01,A3-PILOT_run01_z001,1787418244647276000,ShutterContact,OPEN,window_open,single,primaer,ok,A3-PILOT_run01_z001
+A3-PILOT,run01,A3-PILOT_run01_z002,1787418246765516000,VibrationSensor,VIBRATION_DETECTED,shock_from_open,onset,folge_induziert,ok,A3-PILOT_run01_z001
+A3-PILOT,run01,A3-PILOT_run01_z003,1787418261675873000,ShutterContact,CLOSED,window_close,single,primaer,ok,A3-PILOT_run01_z003
+A3-PILOT,run01,A3-PILOT_run01_z004,1787418294131914000,VibrationSensor,NO_VIBRATION,shock_from_open,restore,folge_restore,ok,A3-PILOT_run01_z002
+A3-PILOT,run01,A3-PILOT_run01_z005,1787418320117536000,ShutterContact,OPEN,window_open,single,primaer,ok,A3-PILOT_run01_z005
+A3-PILOT,run01,A3-PILOT_run01_z006,1787418321894117000,VibrationSensor,VIBRATION_DETECTED,shock_from_open,onset,folge_induziert,ok,A3-PILOT_run01_z005
+A3-PILOT,run01,A3-PILOT_run01_z007,1787418337456394000,ShutterContact,CLOSED,window_close,single,primaer,ok,A3-PILOT_run01_z007
+A3-PILOT,run01,A3-PILOT_run01_z008,1787418369896208000,VibrationSensor,NO_VIBRATION,shock_from_open,restore,folge_restore,ok,A3-PILOT_run01_z006
+A3-PILOT,run01,A3-PILOT_run01_z009,1787418452385561000,ShutterContact,OPEN,window_open,single,primaer,ok,A3-PILOT_run01_z009
+A3-PILOT,run01,A3-PILOT_run01_z010,1787418454108398000,VibrationSensor,VIBRATION_DETECTED,shock_from_open,onset,folge_induziert,ok,A3-PILOT_run01_z009
+A3-PILOT,run01,A3-PILOT_run01_z011,1787418468648763000,ShutterContact,CLOSED,window_close,single,primaer,ok,A3-PILOT_run01_z011
+A3-PILOT,run01,A3-PILOT_run01_z012,1787418501075556000,VibrationSensor,NO_VIBRATION,shock_from_open,restore,folge_restore,ok,A3-PILOT_run01_z010

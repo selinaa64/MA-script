@@ -1,0 +1,16 @@
+{
+  "skript": "scripts/ff2s_pruefung_a.py",
+  "praeregistrierung_sha256": "235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472",
+  "art": "Diagnose (keine neue FF2-Groesse)",
+  "kurzadressen_gleich_wie_phase2": true,
+  "selbsttest_l0_bestanden": 19,
+  "runs": 19,
+  "eingaben_sha256": {
+    "kontrafaktisch\\messluecke\\nebenwirkungen.csv": "668e26a04f18bfb6996f38a0821acbf82449c7b71ce55c5148dc040ea1789976",
+    "kontrafaktisch\\messluecke\\entscheidungen.csv": "b31631035b7e1fc148babad055a0be24ea28100581d0e23144044cf643b87587",
+    "kontrafaktisch\\messluecke\\selbsttest.csv": "08ef3c50ae35d1fdf999deb24e3eefd188d3ae9020b9b14309a0ca89cb54d08c"
+  },
+  "geschuetzte_dateien_unveraendert": 1010,
+  "ff2s_dateien_unveraendert": 169,
+  "laufzeit_s": 1239.4
+}

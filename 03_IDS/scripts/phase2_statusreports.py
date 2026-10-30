@@ -15,10 +15,20 @@ Ausgaben unter 03_IDS/output/phase2/
                               Laenge, Statuswechsel ja/nein, Kandidatenrolle, Referenztyp
     sr_52b_ohne_wechsel.csv   die 52-B-Frames ohne Wechsel mit Abstand zum vorherigen
                               52-B-Report des Knotens (auch ueber Aufnahmen hinweg)
-    sr_rueckstellspur.csv     je Root mit LR-Vorhersage shock: 52-B-Frame desselben
-                              Knotens 29-35 s danach (Rueckstellung) ja/nein
+    sr_rueckstellspur.csv     je Root (alle LR-Vorhersagen): 52-B-Frame DESSELBEN SENDERS
+                              29-35 s danach ja/nein, dazu Referenzklasse, Nachlauf,
+                              weitere Frames vor dem Suchfenster (Korrektur 27.10.2026)
     sr_zusammenfassung.csv    Kennzahlen
-    abb_statusreports.pdf/png Zeitlinie B-LONG und Rueckstellspur
+    abb_statusreports.pdf/png Zeitlinie B-LONG und Rueckstellspur nach Referenzklasse
+
+Korrektur 27.10.2026 (Pruefbericht Baseline-/Ereignisanalyse, Punkt B): Die Gruppe der als
+shock gemeldeten Zielereignisse hiess "eigenstaendige Erschuetterung (Ziel)", enthaelt nach
+Referenzklasse aber 46 shock, 17 window_close und 4 window_open; bei Schliessen/Oeffnen ist
+der gefundene Frame die Rueckstellung der kontaktinduzierten Erschuetterung. Die Suche lief
+unabhaengig vom Sender immer beim Kontaktknoten. Jetzt: Suche beim Knoten des Root-Frames,
+Aufschluesselung nach gt_klasse, Nachlaufpruefung, "ohne zugeordneten Statuswechsel" statt
+"Statusreport". Die Spur bleibt eine rueckblickende Beobachtung (Entscheidung fruehestens
+35 s nach dem Root), keine validierte Regel.
 """
 from __future__ import annotations
 
@@ -86,36 +96,70 @@ def main() -> None:
     ohne = pd.DataFrame(ohne)
     schreibe("sr_52b_ohne_wechsel.csv", ohne)
 
-    # Rueckstellspur: Roots mit LR-Vorhersage shock
+    # Rueckstellspur: je Root ein weiterer 52-B-Frame DESSELBEN SENDERS (Knoten des Root-Frames) 29-35 s danach.
+    # Korrektur 27.10.2026, siehe Docstring. Spalten:
+    #   knoten / sender_geprueft      Knoten des Root-Frames (aus sr_datenframes), gefunden ja/nein
+    #   rueckstellung_29_35s          mindestens ein 52-B-Frame dieses Knotens in (t+29 s, t+35 s)
+    #   frame_29_35s_mit_wechsel      der gefundene Frame ist laut Referenz ein Statuswechsel
+    #   weitere_52b_vor_29s           52-B-Frames desselben Knotens zwischen Root und t+29 s (erneutes oder
+    #                                 ueberlagertes Ereignis; dann ist der Frame im Fenster nicht sicher zuzuordnen)
+    #   nachlauf_s / nachlauf_ausreichend   Rest der Aufnahme nach dem Root; die Spur ist nur beurteilbar,
+    #                                 wenn die Aufnahme bis t+35 s reicht
+    dauer = {(c, r): (vt - vf) / 1e9 for c, r, vf, vt in zip(ri["condition"], ri["run"], ri["valid_from_ns"], ri["valid_to_ns"])}
     roots = kg[(kg["r1_rolle"] == "root") & (~kg["condition"].isin(konfig.NICHT_ENTWICKLUNG))].copy()
     roots["lr"] = roots["kandidat_id"].map(v)
+    d52 = df[df["laenge"] == 52]
     spur = []
     for _, x in roots.iterrows():
-        g = k52[(k52["condition"] == x["condition"]) & (k52["run"] == x["run"])]
+        g = d52[(d52["condition"] == x["condition"]) & (d52["run"] == x["run"])]
+        t_abs = int(x["kandidat_ns"]) / 1e9
         t = float(x["t_rel_s"])
-        folg = g[(g["t_rel_s"] > t + RESTORE_VON_S) & (g["t_rel_s"] < t + RESTORE_BIS_S)]
+        eigener = g[(g["t_abs_s"] - t_abs).abs() < 0.0015]
+        knoten = str(eigener["knoten"].iloc[0]) if len(eigener) else ""
+        gk = g[g["knoten"] == knoten] if knoten else g.iloc[0:0]
+        folg = gk[(gk["t_rel_s"] > t + RESTORE_VON_S) & (gk["t_rel_s"] < t + RESTORE_BIS_S)]
+        davor = gk[(gk["t_rel_s"] > t + 0.0015) & (gk["t_rel_s"] <= t + RESTORE_VON_S)]
         typ = x["gt_typ"].split(":")[0] if ":" in x["gt_typ"] else x["gt_typ"]
+        rest = dauer[(x["condition"], x["run"])] - t
         spur.append({"kandidat_id": x["kandidat_id"], "condition": x["condition"], "run": x["run"], "t_rel_s": t, "gt_typ": typ,
-                     "gt_klasse": x["gt_klasse"], "lr": x["lr"], "knoten_im_run": x["knoten_im_run"],
-                     "rueckstellung_29_35s": bool(len(folg))})
+                     "gt_klasse": x["gt_klasse"], "lr": x["lr"], "knoten_im_run": x["knoten_im_run"], "knoten": knoten,
+                     "sender_geprueft": bool(knoten), "rueckstellung_29_35s": bool(len(folg)), "n_frames_29_35s": int(len(folg)),
+                     "frame_29_35s_mit_wechsel": bool(folg["wechsel"].any()) if len(folg) else "",
+                     "weitere_52b_vor_29s": int(len(davor)), "nachlauf_s": round(rest, 1),
+                     "nachlauf_ausreichend": bool(rest >= RESTORE_BIS_S)})
     spur = pd.DataFrame(spur)
     schreibe("sr_rueckstellspur.csv", spur)
 
     ct = pd.crosstab([df["knoten"], df["laenge"]], df["wechsel"]).reset_index().rename(columns={False: "ohne_wechsel", True: "mit_wechsel"})
     schreibe("sr_frames_je_laenge.csv", ct)
     sh = spur[spur["lr"] == "shock"]
-    zus = pd.DataFrame([{
+    sz = sh[sh["gt_typ"] == "ziel"]
+    ohne_wechsel = sh["gt_typ"].isin(["bericht_2h", "ohne_referenz"])
+    zus_dict = {
         "frames_kontakt_52b": int(len(k52)), "davon_ohne_wechsel": int((~k52["wechsel"]).sum()),
         "ohne_wechsel_langzeit_7201s": int((ohne["gleiche_aufnahme"] & (ohne["dt_in_perioden"].sub(1).abs() < 0.001)).sum()),
         "ohne_wechsel_ereignisruns": int((~ohne["condition"].str.startswith("B-")).sum()),
         "periode_median_s": round(float(ohne[ohne["gleiche_aufnahme"]]["dt_vorheriger_report_s"].median()), 1),
         "b_long_a_erster_bericht_perioden_nach_letztem_wechsel": round(float(ohne[(ohne["condition"] == "B-LONG-A")].sort_values("t_abs_s")["dt_in_perioden"].iloc[0]), 4),
-        "shock_alerts": int(len(sh)), "shock_alerts_ziel_mit_rueckstellung": int(sh[(sh["gt_typ"] == "ziel") & sh["rueckstellung_29_35s"]].shape[0]),
-        "shock_alerts_ziel": int((sh["gt_typ"] == "ziel").sum()),
-        "shock_alerts_statusreport_mit_rueckstellung": int(sh[sh["gt_typ"].isin(["bericht_2h", "ohne_referenz"]) & sh["rueckstellung_29_35s"]].shape[0]),
-        "shock_alerts_statusreport": int(sh["gt_typ"].isin(["bericht_2h", "ohne_referenz"]).sum()),
+        "shock_alerts": int(len(sh)),
+        "shock_alerts_sender_kontakt": int((sh["knoten"] == "kontakt").sum()),
+        "shock_alerts_nachlauf_ausreichend": int(sh["nachlauf_ausreichend"].sum()),
+        "shock_alerts_mit_weiterem_52b_vor_29s": int((sh["weitere_52b_vor_29s"] > 0).sum()),
+        # als shock gemeldete ZIELEREIGNISSE, nach Referenzklasse (NICHT nur eigenstaendige Erschuetterungen)
+        "shock_alerts_ziel": int(len(sz)),
+        "shock_alerts_ziel_mit_rueckstellung": int(sz["rueckstellung_29_35s"].sum()),
+    }
+    for k in sorted(sz["gt_klasse"].unique()):
+        g_ = sz[sz["gt_klasse"] == k]
+        zus_dict[f"shock_alerts_ziel_{k}"] = int(len(g_))
+        zus_dict[f"shock_alerts_ziel_{k}_mit_rueckstellung"] = int(g_["rueckstellung_29_35s"].sum())
+    zus_dict |= {
+        "shock_alerts_ohne_zugeordneten_wechsel": int(ohne_wechsel.sum()),
+        "shock_alerts_ohne_zugeordneten_wechsel_mit_rueckstellung": int(sh[ohne_wechsel & sh["rueckstellung_29_35s"]].shape[0]),
+        "shock_alerts_restore": int((sh["gt_typ"] == "folge_restore").sum()),
         "shock_alerts_restore_mit_rueckstellung": int(sh[(sh["gt_typ"] == "folge_restore") & sh["rueckstellung_29_35s"]].shape[0]),
-        "shock_alerts_restore": int((sh["gt_typ"] == "folge_restore").sum())}])
+    }
+    zus = pd.DataFrame([zus_dict])
     schreibe("sr_zusammenfassung.csv", zus)
 
     # Abbildung
@@ -126,13 +170,22 @@ def main() -> None:
     a1.vlines(c46["t_rel_s"] / 3600, 0, 0.45, color="#1f77b4", lw=0.6, label="46-B-Frame (53, Abstand 1 620,3 s), kein Kandidat")
     a1.set_xlim(0, 24); a1.set_yticks([]); a1.set_xlabel("Stunden seit Aufnahmebeginn (B-LONG, keine Ereignisse)")
     a1.set_title("Periodische Datenframes des Kontaktsensors ohne Statuswechsel", fontsize=10); a1.legend(fontsize=8, loc="upper right")
-    g = sh.groupby("gt_typ")["rueckstellung_29_35s"].agg(["sum", "count"]).reindex(["ziel", "folge_restore", "bericht_2h", "ohne_referenz"]).fillna(0)
-    namen = ["eigenständige Erschütterung\n(Ziel)", "Rückstellung\n(als shock gemeldet)", "2-h-Bericht", "Statusreport\nohne Wechsel"]
-    a2.bar(namen, g["count"], color="#dddddd", label="LR-Alerts „shock“")
-    a2.bar(namen, g["sum"], color="#4c9a4c", label="davon mit 52-B-Frame 29–35 s später (Rückstellspur)")
-    for i, (s_, n_) in enumerate(zip(g["sum"], g["count"])):
-        a2.text(i, n_ + 1, f"{int(s_)}/{int(n_)}", ha="center", fontsize=8)
-    a2.set_ylabel("Roots"); a2.legend(fontsize=8); a2.set_title("Rückblickende Spur: echte Erschütterungen werden nach ~30 s zurückgesetzt, Statusreports nicht", fontsize=10)
+    gruppen = [(f"ziel:{k}", sz[sz["gt_klasse"] == k]) for k in ("shock", "window_close", "window_open", "motion")
+               if (sz["gt_klasse"] == k).any()]
+    gruppen += [("folge_restore", sh[sh["gt_typ"] == "folge_restore"]), ("bericht_2h", sh[sh["gt_typ"] == "bericht_2h"]),
+                ("ohne_referenz", sh[sh["gt_typ"] == "ohne_referenz"])]
+    namen = {"ziel:shock": "Ziel: eigenständige\nErschütterung", "ziel:window_close": "Ziel: Schließen\n(Rückst. der induz.\nErschütterung)",
+             "ziel:window_open": "Ziel: Öffnen\n(dto.)", "ziel:motion": "Ziel: Bewegung", "folge_restore": "Rückstellung\n(als shock gemeldet)",
+             "bericht_2h": "2-h-Bericht", "ohne_referenz": "52-B-Frame ohne\nzugeordneten Wechsel"}
+    xs = [namen[k] for k, _ in gruppen]
+    n_ = [len(g_) for _, g_ in gruppen]
+    s_ = [int(g_["rueckstellung_29_35s"].sum()) for _, g_ in gruppen]
+    a2.bar(xs, n_, color="#dddddd", label="LR-Alerts „shock“ (Referenztyp/-klasse)")
+    a2.bar(xs, s_, color="#4c9a4c", label="davon mit 52-B-Frame desselben Senders 29–35 s später")
+    for i, (si, ni) in enumerate(zip(s_, n_)):
+        a2.text(i, ni + 1, f"{si}/{ni}", ha="center", fontsize=8)
+    a2.set_ylabel("Roots"); a2.legend(fontsize=8); a2.tick_params(axis="x", labelsize=7)
+    a2.set_title("Rückblickende Spur (explorativ, keine Regel): Frames 29–35 s nach dem Root, nach Referenzklasse", fontsize=10)
     fig.tight_layout()
     for ext in ("pdf", "png"):
         fig.savefig(OUT / f"abb_statusreports.{ext}", dpi=200)

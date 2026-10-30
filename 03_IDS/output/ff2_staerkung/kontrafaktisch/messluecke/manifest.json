@@ -1,0 +1,37 @@
+{
+  "skript": "scripts/ff2s_messluecke.py",
+  "praeregistrierung_sha256": "235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472",
+  "belegtyp": "kontrafaktisch (C)",
+  "modus": "lauf",
+  "L_s": [
+    2,
+    5,
+    10,
+    20,
+    29,
+    31,
+    45
+  ],
+  "positionen": {
+    "P1": "a = root - 1 s",
+    "P2": "b = t_dec"
+  },
+  "zellen": {
+    "oraclexdetektor": "primaer",
+    "classifier_lrxdetektor": "sekundaer"
+  },
+  "schema_bezug": "pooled_BD",
+  "runs": 19,
+  "selbsttest_bestanden": 19,
+  "eingaben_sha256": {
+    "03_IDS\\output\\e0_entscheidungen.csv": "571bd5e65b569f88d3f9190081f0d1e5c85e264c1cb9ed26c6fb8464796eabd2",
+    "02_BL_events\\pipeline_output\\problem_b\\a3\\kandidaten_roh.csv": "ecd5e6774dde7cff465dae9f1dc6d46c882e21878b58510465642106b0c86e09",
+    "02_BL_events\\pipeline_output\\problem_b\\a3\\alerts.csv": "e7f13b78e83b6724e6853b646eeeddc14581c0fd882a4b46f40716e75b10a7f1",
+    "02_BL_events\\pipeline_output\\problem_b\\a3\\tabelle.csv": "4ecbfbc7d0b50fcdad20d68266199f8903b3bd985622847b694ffbcbfdce024e",
+    "02_BL_events\\pipeline_output\\problem_b\\a3\\kandidaten_runs.csv": "2f8c2d2509bca0251bebe151e8764b6037edf3621c112bb80a5c9c9ac428b795",
+    "02_BL_events\\pipeline_output\\features\\_folds\\bezug_zuordnung.csv": "f09532b77cab6632a793f55b377a5e1afe9da7ecd84734ea6aca41d77030573c",
+    "03_IDS\\output\\ff2_staerkung\\empirisch\\referenzstatus_e0.csv": "afde87f583ec3901ccd278a59485c72fda5444c0e0f8ab29f7d0e2937c3e9881"
+  },
+  "geschuetzte_dateien_unveraendert": 1010,
+  "laufzeit_s": 4363.5
+}

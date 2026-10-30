@@ -35,7 +35,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from utils.configs import (PREPARED_DIR, PREPARED_ZIGBEE_DIR, ANALYSIS_DIR, THESIS_DIR,
-                           EVALUATION_DIR, QC_DIR, CAPTURE_META_CSV, E7_BEDINGUNGEN)
+                           EVALUATION_DIR, QC_DIR, CAPTURE_META_CSV, E7_BEDINGUNGEN,
+                           HOLDOUT_BEDINGUNGEN, STRESSTEST_BEDINGUNGEN, NICHT_ENTWICKLUNG,
+                           ist_entwicklung)
 from prepare.build_eval_reference import COUPLING_WINDOW_S, MATCH_TOLERANCE_S
 from prepare.build_busy_intervals import PRE_ROLL_S, POST_ROLL_S
 from prepare.build_zigbee_ground_truth import (DEVICES as ZIGBEE_GERAETE, ABNAHME_DT_MIN_S,
@@ -43,7 +45,21 @@ from prepare.build_zigbee_ground_truth import (DEVICES as ZIGBEE_GERAETE, ABNAHM
 
 NS = 10 ** 9
 GT = PREPARED_DIR / "ground_truth"
-HOLDOUT = {"E-W-B-GEN"}
+
+# BEZUGSMENGEN (27.10.2026). Die Rollen stehen zentral in utils/configs.py.
+#   Gesamt (ohne E7)   alles, was read() liefert: 13 Baselines, 30 Ereignisruns,
+#                      Holdout E-W-B-GEN, Stresstest E-COMBI (45 Runs). Makros
+#                      ohne Zusatz "Entwicklung" beziehen sich darauf, sofern der
+#                      Kommentar nichts anderes sagt (Aufbereitung, Referenz-
+#                      bildung, Qualitaet: dort zaehlt jede Aufnahme).
+#   Entwicklung        43 Runs (ist_entwicklung); Makros mit Zusatz "Entwicklung"
+#                      und alle Raten/Pausen des Analysekapitels.
+#   Holdout/Stresstest einzeln benannt (NRunsHoldout, NRunsStresstest).
+# Korrektur 27.10.2026: vorher zaehlten NRunsEntwicklung, NPaketeEntwicklung und
+# die Zigbee-/ETH-Raten nur E-W-B-GEN heraus; E-COMBI blieb faelschlich in der
+# Entwicklungsmenge (44 statt 43 Runs; Median der Zigbee-Ereignisrate 1,04
+# statt 1,05 Pakete/s).
+HOLDOUT = set(HOLDOUT_BEDINGUNGEN)
 
 # Zeitfenster, in dem eine Erschuetterung als Folge eines Kontaktwechsels gilt.
 KOPPLUNG_S = 10.0
@@ -101,8 +117,13 @@ if capture_meta:
     setze("NCaptureDateien", len(capture_meta))
 if run_index:
     setze("NRuns", len(run_index))
-    setze("NRunsEntwicklung",
-          sum(1 for r in run_index if not r["condition"].endswith("-GEN")))
+    setze("NRunsEntwicklung", sum(1 for r in run_index if ist_entwicklung(r["condition"])))
+    setze("NRunsEntwicklungBaseline",
+          sum(1 for r in run_index if ist_entwicklung(r["condition"]) and r["condition"].startswith("B-")))
+    setze("NRunsEntwicklungEreignis",
+          sum(1 for r in run_index if ist_entwicklung(r["condition"]) and not r["condition"].startswith("B-")))
+    setze("NRunsHoldout", sum(1 for r in run_index if r["condition"] in HOLDOUT_BEDINGUNGEN))
+    setze("NRunsStresstest", sum(1 for r in run_index if r["condition"] in STRESSTEST_BEDINGUNGEN))
     # Nicht auswertbare Runs (fehlender Kanal, leeres Fenster) haben keine
     # Dauern und bleiben bei den Verlustzahlen aussen vor.
     nutzbar = [r for r in run_index if str(r["usable"]).strip().lower() == "true"]
@@ -128,7 +149,9 @@ if run_index:
 
 # ---------------------------------------------------------------- Handlungsebene
 if events:
-    setze("NSensorereignisse", len(events))
+    setze("NSensorereignisse", len(events))                     # Gesamt ohne E7 (inkl. Holdout, Stresstest, B-SESSION)
+    setze("NSensorereignisseEntwicklung",
+          sum(1 for e in events if ist_entwicklung(e["condition"])))   # 200 gelabelte Sensorereignisse der 43 Runs
     setze("NKontextmarker", len(marker))
     # Kleinster Abstand eines Labels zum Rand des Gueltigkeitsfensters
     # (aus run_gt.csv; traegt die "rund 38 s"-Aussage der Ground Truth).
@@ -488,7 +511,7 @@ if manifest:
     setze("NPaketeGesamt", sum(int(m["n_eingelesen"]) for m in manifest))
     setze("NPaketeAufbereitet", sum(int(m["n_geschrieben"]) for m in manifest))
     setze("NPaketeEntwicklung", sum(int(m["n_geschrieben"]) for m in manifest
-                                    if not m["condition"].endswith("-GEN")))
+                                    if ist_entwicklung(m["condition"])))
     setze("NRetransmissions", sum(int(m["n_retransmissions"]) for m in manifest))
 
 # Retransmissions (K29) und Funkverlust je Knoten aus den aufbereiteten
@@ -565,11 +588,12 @@ if traffic:
     # die frueheren RateZigbee*-Makros mischten beide Gruppen, wurden im
     # Text aber als "Baseline-Raten" zitiert - die hohen Werte stammten
     # aus Ereignisaufnahmen.
-    # Kapitel Analyse rechnet ausschliesslich auf dem Entwicklungssatz: die
-    # Generalisierungsaufnahme (HOLDOUT) bleibt bei Raten und Pausen aussen vor
-    # (Korrektur 28.09.; vorher war sie in den Ereignis- und ETH-Werten enthalten).
-    zigbee_entw = [r for r in zigbee if r["condition"] not in HOLDOUT]
-    eth_entw = [r for r in eth if r["condition"] not in HOLDOUT]
+    # Kapitel Analyse rechnet ausschliesslich auf dem Entwicklungssatz: Holdout
+    # (E-W-B-GEN) und Stresstest (E-COMBI) bleiben bei Raten und Pausen aussen
+    # vor (Korrektur 28.09.: Holdout; Korrektur 27.10.: auch E-COMBI, vorher
+    # faelschlich enthalten).
+    zigbee_entw = [r for r in zigbee if ist_entwicklung(r["condition"])]
+    eth_entw = [r for r in eth if ist_entwicklung(r["condition"])]
     zb_base = sorted(float(r["window_rate_per_s"]) for r in zigbee
                      if r["condition"].startswith("B-"))
     zb_event = sorted(float(r["window_rate_per_s"]) for r in zigbee_entw
@@ -590,8 +614,8 @@ if traffic:
     def konfiguration(condition: str) -> str:
         if condition == "B-LONG-A":
             return "A"
-        if condition in ("B-LONG", "B-SESSION", "E-COMBI") or condition.endswith("-GEN"):
-            return "B"
+        if condition in ("B-LONG", "B-SESSION") or condition in NICHT_ENTWICKLUNG:
+            return "B"          # Holdout/Stresstest sind hier bereits herausgefiltert
         return condition.rsplit("-", 1)[-1]
 
     je_cfg: dict[str, list[float]] = collections.defaultdict(list)

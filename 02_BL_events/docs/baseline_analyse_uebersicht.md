@@ -11,7 +11,11 @@ Alle Zahlen stammen aus diesen Ausgaben. Plan dazu:
 `docs/feature_sets_event_classifier_ids_aktualisiert_v3.md`, Phase 1.
 
 Alle Schritte des Durchlaufs sind umgesetzt. S4 (August gegen September) und
-F1 (Fensterprofil) sind zurückgestellt.
+F1 (Fensterprofil) sind zurückgestellt. Eine deskriptive Übersicht der
+zeitlichen Stabilität (Takte, Blocklängen, Versätze je Run, Tag und
+60-min-Segment) gibt es seit 27.10.2026 getrennt in
+`ff1_auswertung/ff1_zeitstabilitaet.py`; sie ersetzt S4 nicht als Schritt des
+Durchlaufs.
 
 ---
 
@@ -182,7 +186,7 @@ Fenster, die einen Mechanismus enthalten:
 | Generator | Regel | Fehlkandidaten |
 |---|---|---|
 | A1 `zigbee_laenge` | 52 B von einem Sensorknoten | 0 in kurzen Runs; 0,50 je Stunde in beiden Langzeitaufnahmen, alle mit Signatur `K>C:52 C>K:43` |
-| A3 `lp_zyklus` | 8444-Verbindung ungleich Leerlaufzyklus | 79, davon 73 Fehlerschleife und 5 Systemmeldungen; außerhalb der Sonderintervalle 1 |
+| A3 `lp_zyklus` | 8444-Verbindung ungleich Leerlaufzyklus | 79 in 26,0 h (3,0 je Stunde, Umfang alles; davon 73 Fehlerschleife und 5 Systemmeldungen, 78 in B-LONG); außerhalb der Sonderintervalle 1 in 25,7 h (0,04 je Stunde). Beide Umfänge gehören zusammen berichtet; die Kandidatenrate ist nicht die Fehlalarmrate des finalen Detektors |
 | A2 `cloud_block` | 443-Block außerhalb von Takt-Verbindungen und Bezugsliste | A, B: 0 in kurzen Runs, 0,3 bis 0,4 je Stunde in Langzeit; C, D: 165 bis 182 je Stunde |
 
 ### K1 Kanalkopplung
@@ -219,9 +223,12 @@ TLS-Datenrecords je Stunde (Faktor 3,1), Richtungsanteil auf 443 (52 % gegen
 59 %), Kandidatenrate (0 gegen 167 bis 182 je Stunde) und die Zufallsrate für
 einen Kandidaten-Folgeblock (0 gegen 10 %).
 
-Beide Erwartungen aus dem Arbeitsplan sind bestätigt: Der Funkverkehr hängt
-nicht von der Konfiguration ab, und unter A2 sieht B wie A aus und D wie C.
-Die Aussage ist beschreibend; C hat nur einen Run.
+Beide Erwartungen aus dem Arbeitsplan werden von den neun kurzen Runs nicht
+widerlegt: Das Kriterium trennt keine der neun Funk-Kenngrößen nach App oder
+Client, und unter A2 unterscheiden sich B von A und D von C nicht erkennbar.
+Das ist ein deskriptiver Befund auf A 2, B 4, C 1, D 2 Runs, kein
+Unabhängigkeits- oder Äquivalenznachweis (Formulierung geschärft 27.10.2026;
+vorher „hängt nicht von der Konfiguration ab“).
 
 ---
 

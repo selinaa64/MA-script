@@ -1,0 +1,70 @@
+{
+  "titel": "Nachtrag 1.1 zur Praeregistrierung 1.0: Realversuch Halt (SIGSTOP/SIGCONT), zuerst nur explorativer Probelauf",
+  "bezug": {"praeregistrierung": "praeregistrierung.json", "praeregistrierung_sha256": "235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472"},
+  "festgelegt": "2026-10-29, vor jeder Probe- oder Evaluationsaufnahme",
+  "unveraendert": "IDS-Spezifikation v1, Regeln, Schwellen, Paarungsfenster, A3-Tabellen, Definitionen V1-V4, Beobachtungsstatus, R1, U0-U5, T1-T3 und alle eingefrorenen Ergebnisse.",
+  "anlass": [
+    "Fehler im Ablauf der Praeregistrierung 1.0: Ereignisse ab Halt + 60 s finden keine offene Abfrage mehr (die offene Abfrage endet spaetestens 30 s nach ihrem Beginn); H-I2 waere so nicht beobachtbar.",
+    "Pufferung bei gueltigem Abonnement (Bosch-Doku: Information bleibt bis zur naechsten Long-Poll-Abfrage) ist in unseren Daten nur einmal und nur 0,035 s lang belegt (K2).",
+    "Kausalitaetspruefung (DOKU_FF2 E.17): lp_zyklus braucht das Verbindungsende. Bleibt eine Verbindung im Halt ueber t_dec hinaus offen, entsteht ein Kandidat nur rueckblickend."
+  ],
+  "auswertungsregel_echtzeit": {
+    "primaer": "IDS-Ergebnis aus ausschliesslich den bis t_dec verfuegbaren Daten (Praefixverfahren wie scripts/ff2s_praefix.py, validiert an 832/832 Entscheidungen): Schnitt bei Root + 4,6 s; paart der Praefix einen Kandidaten mit entscheidbar_ns danach, wird bei dessen entscheidbar_ns erneut geschnitten (Spezifikation: t_dec = max(Root + 4,6 s, entscheidbar_ns)).",
+    "rueckblickend": "IDS-Ergebnis der Gesamtauswertung (alle Pakete). Weicht es vom primaeren ab, wird es als 'rueckblickend konsistent' mit dem Zeitpunkt ausgewiesen, ab dem der Kandidat vollstaendig war (Verbindungsende bzw. entscheidbar_ns), nie als Echtzeitentscheidung.",
+    "bewertung": "V1-V4, R1, U, T1-T3 unveraendert auf die primaeren Entscheidungen; dieselben Groessen fuer die rueckblickenden nur vergleichend.",
+    "marken": "client_halt -> Haltmarke ('halt'), client_continue -> Fortsetzungsmarke ('fortsetzung'); Haltmarken unterbrechen die Abdeckung (a) von R1 nicht (Praeregistrierung R1). Klarstellung: In 1.0 stand client_continue unter 'neustart'; massgeblich ist die speziellere R1-Regel.",
+    "zustellkette_beschreibend": "je Funkmeldung getrennt: Funkanker; Daten der Zentrale auf tcp/8444 (eth0, Strom); Kernel-ACK des Client-Hosts; Ende der Verbindung (wer, wann); Eintrag im Client-Log (Empfang durch die Anwendung = Verarbeitung durch das Logskript); Verzug; ob beim Ereignis eine Abfrage offen war. Nachlieferungen nach mehr als 60 s werden mit ihrem Verzug beschrieben (R1 bleibt 'nicht uebertragen', Zusatz 'moegliche Nachlieferung')."
+  },
+  "probelauf": {
+    "bedingung": "A3-HALT-PROBE (Gruppe attacks, nicht im Run-Index, nie Entwicklungs- oder Evaluationsdaten); technischer Trockenlauf A3-HALT-TROCKEN ohne Sensorereignisse, Pflicht davor",
+    "status": "explorativ; dokumentiert wie der Pilot; zaehlt nie zu Ergebnissen",
+    "ablauf": [
+      "Vorher: Firmware in der App ablesen (Eingabe ins Skript), Client-Skript SHA, kein laufender Client.",
+      "eth0- und Zigbee-Mitschnitt, Client mit neuem Abonnement, Prozess- und Verbindungsmonitor (1 s).",
+      "Vorlauf 70 s (erster Abfragewechsel vorbei).",
+      "Kontrollereignisse, je 10 s nach Beginn einer neuen Abfrage: Bewegung (1037), Oeffnen (1004, induzierte Erschuetterung 1060), nach >= 60 s Schliessen (1006, Rueckstellung 1054 nach 30 s).",
+      "Warten bis >= 200 s nach der Kontrollbewegung (Sperre des Bewegungsmelders ~180 s).",
+      "Halt 3 s nach Beginn einer neuen Abfrage (Prozessgruppe, SIGSTOP); Pruefung: alle Prozesse im Zustand T, Verbindung ESTABLISHED.",
+      "E1 Bewegung bei Halt + 8 s (offene Abfrage); E2 Erschuetterung (Klopfen) bei Halt + 45 s (keine Abfrage offen).",
+      "SIGCONT bei Halt + 65 s; Pruefung: kein Prozess mehr in T, naechste Antworten kommen, kein -32001.",
+      "Gesundheitspruefung: Oeffnen, >= 60 s, Schliessen; Nachlauf 60 s; Client beenden; Mitschnitt beenden."
+    ],
+    "trockenlauf": "wie Probelauf ohne Sensorereignisse und ohne Zigbee; Pruefungen: Halt greift (alle T), Fortsetzung greift, Client lebt danach, kein -32001, eth0 zeigt Verbindungsende (wer, wann), Monitorprotokoll vollstaendig.",
+    "erwartungen_vorab": {
+      "E1": "Die Zentrale sendet E1 in die offene Verbindung (eth0, Paarungsfenster), der Kernel des Client-Hosts quittiert, der Client schliesst erst nach SIGCONT. Echtzeit: kein vollstaendiger A3-Kandidat bei t_dec, also IDS0/IDS1 Alarm - ausser die Zentrale schliesst die Verbindung vorher (dann Kandidat ab diesem Zeitpunkt). Rueckblickend: konsistent. Referenz: R1 im Fenster (Transportbeleg), U1; T2 nach eingefrorener Definition fuer den Echtzeitalarm 'Fehlalarm Typ 2'. Beide Ausgaenge (wer schliesst, wann) sind gleich zulaessig und werden berichtet.",
+      "E2": "Keine 8444-Daten bis SIGCONT; IDS0 Alarm; IDS1 Enthaltung pfad:inaktiv (letzter SYN ~50 s vor t_dec). Nach SIGCONT Nachlieferung mit der ersten neuen Abfrage nach ~21 s (R1 verspaetet, U2); erwartete Nutzlast 1841 (+781-Verschmelzung, in der finalen Tabelle). Alternative: keine Nachlieferung (Pufferung widerlegt).",
+      "kontrollen": "Nutzlasten 1004/1006/1037/1054/1060 wie in der finalen A3-Tabelle (sonst Firmwareeinfluss)."
+    },
+    "go_no_go": {
+      "G1_firmware": "alle Kontrollnutzlasten gleich der finalen Tabelle",
+      "G2_mechanik": "alle Prozesse der Gruppe im Halt T, nach SIGCONT nicht T; Client lebt; kein -32001; keine CLIENT_EXIT",
+      "G3_transport": "E1: Daten der Zentrale auf der offenen Verbindung im Paarungsfenster; Eintrag im Client-Log erst nach SIGCONT",
+      "G4_pufferung": "E2: keine Daten der Zentrale bis SIGCONT; Nachlieferung mit der ersten neuen Abfrage; ueber Regel M zuordenbar",
+      "G5_protokolle": "Zeitleiste, Monitor, Labels, Funkanker fuer E1 und E2 vollstaendig",
+      "entscheidung": {
+        "GO": "G1-G5 erfuellt: Vollaufnahmen E-HALT-B wie unten.",
+        "eingeschraenkt_a": "G1 verletzt: Vollaufnahmen, Detektorzellen nur beschreibend; Aussagen ueber V4, R1, Oracle-Zellen.",
+        "eingeschraenkt_b": "G4 verletzt: ohne Nachlieferungsziel; nur H1-Transport und H2-Verfall, ein Run.",
+        "NO_GO": "G2 verletzt oder G3 und G4 beide verletzt: kein Vollversuch; Punkte als Grenzen in die Arbeit.",
+        "wiederholen": "nur Infrastrukturfehler (Sniffer, fehlende Marken): Probelauf einmal identisch wiederholen."
+      },
+      "verbot": "Nach dem Probelauf wird nur ein Zweig gewaehlt; Zeiten, Ereignistypen und Schwellen werden nicht nachgestellt."
+    }
+  },
+  "vollversuch_bei_GO": {
+    "bedingung": "E-HALT-B, run01 und run02, je Episode berichtet, keine Raten; Rohdaten getrennt; erst nach eigenem Eintrag in utils/configs.py als Nicht-Entwicklungssatz",
+    "ablauf": "Kontrolle >= 5 min; H1 Halt 120 s: E1 Bewegung +8 s, E2 Klopfen +45 s (Nachlieferung nach ~76 s, ausserhalb 60 s), E3 Schliessen +95 s (Fenster vorher offen; Nachlieferung ~26 s); Kontrolle >= 4 min; H2 Halt 420 s: E4 Oeffnen +8 s, E5 Schliessen +200 s, E6 Bewegung +330 s; SIGCONT; bei -32001 Neuabonnement wie E7 und zwei Kontrollereignisse.",
+    "hypothesen": {
+      "H-I1": "Verfall nach > 5 min ohne Abfrage; vorgehaltene Meldungen aus H2 gehen verloren (oder nicht: beide berichtet).",
+      "H-I2": "Echtzeit: Ereignis im Halt in die offene Verbindung erzeugt bei t_dec keinen vollstaendigen Kandidaten (Alarm), rueckblickend konsistent; Transportbeleg ohne Anwendungsempfang. Gegenhypothese: Zentrale schliesst vorher.",
+      "H-I3": "Ereignisse ohne offene Abfrage: IDS0 Alarm, IDS1 ab 40 s ohne SYN Enthaltung pfad:inaktiv.",
+      "H-I4": "Nachlieferung nach SIGCONT mit der ersten neuen Abfrage, als +781-Variante bzw. Sammelnutzlast (1785/1787/Sammelnutzlast unbekannt, 1818/1835/1841 bekannt)."
+    }
+  },
+  "erkenntnisgewinn_kritisch": [
+    "FF2.1: zeigt, ob die Echtzeitentscheidung einen angehaltenen Client indirekt erkennt (kein Verbindungsende) oder nur rueckblickend korrespondiert; zeigt den Unterschied Transport/Kernel/Anwendung an einem realen Fall.",
+    "FF2.2: IDS1-Reaktion ohne offene Abfrage (bestaetigend, aus den Regeln ableitbar); erste echte U2-Faelle; Bewertung des Echtzeitalarms bei Transportbeleg nach eingefrorener T2 als Typ 2 macht die Grenze der transportbezogenen Korrespondenzaussage sichtbar.",
+    "FF2.3: Erkennung nachgelieferter (+781-)Signaturen, Generalisierungsgrenze der Tabelle.",
+    "Nicht ableitbar: Haeufigkeiten, Netzstoerungen, Angriffe; der Halt ist eine Anwendungsstoerung."
+  ]
+}

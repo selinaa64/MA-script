@@ -99,7 +99,10 @@ sich zwei Meldungen einen Frame.
 
 - In E-W-B/run04 haben „Schließen“ und „Erschütterung“ denselben Ankerframe.
   Der eigentliche Frame des Schließens fiel in eine Sniffer-Lücke; der Anker
-  liegt 2,38 s nach der API-Zeit und ist als kausaler Anker unbrauchbar.
+  liegt 2,38 s nach der API-Zeit und ist als kausaler Anker unbrauchbar. Der
+  Frame (Nr. 114, Zone-Status 0x0032) trägt die Bits CLOSED und VIBRATION;
+  beide Anker sind `zeit_unsicher`. In Bilanzen: 388 Ankerzuordnungen, 387
+  Frames, 384 zeitlich belastbar (`evaluation/ff1/ff1_referenzbilanz_*.csv`).
 - API-Zeit minus Zigbee-Anker (Status ok, n = 228): Median 0,107 s, Mittel
   0,132 s, Spanne −0,020 bis 1,299 s.
 - Nachbarn im Kontext (388 Anker): 138 ohne anderes Ereignis, 119 nur mit
@@ -170,6 +173,15 @@ genau einen Partner. Block minus Zustellzeit der API: Median −0,150 s, Spanne
 −0,432 bis −0,106 s. Über die Referenzmeldung steht damit fest, welcher Block
 zu welchem Anker gehört.
 
+Die Paarung ist seit 27.10.2026 dauerhaft exportiert
+(`ff1_auswertung/ff1_a3_paarung.py` → `evaluation/ff1/ff1_a3_paarung*.csv`: je
+Kandidat und je Meldung Zeiten, nächste und zweitnächste Meldung, Status; je
+Run die Mengenbilanz). Eine zusätzliche absolute Distanzgrenze ändert auf
+diesen Daten nichts (keine Paarung über 0,432 s); ohne Mengenbilanz versagt die
+Regel aber, wie die Baseline B-LONG zeigt (78 Kandidaten der Fehlerschleife
+gegen 5 API-Meldungen). Für neue Daten ist eine Enthaltung bei fehlender
+1:1-Bilanz oder eine Grenze ≤ 1 s vorzusehen.
+
 Zwei Gegenproben sichern die Paarung ab:
 
 - **Abstand:** Die nächste API-Meldung liegt höchstens 0,432 s vom Block
@@ -222,8 +234,14 @@ Abdeckung je Toleranz:
   Erschütterung 1060 B, ohne Überschneidung. In 28 Fällen liegt der Wert
   781 B höher (1785, 1818, 1835, 1841). Gemessen ist: in genau diesen Fällen
   weicht schon der zweite Block der Verbindung ab statt des dritten, und
-  781 B ist die Größe des zweiten Blocks im Leerlauf. Warum das so ist, ist
-  nicht untersucht. Alle 234 Sensor-Kandidaten liegen in dieser Menge.
+  781 B ist die Größe des zweiten Blocks im Leerlauf. Seit der Phase-2-Analyse
+  (`03_IDS/scripts/phase2_a3_nutzlast.py`, 20.10.) ist bekannt: alle 28 Fälle
+  liegen 1,035–1,048 s nach dem Verbindungsaufbau, keiner der 207
+  Dreiblock-Fälle unter 1,2 s, keiner im ersten Zyklus, verteilt über alle
+  Aufnahmetage. Beobachtet sind Längen- und Zeitmuster; die Erklärung
+  (Zusammenfassung des regulären 781-B-Anteils mit dem ereignisbezogenen
+  Anteil in einem Block) ist damit vereinbar, der Anwendungsmechanismus selbst
+  ist nicht beobachtet. Alle 234 Sensor-Kandidaten liegen in dieser Menge.
 - **Kein A3-Kandidat bleibt ungeklärt.** Drei gehören zu keiner Meldung mit
   Zigbee-Anker, alle drei erklärt die API: die Batteriemeldung (945 B,
   E-M-D/run02) und Beginn und Rückstellung der Erschütterung in E-W-D/run01,
@@ -301,10 +319,14 @@ Baseline | Ereignisaufnahmen:
 - **Pending-Bit** im ACK auf den Anker ist konstant und trägt nichts.
 
 ### eth0 im lokalen Netz (Sicht A3)
-- Die Nutzlast des abweichenden Long-Poll-Blocks bestimmt die Meldungsart
-  vollständig, einschließlich Öffnen gegen Schließen. Das bleibt eine
-  Regeltabelle (D7), kein Modell. Die Größen müssen am Trainingsteil gelernt
-  werden.
+- In den 18 B/D-Ereignisruns ist die Nutzlast des abweichenden Long-Poll-Blocks
+  je Dienst und Zustand der API eindeutig (zwei Größen je Zustand, keine Größe
+  bei zwei Zuständen; 234 Sensor-Kandidaten), auch Öffnen gegen Schließen. Das
+  ist eine beobachtete Zuordnung Nutzlast → Dienst-/Zustandsklasse der API,
+  keine Aussage über die physische Ursache (eine Erschütterungsmeldung kann
+  eigenständig oder kontaktinduziert sein) und keine Vollständigkeitsaussage
+  für andere Daten (Präzisierung 27.10.2026). Es bleibt eine Regeltabelle
+  (D7), kein Modell. Die Größen müssen am Trainingsteil gelernt werden.
 - Kein ungeklärter Kandidat in den B- und D-Ereignisruns; 0 mit
   Ereignisgröße in 25,5 h Baseline.
 - Die Zuordnung Block → Funkframe allein über die Zeit ist bei dichten

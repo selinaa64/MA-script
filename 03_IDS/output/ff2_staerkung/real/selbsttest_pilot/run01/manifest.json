@@ -1,0 +1,29 @@
+{
+  "skript": "scripts/ff2s_haltprobe.py",
+  "modus": "selbsttest",
+  "bedingung": "A3-PILOT",
+  "run": "run01",
+  "status": "explorativ, nie Evaluationsergebnis",
+  "praeregistrierung_sha256": "235ec4e45968657289779cfa81df8d9b4b2870a1937f01e6de50bfd31e325472",
+  "nachtrag_1_1_sha256": "c21f90ab232c3f24297dd36ea912df8aaf67fb70bec6e0c4a9fb6ea2324ac9db",
+  "rohdaten_sha256": {
+    "A3-PILOT_run01_ETH0.pcap": "846f1debcfd85bfc0b9c123d0695ddcd57e4569a5e68c92f31139666a6d88792",
+    "A3-PILOT_run01_ZIGBEE.pcap": "a9f76c4157c7ca461cf39ade2649fb431ac3544f0ca790a2c5ee16ee277e8440",
+    "eth0_capture.log": "a9380b01a21c32baba7f9d94559d292ceba7614ee226667e993c83dfe201531a",
+    "labels.csv": "f4db807b1bd0ad9058e9e1f5bea8b5d7c414f2406a941deb2f400bb8149db066",
+    "longpoll_events_baseline.jsonl": "aa5572d4a08d460b67a402cdd945ab82a0cd3a560ffa8eeffd44087afc82ddf1",
+    "metadata.txt": "fdcc28ecde300fcf5c8d86f3734de73019f1ef46b40f88799cfb856e11b98807",
+    "post_restart_8444_server_payloads.csv": "5f566c95cbe3182eeaff7c694cbf4a9b5c5137be812340eba0d811a6c3da2d58",
+    "qc.csv": "3d660efbd61bab0fffa7335ea7ce5f755b8a6300656d82ae031496a96ecf3ae6",
+    "zigbee_capture.log": "7d0b1137f238a8e17525d0b936dde6471f47378f76ee5714ba9dffcb38fad91c"
+  },
+  "selbsttest_pilot": {
+    "entscheidungswerte_abweichend": 0,
+    "kandidaten_gleich": true,
+    "praefix_gleich_rueckblickend": 24,
+    "praefix_entscheidungen": 24,
+    "bestanden": true
+  },
+  "geschuetzte_dateien_unveraendert": 1010,
+  "laufzeit_s": 9.7
+}

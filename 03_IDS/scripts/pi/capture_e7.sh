@@ -153,7 +153,7 @@ printf "\n"
 if [ -n "${VERFALL_EPOCH}" ]; then
     tl "verfall" "verfall_beobachtet" "erste_fehlerantwort_-32001 erkannt=$(e7_now)" "${VERFALL_EPOCH}"
     echo "OK: Verfall beobachtet um $(date -d "@${VERFALL_EPOCH%.*}" +%H:%M:%S) (Client-Log)."
-    e7_countdown 30 "Verfallsphase stabilisieren"
+    e7_countdown 60 "Verfallsphase stabilisieren"
     echo; echo "──── Phase verfallen (Fehlerschleife laeuft, Client lebt) ────"
     tl "verfallen" "phase_start"
     fenster "verfallen"
@@ -161,7 +161,7 @@ if [ -n "${VERFALL_EPOCH}" ]; then
     erschuetterung "verfallen"
     e7_countdown "${GAP_S}" "Bewegung (optional) in"
     bewegung "verfallen"
-    e7_countdown 30 "Erneuerung in"
+    e7_countdown 70 "Erneuerung in"
     e7_client_alive "${RUN_DIR}" || tl "verfallen" "client_exit_unbeabsichtigt" "vor_erneuerung"
 fi
 

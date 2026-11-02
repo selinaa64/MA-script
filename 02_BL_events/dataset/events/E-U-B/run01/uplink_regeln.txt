@@ -1,0 +1,20 @@
+## vor der Trennung  2026-11-02T15:34:32Z
+-P FORWARD ACCEPT
+-A FORWARD -j ts-forward
+-A FORWARD -i wlan0 -o eth0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i eth0 -o wlan0 -j ACCEPT
+
+## waehrend der Trennung  2026-11-02T15:38:08Z
+-P FORWARD ACCEPT
+-A FORWARD -i eth0 -o wlan0 -j DROP
+-A FORWARD -i wlan0 -o eth0 -j DROP
+-A FORWARD -j ts-forward
+-A FORWARD -i wlan0 -o eth0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i eth0 -o wlan0 -j ACCEPT
+
+## nach der Wiederherstellung  2026-11-02T15:43:09Z
+-P FORWARD ACCEPT
+-A FORWARD -j ts-forward
+-A FORWARD -i wlan0 -o eth0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i eth0 -o wlan0 -j ACCEPT
+

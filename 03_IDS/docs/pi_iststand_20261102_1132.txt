@@ -1,0 +1,98 @@
+# Pi-Ist-Stand 2026-11-02T11:32:16Z (nur lesend)
+## Zeit
+Mon  2 Nov 12:32:16 CET 2026
+               Local time: Mon 2026-11-02 12:32:16 CET
+           Universal time: Mon 2026-11-02 11:32:16 UTC
+                 RTC time: n/a
+                Time zone: Europe/Berlin (CET, +0100)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+## Netz
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    inet 192.168.4.1/24 brd 192.168.4.255 scope global noprefixroute eth0
+       valid_lft forever preferred_lft forever
+3: wlan0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP group default qlen 1000
+    inet 192.168.0.107/24 brd 192.168.0.255 scope global dynamic noprefixroute wlan0
+       valid_lft 521218sec preferred_lft 521218sec
+4: tailscale0: <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> mtu 1280 qdisc fq_codel state UNKNOWN group default qlen 500
+    inet 100.121.87.124/32 scope global tailscale0
+       valid_lft forever preferred_lft forever
+
+default via 192.168.0.1 dev wlan0 proto dhcp src 192.168.0.107 metric 600 
+192.168.0.0/24 dev wlan0 proto kernel scope link src 192.168.0.107 metric 600 
+192.168.4.0/24 dev eth0 proto kernel scope link src 192.168.4.1 metric 100 
+## iptables
+-P INPUT ACCEPT
+-P FORWARD ACCEPT
+-P OUTPUT ACCEPT
+-N ts-forward
+-N ts-input
+-A INPUT -j ts-input
+-A FORWARD -j ts-forward
+-A FORWARD -i wlan0 -o eth0 -m state --state RELATED,ESTABLISHED -j ACCEPT
+-A FORWARD -i eth0 -o wlan0 -j ACCEPT
+-A ts-forward -i tailscale0 -j MARK --set-xmark 0x40000/0xff0000
+-A ts-forward -m mark --mark 0x40000/0xff0000 -j ACCEPT
+-A ts-forward -s 100.64.0.0/10 -o tailscale0 -j DROP
+-A ts-forward -o tailscale0 -j ACCEPT
+-A ts-input -s 100.121.87.124/32 -i lo -j ACCEPT
+-A ts-input -i tailscale0 -j ACCEPT
+-A ts-input -p udp -m udp --dport 41641 -j ACCEPT
+-A ts-input -s 100.115.92.0/23 ! -i tailscale0 -j RETURN
+-A ts-input -s 100.64.0.0/10 ! -i tailscale0 -j DROP
+## nat
+-P PREROUTING ACCEPT
+-P INPUT ACCEPT
+-P OUTPUT ACCEPT
+-P POSTROUTING ACCEPT
+-N ts-postrouting
+-A POSTROUTING -j ts-postrouting
+-A POSTROUTING -o wlan0 -j MASQUERADE
+-A ts-postrouting -m mark --mark 0x40000/0xff0000 -j MASQUERADE
+## tc
+qdisc noqueue 0: dev lo root refcnt 2 
+qdisc mq 0: dev eth0 root 
+qdisc fq_codel 0: dev eth0 parent :5 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+qdisc fq_codel 0: dev eth0 parent :4 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+qdisc fq_codel 0: dev eth0 parent :3 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+qdisc fq_codel 0: dev eth0 parent :2 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+qdisc fq_codel 0: dev eth0 parent :1 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+qdisc fq_codel 0: dev wlan0 root refcnt 2 limit 10240p flows 1024 quantum 1514 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+qdisc fq_codel 0: dev tailscale0 root refcnt 2 limit 10240p flows 1024 quantum 1280 target 5ms interval 100ms memory_limit 32Mb ecn drop_batch 64 
+## tshark
+TShark (Wireshark) 4.4.15.
+## Sniffer
+crw-rw---- 1 root dialout 166, 0 Oct 29 10:33 /dev/ttyACM0
+## Client-Skript
+dc9a55943ca707b353b97fca342590fda7a94e16dd7cac7e06ab1fd02c93df30  /home/raspi/scripts/MA-script/02_BL_events/start_longpoll.sh
+29:    -H "api-version: 3.12" \
+## Verbindungen :8444
+keine ESTABLISHED :8444
+## Laufende Long-Poll-Prozesse
+keine
+## Controller erreichbar
+1 packets transmitted, 1 received, 0% packet loss, time 0ms
+rtt min/avg/max/mdev = 1.396/1.396/1.396/0.000 ms
+## Plattenplatz
+/dev/mmcblk0p2  117G   13G  100G  11% /
+## Datensatzordner
+E-COMBI
+E-M-A
+E-M-B
+E-M-C
+E-M-D
+E-S-A
+E-S-B
+E-S-C
+E-S-D
+E-V-B
+E-W-A
+E-W-B
+E-W-C
+E-W-D
+
+geschrieben: /home/raspi/pi_iststand_20261102_1232.txt

@@ -1,0 +1,17 @@
+1793621083.762408692 Creating Bosch Long Poll subscription...
+1793621084.991815174 Subscription ID: g6nieim25-4
+1793621084.994406954 Log: /home/raspi/scripts/MA-script/02_BL_events/dataset/events/E-C-B/run02/longpoll_events_erneuert.jsonl
+1793621084.997750525 Long Polling started. Stop with Ctrl+C.
+1793621085.000693544 
+1793621116.234581645 {"received_epoch":1793621116.2300756,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793621147.545993279 {"received_epoch":1793621147.5421102,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793621150.187906083 {"received_epoch":1793621150.1840696,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/ShutterContact","@type":"DeviceServiceData","id":"ShutterContact","state":{"@type":"shutterContactState","value":"OPEN"},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793621151.863733896 {"received_epoch":1793621151.8564372,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"VIBRATION_DETECTED","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793621181.922029508 {"received_epoch":1793621181.9164195,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"NO_VIBRATION","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793621211.711975845 {"received_epoch":1793621211.7067933,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/ShutterContact","@type":"DeviceServiceData","id":"ShutterContact","state":{"@type":"shutterContactState","value":"CLOSED"},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793621214.143150009 {"received_epoch":1793621214.1394253,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"VIBRATION_DETECTED","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793621244.198230009 {"received_epoch":1793621244.1932683,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"NO_VIBRATION","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793621275.462487199 {"received_epoch":1793621275.458748,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793621306.780225920 {"received_epoch":1793621306.7763932,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793621338.071902824 {"received_epoch":1793621338.0682194,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793621363.406473687 CLIENT_EXIT code=143 signal=TERM

@@ -1,0 +1,25 @@
+1793620251.740558960 Creating Bosch Long Poll subscription...
+1793620252.947761282 Subscription ID: g6nieim25-3
+1793620252.950410925 Log: /home/raspi/scripts/MA-script/02_BL_events/dataset/events/E-C-B/run02/longpoll_events.jsonl
+1793620252.953871227 Long Polling started. Stop with Ctrl+C.
+1793620252.956753034 
+1793620284.239315913 {"received_epoch":1793620284.235138,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620315.557663786 {"received_epoch":1793620315.553789,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620346.871610027 {"received_epoch":1793620346.8677256,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620378.176072126 {"received_epoch":1793620378.1719031,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620409.492620850 {"received_epoch":1793620409.4883068,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620440.818458058 {"received_epoch":1793620440.8147087,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620472.134272185 {"received_epoch":1793620472.1305423,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620503.438806533 {"received_epoch":1793620503.4343922,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620534.769139576 {"received_epoch":1793620534.7651832,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620566.082256707 {"received_epoch":1793620566.0780766,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620597.401179403 {"received_epoch":1793620597.3973205,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620628.718238074 {"received_epoch":1793620628.7142968,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620631.870074243 {"received_epoch":1793620631.8660934,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/ShutterContact","@type":"DeviceServiceData","id":"ShutterContact","state":{"@type":"shutterContactState","value":"OPEN"},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793620633.945203193 {"received_epoch":1793620633.940665,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"VIBRATION_DETECTED","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793620663.978090110 {"received_epoch":1793620663.9741762,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"NO_VIBRATION","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793620693.065611709 {"received_epoch":1793620693.061426,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/ShutterContact","@type":"DeviceServiceData","id":"ShutterContact","state":{"@type":"shutterContactState","value":"CLOSED"},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793620695.431934200 {"received_epoch":1793620695.4279044,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"VIBRATION_DETECTED","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793620725.474612078 {"received_epoch":1793620725.4700928,"response":[{"result":[{"path":"/devices/hdm:ZigBee:18fc2600000e1c50/services/VibrationSensor","@type":"DeviceServiceData","id":"VibrationSensor","state":{"@type":"vibrationSensorState","sensitivity":"VERY_HIGH","value":"NO_VIBRATION","enabled":true},"deviceId":"hdm:ZigBee:18fc2600000e1c50"}],"jsonrpc":"2.0"}]}
+1793620756.802648924 {"received_epoch":1793620756.7989452,"response":[{"result":[],"jsonrpc":"2.0"}]}
+1793620783.171847359 CLIENT_EXIT code=143 signal=TERM

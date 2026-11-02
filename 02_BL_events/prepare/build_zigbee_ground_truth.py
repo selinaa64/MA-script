@@ -61,7 +61,7 @@ from decimal import Decimal
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import DATASET_ROOT, E7_BEDINGUNGEN, PREPARED_DIR, ensure_dirs, validate_paths
+from utils.configs import DATASET_ROOT, FF2_BEDINGUNGEN, PREPARED_DIR, ensure_dirs, validate_paths
 from utils.utils import identify_capture
 
 NS = 1_000_000_000
@@ -110,7 +110,7 @@ COUNTER_JUMP = 100
 # Sniffer <-> Pi ab. Beide zurueckgehaltenen Aufnahmen bleiben aussen vor
 # (14.10.2026; vorher nur E-W-B-GEN, E-COMBI war Referenzrun).
 ABNAHME_DT_MIN_S, ABNAHME_DT_MAX_S = -0.1, 1.5
-ABNAHME_AUSSCHLUSS = frozenset({"E-W-B-GEN", "E-COMBI"}) | E7_BEDINGUNGEN  # E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)
+ABNAHME_AUSSCHLUSS = frozenset({"E-W-B-GEN", "E-COMBI"}) | FF2_BEDINGUNGEN  # FF2-Bestaetigungslaeufe E7/E1 (R3 Option A, 21.10.2026; E1 01.11.2026)
 
 # (Spaltenname, tshark-Feld). Bewusst nur Kopf- und Semantikfelder.
 FIELDS = [

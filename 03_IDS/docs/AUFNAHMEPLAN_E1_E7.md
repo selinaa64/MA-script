@@ -30,7 +30,45 @@ Ablauf je Lauf (15 min, Bediener am Fenster, Zeitlinie durch das Skript):
 
 Referenzen: Zeitlinie (Stopp/Neustart), Client-Log (letzter Zyklus vor Stopp, erster danach), Zigbee-GT, Labels. Erwartete Entscheidungen im Stopp: 3 Alerts (+ ggf. Erschütterungs-Follow-ups); je Lauf 7–9 Entscheidungen, davon 3–4 im Stopp. Mindestens 2 Läufe, 3 empfohlen (SIGKILL-Variante); Begründung: ein Lauf kann durch Ausschlusskriterien entfallen.
 
-Auswertung: `scripts/run_e1.py` (nach Freigabe anzulegen): wie E0, zusätzlich Phasenzuordnung über die Zeitlinie, Indikatorlatenz = Zeit vom letzten Aufbau bis `a3_pfad = inaktiv` und vom ersten Aufbau bis `aktiv`.
+Auswertung: `scripts/run_e1.py` (angelegt 01.11.2026): wie E0, zusätzlich Phasenzuordnung über die Zeitlinie, Indikatorlatenz = Zeit vom letzten Aufbau bis `a3_pfad = inaktiv` und vom ersten Aufbau bis `aktiv`.
+
+**Durchführung (vorbereitet 01.11.2026, Bedingung `E-C-B`, Konfiguration B).** Vorbereitet sind `utils/configs.py` (`E1_BEDINGUNGEN = {"E-C-B"}`, in allen Ausschlusslisten der FF1-Pipeline wie E7), `scripts/pi/capture_e1.sh` (Aufnahme mit Zeitlinie, Signal TERM oder KILL), `docs/e1_hypothesen.csv` (H1-a bis H1-c je Phase, vor der Aufnahme eingefroren) und `scripts/run_e1.py` (Readiness, Phasen `vor_stopp` / `gestoppt` / `nach_neustart`, Stoppsignatur für H1-d, K-1 mit Stopp als Beleg). Noch keine Aufnahme.
+
+| Schritt | Wo | Befehl / Handlung |
+|---|---|---|
+| 1 | Pi, vor dem Lauf | Ist-Stand: `bash 03_IDS/scripts/pi/pi_iststand.sh` (Abschnitt 0); kein anderer Client aktiv: `pgrep -af start_longpoll` leer, `ss -tn state established '( dport = :8444 )'` leer |
+| 2 | Pi, ≥ 5 min vor der Aufnahme | `bash 03_IDS/scripts/pi/e7_start_client.sh <RUN> E-C-B` (legt `dataset/events/E-C-B/run<NN>/` an, startet `start_longpoll.sh` unverändert, protokolliert Subscription ID) |
+| 3 | Pi, Bediener am Fenster | `bash 03_IDS/scripts/pi/capture_e1.sh <RUN> TERM` (Lauf 1 und 2) bzw. `... KILL` (Lauf 3). Das Skript führt durch Vorlauf 60 s, Fenster öffnen/≥ 60 s/schließen, 90 s, Stopp, nach 15 s öffnen, ≥ 60 s, schließen, 60 s, klopfen, Stopp auf ≥ 300 s auffüllen, Neustart, 60 s, öffnen/≥ 60 s/schließen, Nachlauf 60 s. Beim Klopfen das Fenster nicht bewegen (E7 run03: Kontaktwechsel durch das Klopfen) |
+| 4 | Pi, danach | erneuerten Client beenden: `kill -TERM -- -$(cat 02_BL_events/dataset/events/E-C-B/run<NN>/client.pid)`; Run-Ordner unverändert auf den Entwicklungsrechner nach `02_BL_events/dataset/events/E-C-B/run<NN>/` kopieren (9 Dateien wie bei E7) |
+| 5 | Entwicklungsrechner | aus `02_BL_events/`: `python run_pipeline.py --ab 0`; aus `03_IDS/`: `python scripts/run_e1.py --nur-pruefen`, bei bestandener Readiness `python scripts/run_e1.py`; Ausgaben `03_IDS/output/e1/E-C-B/` |
+
+Ausschluss nach Readiness (Abbruch): Stopp nicht bestätigt, Neustart ohne Subscription ID, Stopp kürzer als 240 s, Fehlerantworten vor dem Stopp (Verfall), Counter-Lücke eines Sensorknotens in der Stoppphase, keine Ereignisse in der Stoppphase. `--probelauf` wertet trotzdem aus (nur Mechanikprüfung, nie ein Ergebnis).
+
+## 1b. EU – Cloud-/Uplink-Trennung (Bedingung `E-U-B`, Konfiguration B; vorbereitet 01.11.2026, noch keine Aufnahme)
+
+**Zweck.** Dritter Störmechanismus neben Verfall (E7) und Client-Stopp (E1). Die FF2.1-Matrix (`output/ff21/ff21_matrix.csv`) führt die Zeile „Cloud-/Uplink-Lücke, A2 (443)“ bisher nur mit Belegtyp C (Definition, 0 Episoden im Betrieb, keine reale Uplink-Störung aufgenommen). Eine Aufnahme klärt, ob die lokale Zustellung über 8444 ohne Cloud weiterläuft und ob der Kontextindikator `a2_luecke` die Trennung überhaupt anzeigt. Keine Angriffsaussage: die Trennung ist eine Störung des Uplinks, keine gezielte Manipulation; die Konsistenzprüfung unterscheidet Ursachen nicht (Einleitung).
+
+**Was die Trennung ist.** Der Pi ist Router des Controllers (eth0 192.168.4.1/24, Uplink wlan0 mit MASQUERADE; Ist-Stand `pi_iststand_20261021_1653.txt`). In der Phase `getrennt` setzt `capture_eu.sh` zwei DROP-Regeln an Position 1 der FORWARD-Kette (`-i eth0 -o wlan0` und `-i wlan0 -o eth0`) und prüft sie mit `iptables -C`. Nicht berührt: INPUT/OUTPUT des Pi (SSH über wlan0, NTP, DNS des Pi), der lokale Long-Poll-Client (Pi → Controller :8444 über eth0), die NAT-Tabelle. Die Regeln werden am Ende, bei Strg-C und bei jedem Fehler entfernt (`trap`). Der Client läuft durch: kein Stopp, kein Neustart, keine neue Subscription.
+
+**Hypothesen (widerlegbar; Entscheidungen maschinenlesbar in `docs/eu_hypothesen.csv`, vor der Aufnahme eingefroren).**
+- H-U-a (Indikator): `a2_luecke` (30 s ohne 443-Paket, Kontext) wird innerhalb von 120 s nach `uplink_block_applied` wahr. Gegenbefund, vorab benannt: der Indikator zählt 443-Pakete beider Richtungen; sendet der Controller während der Trennung weiter SYN-Wiederholungen zur Cloud, bleibt `a2_luecke` falsch, obwohl kein Cloud-Paket mehr ankommt. Dann ist die Definition in v1 für eine einseitige Stille blind; das wird berichtet (`eu_uplink_signatur.csv`: `n443_controller_in_trennung`, `n443_cloud_in_trennung`, `latenz_a2_luecke_seit_trennung_s`), nicht die Regel geändert.
+- H-U-b (Zustellung): Die lokale Zustellung läuft ohne Cloud weiter: Zielmeldungen in `getrennt` haben einen tabellenbekannten 8444-Block im Fenster und eine Klartext-Zustellung im Client-Log; IDS0, IDS0_naiv und IDS1 entscheiden `konsistent`. Gegenbefund: Alarm mit Bewertung `begruendet` (kein Block, keine Zustellung) – dann hängt die lokale Zustellung am Uplink, die Trennung ist ein dritter Fall von Nichtzustellung und K-1 wird nach E7-Definition ausgewiesen (`eu_enthaltung_e7definition.csv`).
+- H-U-c (kein Veto): `a3_pfad` bleibt während der Trennung `aktiv` (keine `fehlerschleife`, kein `inaktiv`); IDS1 enthält sich nicht, weil `a2_luecke` nach v1 nie Veto ist. Gegenbefund: `nicht_entscheidbar` in `getrennt` (Grund im Entscheidungsprotokoll).
+- H-U-d (Wiederherstellung): nach `uplink_restore_applied` erstes Cloud-Paket und `a2_luecke = False` innerhalb von 60 s; kein Nachlauf in den Indikatoren; gestaute Cloud-Meldungen erzeugen keinen Fehlalarm Typ 2 an den Fensterereignissen nach der Wiederherstellung (`bytes443_60s_nach_wiederherstellung` gegen `bytes443_60s_vor_trennung` nur beschreibend).
+
+**Ablauf je Lauf (rund 12 min, wie E1 mit Trennung statt Stopp).** Vorlauf 60 s; Phase `vor_trennung`: Öffnen, ≥ 60 s, Schließen; 90 s; Trennung (`uplink_block_requested/applied`); Phase `getrennt`: nach 15 s Öffnen, ≥ 60 s, Schließen, 60 s, Erschütterung (klopfen, Fenster nicht bewegen), Trennung auf ≥ 300 s auffüllen; Wiederherstellung (`uplink_restore_requested/applied`), 60 s; Phase `nach_wiederherstellung`: Öffnen, ≥ 60 s, Schließen; Nachlauf 60 s. Zusätzlich `client_check`-Marken (Client lebt) und `uplink_regeln.txt` (FORWARD-Kette vor, während, nach der Trennung). Mindestens 1 Lauf, 2 empfohlen.
+
+| Schritt | Wo | Befehl / Handlung |
+|---|---|---|
+| 1 | Pi, vor dem Lauf | Ist-Stand: `bash 03_IDS/scripts/pi/pi_iststand.sh`; `sudo -n true` muss ohne Passwort gehen (iptables); `sudo iptables -S FORWARD` ohne DROP-Regel; kein anderer Client aktiv (`pgrep -af start_longpoll` leer) |
+| 2 | Pi, ≥ 5 min vor der Aufnahme | `bash 03_IDS/scripts/pi/e7_start_client.sh <RUN> E-U-B` (legt `dataset/events/E-U-B/run<NN>/` an, startet `start_longpoll.sh` unverändert) |
+| 3 | Pi, Bediener am Fenster | `bash 03_IDS/scripts/pi/capture_eu.sh <RUN>`; das Skript führt durch Vorlauf, Fenster, 90 s, Trennung, Fenster/Erschütterung in der Trennung, Auffüllen auf ≥ 300 s, Wiederherstellung, 60 s, Fenster, Nachlauf. SSH-Sitzung bleibt bestehen (nur FORWARD wird verworfen) |
+| 4 | Pi, danach | `sudo iptables -S FORWARD` ohne DROP-Regel (sonst `sudo iptables -D FORWARD -i eth0 -o wlan0 -j DROP` bzw. `... -i wlan0 -o eth0 -j DROP`); Client beenden: `kill -TERM -- -$(cat 02_BL_events/dataset/events/E-U-B/run<NN>/client.pid)`; Run-Ordner unverändert nach `02_BL_events/dataset/events/E-U-B/run<NN>/` kopieren (wie E7, plus `uplink_regeln.txt`) |
+| 5 | Entwicklungsrechner | aus `02_BL_events/`: `python run_pipeline.py --ab 0`; aus `03_IDS/`: `python scripts/run_eu.py --nur-pruefen`, bei bestandener Readiness `python scripts/run_eu.py`; Ausgaben `03_IDS/output/eu/E-U-B/`; danach `ff22_kennzahlen.py`, `ff23_ursachen.py`, `g1_pfadbaseline.py` (lesen `output/eu/E-U-B*`) |
+
+**Ausschluss nach Readiness (Abbruch, `run_eu.py`):** Trennung oder Wiederherstellung nicht bestätigt; Trennung kürzer als 240 s; Fehlerantwort, CLIENT_EXIT oder `alive=NEIN` irgendwo in der Aufnahme (Client muss durchlaufen); Counter-Lücke eines Sensorknotens in der Trennung; keine Ereignisse in der Trennung; Trennung unwirksam (443-Pakete der Cloud im eth0-Mitschnitt während der Trennung; Readiness 10). `--probelauf` wertet trotzdem aus (nur Mechanikprüfung, nie ein Ergebnis; Mechanik am 01.11.2026 auf E-V-B run01 mit synthetischen Marken in einer Kopie geprüft).
+
+**Reichweite.** Die Trennung am Router ist von einem Cloud-Ausfall aus Sicht des Messpunkts nicht unterscheidbar (FF2.1-Matrix, Zeile Cloud-/Uplink-Lücke, Grenze); sie belegt die Zeile mit einer realen Beobachtung (Belegtyp A statt C) und liefert für FF2.1 die Latenz des Kontextindikators, für FF2.2 den Nachweis, dass eine Uplink-Störung ohne Nichtzustellung keine Fehlentscheidung erzeugt (oder den Gegenbefund). Kein Beitrag zur Verallgemeinerung über diese Installation hinaus.
 
 ## 2. E7 – Abonnementverfall (Konfiguration B): eingefrorenes Protokoll (21.10.2026)
 
@@ -113,7 +151,7 @@ Lauf nicht als Verfall auswertbar, wenn: `CLIENT_EXIT` vor dem geplanten Stopp (
 **B. Übertragen:** gesamten Ordner unverändert nach `02_BL_events/dataset/events/E-V-B/run01/` (bei ruhendem OneDrive-Sync).
 
 **C. Auswertung (Entwicklungsrechner):**
-1. aus `02_BL_events/`: `python run_pipeline.py --ab 0` (Stufen 0–4a; erwartet 46 Runs, Zigbee-Referenz mit Profil `zigbee_gt`, Quelle `zigbee` für E-V-B).
+1. aus `02_BL_events/`: `python run_pipeline.py --ab 0` (Stufen 0–4a; erwartet 46 Runs nach Lauf 1, 47 Runs nach Lauf 2 = `E-V-B/run03` vom 29.10.2026; Zigbee-Referenz mit Profil `zigbee_gt`, Quelle `zigbee` für E-V-B). Stand 30.10.2026: für run03 noch nicht ausgeführt.
 2. `python run_pipeline.py --nur-pruefen` (alle Helper und 59 Invariantentests müssen bestehen).
 3. aus `03_IDS/`: `python scripts/run_e7.py --nur-pruefen` → 13/13 bestanden (Punkt 4 verlangt `verfall_beobachtet` aus dem Client-Log, Punkt 7b die zweite Subscription ID).
 4. `python scripts/run_e7.py` → `output/e7/E-V-B/` (Entscheidungen, Zusammenfassung je Phase, Enthaltungsbilanz, Referenzbilanz, Phasen, Indikatorlatenz, Hypothesenprüfung, Nachlieferung, Manifest).

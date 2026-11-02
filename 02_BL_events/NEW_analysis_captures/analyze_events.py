@@ -118,7 +118,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import (ANALYSIS_NEW_DIR, DATASET_ROOT, E7_BEDINGUNGEN, PREPARED_ETH_DIR,
+from utils.configs import (ANALYSIS_NEW_DIR, DATASET_ROOT, E1_BEDINGUNGEN, E7_BEDINGUNGEN, EU_BEDINGUNGEN, PREPARED_ETH_DIR,
                            PREPARED_ZIGBEE_DIR)
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -153,6 +153,8 @@ AUSGESCHLOSSEN = {
     "E-W-B-GEN": "Holdout, wird genau einmal am Ende ausgewertet",
     "E-COMBI": "Stresstest fuer Ueberlagerungen, nicht fuer die Merkmalsfindung",
     **{c: "E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)" for c in sorted(E7_BEDINGUNGEN)},
+    **{c: "E1-Bestaetigungslaeufe (FF2, Client-Stopp, 01.11.2026)" for c in sorted(E1_BEDINGUNGEN)},
+    **{c: "EU-Bestaetigungslaeufe (FF2, Uplink-Trennung, 01.11.2026)" for c in sorted(EU_BEDINGUNGEN)},
 }
 
 # Analysebereich um den Anker. Nicht die Fensterlaenge der Merkmale (D1).

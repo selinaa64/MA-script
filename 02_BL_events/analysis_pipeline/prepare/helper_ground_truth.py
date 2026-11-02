@@ -36,7 +36,7 @@ GT_DIR = PREPARED_DIR / "ground_truth"
 ACTIONS = ["window_open", "window_close", "motion", "shock",
            "app_open", "app_close"]
 SERVICES = ["ShutterContact", "VibrationSensor", "LatestMotion",
-            "SoftwareUpdate", "BatteryLevel"]
+            "SoftwareUpdate", "BatteryLevel", "featureToggles"]   # featureToggles seit 01.11.2026 (E-V-B run03), wie build_api_ground_truth.SYSTEM_SERVICES
 
 # Margins stehen auf 3 Nachkommastellen in der CSV, valid_duration_s auf 6.
 # Zwei unabhaengige Rundungen ergeben bis zu 1 ms Abweichung - eine engere
@@ -276,11 +276,32 @@ def check_api(run_index: dict) -> None:
     for a in api:
         if a["kind"] == "system_message":
             system[(a["condition"], a["run"])].append(int(a["received_epoch_ns"]))
+    # Das JSONL-Objekt jeder unbekannten Meldung (ueber Zeit und id wiedergefunden, iter_results
+    # aus dem Builder) liefert den @type. 'featuresToggles' ist ein Konfigurationsobjekt der
+    # Zentrale ohne Sensorbezug, das erstmals in E-V-B run03 (29.10.2026) ohne benachbarte
+    # Systemmeldung auftrat; es wird wie eine Systemmeldung behandelt (J12 ohne Zeitbezug).
+    from prepare.build_api_ground_truth import iter_results
+    KONTROLLER_OBJEKTE = ("message", "client", "featuresToggles")
+
+    def jsonl_objekt(a: dict) -> list:
+        pfade = DATASET_ROOT.glob(f"*/{a['condition']}/{a['run']}/longpoll_events*.jsonl")
+        return [item for p in pfade for received, item in iter_results(p)
+                if item.get("id") == a["service"]
+                and int(Decimal(str(received)) * NS) == int(a["received_epoch_ns"])]
+
+    objekt = {}
+    for a in api:
+        if a["kind"] == "unknown":
+            objekt[(a["condition"], a["run"], a["service"], a["received_epoch_ns"])] = jsonl_objekt(a)
     ohne_bezug = []
     for a in api:
         if a["kind"] != "unknown":
             continue
         key, t = (a["condition"], a["run"]), int(a["received_epoch_ns"])
+        treffer = objekt[(a["condition"], a["run"], a["service"], a["received_epoch_ns"])]
+        if len(treffer) == 1 and treffer[0].get("@type", "") == "featuresToggles":
+            print(f"   INFO  unbekannte Meldung {key[0]}/{key[1]}: featuresToggles (Konfigurationsobjekt der Zentrale, ohne Zeitbezug)")
+            continue
         nahe_system = any(0 <= (t - s) / NS <= 2 for s in system[key])
         nahe_app = any(0 <= (t - o) / NS <= 10 for o in app_open[key])
         if not (nahe_system or nahe_app):
@@ -289,7 +310,7 @@ def check_api(run_index: dict) -> None:
             bezug = (f"{min((t - s) / NS for s in system[key] if t >= s):.1f} s nach Systemmeldung"
                      if nahe_system else f"{min((t - o) / NS for o in app_open[key] if t >= o):.1f} s nach app_open")
             print(f"   INFO  unbekannte Meldung {key[0]}/{key[1]}: {bezug}")
-    check("J12 jede unbekannte Meldung liegt <= 2 s nach einer Systemmeldung oder <= 10 s nach app_open",
+    check("J12 jede unbekannte Meldung liegt <= 2 s nach einer Systemmeldung oder <= 10 s nach app_open (featuresToggles ausgenommen)",
           not ohne_bezug, str(ohne_bezug))
 
     # J13: nur LatestMotion traegt den Ereigniszeitpunkt der Zentrale, und die
@@ -302,28 +323,23 @@ def check_api(run_index: dict) -> None:
           all(a["service"] == "LatestMotion" for a in mit_zeit) and all(v > 0 for v in verzug),
           f"{sorted({a['service'] for a in mit_zeit})}, kleinster Verzug {min(verzug) if verzug else float('nan'):.3f} s")
 
-    # J14: die unbekannten Meldungen sind Nachrichten- oder Client-Objekte der
-    # Zentrale, kein DeviceServiceData eines Sensors. Das Objekt wird in der
-    # JSONL ueber Zeit und id wiedergefunden (iter_results aus dem Builder).
-    from prepare.build_api_ground_truth import iter_results
+    # J14: die unbekannten Meldungen sind Nachrichten-, Client- oder Konfigurationsobjekte
+    # (featuresToggles) der Zentrale, kein DeviceServiceData eines Sensors.
     sensor_geraete = {a["device_id"] for a in api
                       if a["kind"] == "sensor_report" and a["device_id"]}
     typen, fehl = collections.Counter(), []
     for a in api:
         if a["kind"] != "unknown":
             continue
-        pfade = DATASET_ROOT.glob(f"*/{a['condition']}/{a['run']}/longpoll_events*.jsonl")
-        treffer = [item for p in pfade for received, item in iter_results(p)
-                   if item.get("id") == a["service"]
-                   and int(Decimal(str(received)) * NS) == int(a["received_epoch_ns"])]
+        treffer = objekt[(a["condition"], a["run"], a["service"], a["received_epoch_ns"])]
         if len(treffer) != 1:
             fehl.append(f"{a['condition']}/{a['run']} {a['service'][:8]}: {len(treffer)} Treffer")
             continue
         typ = treffer[0].get("@type", "")
         typen[typ] += 1
-        if typ not in ("message", "client") or treffer[0].get("deviceId", "") in sensor_geraete:
+        if typ not in KONTROLLER_OBJEKTE or treffer[0].get("deviceId", "") in sensor_geraete:
             fehl.append(f"{a['condition']}/{a['run']} {a['service'][:8]}: @type={typ}")
-    check("J14 jede unbekannte Meldung ist ein message- oder client-Objekt ohne Sensorbezug",
+    check("J14 jede unbekannte Meldung ist ein message-, client- oder featuresToggles-Objekt ohne Sensorbezug",
           not fehl, f"{dict(typen)}" + (f" {fehl}" if fehl else ""))
 
     print(f"\nNachkommastellen von received_epoch im JSON: "

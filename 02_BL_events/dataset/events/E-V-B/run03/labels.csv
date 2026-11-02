@@ -1,11 +1,13 @@
-id,run,trial,action,epoch,config
-E-V-B,3,0,capture_start,1793264974.042712992,B
-E-V-B,3,1,window_open,1793265038.388036164,B
-E-V-B,3,1,window_close,1793265099.990212908,B
-E-V-B,3,2,window_open,1793265917.160066307,B
-E-V-B,3,2,window_close,1793265978.097034581,B
-E-V-B,3,3,shock,1793266068.843085731,B
-E-V-B,3,4,motion,1793266159.960007140,B
-E-V-B,3,5,window_open,1793266300.650977365,B
-E-V-B,3,5,window_close,1793266361.519401733,B
-E-V-B,3,0,capture_end,1793266421.810858712,B
+id,run,trial,action,epoch,config,notes
+E-V-B,3,0,capture_start,1793264974.042712992,B,
+E-V-B,3,1,window_open,1793265038.388036164,B,
+E-V-B,3,1,window_close,1793265099.990212908,B,
+E-V-B,3,2,window_open,1793265917.160066307,B,
+E-V-B,3,2,window_close,1793265978.097034581,B,
+E-V-B,3,3,shock,1793266068.843085731,B,
+E-V-B,3,3,window_open,1793266070.734203,B,nachtrag_2026-11-01: Kontaktwechsel durch das Klopfen fuer shock ausgeloest; Zeit = Zigbee-Frame
+E-V-B,3,3,window_close,1793266072.241183,B,nachtrag_2026-11-01: Kontaktwechsel durch das Klopfen fuer shock ausgeloest; Zeit = Zigbee-Frame
+E-V-B,3,4,motion,1793266159.960007140,B,
+E-V-B,3,5,window_open,1793266300.650977365,B,
+E-V-B,3,5,window_close,1793266361.519401733,B,
+E-V-B,3,0,capture_end,1793266421.810858712,B,

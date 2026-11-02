@@ -36,7 +36,14 @@ from make_thesis_material import ZELLEN_NAME, tex  # noqa: E402
 
 OUT = konfig.OUTPUT_DIR
 AUS = OUT / "ff23"
-E7_DIR = konfig.E7_OUTPUT_DIR / "E-V-B"
+# E7: alle ausgewerteten Laeufe (01.11.2026: output/e7/E-V-B = run01, output/e7/E-V-B_run03 = run03);
+# E1 (Client-Stopp, E-C-B): Platzhalter, gelesen sobald output/e1/E-C-B*/e1_entscheidungen.csv vorliegt.
+FALLSTUDIEN = {
+    "e7": sorted(p for p in konfig.E7_OUTPUT_DIR.glob("E-V-B*") if (p / "e7_entscheidungen.csv").exists()),
+    "e1": sorted(p for p in (konfig.OUTPUT_DIR / "e1").glob("E-C-B*") if (p / "e1_entscheidungen.csv").exists()),
+    # EU (Uplink-Trennung, E-U-B): Platzhalter, gelesen sobald output/eu/E-U-B*/eu_entscheidungen.csv vorliegt.
+    "eu": sorted(p for p in (konfig.OUTPUT_DIR / "eu").glob("E-U-B*") if (p / "eu_entscheidungen.csv").exists()),
+}
 PRIMAER_E0 = ["oraclexoracle", "classifier_lrxoracle", "oraclexdetektor", "classifier_lrxdetektor",
               "classifier_rfxdetektor", "classifier_d7xdetektor"]
 
@@ -64,16 +71,21 @@ def main() -> None:
     schreibe("ff23_e0_zusammenfassung.csv", z0)
 
     eingaben = [OUT / "e0_entscheidungen.csv", konfig.A3_KANDIDATEN_GT, konfig.API_EVENTS]
-    e7_datei = E7_DIR / "e7_entscheidungen.csv"
-    if e7_datei.exists():
-        e7 = pd.read_csv(e7_datei, keep_default_na=False)
-        h = pd.read_csv(E7_DIR / "holdoutpfad" / "a3_kandidaten.csv", keep_default_na=False)
-        h = h[h["variante"] == "primary"]
+    for kuerzel, dirs in FALLSTUDIEN.items():
+        if not dirs:
+            print(f"   {kuerzel}: keine ausgewerteten Laeufe gefunden (Platzhalter bleibt leer)")
+            continue
+        dateien = [d / f"{kuerzel}_entscheidungen.csv" for d in dirs]
+        e7 = pd.concat([pd.read_csv(p, keep_default_na=False) for p in dateien], ignore_index=True)
+        h = pd.concat([pd.read_csv(d / "holdoutpfad" / "a3_kandidaten.csv", keep_default_na=False) for d in dirs], ignore_index=True)
+        h = h[h["variante"] == "primary"].drop_duplicates("kandidat_id")
         api7 = pd.concat([api_zustellungen(c, run) for c, run in e7[["condition", "run"]].drop_duplicates().itertuples(index=False)])
         u7 = analysiere(e7, dict(zip(h["kandidat_id"], h["gt_typ"])), api7)
-        schreibe("ff23_e7_ursachen.csv", u7)
-        schreibe("ff23_e7_zusammenfassung.csv", zusammenfassung(u7))
-        eingaben += [e7_datei, E7_DIR / "holdoutpfad" / "a3_kandidaten.csv"]
+        schreibe(f"ff23_{kuerzel}_ursachen.csv", u7)
+        z7 = zusammenfassung(u7)
+        z7.insert(1, "laeufe", ", ".join(sorted(e7["run"].unique())))
+        schreibe(f"ff23_{kuerzel}_zusammenfassung.csv", z7)
+        eingaben += dateien + [d / "holdoutpfad" / "a3_kandidaten.csv" for d in dirs]
 
     t = z0[z0["zelle"].isin(PRIMAER_E0)].copy()
     t["zelle"] = t["zelle"].map(ZELLEN_NAME)

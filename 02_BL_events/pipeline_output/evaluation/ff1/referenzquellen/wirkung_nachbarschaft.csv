@@ -1,0 +1,3 @@
+condition,run,event_id,event_class,event_role,ereignisart,anchor_status,felder,n_konkurrierend_ist,n_konkurrierend_ohne,p_bis_ns_ist,n_abhaengig_ist,p_bis_ns_ohne,n_abhaengig_ohne
+E-W-D,run01,E-W-D_run01_0015,window_open,single,primaer,ok,n_konkurrierend,2,1,,,,
+E-W-D,run01,E-W-D_run01_0016,window_close,single,primaer,ok,p_bis_ns|n_abhaengig,,,2247206400,2,40000000000,0

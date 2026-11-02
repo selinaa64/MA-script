@@ -1,0 +1,4 @@
+condition,run,marke,t_marke_ns,zielzustand,phase,phase_dauer_s,zustand_vor_marke,latenz_s,erreicht
+E-V-B,run03,verfall_beobachtet,1793265841218202880,fehlerschleife,verfallen,389.0,aktiv,3.0,True
+E-V-B,run03,client_stop_completed,1793266230236562944,inaktiv,gestoppt,7.1,fehlerschleife,,False
+E-V-B,run03,client_restart_ready,1793266237295168768,aktiv,erneuert,184.5,fehlerschleife,1.5,True

@@ -49,14 +49,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import E7_BEDINGUNGEN, PREPARED_DIR, ensure_dirs
+from utils.configs import FF2_BEDINGUNGEN, PREPARED_DIR, ensure_dirs
 
 NS = 1_000_000_000
-# E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026): Die Referenz dieser Runs
-# kommt aus dem entschluesselten Zigbee-Verkehr, obwohl der Long-Poll-Client lief,
-# weil die API-Zustellung im Abonnementverfall absichtlich fehlt. api_events.csv
-# bleibt fuer sie die getrennte Zustellreferenz.
-ZIGBEE_REFERENZ = E7_BEDINGUNGEN
+# FF2-Bestaetigungslaeufe (E7 seit 21.10.2026, E1 vorbereitet 01.11.2026): Die Referenz
+# dieser Runs kommt aus dem entschluesselten Zigbee-Verkehr, obwohl der Long-Poll-Client
+# lief, weil die API-Zustellung im Abonnementverfall bzw. Client-Stopp absichtlich fehlt.
+# api_events.csv bleibt fuer sie die getrennte Zustellreferenz.
+ZIGBEE_REFERENZ = FF2_BEDINGUNGEN
 
 GT_DIR = PREPARED_DIR / "ground_truth"
 EVENTS_CSV = GT_DIR / "events.csv"

@@ -1,245 +1,193 @@
 % Automatisch erzeugt von analysis_pipeline/make_thesis_numbers.py
 % NICHT von Hand aendern - Aenderungen gehen beim naechsten Lauf verloren.
 % Benoetigt \usepackage{xspace}.
+% Ueber jedem Makro steht seine Bedeutung. "45 Aufnahmen" = alle FF1-Aufnahmen
+% (43 Entwicklung + Holdout + Stresstest, ohne E7); "43" = Entwicklungssatz.
 
+% ===== Aufnahmen und Gueltigkeitsfenster (run_index.csv, capture_meta.csv)
+% Rohdateien (ETH0 + ZIGBEE) der 45 FF1-Aufnahmen
 \newcommand{\NCaptureDateien}{90\xspace}
+% FF1-Aufnahmen gesamt: 43 Entwicklung + Holdout + Stresstest, ohne E7
 \newcommand{\NRuns}{45\xspace}
+% Aufnahmen des Entwicklungssatzes (13 Baselines + 30 Ereignisaufnahmen); liest test_ff1_bilanz_kontrolle.py
 \newcommand{\NRunsEntwicklung}{43\xspace}
-\newcommand{\NRunsEntwicklungBaseline}{13\xspace}
-\newcommand{\NRunsEntwicklungEreignis}{30\xspace}
+% zurueckgehaltene Holdout-Aufnahmen (E-W-B-GEN); liest test_ff1_bilanz_kontrolle.py
 \newcommand{\NRunsHoldout}{1\xspace}
+% Stresstest-Aufnahmen (E-COMBI); liest test_ff1_bilanz_kontrolle.py
 \newcommand{\NRunsStresstest}{1\xspace}
-\newcommand{\VerlustMax}{7,51\xspace}
-\newcommand{\VerlustMedian}{2,18\xspace}
-\newcommand{\NRunsOhneVerlust}{8\xspace}
+% Median je Aufnahme: Anteil (%) der Ethernet-Aufzeichnungsdauer ausserhalb des gemeinsamen Gueltigkeitsfensters, 45 Aufnahmen
 \newcommand{\VerlustAnteilMedian}{0,2\xspace}
+% groesster Anteil (%) der Ethernet-Aufzeichnungsdauer ausserhalb des Gueltigkeitsfensters, 45 Aufnahmen
 \newcommand{\VerlustAnteilMax}{1,3\xspace}
-\newcommand{\VerlustAnteilGesamt}{0,07\xspace}
+% groesste Zeit (s) des Zigbee-Mitschnitts ausserhalb des Gueltigkeitsfensters, 45 Aufnahmen
 \newcommand{\VerlustZigbeeMax}{11,85\xspace}
+% Median (s) der Zigbee-Mitschnittzeit ausserhalb des Gueltigkeitsfensters, 45 Aufnahmen
 \newcommand{\VerlustZigbeeMedian}{1,80\xspace}
-\newcommand{\NSensorereignisse}{222\xspace}
-\newcommand{\NSensorereignisseEntwicklung}{200\xspace}
-\newcommand{\NKontextmarker}{4\xspace}
-\newcommand{\LabelRandabstandMin}{37,8\xspace}
-\newcommand{\NFensterAuf}{59\xspace}
-\newcommand{\NFensterZu}{59\xspace}
-\newcommand{\NBewegung}{54\xspace}
-\newcommand{\NErschuetterung}{50\xspace}
-\newcommand{\NRunsMitEreignissen}{32\xspace}
-\newcommand{\NApiMeldungen}{283\xspace}
-\newcommand{\NSensormeldungen}{276\xspace}
-\newcommand{\NSystemmeldungen}{4\xspace}
-\newcommand{\NApiUnbekannt}{3\xspace}
-\newcommand{\NApiMitGeraetezeit}{34\xspace}
-\newcommand{\ApiVerzugMin}{0,116\xspace}
-\newcommand{\ApiVerzugMedian}{0,151\xspace}
-\newcommand{\ApiVerzugMax}{0,626\xspace}
-\newcommand{\NRunsMitLongpoll}{29\xspace}
-\newcommand{\NRunsOhneLongpoll}{16\xspace}
-\newcommand{\NEvalZeilen}{432\xspace}
-\newcommand{\NMitLabel}{222\xspace}
-\newcommand{\NOhneLabel}{210\xspace}
-\newcommand{\NEvalZeilenApi}{276\xspace}
-\newcommand{\NRunsQuelleApi}{20\xspace}
-\newcommand{\NEvalZeilenZigbee}{156\xspace}
-\newcommand{\NRunsQuelleZigbee}{12\xspace}
-\newcommand{\NVibrOhneLabelZigbee}{28\xspace}
-\newcommand{\NEpisoden}{130\xspace}
-\newcommand{\NVibrMitLabel}{50\xspace}
-\newcommand{\NVibrOhneLabel}{80\xspace}
-\newcommand{\NShockEigenstaendig}{50\xspace}
-\newcommand{\NShockVomOeffnen}{53\xspace}
-\newcommand{\NShockVomSchliessen}{27\xspace}
-\newcommand{\NRunsVibrOhneLabel}{12\xspace}
-\newcommand{\ToleranzZuordnung}{15\xspace}
-\newcommand{\FensterKopplung}{5\xspace}
-\newcommand{\ZuordnungAbstandMax}{8,6\xspace}
-\newcommand{\LabelMeldungAbstandMin}{$-$3,0\xspace}
-\newcommand{\LabelMeldungAbstandMax}{8,6\xspace}
-\newcommand{\NLabelNachMeldung}{83\xspace}
-\newcommand{\DurchgangAbstandMin}{60,9\xspace}
-\newcommand{\RestoreStandaloneMin}{28,9\xspace}
-\newcommand{\RestoreStandaloneMax}{33,5\xspace}
-\newcommand{\RestoreRetriggerMax}{60,1\xspace}
-\newcommand{\NEpisodenVerlaengert}{32\xspace}
-\newcommand{\KopplungAbstandMin}{1,25\xspace}
-\newcommand{\KopplungAbstandMax}{3,25\xspace}
-\newcommand{\NKontaktwechsel}{118\xspace}
-\newcommand{\NKopplungAusgeloest}{80\xspace}
-\newcommand{\NKopplungMaskiert}{32\xspace}
-\newcommand{\NKopplungOhne}{6\xspace}
-\newcommand{\AnteilKopplungAusgeloest}{68\xspace}
-\newcommand{\AnteilKopplungMaskiert}{27\xspace}
-\newcommand{\AnteilKopplungOhne}{5\xspace}
-\newcommand{\NSperrintervalle}{444\xspace}
-\newcommand{\VorlaufSperre}{60\xspace}
-\newcommand{\NachlaufSperre}{150\xspace}
-\newcommand{\NSperrenOhneReferenz}{0\xspace}
-\newcommand{\NSperrenSnifferLoss}{12\xspace}
-\newcommand{\SnifferLossMaxAnteil}{77\xspace}
-\newcommand{\SnifferLossPreisMin}{29,0\xspace}
-\newcommand{\SnifferLossSpanneMax}{479\xspace}
-\newcommand{\FreieZeitStunden}{40,0\xspace}
-\newcommand{\AnteilFreieZeit}{83\xspace}
-\newcommand{\AnteilFreieZeitBaselines}{96\xspace}
-\newcommand{\NZigbeeRuns}{45\xspace}
-\newcommand{\NZigbeeMeldungen}{430\xspace}
-\newcommand{\NZigbeeMeldungenBaselines}{0\xspace}
-\newcommand{\NBaselineRuns}{13\xspace}
-\newcommand{\NZigbeeLuecken}{12\xspace}
-\newcommand{\NZigbeeLueckenRuns}{10\xspace}
-\newcommand{\NZigbeeLueckenFrames}{12\xspace}
-\newcommand{\NZigbeeZeitUnsicher}{5\xspace}
-\newcommand{\NZigbeeStartannahme}{32\xspace}
-\newcommand{\NZigbeeStatusOhneWechsel}{422\xspace}
-\newcommand{\NZigbeeRetransmissions}{16\xspace}
-\newcommand{\SupervisionTaktKontaktMin}{120,0\xspace}
-\newcommand{\StatusTaktBewegungMin}{9,0\xspace}
-\newcommand{\NAbnahmeRuns}{27\xspace}
-\newcommand{\NAbnahmeApi}{234\xspace}
-\newcommand{\NAbnahmeAbgeleitet}{232\xspace}
-\newcommand{\NAbnahmeZugeordnet}{231\xspace}
-\newcommand{\NAbnahmeApiOhneFrame}{3\xspace}
-\newcommand{\NAbnahmeAbgeleitetOhneApi}{1\xspace}
-\newcommand{\AbnahmeVerzugMin}{$-$0,02\xspace}
-\newcommand{\AbnahmeVerzugMedian}{0,107\xspace}
-\newcommand{\AbnahmeVerzugMax}{1,30\xspace}
-\newcommand{\UhrDriftPpm}{165\xspace}
-\newcommand{\UhrDriftPpmMin}{155,8\xspace}
-\newcommand{\UhrDriftPpmMax}{179,5\xspace}
-\newcommand{\UhrDriftRuns}{14\xspace}
-\newcommand{\UhrDriftRunsEntwicklung}{13\xspace}
-\newcommand{\UhrDriftRunsGleicheRichtung}{14\xspace}
-\newcommand{\UhrDriftRunsOhneReferenz}{19\xspace}
-\newcommand{\UhrDriftRunsNichtBelastbar}{11\xspace}
-\newcommand{\DauerKurzMaxMinuten}{25\xspace}
-\newcommand{\UhrDriftSekundenKurz}{0,25\xspace}
-\newcommand{\UhrDriftSekundenProStunde}{0,6\xspace}
-\newcommand{\UhrDriftSekundenProTag}{14,3\xspace}
-\newcommand{\UhrDriftMsJeFenster}{6,6\xspace}
-\newcommand{\UhrDriftLongUeberhang}{12,7\xspace}
-\newcommand{\UhrDriftLongSchranke}{147\xspace}
-\newcommand{\LongZigbeeMehrdauer}{10,0\xspace}
-\newcommand{\NPaketeGesamt}{445\,446\xspace}
-\newcommand{\NPaketeAufbereitet}{444\,914\xspace}
-\newcommand{\NPaketeEntwicklung}{436\,825\xspace}
-\newcommand{\NRetransmissions}{73\xspace}
-\newcommand{\RetransAbstandMinMs}{2,7\xspace}
-\newcommand{\RetransAbstandMedianMs}{4,3\xspace}
-\newcommand{\RetransAbstandMaxMs}{18,8\xspace}
-\newcommand{\NRetransFrames}{52\xspace}
-\newcommand{\NRetransFramesEinmal}{41\xspace}
-\newcommand{\NRetransFramesZweimal}{1\xspace}
-\newcommand{\NRetransFramesDreimal}{10\xspace}
-\newcommand{\NRetransMaxWiederholungen}{3\xspace}
-\newcommand{\NFunkverlustKoordinator}{23\xspace}
-\newcommand{\NFunkverlustBewegung}{9\xspace}
-\newcommand{\NFunkverlustKontakt}{3\xspace}
-\newcommand{\NPaketeBeschnitten}{532\xspace}
-\newcommand{\NPaketeBeschnittenAnteil}{0,1\xspace}
-\newcommand{\NPaketeZigbeeFenster}{122\,532\xspace}
-\newcommand{\NPaketeEthFenster}{322\,382\xspace}
-\newcommand{\NFunkverlustFrames}{35\xspace}
-\newcommand{\NFunkverlustRuns}{16\xspace}
-\newcommand{\NFunkverlustRunsOhne}{29\xspace}
-\newcommand{\FunkverlustMaxLuecke}{2\xspace}
-\newcommand{\RateZigbeeMin}{0,61\xspace}
-\newcommand{\RateZigbeeMedian}{0,66\xspace}
-\newcommand{\RateZigbeeMax}{0,73\xspace}
-\newcommand{\RateZigbeeEreignisMin}{0,82\xspace}
-\newcommand{\RateZigbeeEreignisMedian}{1,05\xspace}
-\newcommand{\RateZigbeeEreignisMax}{1,22\xspace}
-\newcommand{\RateEthMin}{0,60\xspace}
-\newcommand{\RateEthMedian}{2,11\xspace}
-\newcommand{\RateEthMax}{3,11\xspace}
-\newcommand{\RateEthMedianA}{0,81\xspace}
-\newcommand{\RateEthMedianB}{2,19\xspace}
-\newcommand{\RateEthMedianC}{1,56\xspace}
-\newcommand{\RateEthMedianD}{2,92\xspace}
-\newcommand{\NDateienUnsortiert}{5\xspace}
-\newcommand{\NPaketeUnsortiert}{20\xspace}
-\newcommand{\EthPauseMax}{9,99\xspace}
-\newcommand{\EthPauseMinJeRun}{9,63\xspace}
 
-% ---------------------------------------------------------------
-% NICHT NEU BERECHNET: aus dem vorherigen Stand uebernommen, weil
-% die Quelle in diesem Lauf fehlt (Analyse-JSONs und Modell-
-% metriken der archivierten Pipeline). Vor der Abgabe durch
-% neue Ergebnisse ersetzen.
-% ---------------------------------------------------------------
-\newcommand{\AnteilZigbeeProtokoll}{96,6\xspace}
-\newcommand{\AnteilZigbeeProtokollJeRunMin}{95,0\xspace}
-\newcommand{\AnteilZigbeeProtokollJeRunMedian}{96,3\xspace}
-\newcommand{\AnteilZigbeeProtokollJeRunMax}{97,5\xspace}
-\newcommand{\PollTaktKontakt}{7,50\xspace}
-\newcommand{\PollTaktMotion}{15,02\xspace}
-\newcommand{\FastPollMedian}{0,50\xspace}
-\newcommand{\AnteilFastPoll}{100,0\xspace}
-\newcommand{\NachlaufIatMedian}{0,50\xspace}
-\newcommand{\HeartbeatPeriode}{7\,201,35\xspace}
-\newcommand{\NHeartbeatIntervalle}{16\xspace}
-\newcommand{\LabelFrameKontaktMedian}{-0,01\xspace}
-\newcommand{\LabelFrameKontaktMin}{-1,04\xspace}
-\newcommand{\LabelFrameKontaktMax}{4,89\xspace}
-\newcommand{\LabelFrameShockMedian}{2,45\xspace}
-\newcommand{\LabelFrameShockMin}{-0,36\xspace}
-\newcommand{\LabelFrameShockMax}{8,47\xspace}
-\newcommand{\LabelFrameMotionMedian}{-0,22\xspace}
-\newcommand{\LabelFrameMotionMin}{-1,78\xspace}
-\newcommand{\LabelFrameMotionMax}{7,38\xspace}
-\newcommand{\MotionBurstMin}{3,77\xspace}
-\newcommand{\MotionBurstMedian}{3,83\xspace}
-\newcommand{\MotionBurstMax}{3,89\xspace}
-\newcommand{\CloudTaktPortAnteil}{92,6\xspace}
-\newcommand{\LongPollZyklus}{31,31\xspace}
-\newcommand{\LongPollZyklusPakete}{38\xspace}
-\newcommand{\LeerlaufblockPaketeMin}{11\xspace}
-\newcommand{\LeerlaufblockPaketeMax}{2\,543\xspace}
-\newcommand{\ZustellblockPakete}{70\xspace}
-\newcommand{\ZustellblockPaketeMin}{34\xspace}
-\newcommand{\ZustellblockPaketeMax}{144\xspace}
-\newcommand{\EthBlockVorlaufMax}{4,39\xspace}
-\newcommand{\LabelBlockVersatzMedian}{0,01\xspace}
-\newcommand{\RateCloudMedianA}{0,74\xspace}
-\newcommand{\RateCloudMedianB}{0,75\xspace}
-\newcommand{\RateApiMedianB}{1,28\xspace}
-\newcommand{\RateCloudMedianC}{1,50\xspace}
-\newcommand{\RateCloudMedianD}{1,54\xspace}
-\newcommand{\RateApiMedianD}{1,34\xspace}
-\newcommand{\AnkerAbdeckung}{100,0\xspace}
-\newcommand{\NMeldungenMitFrame}{254\xspace}
-\newcommand{\AzbDetektionF}{0,992\xspace}
-\newcommand{\AzbDetektionStd}{0,001\xspace}
-\newcommand{\AzbKlassifikationF}{0,934\xspace}
-\newcommand{\AzbKlassifikationStd}{0,004\xspace}
-\newcommand{\AzbStriktDetektionF}{0,983\xspace}
-\newcommand{\AzbStriktDetektionStd}{0,000\xspace}
-\newcommand{\AzbStriktKlassifikationF}{0,950\xspace}
-\newcommand{\AzbStriktKlassifikationStd}{0,000\xspace}
-\newcommand{\AethDetektionF}{0,473\xspace}
-\newcommand{\AethDetektionStd}{0,002\xspace}
-\newcommand{\AethKlassifikationF}{0,350\xspace}
-\newcommand{\AethKlassifikationStd}{0,024\xspace}
-\newcommand{\AbothDetektionF}{0,983\xspace}
-\newcommand{\AbothDetektionStd}{0,000\xspace}
-\newcommand{\AbothKlassifikationF}{0,917\xspace}
-\newcommand{\AbothKlassifikationStd}{0,006\xspace}
-\newcommand{\BzbFehlalarmProzent}{0,000\xspace}
-\newcommand{\BzbAlarmeProTag}{0,0\xspace}
-\newcommand{\BallFehlalarmProzent}{0,093\xspace}
-\newcommand{\BallAlarmeProTag}{2,0\xspace}
-\newcommand{\InvarianzKlassifikationF}{0,937\xspace}
-\newcommand{\InvarianzDetektionF}{0,995\xspace}
-\newcommand{\AnkerLabelF}{0,934\xspace}
-\newcommand{\AnkerFrameF}{0,925\xspace}
-\newcommand{\AnkerDelta}{0,009\xspace}
-\newcommand{\AnkerVersatzMedian}{0,07\xspace}
-\newcommand{\FuenfKlassenF}{0,955\xspace}
-\newcommand{\FuenfKlassenVerpasst}{0\xspace}
-\newcommand{\FuenfKlassenFehlalarm}{0\xspace}
-\newcommand{\FuenfKlassenNoneFenster}{395\xspace}
-\newcommand{\GenOnlineAnker}{6\xspace}
-\newcommand{\GenOnlineTypKorrekt}{5\xspace}
-\newcommand{\GenOnlineFehldetektion}{0\xspace}
-\newcommand{\GenWahreEreignisse}{10\xspace}
-\newcommand{\GenOnlineErfasst}{8\xspace}
+% ===== Handlungsprotokoll (events.csv, kind = sensor_event)
+% protokollierte Sensorhandlungen in den 45 FF1-Aufnahmen (inkl. Holdout und Stresstest; B-SESSION hat nur Kontextmarker)
+\newcommand{\NSensorereignisse}{222\xspace}
+% protokollierte Sensorhandlungen der 43 Entwicklungsaufnahmen; liest test_ff1_bilanz_kontrolle.py
+\newcommand{\NSensorereignisseEntwicklung}{200\xspace}
+
+% ===== Bewertungsreferenz (eval_events.csv): Meldungen, Handlungszuordnung, Episoden
+% Referenzmeldungen der Bewertungsreferenz, 45 Aufnahmen (eine Zeile je Sensormeldung)
+\newcommand{\NEvalZeilen}{432\xspace}
+% Referenzmeldungen, denen eine protokollierte Handlung zugeordnet ist
+\newcommand{\NMitLabel}{222\xspace}
+% Referenzmeldungen ohne Handlung (Rueckstellungen, durch Fensterbewegung ausgeloeste Erschuetterungen)
+\newcommand{\NOhneLabel}{210\xspace}
+% Referenzmeldungen aus der lokalen API (Long-Poll-Zustellung) in Aufnahmen mit aktivem Client
+\newcommand{\NEvalZeilenApi}{276\xspace}
+% Ereignisaufnahmen mit der lokalen API als Meldungsquelle
+\newcommand{\NRunsQuelleApi}{20\xspace}
+% Referenzmeldungen aus dem entschluesselten Zigbee-Verkehr in Aufnahmen ohne Client
+\newcommand{\NEvalZeilenZigbee}{156\xspace}
+% Ereignisaufnahmen mit dem entschluesselten Zigbee-Verkehr als Meldungsquelle
+\newcommand{\NRunsQuelleZigbee}{12\xspace}
+% Erschuetterungsausloesungen ohne Handlungslabel (durch Fensterbewegung) in den Aufnahmen mit Zigbee-Meldungsquelle
+\newcommand{\NVibrOhneLabelZigbee}{28\xspace}
+% Erschuetterungsepisoden (VIBRATION_DETECTED bis NO_VIBRATION), 45 Aufnahmen
+\newcommand{\NEpisoden}{130\xspace}
+% Erschuetterungsepisoden ohne Handlungslabel, also durch Fensterbewegung ausgeloest, 45 Aufnahmen
+\newcommand{\NVibrOhneLabel}{80\xspace}
+% Episoden ohne Kontaktmeldung in den FensterKopplung s davor = eigenstaendige Erschuetterungen (Zielklasse shock), 45 Aufnahmen
+\newcommand{\NShockEigenstaendig}{50\xspace}
+% Episoden mit Kontaktmeldung OPEN in den FensterKopplung s davor (durch Oeffnen ausgeloest), 45 Aufnahmen
+\newcommand{\NShockVomOeffnen}{53\xspace}
+% Episoden mit Kontaktmeldung CLOSED in den FensterKopplung s davor (durch Schliessen ausgeloest), 45 Aufnahmen
+\newcommand{\NShockVomSchliessen}{27\xspace}
+% Toleranz (s) der Zuordnung Handlung <-> Sensormeldung, beidseitig (MATCH_TOLERANCE_S in build_eval_reference.py)
+\newcommand{\ToleranzZuordnung}{15\xspace}
+% Zeitfenster (s) vor einer Erschuetterung, in dem eine Kontaktmeldung sie als Folge der Fensterbewegung einordnet (COUPLING_WINDOW_S)
+\newcommand{\FensterKopplung}{5\xspace}
+% groesster Betrag (s) des Zeitabstands eines zugeordneten Handlungs-Meldungs-Paares, 45 Aufnahmen
+\newcommand{\ZuordnungAbstandMax}{8,6\xspace}
+% kleinster Abstand (s) zweier gleichartiger protokollierter Handlungen in derselben Aufnahme, 45 Aufnahmen
+\newcommand{\DurchgangAbstandMin}{60,9\xspace}
+% kuerzeste Dauer (s) einer eigenstaendigen Erschuetterungsepisode von der Ausloesung bis zur Rueckstellung
+\newcommand{\RestoreStandaloneMin}{28,9\xspace}
+% laengste Dauer (s) einer eigenstaendigen Erschuetterungsepisode von der Ausloesung bis zur Rueckstellung
+\newcommand{\RestoreStandaloneMax}{33,5\xspace}
+% kleinster Abstand (s) von einer Kontaktmeldung zur folgenden Erschuetterung bei Episoden mit Herkunft Fensterbewegung, 45 Aufnahmen
+\newcommand{\KopplungAbstandMin}{1,25\xspace}
+% groesster Abstand (s) von einer Kontaktmeldung zur folgenden Erschuetterung bei Episoden mit Herkunft Fensterbewegung, 45 Aufnahmen
+\newcommand{\KopplungAbstandMax}{3,25\xspace}
+
+% ===== Ausschlussbereiche fuer Negativbeispiele (busy_intervals.csv)
+% Sperrintervalle fuer Negativbeispiele, 45 Aufnahmen (eines je Referenzmeldung plus eines je Counter-Luecke)
+\newcommand{\NSperrintervalle}{444\xspace}
+% Sperre (s) vor jeder Referenzmeldung bzw. Counter-Luecke (PRE_ROLL_S in build_busy_intervals.py)
+\newcommand{\VorlaufSperre}{60\xspace}
+% Sperre (s) nach jeder Referenzmeldung bzw. Counter-Luecke (POST_ROLL_S)
+\newcommand{\NachlaufSperre}{150\xspace}
+% Sperrintervalle um erkannte Counter-Luecken der beiden Sensorknoten, 45 Aufnahmen
+\newcommand{\NSperrenSnifferLoss}{12\xspace}
+% groesster Anteil (%) der gueltigen Aufnahmezeit einer Aufnahme, der durch Sperren um Counter-Luecken belegt ist
+\newcommand{\SnifferLossMaxAnteil}{77\xspace}
+% freie Zeit (min) ueber alle 45 Aufnahmen, die durch die Sperren um Counter-Luecken zusaetzlich wegfaellt
+\newcommand{\SnifferLossPreisMin}{29,0\xspace}
+% laengste Zeitspanne (s) einer Counter-Luecke eines Sensorknotens, vom letzten Frame davor bis zum ersten danach
+\newcommand{\SnifferLossSpanneMax}{479\xspace}
+% nicht gesperrte gueltige Aufnahmezeit (h) nach Vereinigung aller Sperrintervalle, 45 Aufnahmen
+\newcommand{\FreieZeitStunden}{40,0\xspace}
+% nicht gesperrte Zeit in % der gesamten gueltigen Aufnahmezeit, 45 Aufnahmen
+\newcommand{\AnteilFreieZeit}{83\xspace}
+% Anteil (%) der freien Zeit, der auf Aufnahmen ohne protokollierte Sensorhandlung (Baselines) entfaellt
+\newcommand{\AnteilFreieZeitBaselines}{96\xspace}
+
+% ===== Zigbee-Meldungen und Abnahme gegen die API (zigbee_events.csv, api_events.csv)
+% Baseline-Aufnahmen (Bedingung B-*) unter den 45 FF1-Aufnahmen
+\newcommand{\NBaselineRuns}{13\xspace}
+% Entwicklungsaufnahmen mit aktivem Long-Poll-Client, in denen die Zigbee-Meldungen gegen die API abgenommen werden (ohne Holdout, Stresstest, E7); liest ff1_referenzquellen.py
+\newcommand{\NAbnahmeRuns}{27\xspace}
+% API-Sensormeldungen in den Abnahme-Aufnahmen; liest ff1_referenzquellen.py
+\newcommand{\NAbnahmeApi}{234\xspace}
+% aus dem Zigbee-Verkehr abgeleitete Sensormeldungen in den Abnahme-Aufnahmen; liest ff1_referenzquellen.py
+\newcommand{\NAbnahmeAbgeleitet}{232\xspace}
+% 1:1 gepaarte Meldungen (gleicher Dienst und Zustand) im Abnahmefenster -0.1 bis 1.5 s; liest ff1_referenzquellen.py
+\newcommand{\NAbnahmeZugeordnet}{231\xspace}
+% kleinster Abstand (s) API-Zustellung minus Funkframe der gepaarten Meldungen
+\newcommand{\AbnahmeVerzugMin}{$-$0,02\xspace}
+% Median (s) des Abstands API-Zustellung minus Funkframe der gepaarten Meldungen
+\newcommand{\AbnahmeVerzugMedian}{0,107\xspace}
+% groesster Abstand (s) API-Zustellung minus Funkframe der gepaarten Meldungen
+\newcommand{\AbnahmeVerzugMax}{1,30\xspace}
+
+% ===== Uhrendrift Zigbee-Sniffer gegen Systemzeit (qc/clock_drift, Stand 04.10.2026)
+% Median (Betrag, ppm) der relativen Drift der Sniffer-Zeit gegen die Systemzeit ueber die belastbaren Schaetzungen; die Sniffer-Zeit laeuft voraus
+\newcommand{\UhrDriftPpm}{165\xspace}
+% kleinster Betrag (ppm) der belastbaren Driftschaetzungen
+\newcommand{\UhrDriftPpmMin}{155,8\xspace}
+% groesster Betrag (ppm) der belastbaren Driftschaetzungen
+\newcommand{\UhrDriftPpmMax}{179,5\xspace}
+% belastbare Driftschaetzungen (Hauptquelle je Aufnahme): Entwicklungsaufnahmen plus Live-Kontrolllauf vom 02.10.2026
+\newcommand{\UhrDriftRuns}{14\xspace}
+% belastbare Driftschaetzungen aus Entwicklungsaufnahmen (ohne Live-Kontrolllauf)
+\newcommand{\UhrDriftRunsEntwicklung}{13\xspace}
+% belastbare Schaetzungen mit demselben Vorzeichen wie der Median
+\newcommand{\UhrDriftRunsGleicheRichtung}{14\xspace}
+% Entwicklungsaufnahmen ohne gemeinsame Referenz beider Zeitbasen (Baselines und Ereignisaufnahmen der Konfiguration A)
+\newcommand{\UhrDriftRunsOhneReferenz}{19\xspace}
+% Entwicklungsaufnahmen mit Vergleichspunkten, deren Schaetzung die Qualitaetskriterien verfehlt
+\newcommand{\UhrDriftRunsNichtBelastbar}{11\xspace}
+% laengste Zigbee-Aufzeichnungsdauer (min) einer Aufnahme ausser den Langzeit-Baselines
+\newcommand{\DauerKurzMaxMinuten}{25\xspace}
+% bei UhrDriftPpm ueber DauerKurzMaxMinuten aufgelaufener Versatz (s)
+\newcommand{\UhrDriftSekundenKurz}{0,25\xspace}
+% bei UhrDriftPpm je Stunde aufgelaufener Versatz (s)
+\newcommand{\UhrDriftSekundenProStunde}{0,6\xspace}
+% bei UhrDriftPpm je 24 h aufgelaufener Versatz (s)
+\newcommand{\UhrDriftSekundenProTag}{14,3\xspace}
+% B-LONG (24 h): letzter Zigbee-Zeitstempel minus Zeitpunkt des Sniffer-Stopps (s), aus dem Aufnahmeende
+\newcommand{\UhrDriftLongUeberhang}{12,7\xspace}
+% B-LONG (24 h): harte untere Schranke (ppm, Betrag) der Drift aus dem Aufnahmeende, kein Fit
+\newcommand{\UhrDriftLongSchranke}{147\xspace}
+
+% ===== Paketdaten und Funkverlust (prepare_manifest.csv, aufbereitete Zigbee-Dateien, traffic_volume.csv)
+% extrahierte Pakete und Frames beider Kanaele, 45 Aufnahmen (= capinfos-Paketzahl)
+\newcommand{\NPaketeGesamt}{445\,446\xspace}
+% davon nach dem Beschnitt auf die Gueltigkeitsfenster aufbereitet
+\newcommand{\NPaketeAufbereitet}{444\,914\xspace}
+% aufbereitete Pakete und Frames der 43 Entwicklungsaufnahmen
+\newcommand{\NPaketeEntwicklung}{436\,825\xspace}
+% fehlende Security-Frame-Counter-Werte des Koordinators (Controller) im Gueltigkeitsfenster, 45 Aufnahmen
+\newcommand{\NFunkverlustKoordinator}{23\xspace}
+% fehlende Security-Frame-Counter-Werte des Bewegungsmelders, 45 Aufnahmen
+\newcommand{\NFunkverlustBewegung}{9\xspace}
+% fehlende Security-Frame-Counter-Werte des Fenster-/Erschuetterungssensors, 45 Aufnahmen
+\newcommand{\NFunkverlustKontakt}{3\xspace}
+% extrahierte Pakete und Frames ausserhalb der Gueltigkeitsfenster (entfernt), 45 Aufnahmen
+\newcommand{\NPaketeBeschnitten}{532\xspace}
+% NPaketeBeschnitten in % von NPaketeGesamt
+\newcommand{\NPaketeBeschnittenAnteil}{0,1\xspace}
+% fehlende Security-Frame-Counter-Werte aller Quellgeraete = untere Schranke nicht beobachteter Zigbee-Frames, 45 Aufnahmen
+\newcommand{\NFunkverlustFrames}{35\xspace}
+% Aufnahmen mit mindestens einer Counter-Luecke, von 45
+\newcommand{\NFunkverlustRuns}{16\xspace}
+% Aufnahmen ohne Counter-Luecke, von 45
+\newcommand{\NFunkverlustRunsOhne}{29\xspace}
+% groesste zusammenhaengende Counter-Luecke (Frames) in einer Aufnahme
+\newcommand{\FunkverlustMaxLuecke}{2\xspace}
+
+% ===== Paketraten und Pausen (traffic_volume.csv, nur Entwicklungssatz)
+% kleinste Zigbee-Paketrate (Frames/s im Gueltigkeitsfenster) der 13 Baseline-Aufnahmen
+\newcommand{\RateZigbeeMin}{0,61\xspace}
+% Median der Zigbee-Paketrate (Frames/s) der 13 Baseline-Aufnahmen
+\newcommand{\RateZigbeeMedian}{0,66\xspace}
+% groesste Zigbee-Paketrate (Frames/s) der 13 Baseline-Aufnahmen
+\newcommand{\RateZigbeeMax}{0,73\xspace}
+% kleinste Zigbee-Paketrate (Frames/s) der 30 Ereignisaufnahmen des Entwicklungssatzes
+\newcommand{\RateZigbeeEreignisMin}{0,82\xspace}
+% Median der Zigbee-Paketrate (Frames/s) der 30 Ereignisaufnahmen des Entwicklungssatzes; liest test_ff1_bilanz_kontrolle.py
+\newcommand{\RateZigbeeEreignisMedian}{1,05\xspace}
+% groesste Zigbee-Paketrate (Frames/s) der 30 Ereignisaufnahmen des Entwicklungssatzes
+\newcommand{\RateZigbeeEreignisMax}{1,22\xspace}
+% Rohdateien mit Zeitstempelrueckspruengen (nur ETH0), von 90
+\newcommand{\NDateienUnsortiert}{5\xspace}
+% Pakete mit Zeitstempelruecksprung (Rueckwaertsschritte) in diesen Dateien
+\newcommand{\NPaketeUnsortiert}{20\xspace}
+% groesster Abstand (s) zweier aufeinanderfolgender eth0-Pakete im Gueltigkeitsfenster, 43 Entwicklungsaufnahmen
+\newcommand{\EthPauseMax}{9,99\xspace}
+% kleinste der groessten eth0-Paketpausen je Aufnahme (s), 43 Entwicklungsaufnahmen
+\newcommand{\EthPauseMinJeRun}{9,63\xspace}

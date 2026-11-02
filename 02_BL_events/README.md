@@ -110,6 +110,14 @@ Zahlen stehen in `docs/selina_notes_pipeline.md` und den Helpern.
   und sind über `utils/configs.E7_BEDINGUNGEN` aus Analyse, Fensterbildung,
   Modellen, Prüfungen und Thesis-Zahlen ausgeschlossen. Auswertung nur durch
   `03_IDS/scripts/run_e7.py` (Test: `test_e7_bedingungen_ausgeschlossen`).
+  Stand 30.10.2026: `run01` (22.10.) ist durch die Stufen 0–4a gelaufen
+  (`run_index.csv` 46 Runs); `run03` (29.10.) liegt nur im Datensatz und
+  muss noch durch `python run_pipeline.py` (dann 47 Runs, 94 Dateien).
+  Stufe 3b liest je Run beide Long-Poll-Dateien (`longpoll_events.jsonl`,
+  `longpoll_events_erneuert.jsonl`); die erneuerte Datei von `run01` enthält
+  seit dem 29.10. den vollständigen Log des bis 27.10. weitergelaufenen
+  Clients, Zeilen außerhalb des Gültigkeitsfensters tragen
+  `in_valid_window=False`.
 - **`E-W-B-GEN` ist Holdout**: durchläuft Aufbereitung und Ground Truth, ist
   in allen Entwurfs- und Validierungsschritten ausgeschlossen und wird genau
   einmal am Ende ausgewertet.

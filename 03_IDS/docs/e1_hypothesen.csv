@@ -1,0 +1,10 @@
+phase,variante,erwarteter_ausgang,erwartete_bewertung,erwartete_beobachtung,referenzbeleg,widerlegungsbefund
+vor_stopp,IDS0,konsistent,richtig,"tabellenbekannter 8444-Block im Fenster [-0,5; +1,5] s; a3_pfad = aktiv","Klartext-Zustellung im Client-Log (api_events) innerhalb +1,5 s; Zyklus in den 40 s davor","alarm trotz Zustellung (Zuordnungs- oder Nutzlastfehler) oder keine Zustellung bei laufendem Client"
+vor_stopp,IDS0_naiv,konsistent,richtig,"irgendein 8444-Block im Fenster","wie IDS0","wie IDS0"
+vor_stopp,IDS1,konsistent,richtig,"wie IDS0; kein Indikator ausser Startphase","wie IDS0","nicht_entscheidbar ohne Stoerung (Fehlausloesung)"
+gestoppt,IDS0,alarm,begruendet|alarm_bei_nicht_verfuegbarem_pfad,"kein 8444-Verkehr des Clients nach dem Stopp; kein Block im Fenster","Zeitlinie client_stop_completed; Client-Log ohne Zyklus seit dem Stopp; Funkframe und Label vorhanden","konsistent (8444-Block trotz gestopptem Client: Client lief doch, H1-b widerlegt)"
+gestoppt,IDS0_naiv,alarm,begruendet|alarm_bei_nicht_verfuegbarem_pfad,"wie IDS0 (kein Block, auch kein unbekannter)","wie IDS0","konsistent (irgendein 8444-Block im Fenster)"
+gestoppt,IDS1,alarm|nicht_entscheidbar,begruendet|alarm_bei_nicht_verfuegbarem_pfad|enthaltung_korrekt,"H1-a/H1-b: Alarm nur innerhalb der 40-s-Latenz nach dem letzten SYN (a3_pfad noch aktiv), danach nicht_entscheidbar mit Grund pfad:inaktiv","Zeitlinie client_stop_completed; letzter 8444-SYN vor dem Stopp aus eth0","konsistent; Enthaltung mit anderem Grund als pfad:inaktiv; Alarm spaeter als 40 s nach dem letzten SYN (Indikator versagt)"
+nach_neustart,IDS0,konsistent,richtig,"tabellenbekannter Block im Fenster; a3_pfad = aktiv nach dem ersten SYN","Klartext-Zustellung im erneuerten Client-Log; Subscription ID im erneuerten Prozessprotokoll","alarm (Zustellung fehlt auch nach Neustart)"
+nach_neustart,IDS0_naiv,konsistent,richtig,"wie IDS0","wie IDS0","wie IDS0"
+nach_neustart,IDS1,konsistent,richtig,"wie IDS0; kein Nachlauf der Stoppphase in den Indikatoren (H1-c)","wie IDS0","nicht_entscheidbar (Indikator haengt nach dem Neustart nach)"

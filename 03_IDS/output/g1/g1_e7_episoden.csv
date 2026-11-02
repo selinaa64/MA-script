@@ -1,3 +1,5 @@
 condition,run,zustand,lage,von_ns,bis_ns,dauer_s,ursache,fehlerantworten_code_im_intervall,zustellungen_10s_davor
 E-V-B,run01,inaktiv,startphase,1792683565373447000,1792683573434138090,8.1,startphase_vor_erstem_aufbau,0,0
 E-V-B,run01,fehlerschleife,betrieb,1792684428545469906,1792684746018977276,317.5,verfall_fehlerantworten_im_log,247,0
+E-V-B,run03,inaktiv,startphase,1793264987763122213,1793264999970851505,12.2,startphase_vor_erstem_aufbau,0,0
+E-V-B,run03,fehlerschleife,betrieb,1793265843754086198,1793266238452673489,394.7,verfall_fehlerantworten_im_log,308,0

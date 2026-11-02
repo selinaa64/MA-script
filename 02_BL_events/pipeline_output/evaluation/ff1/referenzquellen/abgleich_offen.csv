@@ -1,0 +1,14 @@
+satz,condition,run,quelle,service,state,t_ns,erklaerung,paar_in_ankertoleranz_dt_s
+e7,E-V-B,run01,zigbee,ShutterContact,OPEN,1792684460705306000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,VibrationSensor,VIBRATION_DETECTED,1792684462747963000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,VibrationSensor,NO_VIBRATION,1792684492756674000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,ShutterContact,CLOSED,1792684523048520000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,VibrationSensor,VIBRATION_DETECTED,1792684525383471000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,VibrationSensor,NO_VIBRATION,1792684555392466000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,VibrationSensor,VIBRATION_DETECTED,1792684615374493000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,VibrationSensor,NO_VIBRATION,1792684647867373000,e7_phase:verfallen,
+e7,E-V-B,run01,zigbee,LatestMotion,MOTION,1792684707355628000,e7_phase:verfallen,
+entwicklung,E-W-B,run04,api,ShutterContact,CLOSED,1788034912056272700,counter_luecke_davor,-2.38
+entwicklung,E-W-B,run04,zigbee,ShutterContact,CLOSED,1788034914436303000,zeit_unsicher,-2.38
+entwicklung,E-W-D,run01,api,VibrationSensor,VIBRATION_DETECTED,1787728002963605400,counter_luecke_davor,
+entwicklung,E-W-D,run01,api,VibrationSensor,NO_VIBRATION,1787728033003058000,counter_luecke_davor,

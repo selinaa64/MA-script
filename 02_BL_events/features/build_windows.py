@@ -134,7 +134,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import ANALYSIS_NEW_DIR, E7_BEDINGUNGEN, FEATURES_DIR, PREPARED_DIR, PREPARED_ZIGBEE_DIR, QC_DIR
+from utils.configs import ANALYSIS_NEW_DIR, E1_BEDINGUNGEN, E7_BEDINGUNGEN, EU_BEDINGUNGEN, FEATURES_DIR, PREPARED_DIR, PREPARED_ZIGBEE_DIR, QC_DIR
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "NEW_analysis_captures"))
 from analyse_kern import (AUSTAUSCH_LUECKE_NS, KANDIDAT_LAENGEN_B, KOORDINATOR, lade_kanal,
@@ -173,7 +173,9 @@ ZIELKLASSE = {"window_open": "window_open", "window_close": "window_close",
 # Datensatzrollen (2.4 im Arbeitsplan).
 ENTWICKLUNG_EREIGNIS = {f"E-{art}-{konf}" for art in "WMS" for konf in "ABCD"}
 AUSGESCHLOSSEN = {"E-W-B-GEN": "holdout", "E-COMBI": "stresstest",
-                  **{c: "e7" for c in sorted(E7_BEDINGUNGEN)}}  # E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)
+                  **{c: "e7" for c in sorted(E7_BEDINGUNGEN)},  # E7-Bestaetigungslaeufe (FF2, R3 Option A, 21.10.2026)
+                  **{c: "e1" for c in sorted(E1_BEDINGUNGEN)},  # E1-Bestaetigungslaeufe (FF2, Client-Stopp, 01.11.2026)
+                  **{c: "eu" for c in sorted(EU_BEDINGUNGEN)}}  # EU-Bestaetigungslaeufe (FF2, Uplink-Trennung, 01.11.2026)
 # Konfiguration der Baselines; muss zu KONFIGURATION in analyze_baseline.py
 # passen. Bei den Ereignisaufnahmen ist es der letzte Buchstabe.
 KONFIGURATION_BASELINE = {"B-A": "A", "B-B": "B", "B-C": "C", "B-D": "D",

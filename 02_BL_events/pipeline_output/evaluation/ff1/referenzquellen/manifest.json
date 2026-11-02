@@ -1,0 +1,83 @@
+{
+  "erstellt_utc": "2026-10-30T11:48:55+00:00",
+  "git_head": "683d6f3d459493c104debf00a92a5ae10a51ce92",
+  "python": "3.12.9",
+  "pandas": "3.0.2",
+  "ausgeschlossen": [
+    "E-COMBI",
+    "E-W-B-GEN"
+  ],
+  "parameter": {
+    "fenster_s": {
+      "abnahme": [
+        -0.1,
+        1.5
+      ],
+      "ankertoleranz": [
+        -10.0,
+        10.0
+      ]
+    },
+    "kontext_ns": [
+      10000000000,
+      40000000000
+    ],
+    "loss_lookback_s": 65.0,
+    "sperren_ns": [
+      60000000000,
+      150000000000
+    ],
+    "kopplung_s": 5.0
+  },
+  "eingaben_sha256": {
+    "pipeline_output\\prepared\\ground_truth\\api_events.csv": "d4811d0b438a3882ed6db05f679d6316f2f3e026d24ac1589857f175b6185097",
+    "pipeline_output\\prepared\\ground_truth\\zigbee_events.csv": "5ba9812b645f51875c6a70c383d010942aa4e3a2a251a4ea0d9033c4b4ad5edb",
+    "pipeline_output\\prepared\\ground_truth\\zigbee_counter_gaps.csv": "7b378075a76e02d0339649683bd75a66a623fc5a071536ccf6d66aa81ed5c047",
+    "pipeline_output\\prepared\\ground_truth\\events.csv": "3a7daafae7589af3bb0aef4b509d16348668f707a4cc7e1eb749a1fe885c66d7",
+    "pipeline_output\\prepared\\ground_truth\\eval_events.csv": "3a6985c62cf02516f92867141df67b47575e6a249046d810cb3925774b559899",
+    "pipeline_output\\prepared\\ground_truth\\run_gt.csv": "4c8a62ec904834799d18153525f2df973076191ef48b9bacce68f71209e89203",
+    "pipeline_output\\prepared\\ground_truth\\busy_intervals.csv": "4b5aa5fbf4899c3558ec283ace1637c3c02bd79cb045547d1d7087d8fff91765",
+    "pipeline_output\\prepared\\run_index.csv": "f384cc67d82b3fbb3d05c6631c69038f7ba6b25bd88d1500aa68112ecb79c406",
+    "pipeline_output\\analysis_new\\events\\events_anker.csv": "a71ad20b7fa2cad4e10f30d2db5f316e3ab17be3507b2f0ec9eed3dfca3fe52b",
+    "pipeline_output\\features\\_windows\\windows.csv": "62806bb58f41af1d2818ca2885605f323fac1c7fb91648eb623a548ae5043c42",
+    "pipeline_output\\thesis\\zahlen.tex": "b59ecdd8e7336c649d3c7e5e536f3a6281407cdb890701f9a151da4470b54f70"
+  },
+  "code_sha256": {
+    "ff1_auswertung\\ff1_referenzquellen.py": "1e4a0ee9cab4eb9215cf87f8096c9bb5ca16d635d8ae13d7b86fcb6706b37068",
+    "prepare\\build_eval_reference.py": "e7b128d6cd5761234b384aadaa722c664d2bbf04b5d239baaddf4c4cfd97c7f0",
+    "prepare\\build_zigbee_ground_truth.py": "48ed05c91c226385ba39c03b93f4a2d1de5e67dd7f2c207c37a1223b86affe0c",
+    "prepare\\build_busy_intervals.py": "6c658da2a9971421a39635209ef50a27880728497f81f24a047bb9c280920d4d",
+    "features\\build_windows.py": "9c50064b7937d93eff4fbc1de437706b07cc0821b9d96573421d30b639d17f87",
+    "NEW_analysis_captures\\analyze_events.py": "527204406d02fc82fd2abfe9386722ca673d3e7a70f1383a5bfb5fb3e17c230e",
+    "analysis_pipeline\\prepare\\helper_zigbee_ground_truth.py": "78c5d3182a92d73909cf6cceaf92ae0d8ab95b2e0f8e0e4326c3a5a2f92855a2"
+  },
+  "selbsttests": [
+    "Abnahme = zahlen.tex",
+    "Nachbau = eval_events (alle Ereignisruns)",
+    "ereignisart",
+    "Primaerregel = events_anker",
+    "Nachbarschaft = events_anker",
+    "Sperrintervalle = busy_intervals.csv",
+    "Negativfenster = windows.csv"
+  ],
+  "ergebnis": {
+    "runs": 44,
+    "teil4": {
+      "ereignisfenster_betroffen": 0,
+      "negativ_ist": 627,
+      "negativ_neu": 0,
+      "negativ_entfallen": 0,
+      "nachbarschaft_geaendert": 2
+    },
+    "teil5": {
+      "labels": 208,
+      "labels_ohne_meldung": 0,
+      "ungelabelte_primaer": 0
+    },
+    "kontrafaktisch_status": {
+      "beide": 232,
+      "nur_api": 2
+    },
+    "beide_abweichend": 0
+  }
+}

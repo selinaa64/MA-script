@@ -53,7 +53,9 @@ NS = 1_000_000_000
 # Alles andere wird als "unknown" gefuehrt und im Bericht aufgelistet, damit
 # ein neuer Diensttyp nicht still durchlaeuft.
 SENSOR_SERVICES = ["ShutterContact", "VibrationSensor", "LatestMotion"]
-SYSTEM_SERVICES = ["SoftwareUpdate", "BatteryLevel"]
+# featureToggles: Konfigurationsobjekt der Zentrale (@type featuresToggles), erstmals in
+# E-V-B run03 (29.10.2026) beobachtet; Hintergrundmeldung ohne Sensorbezug (01.11.2026).
+SYSTEM_SERVICES = ["SoftwareUpdate", "BatteryLevel", "featureToggles"]
 SERVICES = SENSOR_SERVICES + SYSTEM_SERVICES
 
 

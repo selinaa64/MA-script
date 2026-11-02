@@ -1,0 +1,12 @@
+satz,service,state,dt_s_n,dt_s_min,dt_s_p05,dt_s_median,dt_s_p95,dt_s_max
+e7,ShutterContact,CLOSED,2,-0.038,-0.028,0.056,0.14,0.15
+e7,ShutterContact,OPEN,2,-0.086,-0.076,0.017,0.109,0.12
+e7,VibrationSensor,NO_VIBRATION,4,-0.055,-0.054,0.045,0.155,0.158
+e7,VibrationSensor,VIBRATION_DETECTED,4,-0.097,-0.088,0.039,0.149,0.156
+entwicklung,LatestMotion,MOTION,30,-0.02,-0.005,0.08,0.176,0.637
+entwicklung,ShutterContact,CLOSED,29,0.023,0.036,0.102,0.165,0.202
+entwicklung,ShutterContact,OPEN,30,0.029,0.039,0.103,0.241,1.299
+entwicklung,VibrationSensor,NO_VIBRATION,71,0.028,0.056,0.127,0.36,0.508
+entwicklung,VibrationSensor,VIBRATION_DETECTED,71,-0.01,0.002,0.088,0.438,1.176
+e7,alle,alle,12,-0.097,-0.091,0.039,0.157,0.158
+entwicklung,alle,alle,231,-0.02,0.013,0.107,0.341,1.299

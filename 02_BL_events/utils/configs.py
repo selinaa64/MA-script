@@ -269,6 +269,21 @@ def validate_paths() -> None:
 # E-V-B-PROBE: Probeordner fuer Trocken-/Probelaeufe der Skripte, nie als E7 ausgewertet.
 E7_BEDINGUNGEN = frozenset({"E-V-B", "E-V-B-PROBE"})
 
+# E1-BESTAETIGUNGSLAEUFE (FF2, Client-Stopp; vorbereitet 01.11.2026, AUFNAHMEPLAN_E1_E7.md
+# Abschnitt 1): Bedingung E-C-B (C = Client-Stopp, Konfiguration B). Gleiche Behandlung wie
+# E7: nur Stufen 0-3, Referenz aus dem entschluesselten Zigbee-Verkehr, aus allen
+# FF1-Auswertungen ausgeschlossen; ausgewertet nur von 03_IDS/scripts/run_e1.py.
+E1_BEDINGUNGEN = frozenset({"E-C-B"})
+# EU-BESTAETIGUNGSLAEUFE (FF2, Cloud-/Uplink-Trennung; vorbereitet 01.11.2026, AUFNAHMEPLAN_E1_E7.md
+# Abschnitt 1b): Bedingung E-U-B (U = Uplink-Trennung, Konfiguration B). Der Pi als Router
+# verwirft waehrend der Trennung den Verkehr zwischen Controller und Cloud (FORWARD eth0<->wlan0),
+# der lokale Client laeuft durch. Gleiche Behandlung wie E7/E1; ausgewertet nur von
+# 03_IDS/scripts/run_eu.py.
+EU_BEDINGUNGEN = frozenset({"E-U-B"})
+# Alle FF2-Bestaetigungsbedingungen. Die Ausschlusslisten der Pipeline (Zigbee-Referenz,
+# Abnahme, Fensterbildung, Ereignisanalyse, Thesis-Zahlen) lesen diese Menge.
+FF2_BEDINGUNGEN = frozenset(E7_BEDINGUNGEN | E1_BEDINGUNGEN | EU_BEDINGUNGEN)
+
 
 # =============================================================================
 # ROLLEN DER AUFNAHMEN (einheitliche Definition, 27.10.2026)
@@ -283,11 +298,13 @@ E7_BEDINGUNGEN = frozenset({"E-V-B", "E-V-B-PROBE"})
 #   Holdout       E-W-B-GEN, genau einmal ausgewertet (problem_b_gen.md)
 #   Stresstest    E-COMBI, Ueberlagerungen (problem_b_combi.md)
 #   E7            E-V-B (Abonnementverfall, FF2); E-V-B-PROBE nie ausgewertet
-#   Gesamt        alle Runs in run_index.csv; make_thesis_numbers.py laesst E7
-#                 schon beim Einlesen weg (FF1-Datensatz = Gesamt ohne E7)
+#   E1            E-C-B (Client-Stopp, FF2; vorbereitet, noch keine Aufnahme)
+#   EU            E-U-B (Uplink-Trennung, FF2; vorbereitet, noch keine Aufnahme)
+#   Gesamt        alle Runs in run_index.csv; make_thesis_numbers.py laesst E7/E1/EU
+#                 schon beim Einlesen weg (FF1-Datensatz = Gesamt ohne FF2-Laeufe)
 HOLDOUT_BEDINGUNGEN = frozenset({"E-W-B-GEN"})
 STRESSTEST_BEDINGUNGEN = frozenset({"E-COMBI"})
-NICHT_ENTWICKLUNG = frozenset(HOLDOUT_BEDINGUNGEN | STRESSTEST_BEDINGUNGEN | E7_BEDINGUNGEN)
+NICHT_ENTWICKLUNG = frozenset(HOLDOUT_BEDINGUNGEN | STRESSTEST_BEDINGUNGEN | FF2_BEDINGUNGEN)
 
 
 def ist_entwicklung(condition: str) -> bool:
@@ -297,7 +314,7 @@ def ist_entwicklung(condition: str) -> bool:
 
 def datensatzrolle(condition: str) -> str:
     """Rolle einer Bedingung: entwicklung_baseline, entwicklung_ereignis,
-    holdout, stresstest, e7, e7_probe."""
+    holdout, stresstest, e7, e7_probe, e1, eu."""
     if condition in HOLDOUT_BEDINGUNGEN:
         return "holdout"
     if condition in STRESSTEST_BEDINGUNGEN:
@@ -306,4 +323,8 @@ def datensatzrolle(condition: str) -> str:
         return "e7_probe"
     if condition in E7_BEDINGUNGEN:
         return "e7"
+    if condition in E1_BEDINGUNGEN:
+        return "e1"
+    if condition in EU_BEDINGUNGEN:
+        return "eu"
     return "entwicklung_baseline" if condition.startswith("B-") else "entwicklung_ereignis"

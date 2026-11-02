@@ -52,7 +52,7 @@ KONFIG_BASELINE = {"B-A": "A", "B-B": "B", "B-C": "C", "B-D": "D", "B-LONG": "B"
 def konfiguration(c: str) -> str:
     if c in KONFIG_BASELINE:
         return KONFIG_BASELINE[c]
-    if c in ("E-COMBI", "E-W-B-GEN", "E-V-B", "E-V-B-PROBE"):
+    if c in ("E-COMBI", "E-W-B-GEN", "E-V-B", "E-V-B-PROBE", "E-C-B", "E-U-B"):
         return "B"
     return c.rsplit("-", 1)[-1]
 
@@ -174,11 +174,17 @@ def main() -> None:
     e = r_df[r_df["entwicklung"]]
     bd = m_df[m_df["in_a3_quote_228"]]
     fz = fa[(fa["modell"] == "lr") & (fa["variante"] == "B1_trigger") & (fa["schema"] == "pooled")].iloc[0]
+    # Ausschlusstexte aus den Rollen gerechnet (01.11.2026; vorher fest eingetragen, galt nur fuer E7 run01)
+    nicht_e = r_df[~r_df["entwicklung"]]
+    rollen_runs = ", ".join(f"{rolle} {int(n)}" for rolle, n in nicht_e.groupby("rolle").size().items())
+    rollen_labels = ", ".join(f"{rolle} {int(n)}" for rolle, n in nicht_e.assign(l=nicht_e["labels_physisch"].replace("", 0).astype(int)).groupby("rolle")["l"].sum().items())
+    arten = m_df["ereignisart"].value_counts()
     q = [
-        ("runs_entwicklung", int(len(e)), int(len(r_df)), "run_index.csv", "Holdout 1, Stresstest 1, E7 1 (E-V-B-PROBE nicht im Index)"),
+        ("runs_entwicklung", int(len(e)), int(len(r_df)), "run_index.csv", f"{rollen_runs} (E-V-B-PROBE nicht im Index)"),
         ("labels_physisch_entwicklung", int(e["labels_physisch"].astype(int).sum()), int(r_df["labels_physisch"].replace("", 0).astype(int).sum()),
-         "run_gt.csv, kind = sensor_event", "Holdout 10, Stresstest 12, E7 8; B-SESSION hat nur 4 Kontextmarker (App), keine Sensorereignisse"),
-        ("referenzmeldungen_entwicklung", int(len(m_df)), int(len(ev)), "eval_events.csv", "200 Primaermeldungen + 120 Rueckstellungen + 70 induzierte Erschuetterungen"),
+         "run_gt.csv, kind = sensor_event", f"{rollen_labels}; B-SESSION hat nur 4 Kontextmarker (App), keine Sensorereignisse"),
+        ("referenzmeldungen_entwicklung", int(len(m_df)), int(len(ev)), "eval_events.csv",
+         f"{int(arten.get('primaer', 0))} Primaermeldungen + {int(arten.get('folge_restore', 0))} Rueckstellungen + {int(arten.get('folge_induziert', 0))} induzierte Erschuetterungen"),
         ("anker_vorhanden", int((m_df["anchor_status"] != "kein_zigbee").sum()), int(len(m_df)), "events_anker.csv", "2 Meldungen ohne Funkframe (E-W-D run01, Sniffer-Verlust)"),
         ("anker_zeitlich_belastbar", int((m_df["anchor_status"] == "ok").sum()), int(len(m_df)), "events_anker.csv", "4 zeit_unsicher, 2 kein_zigbee"),
         ("frames_eindeutig", int(anker[anker["anker_ns"] != ""].groupby(["condition", "run"])["anker_ns"].nunique().sum()),

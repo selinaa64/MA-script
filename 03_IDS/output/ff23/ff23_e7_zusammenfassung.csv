@@ -1,5 +1,5 @@
-zelle,entscheidungen,a1_fehlen,kette_inkonsistent_real,a1_korrekt,a1_klasse_falsch,a1_fehlalarm,a3_korrekt,a3_unknown,a3_falsch,a3_fremder_block,a3_kein_eintrag,konflikt_bekannt,konflikt_unknown,konflikt_bekannt_bei_konsistenter_kette,konflikt_bekannt_a1_falsch_a3_korrekt,konflikt_bekannt_a1_a3_korrekt,konflikt_bekannt_referenz_unsicher,konflikt_bekannt_a3_falsch,ids1_nicht_entscheidbar,funkluecke,funkluecke_a1_abweichend_oder_unsicher,ursache_keine,ursache_kette_fehlende_korrespondenz_real
-classifier_lrxdetektor,8,0,4,8,0,0,8,0,0,0,0,0,4,0,0,0,0,0,4,0,0,4,4
-classifier_lrxoracle,8,0,4,8,0,0,4,0,0,0,4,0,0,0,0,0,0,0,4,0,0,4,4
-oraclexdetektor,8,0,4,8,0,0,8,0,0,0,0,0,4,0,0,0,0,0,4,0,0,4,4
-oraclexoracle,8,0,4,8,0,0,4,0,0,0,4,0,0,0,0,0,0,0,4,0,0,4,4
+zelle,laeufe,entscheidungen,a1_fehlen,kette_inkonsistent_real,a1_korrekt,a1_klasse_falsch,a1_fehlalarm,a3_korrekt,a3_unknown,a3_falsch,a3_fremder_block,a3_kein_eintrag,konflikt_bekannt,konflikt_unknown,konflikt_bekannt_bei_konsistenter_kette,konflikt_bekannt_a1_falsch_a3_korrekt,konflikt_bekannt_a1_a3_korrekt,konflikt_bekannt_referenz_unsicher,konflikt_bekannt_a3_falsch,ids1_nicht_entscheidbar,funkluecke,funkluecke_a1_abweichend_oder_unsicher,ursache_keine,ursache_kette_fehlende_korrespondenz_real,ursache_a1_fehlalarm_rueckstellung
+classifier_lrxdetektor,"run01, run03",17,0,8,15,1,1,17,0,0,0,0,0,9,0,0,0,0,0,9,0,0,8,8,1.0
+classifier_lrxoracle,"run01, run03",17,0,8,15,1,1,8,0,0,0,9,0,0,0,0,0,0,0,9,0,0,8,8,1.0
+oraclexdetektor,"run01, run03",18,0,10,18,0,0,18,0,0,0,0,0,10,0,0,0,0,0,10,0,0,8,10,0.0
+oraclexoracle,"run01, run03",18,0,10,18,0,0,8,0,0,0,10,0,0,0,0,0,0,0,10,0,0,8,10,0.0

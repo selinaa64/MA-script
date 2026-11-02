@@ -102,12 +102,23 @@ def main() -> None:
         "G1 (Ablationsvergleich): Pfadindikatoren allein (Aufgabe 1) und A1-getriggerter Abgleich IDS0/IDS1 auf denselben Zeitpunkten (Aufgabe 2), E0. "
         "Zwei Aufgaben mit getrennten Referenzen, keine gemeinsame Kennzahl.", "tab:g1_pfadmonitor",
         {"kennzahl": "Kennzahl", "wert": "Wert"})
-    # E7, sobald vorhanden: Phasenkennzahlen und ereignisbezogener Vergleich
-    e7_phasen = konfig.E7_OUTPUT_DIR / "E-V-B" / "e7_phasen.csv"
-    e7_entsch = konfig.E7_OUTPUT_DIR / "E-V-B" / "e7_entscheidungen.csv"
-    if e7_phasen.exists():
-        print("   E7-Phasen gefunden; Kennzahlen je Phase werden gerechnet")
-        ph = pd.read_csv(e7_phasen, keep_default_na=False)
+    # E7 (alle ausgewerteten Laeufe: output/e7/E-V-B*, seit 01.11.2026 run01 und run03) und E1
+    # (Client-Stopp, output/e1/E-C-B*, Platzhalter bis zur Aufnahme): Phasenkennzahlen und
+    # ereignisbezogener Vergleich je Fallstudie.
+    fallstudien = {
+        "e7": sorted(p for p in konfig.E7_OUTPUT_DIR.glob("E-V-B*") if (p / "e7_phasen.csv").exists()),
+        "e1": sorted(p for p in (konfig.OUTPUT_DIR / "e1").glob("E-C-B*") if (p / "e1_phasen.csv").exists()),
+        # EU (Uplink-Trennung, output/eu/E-U-B*, Platzhalter bis zur Aufnahme)
+        "eu": sorted(p for p in (konfig.OUTPUT_DIR / "eu").glob("E-U-B*") if (p / "eu_phasen.csv").exists()),
+    }
+    for kuerzel, dirs in fallstudien.items():
+        if not dirs:
+            print(f"   keine {kuerzel.upper()}-Phasen (output/{kuerzel}/*_phasen.csv fehlt): Stoerphasen werden nach der Aufnahme ergaenzt")
+            continue
+        print(f"   {kuerzel.upper()}-Phasen gefunden ({len(dirs)} Laeufe); Kennzahlen je Phase werden gerechnet")
+        ph = pd.concat([pd.read_csv(d / f"{kuerzel}_phasen.csv", keep_default_na=False) for d in dirs], ignore_index=True)
+        e7e_teile = [pd.read_csv(d / f"{kuerzel}_entscheidungen.csv", keep_default_na=False) for d in dirs
+                     if (d / f"{kuerzel}_entscheidungen.csv").exists()]
         rows, ep_e7, zust_e7 = [], [], {}
         for (c, run), g in ph.groupby(["condition", "run"]):
             ri = pd.read_csv(konfig.RUN_INDEX, keep_default_na=False)
@@ -123,17 +134,15 @@ def main() -> None:
             iv = [(p, int(a), int(b)) for p, a, b in zip(g["phase"], g["von_ns"], g["bis_ns"])]
             for row in g1.phasenkennzahlen(verlauf, still, ep, iv):
                 rows.append({"condition": c, "run": run, **row})
-        schreibe("g1_e7_phasen.csv", pd.DataFrame(rows))
-        schreibe("g1_e7_episoden.csv", pd.DataFrame(ep_e7))
-        if e7_entsch.exists():
-            e7e = pd.read_csv(e7_entsch, keep_default_na=False)
+        schreibe(f"g1_{kuerzel}_phasen.csv", pd.DataFrame(rows))
+        schreibe(f"g1_{kuerzel}_episoden.csv", pd.DataFrame(ep_e7))
+        if e7e_teile:
+            e7e = pd.concat(e7e_teile, ignore_index=True)
             eb7 = g1.ereignisbezug_e7(e7e, zust_e7)
-            schreibe("g1_e7_ereignisbezug.csv", eb7)
-            schreibe("g1_e7_ereignisbezug_zusammenfassung.csv", g1.ereignisbezug_e7_zusammenfassung(eb7))
+            schreibe(f"g1_{kuerzel}_ereignisbezug.csv", eb7)
+            schreibe(f"g1_{kuerzel}_ereignisbezug_zusammenfassung.csv", g1.ereignisbezug_e7_zusammenfassung(eb7))
         else:
-            print("   e7_entscheidungen.csv fehlt: ereignisbezogener E7-Vergleich entfaellt")
-    else:
-        print("   keine E7-Phasen (output/e7/E-V-B/e7_phasen.csv fehlt): Stoerphasen werden nach E7 ergaenzt")
+            print(f"   {kuerzel}_entscheidungen.csv fehlt: ereignisbezogener Vergleich entfaellt")
     man = {"spezifikation": konfig.SPEZIFIKATION_VERSION, "runs": int(len(r)), "exposition_h": round(expo, 3),
            "e0_entscheidungen_sha256": hashlib.sha256((konfig.OUTPUT_DIR / "e0_entscheidungen.csv").read_bytes()).hexdigest(),
            "schwellen_ns": {"A3_PFAD_INAKTIV_NS": int(konfig.A3_PFAD_INAKTIV_NS), "FEHLERSCHLEIFE_FENSTER_NS": int(konfig.FEHLERSCHLEIFE_FENSTER_NS),

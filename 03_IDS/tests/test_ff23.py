@@ -155,11 +155,18 @@ def test_e7_befunde():
         return
     u = pd.read_csv(p, keep_default_na=False)
     d = u[u["IDS0"] != "keine_entscheidung"]
+    # zwei Laeufe (run01, run03) seit 01.11.2026; run03 mit zwei nachgetragenen Kontaktwechseln (nur Oracle-A1-Zellen als Ziele)
+    # und einer Rueckstellung mit A1-Alert im Verfall (k00016, nur Classifier-Zellen)
     for zelle, g in d.groupby("zelle"):
         real = g[g["ursache"] == "kette_fehlende_korrespondenz_real"]
-        assert sorted(real["root_id"].str[-6:]) == ["k00007", "k00010", "k00013", "k00015"] or zelle.startswith("oracle"), zelle
-        assert len(real) == 4 and set(real["phase"]) == {"verfallen"}
-        assert set(g.loc[g["ursache"] != "kette_fehlende_korrespondenz_real", "ursache"]) == {"keine"}
+        roots = sorted(real["run"] + "/" + real["root_id"].str[-6:])
+        if zelle.startswith("classifier"):
+            assert roots == ["run01/k00007", "run01/k00010", "run01/k00013", "run01/k00015",
+                             "run03/k00007", "run03/k00010", "run03/k00013", "run03/k00017"], zelle
+            assert set(g.loc[g["ursache"] != "kette_fehlende_korrespondenz_real", "ursache"]) == {"keine", "a1_fehlalarm_rueckstellung"}
+        else:
+            assert len(real) == 10 and set(g.loc[g["ursache"] != "kette_fehlende_korrespondenz_real", "ursache"]) == {"keine"}, zelle
+        assert set(real["phase"]) == {"verfallen"}
         if zelle.endswith("detektor"):
             assert set(real["a3"]) == {"korrekt_kein_nachweis"} and set(real["klassenkonflikt_art"]) == {"unknown"}
 

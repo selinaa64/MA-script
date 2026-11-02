@@ -33,8 +33,18 @@ from make_thesis_material import ZELLEN_NAME, tex  # noqa: E402
 
 OUT = konfig.OUTPUT_DIR
 AUS = OUT / "ff22"
-E7_DIR = konfig.E7_OUTPUT_DIR / "E-V-B"
-PHASE_NAME = {"gueltig": "gültig", "verfallen": "verfallen", "erneuert": "erneuert"}
+# E7: alle ausgewerteten Laeufe (01.11.2026: output/e7/E-V-B = run01, output/e7/E-V-B_run03 = run03);
+# E1 (Client-Stopp, Bedingung E-C-B): Platzhalter, wird gelesen, sobald output/e1/E-C-B*/e1_entscheidungen.csv vorliegt.
+FALLSTUDIEN = {
+    "e7": sorted(p for p in konfig.E7_OUTPUT_DIR.glob("E-V-B*") if (p / "e7_entscheidungen.csv").exists()),
+    "e1": sorted(p for p in (konfig.OUTPUT_DIR / "e1").glob("E-C-B*") if (p / "e1_entscheidungen.csv").exists()),
+    # EU (Uplink-Trennung, Bedingung E-U-B): Platzhalter, gelesen sobald output/eu/E-U-B*/eu_entscheidungen.csv vorliegt.
+    "eu": sorted(p for p in (konfig.OUTPUT_DIR / "eu").glob("E-U-B*") if (p / "eu_entscheidungen.csv").exists()),
+}
+FALLSTUDIE_TITEL = {"e7": "E7 (Abonnementverfall)", "e1": "E1 (Client-Stopp)", "eu": "EU (Uplink-Trennung)"}
+PHASE_NAME = {"gueltig": "gültig", "verfallen": "verfallen", "erneuert": "erneuert", "gestoppt": "gestoppt",
+              "vor_stopp": "vor Stopp", "nach_neustart": "nach Neustart",
+              "vor_trennung": "vor Trennung", "getrennt": "getrennt", "nach_wiederherstellung": "nach Wiederherstellung"}
 KURZ = {"korrekt_konsistent_a1_korrekt": "konsistent, korrekt", "korrekt_konsistent_a1_klasse_falsch": "konsistent, korrekt (A1-Klasse falsch)",
         "korrekt_konsistent_a1_fehlalarm_folgemeldung": "konsistent, korrekt (Folgemeldung)", "uebersehen": "übersehen",
         "fehlalarm_typ1": "Fehlalarm Typ 1", "fehlalarm_typ2": "Fehlalarm Typ 2",
@@ -99,38 +109,53 @@ def main() -> None:
          "nicht_entscheidbar": "n. e.", "ne_bei_zustellung": "davon bei Zustellung", "fehlerrate_entschieden": "Fehlerrate %",
          "runs_mit_fehlalarm": "Runs mit Fehlalarm", "fehlalarme_max_je_run": "max. je Run"})
 
-    e7_datei = E7_DIR / "e7_entscheidungen.csv"
-    if e7_datei.exists():
-        e7 = begriffe(pd.read_csv(e7_datei, keep_default_na=False))
+    for kuerzel, dirs in FALLSTUDIEN.items():
+        if not dirs:
+            print(f"   {FALLSTUDIE_TITEL[kuerzel]}: keine ausgewerteten Laeufe gefunden (Platzhalter bleibt leer)")
+            continue
+        dateien = [d / f"{kuerzel}_entscheidungen.csv" for d in dirs]
+        e7 = begriffe(pd.concat([pd.read_csv(p, keep_default_na=False) for p in dateien], ignore_index=True))
         e7 = e7[e7["IDS0"] != "keine_entscheidung"].copy()
         e7["belegstufe"] = [belegstufe(r) for _, r in e7.iterrows()]
-        sp7 = ["zelle", "root_id", "root_ns", "phase", "gt_klasse", "a1_klasse", "a3_meldungsart", "belegstufe", "ref_zustellung", "ref_pfad",
-               "a3_pfad", "a1_funk"] + [c for v in konfig.VARIANTEN for c in (v, f"begriff_{v}", f"abweichung_v1_{v}")] + ["IDS1_grund"]
-        schreibe("ff22_e7_ereignisse.csv", e7[sp7])
+        sp7 = ["zelle", "condition", "run", "root_id", "root_ns", "phase", "gt_klasse", "a1_klasse", "a3_meldungsart", "belegstufe", "ref_zustellung",
+               "ref_pfad", "a3_pfad", "a1_funk"] + [c for v in konfig.VARIANTEN for c in (v, f"begriff_{v}", f"abweichung_v1_{v}")] + ["IDS1_grund"]
+        schreibe(f"ff22_{kuerzel}_ereignisse.csv", e7[sp7])
         k7 = pd.DataFrame([z for zelle, g in e7.groupby("zelle", sort=False) for z in kennzahlen(g, zelle, raten=False)])
-        schreibe("ff22_e7_zaehlungen.csv", k7)
-        eingaben.append(e7_datei)
+        k7.insert(1, "laeufe", ", ".join(sorted(e7["run"].unique())))
+        schreibe(f"ff22_{kuerzel}_zaehlungen.csv", k7)
+        eingaben += dateien
 
         lr = e7[e7["zelle"] == "classifier_lrxdetektor"].copy()
         gleich = []
         for _, r in lr.iterrows():
-            andere = e7[e7["root_ns"] == r["root_ns"]]   # Oracle- und Classifier-Roots tragen verschiedene IDs, aber denselben Frame
-            assert andere["zelle"].nunique() == 4
+            andere = e7[(e7["run"] == r["run"]) & (e7["root_ns"] == r["root_ns"])]   # Oracle- und Classifier-Roots: verschiedene IDs, derselbe Frame
+            if andere["zelle"].nunique() < 4:
+                # Root nur in den Classifier-Zellen (A1-Fehlalarm, z. B. Rueckstellung im Verfall, E7 run03 k00016):
+                # kein Oracle-Gegenstueck, Vergleich ueber die vier Zellen nicht moeglich
+                gleich.append("nur Classifier")
+                continue
             gleich.append("ja" if all(andere[f"begriff_{v}"].nunique() == 1 for v in konfig.VARIANTEN) else "nein")
         lr["gleich"] = gleich
+        lr["lauf"] = lr["run"].str.replace("run", "", regex=False)
         lr["root"] = lr["root_id"].str[-6:]
-        lr["phase"] = lr["phase"].map(PHASE_NAME)
+        lr["phase"] = lr["phase"].map(lambda p: PHASE_NAME.get(p, p))
         for v in konfig.VARIANTEN:
             lr[v] = lr[f"begriff_{v}"].map(KURZ)
-        tex(lr, "tab_ff22_e7.tex",
-            "FF2.2, E7 (Abonnementverfall, ein Lauf, Fallstudie ohne Raten): Berichtsbegriff je Entscheidung für Classifier (LR) × Detektor. "
-            "Belegstufe der Nichtzustellung nach Protokoll v2, 14.4. „gleich“: derselbe Berichtsbegriff in allen vier Zellen "
-            "(Oracle/Classifier × Oracle/Detektor); bei den vier Verfallsfällen unterscheidet sich nur IDS0_naiv: mit Klartext-A3 "
-            "erkannt, mit Detektor übersehen, weil der Fehlerantwortblock als Eintrag zählt. Die Enthaltung von IDS1 bei "
-            "Pfadstörung ist Kosten (K-1), kein Erfolg.",
-            "tab:ff22_e7",
-            {"root": "Root", "phase": "Phase", "gt_klasse": "Klasse", "belegstufe": "Belegstufe", "IDS0": "IDS0", "IDS0_naiv": "IDS0_naiv",
-             "IDS1": "IDS1", "gleich": "gleich"})
+        n_laeufe = lr["run"].nunique()
+        if kuerzel == "e7":
+            text = (f"FF2.2, E7 (Abonnementverfall, {n_laeufe} {'Lauf' if n_laeufe == 1 else 'Läufe'}, Fallstudie ohne Raten): Berichtsbegriff je "
+                    "Entscheidung für Classifier (LR) × Detektor. Belegstufe der Nichtzustellung nach Protokoll v2, 14.4. „gleich“: derselbe "
+                    "Berichtsbegriff in allen vier Zellen (Oracle/Classifier × Oracle/Detektor); in den Verfallsfällen unterscheidet sich nur "
+                    "IDS0_naiv: mit Klartext-A3 erkannt, mit Detektor übersehen, weil der Fehlerantwortblock als Eintrag zählt. Die Enthaltung "
+                    "von IDS1 bei Pfadstörung ist Kosten (K-1), kein Erfolg.")
+        else:
+            text = (f"FF2.2, E1 (Client-Stopp, {n_laeufe} {'Lauf' if n_laeufe == 1 else 'Läufe'}, Fallstudie ohne Raten): Berichtsbegriff je "
+                    "Entscheidung für Classifier (LR) × Detektor. In der Stoppphase ist die Nichtzustellung durch den bestätigten Stopp belegt "
+                    "(Zeitlinie), nicht durch das Client-Log; die Belegstufe nach 14.4 ist dort deshalb nicht anwendbar. „gleich“: derselbe "
+                    "Berichtsbegriff in allen vier Zellen.")
+        tex(lr, f"tab_ff22_{kuerzel}.tex", text, f"tab:ff22_{kuerzel}",
+            {"lauf": "Lauf", "root": "Root", "phase": "Phase", "gt_klasse": "Klasse", "belegstufe": "Belegstufe", "IDS0": "IDS0",
+             "IDS0_naiv": "IDS0_naiv", "IDS1": "IDS1", "gleich": "gleich"})
 
     manifest = {"protokoll": "FF2_EVALUATIONSPROTOKOLL.md Abschnitt 14 (v2)",
                 "eingaben_sha256": {str(p.relative_to(konfig.IDS_ROOT.parent)): sha(p) for p in eingaben},

@@ -95,25 +95,41 @@ def test_e0_befunde():
 
 
 def test_e7_fallstudie():
+    """E7 mit zwei Laeufen (run01 22.10., run03 29.10. mit nachgetragenen Kontaktwechseln, 01.11.2026)."""
     p = FF22 / "ff22_e7_ereignisse.csv"
     if not p.exists():
         return
     e = pd.read_csv(p, keep_default_na=False)
     assert not e[[c for c in e if c.startswith("abweichung_v1")]].any().any()
     assert set(e["zelle"]) == {"oraclexoracle", "oraclexdetektor", "classifier_lrxoracle", "classifier_lrxdetektor"}
-    for zelle, g in e.groupby("zelle"):
-        assert len(g) == 8, zelle
-        v = g[g["phase"] == "verfallen"].sort_values("root_ns")
-        assert [int(x[-4:]) for x in v["root_id"]] == [7, 10, 13, 15], zelle   # k00007 bzw. _0007 usw.
-        assert list(v["belegstufe"]) == ["rand", "streng", "streng", "unbelegt"], zelle
+    assert set(e["run"]) == {"run01", "run03"}
+    ziele_verfallen = {"run01": {"oracle": [7, 10, 13, 15], "classifier": [7, 10, 13, 15]},
+                       "run03": {"oracle": [7, 10, 13, 14, 15, 17], "classifier": [7, 10, 13, 17]}}
+    beleg = {"run01": ["rand", "streng", "streng", "unbelegt"], "run03": None}   # run03: alle streng
+    for (run, zelle), g in e.groupby(["run", "zelle"]):
+        a1 = "oracle" if zelle.startswith("oracle") else "classifier"
+        v = g[(g["phase"] == "verfallen") & (g["gt_klasse"] != "folge_restore")].sort_values("root_ns")
+        assert [int(x[-4:]) for x in v["root_id"]] == ziele_verfallen[run][a1], (run, zelle)
+        assert list(v["belegstufe"]) == (beleg[run] or ["streng"] * len(v)), (run, zelle)
         assert set(v["begriff_IDS0"]) == {"fehlende_korrespondenz_korrekt"}
         assert set(v["begriff_IDS1"]) == {"ne_bei_pfadstoerung"}
         assert set(v["begriff_IDS0_naiv"]) == ({"uebersehen"} if zelle.endswith("detektor") else {"fehlende_korrespondenz_korrekt"})
-        rest = g[g["phase"] != "verfallen"]
-        assert all(set(rest[f"begriff_{x}"]) == {"korrekt_konsistent_a1_korrekt"} for x in konfig.VARIANTEN), zelle
-    assert e.groupby("root_ns")["zelle"].nunique().eq(4).all() and e["root_ns"].nunique() == 8
+        rest = g[(g["phase"] != "verfallen")]
+        assert all(set(rest[f"begriff_{x}"]) == {"korrekt_konsistent_a1_korrekt"} for x in konfig.VARIANTEN), (run, zelle)
+        # run03 k00016: Rueckstellung mit A1-Alert im Verfall, nur in den Classifier-Zellen
+        r16 = g[g["gt_klasse"] == "folge_restore"]
+        if run == "run03" and a1 == "classifier":
+            assert list(r16["root_id"].str[-6:]) == ["k00016"] and set(r16["begriff_IDS0"]) == {"fehlalarm_typ1"}                 and set(r16["begriff_IDS1"]) == {"ne_bei_a1_fehlalarm"}
+        else:
+            assert r16.empty
+    je_run = e.groupby(["run", "zelle"]).size()
+    assert all(je_run[("run01", z)] == 8 for z in set(e["zelle"]))
+    assert je_run[("run03", "oraclexoracle")] == 10 and je_run[("run03", "classifier_lrxdetektor")] == 9
     z = pd.read_csv(FF22 / "ff22_e7_zaehlungen.csv")
     assert not any(c in z for c in ("abdeckung", "fehlerrate_entschieden", "fehlerrate_wilson_unten")), "E7 ohne Raten"
+    assert set(z["laeufe"]) == {"run01, run03"}
+    lr = z[(z["zelle"] == "classifier_lrxdetektor")].set_index("variante")
+    assert int(lr.loc["IDS0", "fehlende_korrespondenz_korrekt"]) == 8 and int(lr.loc["IDS0_naiv", "uebersehen"]) == 8         and int(lr.loc["IDS1", "ne_bei_pfadstoerung"]) == 8 and int(lr.loc["IDS0", "fehlalarm_typ1"]) == 1
 
 
 def test_reproduzierbar_und_eingaben_unveraendert():

@@ -49,9 +49,9 @@ Die Metadaten dienen dazu, Unterschiede zwischen den Aufnahmekanälen zu identif
 
 - **Skript:** `extract_fields/extract_metadata.py`
 - **Input:** Alle `.pcap`- und `.pcapng`-Dateien unter `dataset/` (rekursive Suche)
-- **Umfang:** 90 Dateien (45 Runs × Ethernet und Zigbee)
+- **Umfang:** 90 Dateien (45 Runs × Ethernet und Zigbee) im FF1-Datensatz; zusätzlich die E7-Runs `E-V-B` (FF2), die ebenfalls durch die Stufen 0–4a laufen und in allen Ausschlusslisten stehen (`utils/configs.E7_BEDINGUNGEN`). Stand 30.10.2026: run01 (22.10.) verarbeitet, 92 Dateien; run03 (29.10.) noch nicht verarbeitet. Alle Zahlen in diesen Notizen und in `zahlen.tex` gelten für die 45 FF1-Runs.
 - **Output:** `pipeline_output/extracted/metadata/capture_meta.csv`
-- **Umfang der Ausgabe:** 90 Zeilen, eine je Rohaufnahme
+- **Umfang der Ausgabe:** eine Zeile je Rohaufnahme (90 FF1 + 2 E-V-B run01 = 92)
 
 ### 3. Verarbeitung
 

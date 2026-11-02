@@ -28,7 +28,7 @@ for p in (BL_ROOT, BL_ROOT / "NEW_analysis_captures", BL_ROOT / "problem_b", BL_
     if str(p) not in sys.path:
         sys.path.insert(0, str(p))
 
-from utils.configs import ANALYSIS_NEW_DIR, DATASET_ROOT, E7_BEDINGUNGEN, HOLDOUT_DIR, PREPARED_DIR, PREPARED_ETH_DIR, PREPARED_ZIGBEE_DIR, PROBLEM_B_DIR  # noqa: E402
+from utils.configs import ANALYSIS_NEW_DIR, DATASET_ROOT, E1_BEDINGUNGEN, E7_BEDINGUNGEN, FF2_BEDINGUNGEN, HOLDOUT_DIR, PREPARED_DIR, PREPARED_ETH_DIR, PREPARED_ZIGBEE_DIR, PROBLEM_B_DIR  # noqa: E402
 from analyse_kern import ACK_FRIST_NS, KOORDINATOR, KOPPLUNG_TOLERANZ_S, MAC_DATA_REQUEST  # noqa: E402
 from build_windows import NACH_NS, VOR_NS  # noqa: E402
 
@@ -51,7 +51,7 @@ API_EVENTS = PREPARED_DIR / "ground_truth" / "api_events.csv"
 RUN_INDEX = PREPARED_DIR / "run_index.csv"
 SONDERINTERVALLE = ANALYSIS_NEW_DIR / "baseline" / "baseline_sonderintervalle.csv"
 
-NICHT_ENTWICKLUNG = ("E-W-B-GEN", "E-COMBI") + tuple(sorted(E7_BEDINGUNGEN))   # E7-Laeufe nie in E0
+NICHT_ENTWICKLUNG = ("E-W-B-GEN", "E-COMBI") + tuple(sorted(FF2_BEDINGUNGEN))   # E7-/E1-/EU-Laeufe nie in E0
 from utils import configs as _configs  # noqa: E402
 assert set(NICHT_ENTWICKLUNG) == set(_configs.NICHT_ENTWICKLUNG), "Datensatzrollen weichen von utils/configs.py ab"
 AUSWERTUNG = "B+D combined"          # A3-Sicht gibt es nur in B und D

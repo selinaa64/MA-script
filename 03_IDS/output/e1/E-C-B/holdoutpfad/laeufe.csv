@@ -1,0 +1,4 @@
+condition,run,konfiguration,aufnahmeart,dauer_h,mit_a3
+E-C-B,run01,B,ereignis,0.1866,True
+E-C-B,run02,B,ereignis,0.1833,True
+E-C-B,run03,B,ereignis,0.1923,True

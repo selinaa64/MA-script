@@ -6,7 +6,8 @@ ausschliesslich unter 03_IDS/output/. Die Regelkonstanten der FF1-Pipeline
 (Kontext, ACK-Frist, D6) werden importiert, nicht kopiert.
 
 ENTWICKLUNGSDATEN DER FESTLEGUNGEN (keine Unabhaengigkeit behauptet):
-    - 8444-Takt 31,31 s, 443-Lebenszeichen 10,00 s, Fehlerschleife 1,33 s:
+    - 8444-Takt 31,31 s, 443-Lebenszeichen 10,00 s, Fehlerschleife: Aufbauabstand
+      1,25 s (Median; B-LONG und E7, berichtigt 05.11.2026, vorher 1,33 s):
       Baselines B (docs/baseline_analyse_uebersicht.md, Taktkatalog; B-LONG)
     - Fenster [-0,5; +1,5] s: A3-Latenz und +781-B-Faelle der Entwicklungsruns
       (docs/problem_b_a3.md), Drift (docs/clock_drift_qc.md)

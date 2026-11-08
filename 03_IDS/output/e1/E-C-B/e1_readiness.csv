@@ -1,0 +1,32 @@
+pruefung,name,bestanden,einzelheit
+A,Bedingung ist E1 und nicht Entwicklung/Holdout,True,E-C-B
+1a,Referenz der Sensormeldungen aus dem entschluesselten Zigbee-Verkehr,True,"60 Meldungen, Quellen ['zigbee']"
+1b,Zigbee-Referenz je Run vorhanden,True,"Runs mit Zigbee-GT: ['run01', 'run02', 'run03']"
+1c,Zustellreferenz (api_events) getrennt vorhanden,True,36 API-Meldungen
+2,keine E1-Zeile in eingefrorenen Entwicklungs-/Holdout-Ausgaben,True,[]
+3a,Modellartefakte und A3-Tabelle unveraendert (SHA-256 im Holdout-Manifest),True,8/8
+3b,IDS-Spezifikation v1,True,v1 (2026-10-19)
+4,run01: Zeitmarken Stopp/Neustart protokolliert,True,"stop_requested=ja, stop_completed=ja, restart_requested=ja, restart_ready=ja, Marken=['capture_end', 'capture_start', 'client_restart_ready', 'client_restart_requested', 'client_start_ready', 'client_start_requested', 'client_stop_completed', 'client_stop_requested', 'phase_start', 'shock', 'window_close', 'window_open']"
+5,run01: Stoppsignal protokolliert (TERM oder KILL),True,signal=TERM
+6,"run01: Subscription vor dem Stopp gueltig, kein unbeabsichtigter Exit",True,"subscription=belegt, fehlerantworten_vor_stopp=0, exit_code=143, parse_fehler=0"
+7a,"run01: Client-Stopp bestaetigt (kein Clientprozess, kein client_stop_failed)",True,"stop_completed=1793619693552441344, failed=False"
+7b,run01: Neustart bestaetigt (Subscription ID im erneuerten Prozessprotokoll),True,"t_resubscribe=1793619995531504896, zyklen_erneuert=9"
+8,run01: Stoppdauer >= 240 s,True,stoppdauer_s=305.7
+9,run01: keine Counter-Luecke eines Sensorknotens in der Stoppphase,True,luecken_im_stopp=0
+4b,"run01: labels.csv vorhanden, Ereignisse in der Stoppphase",True,labels_im_stopp=3 (Plan: 3)
+4,run02: Zeitmarken Stopp/Neustart protokolliert,True,"stop_requested=ja, stop_completed=ja, restart_requested=ja, restart_ready=ja, Marken=['capture_end', 'capture_start', 'client_restart_ready', 'client_restart_requested', 'client_start_ready', 'client_start_requested', 'client_stop_completed', 'client_stop_requested', 'phase_start', 'shock', 'window_close', 'window_open']"
+5,run02: Stoppsignal protokolliert (TERM oder KILL),True,signal=TERM
+6,"run02: Subscription vor dem Stopp gueltig, kein unbeabsichtigter Exit",True,"subscription=belegt, fehlerantworten_vor_stopp=0, exit_code=143, parse_fehler=0"
+7a,"run02: Client-Stopp bestaetigt (kein Clientprozess, kein client_stop_failed)",True,"stop_completed=1793620783751046656, failed=False"
+7b,run02: Neustart bestaetigt (Subscription ID im erneuerten Prozessprotokoll),True,"t_resubscribe=1793621084991815168, zyklen_erneuert=11"
+8,run02: Stoppdauer >= 240 s,True,stoppdauer_s=305.0
+9,run02: keine Counter-Luecke eines Sensorknotens in der Stoppphase,True,luecken_im_stopp=0
+4b,"run02: labels.csv vorhanden, Ereignisse in der Stoppphase",True,labels_im_stopp=3 (Plan: 3)
+4,run03: Zeitmarken Stopp/Neustart protokolliert,True,"stop_requested=ja, stop_completed=ja, restart_requested=ja, restart_ready=ja, Marken=['capture_end', 'capture_start', 'client_restart_ready', 'client_restart_requested', 'client_start_ready', 'client_start_requested', 'client_stop_completed', 'client_stop_requested', 'phase_start', 'shock', 'window_close', 'window_open']"
+5,run03: Stoppsignal protokolliert (TERM oder KILL),True,signal=KILL
+6,"run03: Subscription vor dem Stopp gueltig, kein unbeabsichtigter Exit",True,"subscription=belegt, fehlerantworten_vor_stopp=0, exit_code=None, parse_fehler=0"
+7a,"run03: Client-Stopp bestaetigt (kein Clientprozess, kein client_stop_failed)",True,"stop_completed=1793622030936392960, failed=False"
+7b,run03: Neustart bestaetigt (Subscription ID im erneuerten Prozessprotokoll),True,"t_resubscribe=1793622332819293184, zyklen_erneuert=12"
+8,run03: Stoppdauer >= 240 s,True,stoppdauer_s=305.7
+9,run03: keine Counter-Luecke eines Sensorknotens in der Stoppphase,True,luecken_im_stopp=0
+4b,"run03: labels.csv vorhanden, Ereignisse in der Stoppphase",True,labels_im_stopp=3 (Plan: 3)

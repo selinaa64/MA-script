@@ -103,11 +103,13 @@ def main() -> None:
         "Zwei Aufgaben mit getrennten Referenzen, keine gemeinsame Kennzahl.", "tab:g1_pfadmonitor",
         {"kennzahl": "Kennzahl", "wert": "Wert"})
     # E7 (alle ausgewerteten Laeufe: output/e7/E-V-B*, seit 01.11.2026 run01 und run03) und E1
-    # (Client-Stopp, output/e1/E-C-B*, Platzhalter bis zur Aufnahme): Phasenkennzahlen und
+    # (Client-Stopp, output/e1/E-C-B = run01-run03, 02.11.2026): Phasenkennzahlen und
     # ereignisbezogener Vergleich je Fallstudie.
     fallstudien = {
         "e7": sorted(p for p in konfig.E7_OUTPUT_DIR.glob("E-V-B*") if (p / "e7_phasen.csv").exists()),
         "e1": sorted(p for p in (konfig.OUTPUT_DIR / "e1").glob("E-C-B*") if (p / "e1_phasen.csv").exists()),
+        # E1S: Sensitivitaet E1 mit versetzter A3-Tabelle (kein Hauptergebnis)
+        "e1s": sorted(p for p in (konfig.OUTPUT_DIR / "e1_sensitivitaet").glob("E-C-B*") if (p / "e1s_phasen.csv").exists()),
         # EU (Uplink-Trennung, output/eu/E-U-B*, Platzhalter bis zur Aufnahme)
         "eu": sorted(p for p in (konfig.OUTPUT_DIR / "eu").glob("E-U-B*") if (p / "eu_phasen.csv").exists()),
     }

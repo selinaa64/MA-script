@@ -34,14 +34,17 @@ from make_thesis_material import ZELLEN_NAME, tex  # noqa: E402
 OUT = konfig.OUTPUT_DIR
 AUS = OUT / "ff22"
 # E7: alle ausgewerteten Laeufe (01.11.2026: output/e7/E-V-B = run01, output/e7/E-V-B_run03 = run03);
-# E1 (Client-Stopp, Bedingung E-C-B): Platzhalter, wird gelesen, sobald output/e1/E-C-B*/e1_entscheidungen.csv vorliegt.
+# E1 (Client-Stopp, Bedingung E-C-B): output/e1/E-C-B = run01-run03 (02.11.2026).
 FALLSTUDIEN = {
     "e7": sorted(p for p in konfig.E7_OUTPUT_DIR.glob("E-V-B*") if (p / "e7_entscheidungen.csv").exists()),
     "e1": sorted(p for p in (konfig.OUTPUT_DIR / "e1").glob("E-C-B*") if (p / "e1_entscheidungen.csv").exists()),
+    # E1S: Sensitivitaet E1 mit versetzter A3-Tabelle (scripts/e1_sensitivitaet_tabelle.py, 02.11.2026), kein Hauptergebnis.
+    "e1s": sorted(p for p in (konfig.OUTPUT_DIR / "e1_sensitivitaet").glob("E-C-B*") if (p / "e1s_entscheidungen.csv").exists()),
     # EU (Uplink-Trennung, Bedingung E-U-B): Platzhalter, gelesen sobald output/eu/E-U-B*/eu_entscheidungen.csv vorliegt.
     "eu": sorted(p for p in (konfig.OUTPUT_DIR / "eu").glob("E-U-B*") if (p / "eu_entscheidungen.csv").exists()),
 }
-FALLSTUDIE_TITEL = {"e7": "E7 (Abonnementverfall)", "e1": "E1 (Client-Stopp)", "eu": "EU (Uplink-Trennung)"}
+FALLSTUDIE_TITEL = {"e7": "E7 (Abonnementverfall)", "e1": "E1 (Client-Stopp)", "e1s": "E1 Sensitivitaet (versetzte A3-Tabelle)",
+                    "eu": "EU (Uplink-Trennung)"}
 PHASE_NAME = {"gueltig": "gültig", "verfallen": "verfallen", "erneuert": "erneuert", "gestoppt": "gestoppt",
               "vor_stopp": "vor Stopp", "nach_neustart": "nach Neustart",
               "vor_trennung": "vor Trennung", "getrennt": "getrennt", "nach_wiederherstellung": "nach Wiederherstellung"}

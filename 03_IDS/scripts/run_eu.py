@@ -244,8 +244,10 @@ def readiness(bedingung: str, r: pd.DataFrame, manifest: dict) -> tuple[list[dic
               f"restore_requested={'ja' if zp['t_restore_requested_ns'] else 'fehlt'}, restore_applied={'ja' if b else 'fehlt'}, "
               f"Marken={sorted(set(zl['action'])) if len(zl) else []}")
         merke("5", f"{r_}: Regeln der Trennung protokolliert (FORWARD-DROP)", "FORWARD" in zp["regeln"] and "DROP" in zp["regeln"], zp["regeln"][:120])
-        merke("6", f"{r_}: Subscription die ganze Aufnahme gueltig, Client laeuft durch",
-              zp["subscription_belegt"] and zp["fehlerantworten"] == 0 and zp["client_exit_ns"] is None and zp["parse_fehler"] == 0
+        # Client-Exit erst nach capture_end ist zulaessig (der Client wird nach der Aufnahme planmaessig beendet)
+        exit_ok = zp["client_exit_ns"] is None or int(zp["client_exit_ns"]) > int(zp["capture_end_ns"])
+        merke("6", f"{r_}: Subscription die ganze Aufnahme gueltig, Client laeuft durch (Exit nur nach capture_end)",
+              zp["subscription_belegt"] and zp["fehlerantworten"] == 0 and exit_ok and zp["parse_fehler"] == 0
               and "alive=NEIN" not in zp["client_checks"],
               f"subscription={'belegt' if zp['subscription_belegt'] else 'fehlt'}, fehlerantworten={zp['fehlerantworten']}, "
               f"exit_code={zp['client_exit_code']}, parse_fehler={zp['parse_fehler']}, client_checks={zp['client_checks']}")

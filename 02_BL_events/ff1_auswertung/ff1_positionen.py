@@ -61,13 +61,19 @@ def beobachtung(fv: pd.DataFrame) -> list[dict]:
         for pfad, col in (("A3", "a3_eigener"), ("A2", "a2_eigener")):
             eig = (t[col].astype(str) == "True")
             vers = t.loc[eig, f"{pfad.lower()}_versatz_s"]
-            aus.append({"ereignismenge": menge, "zielereignisse": n, "ebene": "Beobachtung", "pfad": pfad, "variante": "eigener Block am Anker (D6 +-0,5 s)",
-                        "voraussetzung": VORAUS[pfad], "ereignisse_mit_sicht": int(eig.sum()), "anteil_mit_sicht": round(eig.mean(), 4) if n else np.nan,
-                        "candidate_recall": np.nan, "macro_f1": np.nan, "alerts": np.nan, "alerts_richtig": np.nan, "fehlalarme": np.nan,
-                        "baseline_h": np.nan, "alerts_baseline_je_h": np.nan,
-                        "latenz_median_s": round(float(vers.median()), 3) if len(vers) else np.nan,
-                        "latenz_definition": "Blockbeginn minus Zigbee-Anker (eigener Block), Median; Zeitbasis unkorrigiert (-165 ppm)",
-                        "quelle": "analysis_new/events/events_folgeverkehr.csv", "hinweis": "Kernanalyse, kein Modell"})
+            # 'eigener' (analyze_events.py, Schritt F) heisst: der naechste Kandidat liegt diesem Anker naeher als
+            # jedem anderen - ohne Fensterbedingung. Bis 05.11.2026 war die Zeile als "(D6 +-0,5 s)" beschriftet;
+            # die Fensterbedingung steht jetzt in einer zweiten Zeile (A2 C+D: 79/79 eigener, 73/79 in +-0,5 s).
+            fenster = eig & (pd.to_numeric(t[f"{pfad.lower()}_versatz_s"], errors="coerce").abs() <= 0.5)
+            for variante, treffer in (("eigener naechster Block (ohne Fensterbedingung)", eig),
+                                      ("eigener Block in +-0,5 s (D6)", fenster)):
+                aus.append({"ereignismenge": menge, "zielereignisse": n, "ebene": "Beobachtung", "pfad": pfad, "variante": variante,
+                            "voraussetzung": VORAUS[pfad], "ereignisse_mit_sicht": int(treffer.sum()), "anteil_mit_sicht": round(treffer.mean(), 4) if n else np.nan,
+                            "candidate_recall": np.nan, "macro_f1": np.nan, "alerts": np.nan, "alerts_richtig": np.nan, "fehlalarme": np.nan,
+                            "baseline_h": np.nan, "alerts_baseline_je_h": np.nan,
+                            "latenz_median_s": round(float(vers.median()), 3) if len(vers) else np.nan,
+                            "latenz_definition": "Blockbeginn minus Zigbee-Anker (eigener Block), Median; Zeitbasis unkorrigiert (-165 ppm)",
+                            "quelle": "analysis_new/events/events_folgeverkehr.csv", "hinweis": "Kernanalyse, kein Modell"})
         aus.append({"ereignismenge": menge, "zielereignisse": n, "ebene": "Beobachtung", "pfad": "A1", "variante": "52-B-Frame = Referenzanker",
                     "voraussetzung": VORAUS["A1"], "ereignisse_mit_sicht": n, "anteil_mit_sicht": 1.0 if n else np.nan, "candidate_recall": 1.0,
                     "macro_f1": np.nan, "alerts": np.nan, "alerts_richtig": np.nan, "fehlalarme": np.nan, "baseline_h": np.nan, "alerts_baseline_je_h": np.nan,

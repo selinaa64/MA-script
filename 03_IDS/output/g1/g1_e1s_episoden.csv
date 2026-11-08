@@ -1,0 +1,7 @@
+condition,run,zustand,lage,von_ns,bis_ns,dauer_s,ursache,fehlerantworten_code_im_intervall,zustellungen_10s_davor
+E-C-B,run01,inaktiv,startphase,1793619500463588733,1793619500665230635,0.2,startphase_vor_erstem_aufbau,0,0
+E-C-B,run01,inaktiv,betrieb,1793619706139111019,1793619994335043710,288.2,unbelegt,0,0
+E-C-B,run02,inaktiv,startphase,1793620592187160844,1793620597432702413,5.2,startphase_vor_erstem_aufbau,0,0
+E-C-B,run02,inaktiv,betrieb,1793620796833316367,1793621083795263837,287.0,unbelegt,0,0
+E-C-B,run03,inaktiv,startphase,1793621819808444000,1793621849659518952,29.9,startphase_vor_erstem_aufbau,0,0
+E-C-B,run03,inaktiv,betrieb,1793622044027360851,1793622331628151223,287.6,unbelegt,0,0

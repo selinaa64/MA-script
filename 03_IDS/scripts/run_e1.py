@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """E1 (Client-Stopp) auswerten: kontrollierte Bestaetigungslaeufe der Bedingung E-C-B.
-Vorbereitet 01.11.2026 (AUFNAHMEPLAN_E1_E7.md, Abschnitt 1); noch keine Aufnahme.
+Vorbereitet 01.11.2026 (AUFNAHMEPLAN_E1_E7.md, Abschnitt 1); Aufnahme und Auswertung 02.11.2026 (drei Laeufe,
+DOKU_FF2.md E.20, Tests tests/test_e1.py).
 Derselbe Pfad wie E7 (scripts/run_e7.py): Holdout-Pfad (problem_b/eval_holdout.werte_aus),
 dann die IDS-Kette wie E0 (Zustand, Entscheider, Referenz, Metriken, Spezifikation v1) und
 die Phasen-/Referenzergaenzungen aus ids/e7.py. Keine Regel, kein Fenster, keine Schwelle
@@ -262,12 +263,22 @@ def main() -> None:
             raise SystemExit("ABBRUCH: Readiness nicht bestanden (siehe e1_readiness.csv)")
     if args.nur_pruefen:
         return
+    auswerten(bedingung, r, zeitmarken, manifest, aus)
 
+
+def auswerten(bedingung: str, r: pd.DataFrame, zeitmarken: dict, manifest: dict, aus: Path, praefix: str = "e1",
+              a3_umsetzung=None, experiment: str = "E1 Client-Stopp, kontrollierte Bestaetigungslaeufe",
+              zusatz_manifest: dict | None = None, hinweis: str | None = None) -> None:
+    """Auswertungskette nach bestandener Readiness (Holdout-Pfad, Zustand, Phasen, Zellen, Ausgaben).
+    a3_umsetzung: optionale Funktion auf den A3-Kandidaten des Holdout-Pfads (Spalten nutzlast_vom,
+    meldungsart) vor der Zuordnung; nur fuer gekennzeichnete Sensitivitaetsauswertungen
+    (scripts/e1_sensitivitaet_tabelle.py), die Hauptauswertung ruft sie ohne auf."""
     # 1. Holdout-Pfad (laedt alle Runs der Bedingung im Datensatz)
     t = eh.werte_aus([bedingung], False, manifest, aus / "holdoutpfad")
     roots_c = e7.roots_aus_holdout(t["a1_roots"], "lr")
     roots_o = e7.oracle_aus_anker(t["anker_voll"])
-    a3_d = e7.a3_aus_holdout(t["a3_kandidaten"])
+    kandidaten = a3_umsetzung(t["a3_kandidaten"]) if a3_umsetzung is not None else t["a3_kandidaten"]
+    a3_d = e7.a3_aus_holdout(kandidaten)
     api = pd.concat([e7.api_zustellungen(bedingung, run) for run in r["run"]], ignore_index=True)
     zyk = client_zyklen(r)
     anker_ok = e7.anker_ziele(t["anker_voll"])
@@ -354,29 +365,30 @@ def main() -> None:
         df.to_csv(aus / name, index=False, encoding="utf-8", lineterminator="\n")
         print(f"   geschrieben: {aus.name}/{name} ({len(df)} Zeilen)")
 
-    schreibe("e1_entscheidungen.csv", ent)
-    schreibe("e1_zusammenfassung.csv", pd.DataFrame(zus))
-    schreibe("e1_fehlerbilanz.csv", pd.concat(bil, ignore_index=True))
-    schreibe("e1_enthaltung_e7definition.csv", pd.DataFrame(enth))
-    schreibe("e1_enthaltung.csv", pd.DataFrame(enth_e1))
-    schreibe("e1_phasen.csv", pd.DataFrame(phasen_rows))
-    schreibe("e1_indikator_latenz.csv", pd.DataFrame(latenz_rows))
-    schreibe("e1_stopp_signatur.csv", pd.DataFrame(signatur_rows))
-    schreibe("e1_hypothesen_pruefung.csv", pd.concat(hypo, ignore_index=True) if hypo else pd.DataFrame())
-    schreibe("e1_referenzbilanz.csv", pd.DataFrame(refbil))
+    schreibe(f"{praefix}_entscheidungen.csv", ent)
+    schreibe(f"{praefix}_zusammenfassung.csv", pd.DataFrame(zus))
+    schreibe(f"{praefix}_fehlerbilanz.csv", pd.concat(bil, ignore_index=True))
+    schreibe(f"{praefix}_enthaltung_e7definition.csv", pd.DataFrame(enth))
+    schreibe(f"{praefix}_enthaltung.csv", pd.DataFrame(enth_e1))
+    schreibe(f"{praefix}_phasen.csv", pd.DataFrame(phasen_rows))
+    schreibe(f"{praefix}_indikator_latenz.csv", pd.DataFrame(latenz_rows))
+    schreibe(f"{praefix}_stopp_signatur.csv", pd.DataFrame(signatur_rows))
+    schreibe(f"{praefix}_hypothesen_pruefung.csv", pd.concat(hypo, ignore_index=True) if hypo else pd.DataFrame())
+    schreibe(f"{praefix}_referenzbilanz.csv", pd.DataFrame(refbil))
     eingaben = {str(p.relative_to(konfig.BL_ROOT)): sha(p) for p in [eh.MANIFEST_JSON] + [eh.ARTEFAKT_DIR / a["datei"] for a in manifest["artefakte"]]}
     for _, run in r.iterrows():
         d = e7.run_verzeichnis(run["condition"], run["run"])
         for name in ("labels.csv", konfig.E7_ZEITLINIE, konfig.E7_PROZESSLOG, konfig.E7_PROZESSLOG_ERNEUERT) + tuple(p.name for p in d.glob("longpoll_events*.jsonl")):
             if (d / name).exists():
                 eingaben[str((d / name).relative_to(konfig.BL_ROOT))] = sha(d / name)
-    man = {"spezifikation": konfig.SPEZIFIKATION_VERSION, "experiment": "E1 Client-Stopp, kontrollierte Bestaetigungslaeufe",
+    man = {"spezifikation": konfig.SPEZIFIKATION_VERSION, "experiment": experiment,
            "bedingung": bedingung, "runs": r["run"].tolist(), "stoppsignal_je_run": {k[1]: v["stoppsignal"] for k, v in zeitmarken.items()},
            "exposition_h": round(float(r["valid_duration_s"].astype(float).sum()) / 3600, 3),
            "konstanten_ns": {k: int(getattr(konfig, k)) for k in KONSTANTEN}, "fehlerschleife_min": konfig.FEHLERSCHLEIFE_MIN,
            "stopp_min_s": STOPP_MIN_S, "zellen": [f"{a}x{b}" for a, b in ZELLEN], "varianten": list(konfig.VARIANTEN),
            "holdout_manifest_sha256": sha(eh.MANIFEST_JSON), "hypothesen_sha256": sha(HYPOTHESEN), "eingaben_sha256": eingaben,
-           "hinweis": "Regeln, Fenster, Indikatoren und Tabelle wie E0 (v1); keine Anpassung an E1. Hypothesen vorab eingefroren."}
+           "hinweis": hinweis or "Regeln, Fenster, Indikatoren und Tabelle wie E0 (v1); keine Anpassung an E1. Hypothesen vorab eingefroren.",
+           **(zusatz_manifest or {})}
     (aus / "manifest.json").write_text(json.dumps(man, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
     pd.set_option("display.width", 220)
@@ -394,7 +406,7 @@ def main() -> None:
         k = h[~h["phasenrand"].astype(bool)]
         print(f"\n   Hypothesen (ausserhalb des Phasenrands): {int(k['treffer_ausgang'].sum())}/{len(k)} Ausgaenge und "
               f"{int(k['treffer_bewertung'].sum())}/{len(k)} Bewertungen wie erwartet; {int(h['phasenrand'].astype(bool).sum())} Zeilen am "
-              f"Phasenrand getrennt (e1_hypothesen_pruefung.csv)")
+              f"Phasenrand getrennt ({praefix}_hypothesen_pruefung.csv)")
 
 
 if __name__ == "__main__":

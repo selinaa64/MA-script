@@ -1,0 +1,7 @@
+condition,run,marke,t_marke_ns,zielzustand,phase,phase_dauer_s,zustand_vor_marke,latenz_s,erreicht
+E-C-B,run01,client_stop_completed,1793619693552441344,inaktiv,gestoppt,305.7,aktiv,13.0,True
+E-C-B,run01,client_restart_ready,1793619999298789888,aktiv,nach_neustart,184.4,aktiv,0.0,True
+E-C-B,run02,client_stop_completed,1793620783751046656,inaktiv,gestoppt,305.0,aktiv,13.5,True
+E-C-B,run02,client_restart_ready,1793621088753218048,aktiv,nach_neustart,183.3,aktiv,0.0,True
+E-C-B,run03,client_stop_completed,1793622030936392960,inaktiv,gestoppt,305.7,aktiv,13.5,True
+E-C-B,run03,client_restart_ready,1793622336589139456,aktiv,nach_neustart,184.7,aktiv,0.0,True

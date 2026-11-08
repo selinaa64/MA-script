@@ -1,0 +1,4 @@
+condition,run,stoppsignal,t_stop_requested_ns,t_stop_completed_ns,t_letzter_syn_vor_stopp_ns,letzter_syn_vor_stopp_s,t_erster_syn_nach_neustart_ns,n_fin_client_nach_signal,n_rst_client_nach_signal,erstes_fin_rst_nach_signal_s,t_inaktiv_ns,latenz_inaktiv_seit_letztem_syn_s,latenz_inaktiv_seit_stopp_s,sendungen_controller_im_stopp,erste_sendung_controller_rel_stopp_s,nutzlast_controller_im_stopp
+E-C-B,run01,TERM,1793619692949748224,1793619693552441344,1793619666139111019,26.811,1793619994335043710,1,2,0.011,1793619706552441344,40.4,13.0,21,3.703,11545
+E-C-B,run02,TERM,1793620783149817088,1793620783751046656,1793620756833316367,26.317,1793621083795263837,1,2,0.016,1793620797251046656,40.4,13.5,21,4.196,11545
+E-C-B,run03,KILL,1793622030851364352,1793622030936392960,1793622004027360851,26.824,1793622331628151223,1,2,0.013,1793622044436392960,40.4,13.5,21,4.223,11545

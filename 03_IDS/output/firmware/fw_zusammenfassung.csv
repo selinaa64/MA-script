@@ -1,0 +1,5 @@
+gruppe,laeufe,datum_von,datum_bis,firmware,pakete_443_je_min_median,groesste_luecke_443_s_median,groesste_luecke_443_s_max,syn_443_controller_je_h_median,leere_antwort_8444_b,vibrationsensor_sensitivity,subscription_praefixe,json_laenge_vibrationsensor
+e1,3,2026-11-02,2026-11-02,"10.36.6123-5928 (App-Anzeige Selina 02.11.; Aktivierungszeitpunkt zwischen 29.10. 09:34 UTC und 02.11. nicht protokolliert, Praefixwechsel)",2.91,91.95,95.0,0.0,760,VERY_HIGH,g6nieim25,269;275
+e7,2,2026-10-22,2026-10-29,"10.35.5876-5372 (Client-Log E-V-B run01: installiert; 10.36.6123-5928 zur Aktivierung 29.10. 11:11 UTC angekuendigt, Aktivierung nicht protokolliert)",39.55,9.98,9.98,7.55,787,VERY_HIGH,g5ika84md,269;275
+entwicklung,27,2026-08-14,2026-09-15,"10.35.5820-5158 bis 26.08. (activationDate 10:24 UTC, Praefixwechsel), danach 10.35.5876-5372 (Client-Log B-LONG, E-V-B run01)",55.27,9.98,9.98,12.07,787,MEDIUM,g5891k2l2;g5ika84md,266;272
+entwicklung_ac,16,2026-08-13,2026-09-16,wie entwicklung (Konfiguration A/C),54.25,9.98,9.99,12.06,,,,

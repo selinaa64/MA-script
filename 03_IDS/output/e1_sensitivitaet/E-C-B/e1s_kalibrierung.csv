@@ -1,0 +1,5 @@
+run,kandidat_id,gt_klasse,nutzlast_beobachtet,nutzlast_tabelle_v1,versatz
+run01,E-C-B_run01_a3_0002,window_open,977,1004,27
+run01,E-C-B_run01_a3_0005,window_close,979,1006,27
+run01,E-C-B_run01_a3_0013,window_open,977,1004,27
+run01,E-C-B_run01_a3_0016,window_close,979,1006,27

@@ -851,7 +851,8 @@ def main() -> None:
         for f in fehler:
             print(f"   {f}")
         sys.exit(1)
-
+    gesamt_laenge = (sum(a.dauer_s for a in aufnahmen))/3600
+    print(f"\n   {len(aufnahmen)} Baseline-Aufnahmen, insgesamt {gesamt_laenge:.1f} h")
     zeilen = inventar(aufnahmen)
     print(f"{len(aufnahmen)} Baseline-Aufnahmen eingelesen\n")
     print(f"   {'Aufnahme':<20}{'Konf.':<7}{'Rolle':<9}{'Dauer s':>10}"

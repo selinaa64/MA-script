@@ -44,6 +44,8 @@ Auswertung: `scripts/run_e1.py` (angelegt 01.11.2026): wie E0, zusätzlich Phase
 
 Ausschluss nach Readiness (Abbruch): Stopp nicht bestätigt, Neustart ohne Subscription ID, Stopp kürzer als 240 s, Fehlerantworten vor dem Stopp (Verfall), Counter-Lücke eines Sensorknotens in der Stoppphase, keine Ereignisse in der Stoppphase. `--probelauf` wertet trotzdem aus (nur Mechanikprüfung, nie ein Ergebnis).
 
+**Durchgeführt 02.11.2026.** Drei Läufe (run01/run02 TERM, run03 KILL), Readiness 31/31, Stopp je 305 s. Ergebnis in `DOKU_FF2.md` E.20: Stoppphase 9/9 wie vorhergesagt (H1-a 13 s nach Stopp = 40,4 s nach letztem SYN, H1-c, H1-d bestätigt; H1-b-Fall „Alarm in der Latenz“ nicht aufgetreten), außerhalb des Stopps Fehlalarm Typ 2 in den Detektorzellen, weil alle 8444-Blöcke seit dem 29.10. 27 B kleiner als die A3-Tabelle sind. Tabelle und Regeln unverändert.
+
 ## 1b. EU – Cloud-/Uplink-Trennung (Bedingung `E-U-B`, Konfiguration B; vorbereitet 01.11.2026, noch keine Aufnahme)
 
 **Zweck.** Dritter Störmechanismus neben Verfall (E7) und Client-Stopp (E1). Die FF2.1-Matrix (`output/ff21/ff21_matrix.csv`) führt die Zeile „Cloud-/Uplink-Lücke, A2 (443)“ bisher nur mit Belegtyp C (Definition, 0 Episoden im Betrieb, keine reale Uplink-Störung aufgenommen). Eine Aufnahme klärt, ob die lokale Zustellung über 8444 ohne Cloud weiterläuft und ob der Kontextindikator `a2_luecke` die Trennung überhaupt anzeigt. Keine Angriffsaussage: die Trennung ist eine Störung des Uplinks, keine gezielte Manipulation; die Konsistenzprüfung unterscheidet Ursachen nicht (Einleitung).
@@ -67,6 +69,8 @@ Ausschluss nach Readiness (Abbruch): Stopp nicht bestätigt, Neustart ohne Subsc
 | 5 | Entwicklungsrechner | aus `02_BL_events/`: `python run_pipeline.py --ab 0`; aus `03_IDS/`: `python scripts/run_eu.py --nur-pruefen`, bei bestandener Readiness `python scripts/run_eu.py`; Ausgaben `03_IDS/output/eu/E-U-B/`; danach `ff22_kennzahlen.py`, `ff23_ursachen.py`, `g1_pfadbaseline.py` (lesen `output/eu/E-U-B*`) |
 
 **Ausschluss nach Readiness (Abbruch, `run_eu.py`):** Trennung oder Wiederherstellung nicht bestätigt; Trennung kürzer als 240 s; Fehlerantwort, CLIENT_EXIT oder `alive=NEIN` irgendwo in der Aufnahme (Client muss durchlaufen); Counter-Lücke eines Sensorknotens in der Trennung; keine Ereignisse in der Trennung; Trennung unwirksam (443-Pakete der Cloud im eth0-Mitschnitt während der Trennung; Readiness 10). `--probelauf` wertet trotzdem aus (nur Mechanikprüfung, nie ein Ergebnis; Mechanik am 01.11.2026 auf E-V-B run01 mit synthetischen Marken in einer Kopie geprüft).
+
+**Nachtrag 02.11.2026 (nach E1).** Seit dem Controller-Neustart/Update zwischen 29.10. und 02.11. sendet der Controller auf 443 nicht mehr im 10-s-Takt (E1: 2,4–4,7 Pakete/min, Lücken bis 95 s; `DOKU_FF2.md` E.20). `a2_luecke` ist damit schon im verbundenen Zustand häufig wahr; H-U-a ist mit dieser Firmware nicht prüfbar, H-U-b bis H-U-d bleiben. Vor einer EU-Aufnahme Ist-Stand dokumentieren (`pi_iststand.sh`) und die Hypothesentabelle entsprechend ergänzen, nicht nachträglich.
 
 **Reichweite.** Die Trennung am Router ist von einem Cloud-Ausfall aus Sicht des Messpunkts nicht unterscheidbar (FF2.1-Matrix, Zeile Cloud-/Uplink-Lücke, Grenze); sie belegt die Zeile mit einer realen Beobachtung (Belegtyp A statt C) und liefert für FF2.1 die Latenz des Kontextindikators, für FF2.2 den Nachweis, dass eine Uplink-Störung ohne Nichtzustellung keine Fehlentscheidung erzeugt (oder den Gegenbefund). Kein Beitrag zur Verallgemeinerung über diese Installation hinaus.
 

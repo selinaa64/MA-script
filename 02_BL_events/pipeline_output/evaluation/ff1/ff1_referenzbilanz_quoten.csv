@@ -1,7 +1,7 @@
 quote,zaehler,nenner,quelle,bezugsmenge_und_ausschluesse,anteil
-runs_entwicklung,43,47,run_index.csv,"e7 2, holdout 1, stresstest 1 (E-V-B-PROBE nicht im Index)",0.9149
-labels_physisch_entwicklung,200,240,"run_gt.csv, kind = sensor_event","e7 18, holdout 10, stresstest 12; B-SESSION hat nur 4 Kontextmarker (App), keine Sensorereignisse",0.8333
-referenzmeldungen_entwicklung,390,476,eval_events.csv,200 Primaermeldungen + 120 Rueckstellungen + 70 induzierte Erschuetterungen,0.8193
+runs_entwicklung,43,50,run_index.csv,"e1 3, e7 2, holdout 1, stresstest 1 (E-V-B-PROBE nicht im Index)",0.86
+labels_physisch_entwicklung,200,261,"run_gt.csv, kind = sensor_event","e1 21, e7 18, holdout 10, stresstest 12; B-SESSION hat nur 4 Kontextmarker (App), keine Sensorereignisse",0.7663
+referenzmeldungen_entwicklung,390,536,eval_events.csv,200 Primaermeldungen + 120 Rueckstellungen + 70 induzierte Erschuetterungen,0.7276
 anker_vorhanden,388,390,events_anker.csv,"2 Meldungen ohne Funkframe (E-W-D run01, Sniffer-Verlust)",0.9949
 anker_zeitlich_belastbar,384,390,events_anker.csv,"4 zeit_unsicher, 2 kein_zigbee",0.9846
 frames_eindeutig,387,388,events_anker.csv,"E-W-B run04 Frame 114 (Zone-Status 0x0032: CLOSED + VIBRATION) traegt zwei Referenzzeilen; der Frame des Schliessens fiel in eine Sniffer-Luecke, beide Anker zeit_unsicher",0.9974

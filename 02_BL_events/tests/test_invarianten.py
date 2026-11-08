@@ -25,7 +25,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from utils.configs import (CAPTURE_META_CSV, DATASET_ROOT, E7_BEDINGUNGEN, EXTRACTED_ETH_DIR,
+from utils.configs import (CAPTURE_META_CSV, DATASET_ROOT, E7_BEDINGUNGEN, EXTRACTED_ETH_DIR, FF2_BEDINGUNGEN,
                            EXTRACTED_ZIGBEE_DIR, FEATURES_DIR, PREPARED_DIR,
                            PREPARED_ZIGBEE_DIR)
 
@@ -162,8 +162,8 @@ def test_eval_reference_eine_quelle_je_run():
     for e in rd(GT / "eval_events.csv"):
         quellen[(e["condition"], e["run"])].add(e["reference_source"])
     for key, q in quellen.items():
-        # E7-Bestaetigungslaeufe: Zigbee-Referenz trotz Long-Poll (build_eval_reference.ZIGBEE_REFERENZ)
-        soll = {"api"} if key in mit_api and key[0] not in E7_BEDINGUNGEN else {"zigbee"}
+        # FF2-Bestaetigungslaeufe (E7, E1, EU): Zigbee-Referenz trotz Long-Poll (build_eval_reference.ZIGBEE_REFERENZ)
+        soll = {"api"} if key in mit_api and key[0] not in FF2_BEDINGUNGEN else {"zigbee"}
         assert q == soll, f"{key}: Quelle {q}, erwartet {soll}"
 
 

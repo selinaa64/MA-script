@@ -1,0 +1,13 @@
+zelle,laeufe,variante,entscheidungen,konsistent,alarm,nicht_entscheidbar,korrekt_konsistent_a1_korrekt,korrekt_konsistent_a1_klasse_falsch,korrekt_konsistent_a1_fehlalarm_folgemeldung,uebersehen,konsistent_ohne_zustellreferenz,fehlalarm_typ1,fehlalarm_typ2,fehlende_korrespondenz_korrekt,fehlende_korrespondenz_korrekt_pfad_gestoppt,ne_bei_a1_fehlalarm,ne_bei_zustellung,ne_bei_pfadstoerung,ne_bei_verfuegbarem_pfad,korrekt_konsistent,fehlende_korrespondenz_korrekt_gesamt,fehlalarme,fehler_entschieden,abweichung_v1
+classifier_lrxdetektor,"run01, run02, run03",IDS0,21,0,21,0,0,0,0,0,0,0,12,0,9,0,0,0,0,0,9,12,12,0
+classifier_lrxdetektor,"run01, run02, run03",IDS0_naiv,21,12,9,0,11,1,0,0,0,0,0,0,9,0,0,0,0,12,9,0,0,0
+classifier_lrxdetektor,"run01, run02, run03",IDS1,21,0,12,9,0,0,0,0,0,0,12,0,0,0,0,9,0,0,0,12,12,0
+classifier_lrxoracle,"run01, run02, run03",IDS0,21,12,9,0,11,1,0,0,0,0,0,0,9,0,0,0,0,12,9,0,0,0
+classifier_lrxoracle,"run01, run02, run03",IDS0_naiv,21,12,9,0,11,1,0,0,0,0,0,0,9,0,0,0,0,12,9,0,0,0
+classifier_lrxoracle,"run01, run02, run03",IDS1,21,12,0,9,11,1,0,0,0,0,0,0,0,0,0,9,0,12,0,0,0,0
+oraclexdetektor,"run01, run02, run03",IDS0,21,0,21,0,0,0,0,0,0,0,12,0,9,0,0,0,0,0,9,12,12,0
+oraclexdetektor,"run01, run02, run03",IDS0_naiv,21,12,9,0,12,0,0,0,0,0,0,0,9,0,0,0,0,12,9,0,0,0
+oraclexdetektor,"run01, run02, run03",IDS1,21,0,12,9,0,0,0,0,0,0,12,0,0,0,0,9,0,0,0,12,12,0
+oraclexoracle,"run01, run02, run03",IDS0,21,12,9,0,12,0,0,0,0,0,0,0,9,0,0,0,0,12,9,0,0,0
+oraclexoracle,"run01, run02, run03",IDS0_naiv,21,12,9,0,12,0,0,0,0,0,0,0,9,0,0,0,0,12,9,0,0,0
+oraclexoracle,"run01, run02, run03",IDS1,21,12,0,9,12,0,0,0,0,0,0,0,0,0,0,9,0,12,0,0,0,0

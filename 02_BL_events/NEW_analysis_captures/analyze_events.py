@@ -1787,6 +1787,8 @@ def main() -> None:
             print(f"   {f}")
         sys.exit(1)
     lade_bezug(BEZUG_JSON)
+    gesamt_laenge = (sum(a.dauer_s for a in aufnahmen))/3600
+    print(f"\n   {len(aufnahmen)} Ereignisaufnahmen, insgesamt {gesamt_laenge:.1f} h")
 
     zeilen = inventar(aufnahmen)
     print(f"{len(aufnahmen)} Ereignisaufnahmen eingelesen (Entwicklungssatz; nicht geladen: "

@@ -298,7 +298,7 @@ FF2_BEDINGUNGEN = frozenset(E7_BEDINGUNGEN | E1_BEDINGUNGEN | EU_BEDINGUNGEN)
 #   Holdout       E-W-B-GEN, genau einmal ausgewertet (problem_b_gen.md)
 #   Stresstest    E-COMBI, Ueberlagerungen (problem_b_combi.md)
 #   E7            E-V-B (Abonnementverfall, FF2); E-V-B-PROBE nie ausgewertet
-#   E1            E-C-B (Client-Stopp, FF2; vorbereitet, noch keine Aufnahme)
+#   E1            E-C-B (Client-Stopp, FF2; drei Laeufe 02.11.2026, 03_IDS/output/e1/E-C-B)
 #   EU            E-U-B (Uplink-Trennung, FF2; vorbereitet, noch keine Aufnahme)
 #   Gesamt        alle Runs in run_index.csv; make_thesis_numbers.py laesst E7/E1/EU
 #                 schon beim Einlesen weg (FF1-Datensatz = Gesamt ohne FF2-Laeufe)

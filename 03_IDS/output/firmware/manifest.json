@@ -1,0 +1,21 @@
+{
+  "skript": "scripts/firmware_vergleich.py",
+  "blockpause_tcp_8444_s": 0.23713737056616555,
+  "leerlauf_zyklus": "4226|1551 > 781|1457 > 787|31",
+  "gruppen": {
+    "entwicklung": "10.35.5820-5158 bis 26.08. (activationDate 10:24 UTC, Praefixwechsel), danach 10.35.5876-5372 (Client-Log B-LONG, E-V-B run01)",
+    "e7": "10.35.5876-5372 (Client-Log E-V-B run01: installiert; 10.36.6123-5928 zur Aktivierung 29.10. 11:11 UTC angekuendigt, Aktivierung nicht protokolliert)",
+    "e1": "10.36.6123-5928 (App-Anzeige Selina 02.11.; Aktivierungszeitpunkt zwischen 29.10. 09:34 UTC und 02.11. nicht protokolliert, Praefixwechsel)",
+    "eu": "10.36.6123-5928 (wie e1)"
+  },
+  "ausgeschlossen": [
+    "E-COMBI",
+    "E-W-B-GEN"
+  ],
+  "eingaben_sha256": {
+    "pipeline_output\\prepared\\run_index.csv": "c2d767b7c7ecb7eaea9b8795a6df57c68047d5c2505672474676453992344272",
+    "pipeline_output\\problem_b\\a3\\kandidaten_gt.csv": "176d29e0e9eb05c645791ad67d7d486af317cf9b45a7b7d49931e00580265798",
+    "pipeline_output\\analysis_new\\baseline\\baseline_bezug.json": "660de1ca9a341c05495c6d8abd7d9f03e1c4aee23a9d393e4242c1662da0a265"
+  },
+  "hinweis": "Beschreibende Messung; keine Regel, Tabelle oder Schwelle wird geaendert."
+}

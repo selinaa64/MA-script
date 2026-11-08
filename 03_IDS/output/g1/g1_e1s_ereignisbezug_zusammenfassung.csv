@@ -1,0 +1,13 @@
+zelle,phase,pfadmonitor_bei_t_dec,a3_signatur,IDS0,IDS1,ref_zustellung,nichtzustellung_bestaetigt,entscheidungen
+classifier_lrxdetektor,gestoppt,inaktiv,keine_a3_signatur_im_fenster,alarm,nicht_entscheidbar,nein,False,9
+classifier_lrxdetektor,nach_neustart,aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,ja,False,6
+classifier_lrxdetektor,vor_stopp,aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,ja,False,6
+classifier_lrxoracle,gestoppt,inaktiv,keine_klartext_zustellung_im_fenster,alarm,nicht_entscheidbar,nein,False,9
+classifier_lrxoracle,nach_neustart,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,6
+classifier_lrxoracle,vor_stopp,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,6
+oraclexdetektor,gestoppt,inaktiv,keine_a3_signatur_im_fenster,alarm,nicht_entscheidbar,nein,False,9
+oraclexdetektor,nach_neustart,aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,ja,False,6
+oraclexdetektor,vor_stopp,aktiv,a3_signatur_bekannt_im_fenster,konsistent,konsistent,ja,False,6
+oraclexoracle,gestoppt,inaktiv,keine_klartext_zustellung_im_fenster,alarm,nicht_entscheidbar,nein,False,9
+oraclexoracle,nach_neustart,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,6
+oraclexoracle,vor_stopp,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,6

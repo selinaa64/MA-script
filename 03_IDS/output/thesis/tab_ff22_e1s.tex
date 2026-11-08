@@ -1,0 +1,34 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{FF2.2, E1 (Client-Stopp, 3 Läufe, Fallstudie ohne Raten): Berichtsbegriff je Entscheidung für Classifier (LR) × Detektor. In der Stoppphase ist die Nichtzustellung durch den bestätigten Stopp belegt (Zeitlinie), nicht durch das Client-Log; die Belegstufe nach 14.4 ist dort deshalb nicht anwendbar. „gleich“: derselbe Berichtsbegriff in allen vier Zellen.}
+\label{tab:ff22_e1s}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Lauf & Root & Phase & Klasse & Belegstufe & IDS0 & IDS0\_naiv & IDS1 & gleich \\
+\midrule
+01 & k00001 & vor Stopp & window\_open & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+01 & k00004 & vor Stopp & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+01 & k00007 & gestoppt & window\_open & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+01 & k00010 & gestoppt & window\_close & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+01 & k00013 & gestoppt & shock & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+01 & k00015 & nach Neustart & window\_open & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+01 & k00018 & nach Neustart & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+02 & k00001 & vor Stopp & window\_open & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+02 & k00004 & vor Stopp & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+02 & k00007 & gestoppt & window\_open & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+02 & k00010 & gestoppt & window\_close & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+02 & k00013 & gestoppt & shock & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+02 & k00015 & nach Neustart & window\_open & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+02 & k00018 & nach Neustart & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+03 & k00001 & vor Stopp & window\_open & - & konsistent, korrekt (A1-Klasse falsch) & konsistent, korrekt (A1-Klasse falsch) & konsistent, korrekt (A1-Klasse falsch) & nein \\
+03 & k00004 & vor Stopp & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+03 & k00007 & gestoppt & window\_open & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+03 & k00010 & gestoppt & window\_close & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+03 & k00013 & gestoppt & shock & unbelegt & fehlende Korr. (Pfad gestoppt) & fehlende Korr. (Pfad gestoppt) & n. e. bei Pfadstörung & ja \\
+03 & k00015 & nach Neustart & window\_open & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+03 & k00018 & nach Neustart & window\_close & - & konsistent, korrekt & konsistent, korrekt & konsistent, korrekt & ja \\
+\bottomrule
+\end{tabular}
+\end{table}

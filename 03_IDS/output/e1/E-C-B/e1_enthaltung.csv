@@ -1,0 +1,13 @@
+zelle,variante,nichtzustellung_durch_stopp_mit_alert,enthaltung,alarm,konsistent,anteil_enthaltung,anteil_alarm,zielmeldungen_im_stopp_ohne_alert
+oraclexoracle,IDS0,9,0,9,0,0.0,1.0,0
+oraclexoracle,IDS0_naiv,9,0,9,0,0.0,1.0,0
+oraclexoracle,IDS1,9,9,0,0,1.0,0.0,0
+classifier_lrxoracle,IDS0,9,0,9,0,0.0,1.0,0
+classifier_lrxoracle,IDS0_naiv,9,0,9,0,0.0,1.0,0
+classifier_lrxoracle,IDS1,9,9,0,0,1.0,0.0,0
+oraclexdetektor,IDS0,9,0,9,0,0.0,1.0,0
+oraclexdetektor,IDS0_naiv,9,0,9,0,0.0,1.0,0
+oraclexdetektor,IDS1,9,9,0,0,1.0,0.0,0
+classifier_lrxdetektor,IDS0,9,0,9,0,0.0,1.0,0
+classifier_lrxdetektor,IDS0_naiv,9,0,9,0,0.0,1.0,0
+classifier_lrxdetektor,IDS1,9,9,0,0,1.0,0.0,0

@@ -51,7 +51,7 @@ def test_datensatzrollen_zentral():
     assert configs.NICHT_ENTWICKLUNG == {"E-W-B-GEN", "E-COMBI", "E-V-B", "E-V-B-PROBE", "E-C-B", "E-U-B"}
     ri = pd.read_csv(PREPARED_DIR / "run_index.csv")
     rollen = ri["condition"].map(configs.datensatzrolle).value_counts().to_dict()
-    assert rollen == {"entwicklung_ereignis": 30, "entwicklung_baseline": 13, "holdout": 1, "stresstest": 1, "e7": 2}, rollen
+    assert rollen == {"entwicklung_ereignis": 30, "entwicklung_baseline": 13, "holdout": 1, "stresstest": 1, "e7": 2, "e1": 3}, rollen
     assert sum(ri["condition"].map(configs.ist_entwicklung)) == 43
     tex = (THESIS_DIR / "zahlen.tex").read_text(encoding="utf-8")
     for makro in (r"\newcommand{\NRunsEntwicklung}{43\xspace}", r"\newcommand{\NRunsHoldout}{1\xspace}",
@@ -77,8 +77,8 @@ def test_a3_paarung():
 
 def test_referenzbilanz():
     q = lies("ff1_referenzbilanz_quoten.csv").set_index("quote")
-    # Nenner seit 01.11.2026 mit E-V-B run01 und run03 (47 Runs; run03 mit 10 Labels nach Nachtrag der zwei Kontaktwechsel)
-    soll = {"runs_entwicklung": (43, 47), "labels_physisch_entwicklung": (200, 240), "referenzmeldungen_entwicklung": (390, 476),
+    # Nenner seit 02.11.2026 mit E-V-B run01/run03 (47 Runs, run03 mit 10 Labels nach Nachtrag) und E-C-B run01-run03 (50 Runs; E1: 21 Labels, 60 Referenzmeldungen)
+    soll = {"runs_entwicklung": (43, 50), "labels_physisch_entwicklung": (200, 261), "referenzmeldungen_entwicklung": (390, 536),
             "anker_vorhanden": (388, 390), "anker_zeitlich_belastbar": (384, 390), "frames_eindeutig": (387, 388),
             "anker_mit_startannahme": (29, 388), "zielereignisse_ok": (197, 200), "a3_koinzidenz_05": (225, 228),
             "a3_referenzblock_vorhanden": (228, 228), "a2_koinzidenz_05_eigener": (130, 153), "a2_koinzidenz_05_ohne_app": (0, 231)}
@@ -88,7 +88,7 @@ def test_referenzbilanz():
     assert len(m) == 390 and int(m["in_a3_quote_228"].sum()) == 228 and int(m["frame_geteilt"].astype(str).eq("True").sum()) == 2
     assert set(m.loc[m["frame_geteilt"].astype(str) == "True", "event_id"]) == {"E-W-B_run04_0004", "E-W-B_run04_0005"}
     r = lies("ff1_referenzbilanz_runs.csv")
-    assert len(r) == 47 and int(r["entwicklung"].astype(str).eq("True").sum()) == 43
+    assert len(r) == 50 and int(r["entwicklung"].astype(str).eq("True").sum()) == 43
     e = r[r["entwicklung"].astype(str) == "True"]
     n = lambda sp: int(pd.to_numeric(e[sp], errors="coerce").fillna(0).sum())  # noqa: E731
     assert n("referenzmeldungen") == 390 and n("labels_physisch") == 200

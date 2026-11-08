@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from utils.configs import (ANALYSIS_DIR, CAPTURE_META_CSV, PREPARED_DIR,
+from utils.configs import (ANALYSIS_DIR, CAPTURE_META_CSV, FF2_BEDINGUNGEN, PREPARED_DIR,
                            PREPARED_ETH_DIR, PREPARED_ZIGBEE_DIR)
 from prepare.build_zigbee_ground_truth import DEVICES as ZIGBEE_GERAETE
 
@@ -45,7 +45,9 @@ MAX_VERWORFEN_JE_RUN = 0.05
 
 # Groesste Sendepause auf eth0 im gesamten Datensatz laut Stufe-1-QC.
 # Sie entspricht dem 10-Sekunden-Takt des Hintergrundverkehrs und ist der
-# empfindlichste Ausfalldetektor der Pipeline (K10).
+# empfindlichste Ausfalldetektor der Pipeline (K10). FF2-Bestaetigungslaeufe
+# (utils.configs.FF2_BEDINGUNGEN) sind ausgenommen: dort ist der Client absichtlich
+# gestoppt (E1, 02.11.2026: 59,98 s ohne eth0-Paket), ihre Pause wird nur berichtet.
 ETH_MAX_PAUSE_S = 10.5
 
 _failures: list[str] = []
@@ -103,6 +105,7 @@ retrans_wiederholungen: collections.Counter = collections.Counter()
 retrans_je_knoten = collections.Counter()
 retrans_gesamt = 0
 max_pause_eth = 0.0
+max_pause_eth_ff2 = 0.0
 geschrieben_gesamt = 0
 
 for ordner, endung, kanal in ((PREPARED_ETH_DIR, "ETH0", "eth0"),
@@ -135,7 +138,10 @@ for ordner, endung, kanal in ((PREPARED_ETH_DIR, "ETH0", "eth0"),
             if int(z["pkt_index"]) != index:
                 index_falsch.append(name)
             if kanal == "eth0" and z["iat_s"]:
-                max_pause_eth = max(max_pause_eth, float(z["iat_s"]))
+                if condition in FF2_BEDINGUNGEN:
+                    max_pause_eth_ff2 = max(max_pause_eth_ff2, float(z["iat_s"]))
+                else:
+                    max_pause_eth = max(max_pause_eth, float(z["iat_s"]))
             if z.get("is_retransmission") == "True":
                 retrans_je_knoten[z.get("wpan_src16", "")] += 1
                 retrans_gesamt += 1
@@ -173,8 +179,8 @@ check("P10 Gesamtzahl stimmt mit dem Manifest ueberein",
 
 print("\n=== Erhaltene Eigenschaften aus Stufe 1 ===\n")
 
-check("P11 groesste Sendepause auf eth0 unveraendert klein (K10)",
-      max_pause_eth <= ETH_MAX_PAUSE_S, f"{max_pause_eth:.2f} s")
+check("P11 groesste Sendepause auf eth0 unveraendert klein (K10; ohne FF2-Laeufe)",
+      max_pause_eth <= ETH_MAX_PAUSE_S, f"{max_pause_eth:.2f} s; FF2-Laeufe (Client-Stopp) {max_pause_eth_ff2:.2f} s")
 
 print(f"   Retransmissions je Knoten (K29): "
       f"{dict(sorted(retrans_je_knoten.items()))}  Summe {retrans_gesamt}")

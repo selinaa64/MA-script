@@ -1,0 +1,17 @@
+pruefung,name,bestanden,einzelheit
+A,Bedingung ist EU und nicht Entwicklung/Holdout,True,E-U-B
+1a,Referenz der Sensormeldungen aus dem entschluesselten Zigbee-Verkehr,True,"20 Meldungen, Quellen ['zigbee']"
+1b,Zigbee-Referenz je Run vorhanden,True,Runs mit Zigbee-GT: ['run01']
+1c,Zustellreferenz (api_events) getrennt vorhanden,True,20 API-Meldungen
+2,keine EU-Zeile in eingefrorenen Entwicklungs-/Holdout-Ausgaben,True,[]
+3a,Modellartefakte und A3-Tabelle unveraendert (SHA-256 im Holdout-Manifest),True,8/8
+3b,IDS-Spezifikation v1,True,v1 (2026-10-19)
+4,run01: Zeitmarken Trennung/Wiederherstellung protokolliert,True,"block_requested=ja, block_applied=ja, restore_requested=ja, restore_applied=ja, Marken=['capture_end', 'capture_start', 'client_check', 'client_start_ready', 'client_start_requested', 'phase_start', 'shock', 'uplink_block_applied', 'uplink_block_requested', 'uplink_restore_applied', 'uplink_restore_requested', 'window_close', 'window_open']"
+5,run01: Regeln der Trennung protokolliert (FORWARD-DROP),True,iptables -I FORWARD 1 -i eth0 -o wlan0 -j DROP; iptables -I FORWARD 1 -i wlan0 -o eth0 -j DROP
+6,"run01: Subscription die ganze Aufnahme gueltig, Client laeuft durch (Exit nur nach capture_end)",True,"subscription=belegt, fehlerantworten=0, exit_code=143, parse_fehler=0, client_checks=vor_trennung:alive=ja zyklen=18;getrennt:alive=ja zyklen=26;nachlauf:alive=ja zyklen=40"
+7a,"run01: Trennung bestaetigt (uplink_block_applied, kein uplink_block_failed)",True,"block_applied=1793633888641044736, failed=False"
+7b,"run01: Wiederherstellung bestaetigt (uplink_restore_applied, kein uplink_restore_failed)",True,"restore_applied=1793634189656266752, failed=False"
+8,run01: Trenndauer >= 240 s,True,trenndauer_s=301.0
+9,run01: keine Counter-Luecke eines Sensorknotens in der Trennung,True,luecken_in_trennung=0
+4b,"run01: labels.csv vorhanden, Ereignisse in der Trennung",True,labels_in_trennung=3 (Plan: 3)
+10,run01: Trennung wirksam (kein 443-Paket der Cloud waehrend der Trennung; vorher welche),True,"cloud443_in_trennung=0, cloud443_vorher=4"

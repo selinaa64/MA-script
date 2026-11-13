@@ -54,8 +54,9 @@ def test_orphan_acks():
 
 def test_eth0_isb():
     i = pd.read_csv(FF21 / "ff21_eth0_isb.csv")
-    assert len(i) == 44 and not set(i["condition"]) & {"E-W-B-GEN", "E-COMBI"}
-    assert (i["ifdrop"].dropna() == 0).all() and i["ifdrop"].notna().sum() == 44
+    # 44 Entwicklungs-/E7-run01-Dateien bis 02.11.2026; seit 10.11.2026 zusaetzlich E-V-B run03, E-C-B run01-03 und E-U-B run01 = 49
+    assert len(i) == 49 and not set(i["condition"]) & {"E-W-B-GEN", "E-COMBI"}
+    assert (i["ifdrop"].dropna() == 0).all() and i["ifdrop"].notna().sum() == 49
 
 
 def test_matrix():

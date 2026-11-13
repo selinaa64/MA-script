@@ -1,0 +1,2 @@
+condition,run,zustand,lage,von_ns,bis_ns,dauer_s,ursache,fehlerantworten_code_im_intervall,zustellungen_10s_davor
+E-U-B,run01,inaktiv,startphase,1793633679266058150,1793633679447819388,0.2,startphase_vor_erstem_aufbau,0,0

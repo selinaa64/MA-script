@@ -151,6 +151,10 @@ def main() -> None:
                     "Berichtsbegriff in allen vier Zellen (Oracle/Classifier × Oracle/Detektor); in den Verfallsfällen unterscheidet sich nur "
                     "IDS0_naiv: mit Klartext-A3 erkannt, mit Detektor übersehen, weil der Fehlerantwortblock als Eintrag zählt. Die Enthaltung "
                     "von IDS1 bei Pfadstörung ist Kosten (K-1), kein Erfolg.")
+        elif kuerzel == "eu":
+            text = (f"FF2.2, EU (Cloud-/Uplink-Trennung, {n_laeufe} {'Lauf' if n_laeufe == 1 else 'Läufe'}, Fallstudie ohne Raten): Berichtsbegriff je "
+                    "Entscheidung für Classifier (LR) × Detektor. Der lokale Client läuft durch, die Zustellungserwartung ist in allen Phasen „ja“; "
+                    "eine Nichtzustellung trat nicht auf, daher keine Belegstufe. „gleich“: derselbe Berichtsbegriff in allen vier Zellen.")
         else:
             text = (f"FF2.2, E1 (Client-Stopp, {n_laeufe} {'Lauf' if n_laeufe == 1 else 'Läufe'}, Fallstudie ohne Raten): Berichtsbegriff je "
                     "Entscheidung für Classifier (LR) × Detektor. In der Stoppphase ist die Nichtzustellung durch den bestätigten Stopp belegt "

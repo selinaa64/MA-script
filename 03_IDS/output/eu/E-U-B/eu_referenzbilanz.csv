@@ -1,0 +1,17 @@
+zelle,condition,run,phase,labels_ziel,zigbee_meldungen_ziel,anker_ok,anker_zeitunsicher,labels_ohne_zigbee,a1_roots_ziel,a1_alerts_ziel,entscheidungen_ziel,ziel_ohne_zustellung,ziel_ohne_zustellung_bestaetigt,ziel_ohne_alert
+oraclexoracle,E-U-B,run01,alle,7,7,7,0,0,7,7,7,0,0,0
+oraclexoracle,E-U-B,run01,vor_trennung,2,2,2,0,0,2,2,2,0,0,0
+oraclexoracle,E-U-B,run01,getrennt,3,3,3,0,0,3,3,3,0,0,0
+oraclexoracle,E-U-B,run01,nach_wiederherstellung,2,2,2,0,0,2,2,2,0,0,0
+classifier_lrxoracle,E-U-B,run01,alle,7,7,7,0,0,7,7,7,0,0,0
+classifier_lrxoracle,E-U-B,run01,vor_trennung,2,2,2,0,0,2,2,2,0,0,0
+classifier_lrxoracle,E-U-B,run01,getrennt,3,3,3,0,0,3,3,3,0,0,0
+classifier_lrxoracle,E-U-B,run01,nach_wiederherstellung,2,2,2,0,0,2,2,2,0,0,0
+oraclexdetektor,E-U-B,run01,alle,7,7,7,0,0,7,7,7,0,0,0
+oraclexdetektor,E-U-B,run01,vor_trennung,2,2,2,0,0,2,2,2,0,0,0
+oraclexdetektor,E-U-B,run01,getrennt,3,3,3,0,0,3,3,3,0,0,0
+oraclexdetektor,E-U-B,run01,nach_wiederherstellung,2,2,2,0,0,2,2,2,0,0,0
+classifier_lrxdetektor,E-U-B,run01,alle,7,7,7,0,0,7,7,7,0,0,0
+classifier_lrxdetektor,E-U-B,run01,vor_trennung,2,2,2,0,0,2,2,2,0,0,0
+classifier_lrxdetektor,E-U-B,run01,getrennt,3,3,3,0,0,3,3,3,0,0,0
+classifier_lrxdetektor,E-U-B,run01,nach_wiederherstellung,2,2,2,0,0,2,2,2,0,0,0

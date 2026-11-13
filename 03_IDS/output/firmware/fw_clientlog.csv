@@ -23,6 +23,7 @@ entwicklung,E-S-B,run03,2026-09-15,g5ika84md,,266;272,,MEDIUM,,,,,,gleich
 entwicklung,E-S-B,run04,2026-09-15,g5ika84md,,266;272,,MEDIUM,,,,,,gleich
 entwicklung,E-S-D,run01,2026-08-16,,,266;272,,MEDIUM,,,,,,gleich
 entwicklung,E-S-D,run02,2026-08-30,g5ika84md,,266;272,,MEDIUM,,,,,,gleich
+eu,E-U-B,run01,2026-11-02,g6nieim25,217;219,269;275,,VERY_HIGH,,,,,,laenge:/state/sensitivity(6->9)
 e7,E-V-B,run01,2026-10-22,g5ika84md,217;219,269;275,,VERY_HIGH,DOWNLOADING:1;NO_UPDATE_AVAILABLE:2;UPDATE_AVAILABLE:2,10.35.5876-5372,10.36.6098-5807-10.35.5876-5372;10.36.6123-5928,2026-10-06T13:20:04.898983Z;2026-10-22T11:11:49.726401Z,2026-10-13T13:20:04.898983Z;2026-10-29T11:11:49.726401Z,laenge:/state/sensitivity(6->9)
 e7,E-V-B,run03,2026-10-29,g5ika84md,217;219,269;275,,VERY_HIGH,,,,,,laenge:/state/sensitivity(6->9)
 entwicklung,E-W-B,run01,2026-08-24,g5891k2l2,217;219,266;272,,MEDIUM,,,,,,gleich

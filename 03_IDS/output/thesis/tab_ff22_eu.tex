@@ -1,0 +1,20 @@
+% erzeugt von 03_IDS/scripts/make_thesis_material.py, Spezifikation v1 (2026-10-19)
+\begin{table}[htbp]
+\centering
+\caption{FF2.2, EU (Cloud-/Uplink-Trennung, 1 Lauf, Fallstudie ohne Raten): Berichtsbegriff je Entscheidung für Classifier (LR) × Detektor. Der lokale Client läuft durch, die Zustellungserwartung ist in allen Phasen „ja“; eine Nichtzustellung trat nicht auf, daher keine Belegstufe. „gleich“: derselbe Berichtsbegriff in allen vier Zellen.}
+\label{tab:ff22_eu}
+\small
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Lauf & Root & Phase & Klasse & Belegstufe & IDS0 & IDS0\_naiv & IDS1 & gleich \\
+\midrule
+01 & k00001 & vor Trennung & window\_open & - & Fehlalarm Typ 2 & konsistent, korrekt & Fehlalarm Typ 2 & nein \\
+01 & k00004 & vor Trennung & window\_close & - & Fehlalarm Typ 2 & konsistent, korrekt & Fehlalarm Typ 2 & nein \\
+01 & k00007 & getrennt & window\_open & - & Fehlalarm Typ 2 & konsistent, korrekt & Fehlalarm Typ 2 & nein \\
+01 & k00010 & getrennt & window\_close & - & Fehlalarm Typ 2 & konsistent, korrekt & Fehlalarm Typ 2 & nein \\
+01 & k00013 & getrennt & shock & - & Fehlalarm Typ 2 & konsistent, korrekt & Fehlalarm Typ 2 & nein \\
+01 & k00015 & nach Wiederherstellung & window\_open & - & Fehlalarm Typ 2 & konsistent, korrekt & Fehlalarm Typ 2 & nein \\
+01 & k00018 & nach Wiederherstellung & window\_close & - & Fehlalarm Typ 2 & konsistent, korrekt & Fehlalarm Typ 2 & nein \\
+\bottomrule
+\end{tabular}
+\end{table}

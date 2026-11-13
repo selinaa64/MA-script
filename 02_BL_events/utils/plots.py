@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Drei ueberarbeitete Abbildungen fuer das Kapitel 'Analyse des Netzwerkverkehrs'.
+"""Drei Analyse-Abbildungen sowie zwei FF1-Schemata fuer das Kapitel 'Analyse des Netzwerkverkehrs'.
 
 Eingaben bleiben die vorhandenen, vorberechneten CSV-Dateien des Repositories.
 Es werden keine Analyseausgaben veraendert. Die Abbildungen werden standardmaessig
@@ -10,6 +10,8 @@ Aus 02_BL_events/:
     python utils/plots.py 1     # nur Long-Poll-Vergleich
     python utils/plots.py 2     # nur Zeitversatz und Zyklusphase
     python utils/plots.py 3     # nur Funk-Zeitstrahl
+    python utils/plots.py 4     # FF1-Verfahrensuebersicht
+    python utils/plots.py 5     # FF1-R1/B1-Schema
 
 Voraussetzungen: pandas, numpy, plotly; fuer PDF/PNG zusaetzlich kaleido.
 """
@@ -689,11 +691,305 @@ def plot_zeitstrahl_ereignis(aus_dir: Path | None = None) -> go.Figure:
     return fig
 
 
+# ======================== FF1: SCHEMATISCHE ABBILDUNGEN ======================
+# Beide Darstellungen sind schematisch und benutzen keine Aufnahme-/Referenzdaten.
+# Standardausgabe getrennt von den Analyseabbildungen nach kap-ff1.
+
+
+def _ff1_box(fig: go.Figure, x: float, y: float, text: str,
+             *, w: float = 4.15, h: float = 0.72,
+             fill: str = "#F5F7FA", line: str = "#A9B4C2",
+             font_size: int = 17) -> None:
+    """Kasten mit Text in Datenkoordinaten der schematischen Abbildung."""
+    fig.add_shape(
+        type="rect", x0=x-w/2, x1=x+w/2, y0=y-h/2, y1=y+h/2,
+        line=dict(color=line, width=1.5), fillcolor=fill,
+        layer="below",
+    )
+    fig.add_annotation(
+        x=x, y=y, xref="x", yref="y", text=text,
+        showarrow=False, align="center",
+        font=dict(family="Arial", size=font_size, color="#223043"),
+    )
+
+
+def _ff1_pfeil(fig: go.Figure, x0: float, y0: float,
+               x1: float, y1: float, *, farbe: str = "#728093",
+               gestrichelt: bool = False) -> None:
+    """Pfeil zwischen Schritten der Prozessdarstellung."""
+    fig.add_annotation(
+        x=x1, y=y1, ax=x0, ay=y0,
+        xref="x", yref="y", axref="x", ayref="y",
+        showarrow=True, arrowhead=2, arrowsize=1, arrowwidth=1.7,
+        arrowcolor=farbe,
+    )
+
+
+def plot_ff1_verfahrensuebersicht(aus_dir: Path | None = None) -> go.Figure:
+    """FF1-Verfahrenswege und die tatsaechlichen EINGABEN der Fusionen.
+
+    Schematische Darstellung, keine Messdaten. A1 ist bewusst in der Mitte,
+    damit die abzweigenden Eingangssignale nicht durch die Ausgabemeldungen
+    der Einzelverfahren geleitet werden muessen.
+
+    A1+A3: A1-Roots (und A1/B1 fuer Fallback), A3-Klassifikation samt Veto.
+    A1+A2: A1-Roots mit 13 Merkmalen, allein G1-Kandidat als binaeres Merkmal.
+    """
+    ziel = aus_dir if aus_dir is not None else PLOTS_DIR.parent / "kap-ff1"
+    fig = go.Figure()
+    fig.update_layout(
+        **LAYOUT,
+        title=dict(text="Überblick über die Verfahren zur Ereignisrekonstruktion", x=0.5),
+        margin=dict(l=36, r=36, t=100, b=45),
+        showlegend=False,
+    )
+    fig.update_xaxes(range=[0, 20], visible=False, fixedrange=True)
+    fig.update_yaxes(range=[0.25, 16.30], visible=False, fixedrange=True)
+
+    # Die oberen Boxen beschreiben das separate Problem A und die Pfade von
+    # Problem B. Nur die mit Quellenkabeln versehenen Zwischenresultate fliessen
+    # in die Fusionen ein, nicht die ausgegebenen Einzelmeldungen.
+    _ff1_box(
+        fig, 10.0, 15.45,
+        "Problem A: Referenzfenster → Merkmale → Modelltraining",
+        w=17.7, h=0.78, fill="#E9EEF6", font_size=19,
+    )
+    fig.add_annotation(
+        x=10.0, y=14.63,
+        text="Problem B: Rekonstruktion aus dem fortlaufenden Paketstrom",
+        showarrow=False, font=dict(size=18, color="#5F6368"),
+    )
+
+    xs = [3.55, 10.0, 16.45]
+    farben = ["#EAF4ED", "#E8F1FB", "#FFF1E5"]
+    rand = ["#82B49B", "#7CA1D2", "#DAAA77"]
+    namen = ["A3 · lokaler IP-Pfad", "A1 · Zigbee-Funk", "A2 · externer IP-Pfad"]
+    schritte = [
+        ["Lokaler TCP-Verkehr", "Long-Poll-Verbindungen",
+         "Abweichung vom Leerlauf", "Nutzlast-Zuordnungstabelle",
+         "Rückstellung / Follow-up", "A3-Einzelmeldungen"],
+        ["Zigbee-Frames", "52-Byte-Kandidaten", "R1: Roots / Follow-ups",
+         "13 Merkmale + LR<br>(Modell aus Problem A)",
+         "B1: Nachverarbeitung", "A1-Einzelmeldungen"],
+        ["Externer TCP-Verkehr", "TCP-443-Blöcke", "G1 / G2 / G3",
+         "1-NN auf TCP-Nutzlast", "Keine B1-Nachverarbeitung",
+         "A2-Einzelmeldungen"],
+    ]
+    ys = [12.60, 11.55, 10.50, 9.45, 8.40, 7.35]
+    lane_w, lane_h = 5.65, 0.76
+    for i, x in enumerate(xs):
+        _ff1_box(fig, x, 13.63, namen[i], w=lane_w, h=0.67,
+                 fill=farben[i], line=rand[i], font_size=18)
+        for j, (y, text) in enumerate(zip(ys, schritte[i])):
+            _ff1_box(fig, x, y, text, w=lane_w, h=lane_h,
+                     fill=farben[i] if j in (2, 4) else "#FFFFFF",
+                     line=rand[i], font_size=16)
+            if j:
+                _ff1_pfeil(fig, x, ys[j-1] - lane_h/2,
+                            x, y + lane_h/2)
+
+    fig.add_shape(type="line", x0=0.55, x1=19.45,
+                  y0=6.72, y1=6.72,
+                  line=dict(color="#CDD3DB", width=1.5))
+    fig.add_annotation(
+        x=10.0, y=6.38,
+        text="Fusionen: Eingaben stammen aus Zwischenschritten, nicht aus den Einzelmeldungen",
+        showarrow=False, font=dict(size=16, color="#5F6368"),
+    )
+
+    # Source ports: sources are visible in the upper pipelines.
+    # A3 = Klassifikation plus Restore-/Follow-up-Status.
+    # A1+A3 = R1-Roots, bei fehlendem/unknown A3 zusaetzlich A1 nach B1.
+    # A1+A2 = A1-Merkmale an Roots + lediglich G1 aus A2.
+    input_y = 5.05
+    _ff1_box(fig, 2.75, input_y,
+             "A3-Klassifikation<br>inkl. Rückstellung / Follow-up",
+             w=4.4, h=0.90, fill="#EAF4ED", line=rand[0], font_size=15)
+    _ff1_box(fig, 7.60, input_y,
+             "A1-Roots nach R1<br>A1 nach B1 nur als Fallback",
+             w=4.4, h=0.90, fill="#E8F1FB", line=rand[1], font_size=15)
+    _ff1_box(fig, 12.25, input_y,
+             "A1-Roots + 13 Merkmale",
+             w=4.4, h=0.90, fill="#E8F1FB", line=rand[1], font_size=15)
+    _ff1_box(fig, 17.10, input_y,
+             "Nur A2-G1-Kandidaten<br>binäres Merkmal (±0,5 s)",
+             w=4.4, h=0.90, fill="#FFF1E5", line=rand[2], font_size=15)
+
+    # Orthogonale Quellkabel, stets VOR der Nachverarbeitung bzw.
+    # den Einzelmeldungen abgezweigt. Keine Kabelverbindung von
+    # A1/A2/A3-Einzelmeldungen zu einer der Fusionen.
+    def quellkabel(punkte: list[tuple[float,float]], farbe: str) -> None:
+        for (x0, y0), (x1, y1) in zip(punkte[:-2], punkte[1:-1]):
+            fig.add_shape(type="line", x0=x0, y0=y0, x1=x1, y1=y1,
+                          line=dict(color=farbe, width=1.6))
+        (x0, y0), (x1, y1) = punkte[-2:]
+        _ff1_pfeil(fig, x0, y0, x1, y1, farbe=farbe)
+
+    # A3 Folgeentscheidung (links) -> A1+A3 Eingang.
+    quellkabel([(6.375, 8.40), (6.55, 8.40), (6.55, 5.68),
+                (2.75, 5.68), (2.75, 5.50)], rand[0])
+    # A1 Roots aus R1 (links) -> A1+A3 Eingang.
+    quellkabel([(7.175, 10.50), (6.81, 10.50), (6.81, 5.85),
+                (7.60, 5.85), (7.60, 5.50)], rand[1])
+    # A1-Root-Merkmale vor B1 (rechts) -> A1+A2 Eingang.
+    quellkabel([(12.825, 9.45), (13.05, 9.45), (13.05, 5.87),
+                (12.25, 5.87), (12.25, 5.50)], rand[1])
+    # G1-Kandidaten direkt aus der A2-Generatorstufe (links),
+    # OHNE G2/G3 oder 1-NN -> A1+A2 Eingang.
+    quellkabel([(13.625, 10.50), (13.36, 10.50), (13.36, 6.07),
+                (17.10, 6.07), (17.10, 5.50)], rand[2])
+
+    # Arrowhead connectors to the two fusion results.
+    _ff1_box(fig, 5.20, 3.08,
+             "A1 + A3 · Root–Kandidat-Paarung (±0,5 s)<br>Strict / Fallback · A3-Klassifikation hat Vorrang",
+             w=8.6, h=1.0, fill="#E9EEF6", font_size=17)
+    _ff1_box(fig, 14.70, 3.08,
+             "A1 + A2 · 13 + 1 Merkmale → neue LR<br>anschließend B0 / B1",
+             w=8.6, h=1.0, fill="#E9EEF6", font_size=17)
+    for x0, x1 in ((2.75, 3.8), (7.60, 6.6), (12.25, 13.35), (17.10, 16.1)):
+        _ff1_pfeil(fig, x0, 4.59, x1, 3.61)
+
+    fig.add_annotation(
+        x=5.20, y=1.79,
+        text="A3-Rückstellung / Follow-up → keine Meldung, auch bei Fallback",
+        showarrow=False, font=dict(size=14, color="#5F6368"),
+    )
+    fig.add_annotation(
+        x=14.70, y=1.79,
+        text="G2, G3 und A2-1-NN sind nicht Teil dieser Fusion",
+        showarrow=False, font=dict(size=14, color="#5F6368"),
+    )
+    fig.add_annotation(
+        x=10, y=0.78, text="Schematische Darstellung der Datenflüsse; keine Messdaten",
+        showarrow=False, font=dict(size=13, color="#777777"),
+    )
+
+    speichere(fig, "abb_ff1_verfahrensuebersicht_korrigiert",
+              aus_dir=ziel, breite=1780, hoehe=1320)
+    return fig
+
+
+def plot_ff1_r1_b1_zeitstrahl(aus_dir: Path | None = None) -> go.Figure:
+    """Schematische Beispiele fuer R1 und B1, KEINE gemessenen Ereigniszeiten.
+
+    R1: Root bei 0 s, Follow-up bei 1,8 s und naechster Root bei 6,3 s.
+    B1 (separates Beispiel): ausloesender Root bei 0 s, Rueckstellungs-
+    kandidat bei 31,2 s. Weitere Trigger werden nicht dargestellt.
+    """
+    ziel = aus_dir if aus_dir is not None else PLOTS_DIR.parent / "kap-ff1"
+    fig = make_subplots(
+        rows=2, cols=1, shared_xaxes=False,
+        vertical_spacing=0.17,
+        subplot_titles=(
+            "R1: Folgekandidaten innerhalb von 4,5 s",
+            "B1: zeitliche Unterdrückung einer möglichen Rückstellung",
+        ),
+    )
+    fig.update_layout(
+        **LAYOUT,
+
+        title=dict(text="Regeln R1 und B1 – schematische Beispiele", x=0.5),
+        showlegend=False,
+        margin=dict(l=80, r=45, t=100, b=70),
+    )
+
+    for a in fig.layout.annotations:
+        if a.text in {
+            "R1: Folgekandidaten innerhalb von 4,5 s",
+            "B1: zeitliche Unterdrückung einer möglichen Rückstellung",
+        }:
+            a.font = dict(size=17, color="#30343B")
+
+    # Zuerst die farbigen Intervalle im Hintergrund.
+    fig.add_vrect(x0=0, x1=4.5, fillcolor="rgba(76,114,176,0.12)",
+                  line_width=0, row=1, col=1)
+    fig.add_vrect(x0=29.9, x1=33.6, fillcolor="rgba(221,132,82,0.18)",
+                  line_width=0, row=2, col=1)
+
+    # Grundlinien der beiden Zeitachsen.
+    for zeile, xmax in ((1, 7.2), (2, 35.5)):
+        fig.add_trace(
+            go.Scatter(x=[0, xmax], y=[0.55, 0.55], mode="lines",
+                       line=dict(color="#A7ADB5", width=2),
+                       hoverinfo="skip", showlegend=False),
+            row=zeile, col=1,
+        )
+
+    def punkt(zeile: int, x: float, text: str, farbe: str,
+              *, symbol: str = "circle", textposition: str = "top center") -> None:
+        fig.add_trace(
+            go.Scatter(
+                x=[x], y=[0.55], mode="markers+text",
+                marker=dict(color=farbe, symbol=symbol, size=18,
+                            line=dict(color="white", width=1.5)),
+                text=[text], textposition=textposition,
+                textfont=dict(size=15, color="#223043"),
+                hovertemplate=f"{text.replace('<br>', ' – ')}<extra></extra>",
+                showlegend=False,
+            ), row=zeile, col=1,
+        )
+
+    # R1: Jeder Kandidat wird relativ zum LETZTEN Root desselben Knotens
+    # beurteilt. Ein Follow-up verschiebt den Root nicht.
+    punkt(1, 0, "Root<br>0,0 s", FARBEN["normal"],
+          symbol="diamond", textposition="top right")
+    punkt(1, 1.8, "Follow-up<br>1,8 s", FARBEN["zustellung"])
+    punkt(1, 6.3, "Neuer Root<br>6,3 s", FARBEN["anker"])
+    fig.add_annotation(
+        x=2.25, y=1.20, xref="x", yref="y",
+        text="Unterdrückungsbereich: &lt; 4,5 s ab Root",
+        showarrow=False, font=dict(size=15, color="#4C72B0"),
+    )
+    fig.add_vline(x=4.5, line=dict(color="#4C72B0", width=1.3, dash="dash"),
+                  row=1, col=1)
+
+    # B1: Ein als ausloesend eingestufter Root setzt den Zeitbezug.
+    # Der weitere Root wird unabhaengig von seiner vorhergesagten Klasse
+    # unterdrueckt, wenn sein Kandidatenzeitpunkt ins B1-Fenster faellt.
+    punkt(2, 0, "Auslösender Root<br>0,0 s", FARBEN["normal"],
+          symbol="diamond", textposition="top right")
+    punkt(2, 31.2, "Root unterdrückt<br>Zustand zurückgesetzt", FARBEN["zustellung"])
+    for grenze in (29.9, 33.6):
+        fig.add_vline(x=grenze, line=dict(color="#DD8452", width=1.2,
+                                        dash="dash"), row=2, col=1)
+    fig.add_annotation(
+        x=31.75, y=1.27, xref="x2", yref="y2",
+        text="B1-Fenster: 29,9–33,6 s",
+        showarrow=False, font=dict(size=15, color="#B26A31"),
+    )
+
+    # fig.add_annotation(
+    #     x=11.7, y=0.00, xref="x2", yref="y2",
+    #     text="Zeitbezug: letzter auslösender Root; ein neuer Auslöser erneuert ihn.",
+    #     showarrow=False, align="left",
+    #     font=dict(size=14, color="#5F6368"),
+    # )
+
+    fig.update_xaxes(range=[-0.18, 7.2], tickmode="array",
+                     tickvals=[0, 1.8, 4.5, 6.3],
+                     ticktext=["0", "1,8", "4,5", "6,3"],
+                     showgrid=True, gridcolor="#ECEFF1", row=1, col=1)
+    fig.update_xaxes(range=[-0.7, 35.5], tickmode="array",
+                     tickvals=[0, 10, 20, 29.9, 31.2, 33.6],
+                     ticktext=["0", "10", "20", "29,9", "31,2", "33,6"],
+                     title_text="Zeit seit dem jeweiligen auslösenden Root [s]",
+                     showgrid=True, gridcolor="#ECEFF1", row=2, col=1)
+    for zeile in (1, 2):
+        fig.update_yaxes(range=[-0.08, 1.52], visible=False,
+                         fixedrange=True, row=zeile, col=1)
+
+    speichere(fig, "abb_ff1_r1_b1_zeitstrahl_kompakt", aus_dir=ziel,
+              breite=1320, hoehe=680)
+    return fig
+
+
 # ================================= AUFRUF ===================================
 ABBILDUNGEN = {
     "1": plot_leerlaufzyklus,
     "2": plot_versatz_zyklusphase,
     "3": plot_zeitstrahl_ereignis,
+    "4": plot_ff1_verfahrensuebersicht,
+    "5": plot_ff1_r1_b1_zeitstrahl,
 }
 
 

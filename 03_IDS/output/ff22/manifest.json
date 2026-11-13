@@ -6,7 +6,8 @@
     "03_IDS\\output\\e7\\E-V-B\\e7_entscheidungen.csv": "2557ce5471a8f4cfe521916cc69fe78d67d64e2e96a8d107b2d83705754616ec",
     "03_IDS\\output\\e7\\E-V-B_run03\\e7_entscheidungen.csv": "90919d72a86c96b3024ace2cdedf8ef7173d84cf4d79c24c60c692f043ce713b",
     "03_IDS\\output\\e1\\E-C-B\\e1_entscheidungen.csv": "87107f0204d6c289e8088ff087541dbd6150c84bce8fbfd0519d5a64558170dd",
-    "03_IDS\\output\\e1_sensitivitaet\\E-C-B\\e1s_entscheidungen.csv": "bd166a1bc5176bf41a527779e4facb432f18e2c34249191f261cd8f9939aca56"
+    "03_IDS\\output\\e1_sensitivitaet\\E-C-B\\e1s_entscheidungen.csv": "bd166a1bc5176bf41a527779e4facb432f18e2c34249191f261cd8f9939aca56",
+    "03_IDS\\output\\eu\\E-U-B\\eu_entscheidungen.csv": "b5c5e926e911725dc1aca13f0ee0c8392aefcc1dcb378b48299363baf4e9b83b"
   },
   "ausgaben_sha256": {
     "ff22_e0_begriffe.csv": "d7d39e986cf42da3c94c9dd10a88a647b5d36868ffbaa6b286956a80bf39af5f",
@@ -16,7 +17,9 @@
     "ff22_e1s_ereignisse.csv": "a686dab184cb5df8043f8ab4fa8b898801a08c4fb8937f235413b164fdbba417",
     "ff22_e1s_zaehlungen.csv": "c2a869a7c627ab606921d9a08e80a213a82a6548b6daa61cdf8bad139461d55e",
     "ff22_e7_ereignisse.csv": "bd988f3680892f97db7abde229f4e2e0020fca84fba4cdbe939d66db3a364073",
-    "ff22_e7_zaehlungen.csv": "d08cc37d3a5bf0ef9ff47dae58b0c369991daa702238130c86ac800de88efce5"
+    "ff22_e7_zaehlungen.csv": "d08cc37d3a5bf0ef9ff47dae58b0c369991daa702238130c86ac800de88efce5",
+    "ff22_eu_ereignisse.csv": "59fd4ff1fc0d48737901ddd9ae6336c9e03ccb2006c3e8cae498cafcb02ea404",
+    "ff22_eu_zaehlungen.csv": "e3c3e486d8dd7ed7c4756c99e6a0688d8a30e1d6eb7a6a222a03ca0793c65e40"
   },
   "hinweis": "Nur Berichtsbegriffe vorhandener Entscheidungen; keine Regel-, Schwellen- oder Modellaenderung. Wilson-Intervalle deskriptiv; E7 ohne Raten."
 }

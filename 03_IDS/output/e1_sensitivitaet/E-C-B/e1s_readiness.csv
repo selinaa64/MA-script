@@ -26,7 +26,7 @@ A,Bedingung ist E1 und nicht Entwicklung/Holdout,True,E-C-B
 5,run03: Stoppsignal protokolliert (TERM oder KILL),True,signal=KILL
 6,"run03: Subscription vor dem Stopp gueltig, kein unbeabsichtigter Exit",True,"subscription=belegt, fehlerantworten_vor_stopp=0, exit_code=None, parse_fehler=0"
 7a,"run03: Client-Stopp bestaetigt (kein Clientprozess, kein client_stop_failed)",True,"stop_completed=1793622030936392960, failed=False"
-7b,run03: Neustart bestaetigt (Subscription ID im erneuerten Prozessprotokoll),True,"t_resubscribe=1793622332819293184, zyklen_erneuert=12"
+7b,run03: Neustart bestaetigt (Subscription ID im erneuerten Prozessprotokoll),True,"t_resubscribe=1793622332819293184, zyklen_erneuert=354"
 8,run03: Stoppdauer >= 240 s,True,stoppdauer_s=305.7
 9,run03: keine Counter-Luecke eines Sensorknotens in der Stoppphase,True,luecken_im_stopp=0
 4b,"run03: labels.csv vorhanden, Ereignisse in der Stoppphase",True,labels_im_stopp=3 (Plan: 3)

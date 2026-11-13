@@ -1,0 +1,4 @@
+condition,run,phase,von_ns,bis_ns,dauer_s,zeit_aktiv_s,zeit_fehlerschleife_s,zeit_inaktiv_s,zeit_eth0_still_s,episoden_beginnend,episoden_ueberlappend,episoden_betrieb_beginnend,episoden_betrieb_ueberlappend,episoden_grenzueberschreitend
+E-U-B,run01,vor_trennung,1793633672160304640,1793633888641044736,216.5,209.2,0,0.2,0,1,1,0,0,0
+E-U-B,run01,getrennt,1793633888641044736,1793634189656266752,301.0,301.0,0,0.0,0,0,0,0,0,0
+E-U-B,run01,nach_wiederherstellung,1793634189656266752,1793634375495168512,185.8,182.1,0,0.0,0,0,0,0,0,0

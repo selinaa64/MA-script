@@ -3,8 +3,9 @@
 
 Fuehrt die Befunde zu einer Matrix je Stoerart zusammen und rechnet zwei bisher nur explorativ
 gezaehlte Groessen reproduzierbar nach. Belegtyp je Zeile:
-    A  empirisch   an eigenen Aufnahmen gemessen (E0, E7, B-LONG, Pilot)
-    B  ablativ     kontrollierter Eingriff in vorhandene Daten (Frame-Drop-Ablation FF1.1)
+    A  empirisch   an eigenen Aufnahmen gemessen (E0, E7, E1, EU, B-LONG)
+    B  ablativ     kontrollierter Eingriff in vorhandene Daten (Frame-Drop-Ablation FF1.1; Wegfall des
+                   A3-Nachweises in E0 gezaehlt, nicht simuliert)
     C  analytisch  aus Protokoll, Indikatordefinition oder Topologie abgeleitet, nicht gemessen
 Keine neue Regel, kein neuer Indikator, keine Schwelle; MAC-Sequenzluecken und Orphan-ACKs werden
 nur gezaehlt (sie sind keine Eingabe des IDS).
@@ -20,7 +21,10 @@ Rechnet neu (E0, 27 Runs B/D, eingaben.runs()):
     eth0-Mitschnitt: Interface Statistics Blocks der pcapng-Dateien (ifrecv, ifdrop, osdrop) aller
     Aufnahmen ausser GEN/COMBI.
 Liest fuer die Matrix: e0_indikatoren.csv, e0_counter_spruenge.csv, g1/g1_episoden.csv,
-e7/E-V-B/e7_indikator_latenz.csv, pilot_e1/*, 02_BL_events/pipeline_output/evaluation/ff1/ff1_framedrop.csv.
+e7/E-V-B/e7_indikator_latenz.csv, e1/E-C-B/e1_stopp_signatur.csv, e1/E-C-B/e1_indikator_latenz.csv,
+g1/g1_e1_phasen.csv, ff22/ff22_e1_zaehlungen.csv, eu/E-U-B/eu_uplink_signatur.csv, eu/E-U-B/eu_zustellung.csv,
+02_BL_events/pipeline_output/evaluation/ff1/ff1_framedrop.csv. Der E1-Pilot (A3-PILOT, explorativ) wird seit
+13.11.2026 nicht mehr herangezogen; seine Befunde sind durch E1 (drei Laeufe, Prozesslog) abgedeckt.
 
     Einzelunterdrueckung bei normalem Pfad (hergeleitete Schranke statt Experiment E2, Protokoll v2
     Abschnitt 15): fuer jede konsistente Zielentscheidung der Detektorzellen (LR, Oracle; OOF), was nach
@@ -220,14 +224,22 @@ def matrix(kz: pd.DataFrame, lu: pd.DataFrame, orph: pd.DataFrame, isbt: pd.Data
     spr = pd.read_csv(OUT / "e0_counter_spruenge.csv")
     epi = pd.read_csv(OUT / "g1" / "g1_episoden.csv")
     lat7 = pd.read_csv(OUT / "e7" / "E-V-B" / "e7_indikator_latenz.csv").set_index("marke")
-    pw = pd.read_csv(OUT / "pilot_e1" / "pilot_a3_pfad_wechsel.csv")
-    pm = json.loads((OUT / "pilot_e1" / "manifest.json").read_text(encoding="utf-8"))
-    pf = pd.read_csv(OUT / "pilot_e1" / "pilot_sendung_nach_fin.csv")
     fd = pd.read_csv(FRAMEDROP, keep_default_na=False)
     fd = fd[(fd["klasse"] == "alle") & (fd["modell"] == "lr")].set_index(["szenario", "typ"])   # Matrix nennt LR (Hauptmodell)
     expo = float(ind["dauer_h"].sum())
     betrieb = epi[epi["lage"] == "betrieb"]
-    pilot_inaktiv = float(pw.loc[pw["nach"] == "inaktiv", "t_rel_stopp_s"].iloc[0])
+    # E1 (Client-Stopp, drei Laeufe 02.11.2026) und EU (Uplink-Trennung, ein Lauf 02.11.2026): nur gelesen,
+    # wenn die Auswertungen vorliegen (run_e1.py, run_eu.py, g1_pfadbaseline.py, ff22_kennzahlen.py).
+    e1s_p, e1l_p = OUT / "e1" / "E-C-B" / "e1_stopp_signatur.csv", OUT / "e1" / "E-C-B" / "e1_indikator_latenz.csv"
+    e1s = pd.read_csv(e1s_p) if e1s_p.exists() else None
+    e1l = pd.read_csv(e1l_p) if e1l_p.exists() else None
+    g1e1_p = OUT / "g1" / "g1_e1_phasen.csv"
+    g1e1 = pd.read_csv(g1e1_p) if g1e1_p.exists() else None
+    eus_p, euz_p = OUT / "eu" / "E-U-B" / "eu_uplink_signatur.csv", OUT / "eu" / "E-U-B" / "eu_zustellung.csv"
+    eus = pd.read_csv(eus_p) if eus_p.exists() else None
+    euz = pd.read_csv(euz_p) if euz_p.exists() else None
+    z22_p = OUT / "ff22" / "ff22_e1_zaehlungen.csv"
+    z22 = pd.read_csv(z22_p) if z22_p.exists() else None
     mac = kz[kz["knoten"] != "0x0000"]
     sicht = lu[lu["knoten"] != "0x0000"]["sichtbar_nach_s"]
     im_ziel = int((lu["im_kontext_eines_ziels"] != "").sum())
@@ -238,22 +250,65 @@ def matrix(kz: pd.DataFrame, lu: pd.DataFrame, orph: pd.DataFrame, isbt: pd.Data
     lr_erk1 = int((~lr["maskiert_ids0"] & ~lr["ids1_enthaltung"]).sum())
     p = lambda x: f"{100 * float(x):.0f} %"  # noqa: E731
     de = lambda x, n=1: f"{float(x):.{n}f}".replace(".", ",")  # noqa: E731
+    if e1s is not None:
+        e1_stopp = (f"E1: {de(e1s['latenz_inaktiv_seit_stopp_s'].min())} bis {de(e1s['latenz_inaktiv_seit_stopp_s'].max())} s nach Stopp "
+                    f"({de(e1s['latenz_inaktiv_seit_letztem_syn_s'].min())} s nach letztem SYN, {len(e1s)}/{len(e1s)} Laeufe, SIGTERM und SIGKILL gleich); ")
+        e1_beleg, e1_quelle = "E1, ", "e1/E-C-B/e1_stopp_signatur.csv; "
+        e1_fin = (f"FIN/RST des Clients {de(1000 * e1s['erstes_fin_rst_nach_signal_s'].min(), 0)} bis "
+                  f"{de(1000 * e1s['erstes_fin_rst_nach_signal_s'].max(), 0)} ms nach dem Signal sichtbar, aber nicht genutzt")
+        e1_sendung = (f"E1: {int(e1s['sendungen_controller_im_stopp'].min())} Sendungen je Lauf ({int(e1s['nutzlast_controller_im_stopp'].min())} B), "
+                      f"erste {de(e1s['erste_sendung_controller_rel_stopp_s'].min())} bis {de(e1s['erste_sendung_controller_rel_stopp_s'].max())} s nach dem Stopp")
+        e1_sendung_beleg, e1_sendung_quelle = f"A (E1, {len(e1s)} Laeufe)", "e1/E-C-B/e1_stopp_signatur.csv"
+    else:
+        e1_stopp, e1_beleg, e1_quelle = "", "", ""
+        e1_fin, e1_sendung, e1_sendung_beleg, e1_sendung_quelle = "FIN des Clients sichtbar, aber nicht genutzt", "-", "-", "-"
+    e1_neustart = ("" if e1l is None else
+                   f"; E1 {de(e1l.loc[e1l['marke'] == 'client_restart_ready', 'latenz_s'].max())} s")
+    if g1e1 is not None:
+        st = g1e1[g1e1["phase"] == "gestoppt"]["zeit_eth0_still_s"]
+        e1_eth0 = f"; E1-Stopp: eth0_still {de(st.min())} bis {de(st.max())} s je Lauf wahr (kein Client, Firmware ohne 10-s-Takt)"
+        e1_eth0_grenze = "; im Client-Stopp mit der Firmware ab 02.11. wahr, von 'kein Verkehr' nicht unterscheidbar (E1)"
+        e1_eth0_quelle = "; g1/g1_e1_phasen.csv"
+    else:
+        e1_eth0, e1_eth0_grenze, e1_eth0_quelle = "", "", ""
+    e1_fk = ("" if z22 is None else
+             f"; E1: {int(z22[(z22['zelle'] == 'classifier_lrxdetektor') & (z22['variante'] == 'IDS0')]['fehlende_korrespondenz_korrekt_pfad_gestoppt'].iloc[0])} "
+             f"im Stopp gemeldet (Pfad gestoppt)")
+    if eus is not None:
+        u = eus.iloc[0]
+        zg = (euz[(euz["zelle"] == "oraclexoracle") & (euz["phase"] == "getrennt") & (euz["variante"] == "IDS0")].iloc[0]
+              if euz is not None else None)
+        uplink_latenz = (f"EU: a2_luecke schon bei Trennungsbeginn wahr (Latenz {de(u['latenz_a2_luecke_seit_trennung_s'])} s), in der Trennung nur "
+                         f"{p(u['anteil_zeit_a2_luecke_in_trennung'])} der Zeit; a3_pfad {u['a3_zustaende_in_trennung']}; erstes Cloud-Paket "
+                         f"{de(u['erstes_cloudpaket_nach_wiederherstellung_s'])} s nach Wiederherstellung")
+        uplink_befund = (f"{ind['a2_luecke_episoden'].sum():.0f} Episoden im Betrieb (E0, bis 29.10.); EU ({de(u['trenndauer_s'], 0)} s Trennung): "
+                         f"{int(u['n443_cloud_in_trennung'])} Cloud-Pakete, {int(u['n443_controller_in_trennung'])} Controller-Pakete "
+                         f"({int(u['n443_controller_syn_in_trennung'])} SYN-Wiederholungen)"
+                         + ("" if zg is None else f"; lokale Zustellung {int(zg['zugestellt'])}/{int(zg['zielentscheidungen'])} in der Trennung"))
+        uplink_beleg = "A (EU, 1 Lauf) + C"
+        uplink_quelle = "e0_indikatoren.csv; eu/E-U-B/eu_uplink_signatur.csv, eu_zustellung.csv"
+        uplink_grenze = ("Trennung am Pi (FORWARD-DROP): lokaler Pfad vom Uplink unabhaengig; a2_luecke zeigt die Trennung mit dieser Firmware "
+                         "nicht an (seit E1 auch im verbundenen Zustand wahr); Blockade upstream ununterscheidbar von Cloud-Ausfall (C)")
+    else:
+        uplink_latenz, uplink_befund, uplink_beleg = "30 s (Definition)", f"{ind['a2_luecke_episoden'].sum():.0f} Episoden im Betrieb", "C"
+        uplink_quelle = "e0_indikatoren.csv"
+        uplink_grenze = "keine reale Uplink-Stoerung aufgenommen; Blockade upstream ununterscheidbar von Cloud-Ausfall (C)"
     z = [
         {"stoerart": "Client-Stopp", "punkt": "A3 (eth0, 8444)", "signatur": "keine 8444-Aufbauten des Clients; FIN ohne neuen Aufbau",
-         "indikator": "a3_pfad = inaktiv (40 s ohne SYN)", "latenz": f"Pilot: {de(pilot_inaktiv)} s nach Stopp (40,1 s nach letztem SYN); E7: Stopp 7,1 s nicht erkannt; analytisch 8,7 bis 40 s nach Stopp (31,31-s-Takt)",
-         "fehlausloesung_e0": f"0 im Betrieb ({ind['zeit_a3_inaktiv_nach_startphase_s'].sum():.0f} s nach Startphase)", "belegtyp": "A (Pilot explorativ, E7) + C",
-         "quelle": "pilot_e1/pilot_a3_pfad_wechsel.csv; e7_indikator_latenz.csv; zustand.py", "grenze": "FIN nach 0,8 s sichtbar, aber nicht genutzt; ununterscheidbar von OUTPUT-DROP am Pi (C)"},
+         "indikator": "a3_pfad = inaktiv (40 s ohne SYN)", "latenz": f"{e1_stopp}E7: Stopp 7,1 s nicht erkannt (kuerzer als 40 s); analytisch 8,7 bis 40 s nach Stopp (31,31-s-Takt)",
+         "fehlausloesung_e0": f"0 im Betrieb ({ind['zeit_a3_inaktiv_nach_startphase_s'].sum():.0f} s nach Startphase)", "belegtyp": f"A ({e1_beleg}E7) + C",
+         "quelle": f"{e1_quelle}e7_indikator_latenz.csv; zustand.py", "grenze": f"{e1_fin}; ununterscheidbar von OUTPUT-DROP am Pi (C)"},
         {"stoerart": "Neustart/Erneuerung", "punkt": "A3 (eth0, 8444)", "signatur": "erster 8444-Aufbau, Anmeldeblock", "indikator": "a3_pfad = aktiv",
-         "latenz": f"Pilot <= 0,1 s (Raster 0,1 s); E7 {de(lat7.loc['client_restart_ready', 'latenz_s'])} s", "fehlausloesung_e0": "-", "belegtyp": "A",
-         "quelle": "pilot_e1; e7_indikator_latenz.csv", "grenze": "-"},
+         "latenz": f"E7 {de(lat7.loc['client_restart_ready', 'latenz_s'])} s{e1_neustart}", "fehlausloesung_e0": "-", "belegtyp": "A",
+         "quelle": "e7_indikator_latenz.csv" + ("; e1/E-C-B/e1_indikator_latenz.csv" if e1l is not None else ""), "grenze": "-"},
         {"stoerart": "Abonnementverfall", "punkt": "A3 (eth0, 8444)", "signatur": ">= 4 Aufbauten in 10 s, 1630-B-Fehlerantwortbloecke",
          "indikator": "a3_pfad = fehlerschleife", "latenz": f"E7 {de(lat7.loc['verfall_beobachtet', 'latenz_s'])} s; B-LONG 3,0 s",
          "fehlausloesung_e0": f"{int((betrieb['ursache'] == 'syn_burst_koinzident_zustellungen').sum())} Episode (3,1 s, SYN-Burst koinzident mit Zustellungen), {de(len(betrieb) / expo, 3)} Episoden/h im Betrieb",
          "belegtyp": "A", "quelle": "e7_indikator_latenz.csv; g1/g1_episoden.csv", "grenze": "Ursache nur mit Client-Log belegbar (Fehlercode -32001)"},
         {"stoerart": "Sendung des Controllers in geschlossene Verbindung", "punkt": "A3 (eth0, 8444)", "signatur": "Nutzlast vom Controller nach Client-FIN, RST des Pi",
-         "indikator": "keiner (nicht implementiert)", "latenz": f"Pilot: {de(pf.loc[0, 'abstand_fin_sendung_s'])} s nach FIN, {int(pf.loc[0, 'nutzlast_nach_fin'])} B",
-         "fehlausloesung_e0": "-", "belegtyp": "A (Pilot, 1 Fall)", "quelle": "pilot_e1/pilot_sendung_nach_fin.csv",
-         "grenze": "nicht als Zustellung gewertet (kein A3-Kandidat); Empfang am Client passiv nicht sichtbar"},
+         "indikator": "keiner (nicht implementiert)", "latenz": e1_sendung,
+         "fehlausloesung_e0": "-", "belegtyp": e1_sendung_beleg, "quelle": e1_sendung_quelle,
+         "grenze": "nicht als Zustellung gewertet (kein A3-Kandidat, Stoppphase 9/9 Alarm bzw. Enthaltung); Empfang am Client passiv nicht sichtbar"},
         {"stoerart": "Funkverlust beim Sniffer (gesicherter Frame)", "punkt": "A1 (Zigbee)", "signatur": "Sprung des NWK-Security-Counters eines Knotens",
          "indikator": "a1_funk = luecke (60 s rueckblickend)", "latenz": f"erst beim naechsten Datenframe des Knotens: {de(spr['latenz_seit_vorherigem_frame_s'].min())} bis {de(spr['latenz_seit_vorherigem_frame_s'].max(), 0)} s (obere Schranke, {len(spr)} Faelle)",
          "fehlausloesung_e0": f"{len(spr)} Spruenge = {len(spr)} GT-Luecken, keine falschen", "belegtyp": "A",
@@ -272,24 +327,24 @@ def matrix(kz: pd.DataFrame, lu: pd.DataFrame, orph: pd.DataFrame, isbt: pd.Data
                                               f"einzelner Data Request/ACK/Koordinatorframe: {p(fd.loc[('einzel', 'data_requests'), 'anteil_meldung_geaendert'])}/{p(fd.loc[('einzel', 'acks_data_requests'), 'anteil_meldung_geaendert'])}/{p(fd.loc[('einzel', 'koordinator_daten'), 'anteil_meldung_geaendert'])}"),
          "belegtyp": "B", "quelle": "02_BL_events/pipeline_output/evaluation/ff1/ff1_framedrop.csv", "grenze": "Verlust als Entfernen modelliert"},
         {"stoerart": "eth0-Mitschnittverlust", "punkt": "eth0 (Pi)", "signatur": "Kernel-Drops; keine Pakete", "indikator": "eth0_still (30 s ohne Paket)",
-         "latenz": "30 s (Definition)", "fehlausloesung_e0": f"0 im Betrieb ({de(ind['zeit_eth0_still_s'].sum())} s nur vor dem ersten Paket); ifdrop = 0 in {ifdrop_n} pcapng-Dateien (osdrop nicht protokolliert)",
-         "belegtyp": "A + C", "quelle": "ff21_eth0_isb.csv; e0_indikatoren.csv", "grenze": "Pi ist Router, Client und Messpunkt: Paketverlust zwischen Messpunkt und Client ist ausgeschlossen, Verlust im Client nicht sichtbar (C)"},
+         "latenz": "30 s (Definition)", "fehlausloesung_e0": f"0 im Betrieb ({de(ind['zeit_eth0_still_s'].sum())} s nur vor dem ersten Paket); ifdrop = 0 in {ifdrop_n} pcapng-Dateien (osdrop nicht protokolliert){e1_eth0}",
+         "belegtyp": "A + C", "quelle": f"ff21_eth0_isb.csv; e0_indikatoren.csv{e1_eth0_quelle}", "grenze": f"Pi ist Router, Client und Messpunkt: Paketverlust zwischen Messpunkt und Client ist ausgeschlossen, Verlust im Client nicht sichtbar (C){e1_eth0_grenze}"},
         {"stoerart": "Cloud-/Uplink-Luecke", "punkt": "A2 (eth0, 443)", "signatur": "keine 443-Pakete", "indikator": "a2_luecke (30 s, nur Kontext)",
-         "latenz": "30 s (Definition)", "fehlausloesung_e0": f"{ind['a2_luecke_episoden'].sum():.0f} Episoden im Betrieb", "belegtyp": "C",
-         "quelle": "e0_indikatoren.csv", "grenze": "keine reale Uplink-Stoerung aufgenommen; Blockade upstream ununterscheidbar von Cloud-Ausfall (C)"},
+         "latenz": uplink_latenz, "fehlausloesung_e0": uplink_befund, "belegtyp": uplink_beleg,
+         "quelle": uplink_quelle, "grenze": uplink_grenze},
         {"stoerart": "Ausbleibende Sensormeldung (Sensor sendet nicht, Funk vollstaendig gestoert)", "punkt": "A1 (Zigbee)", "signatur": "keine",
          "indikator": "keiner moeglich", "latenz": "-", "fehlausloesung_e0": "-", "belegtyp": "C", "quelle": "-",
          "grenze": "ohne Frame kein A1-Ereignis, also auch kein Abgleich; nur die periodischen Berichte (2 h) zeigen spaeter, dass ein Knoten lebt"},
         {"stoerart": "Zustellung fehlt bei angezeigtem Pfad (eigentliche Inkonsistenz)", "punkt": "A1 <-> A3", "signatur": "A1-Ereignis ohne tabellenbekannten A3-Block im Fenster",
-         "indikator": "IDS0 (Abgleich)", "latenz": "4,6 s nach dem Kandidaten (Entscheidungszeit)", "fehlausloesung_e0": "E0: 0 reale Faelle; E7: 4/4 gemeldet (Verfall); Pilot: 2/2 im Stopp",
-         "belegtyp": "A", "quelle": "DOKU_FF2.md E.8, E.12, E.13", "grenze": "unterdrueckte Zustellung bei sonst normalem Pfad nie aufgenommen"},
+         "indikator": "IDS0 (Abgleich)", "latenz": "4,6 s nach dem Kandidaten (Entscheidungszeit)", "fehlausloesung_e0": f"E0: 0 reale Faelle; E7: 8/8 gemeldet (Verfall, zwei Laeufe){e1_fk}",
+         "belegtyp": "A", "quelle": "ff22/ff22_e7_zaehlungen.csv" + ("; ff22/ff22_e1_zaehlungen.csv" if z22 is not None else ""), "grenze": "unterdrueckte Zustellung bei sonst normalem Pfad nie aufgenommen"},
         {"stoerart": "Einzelne Zustellung fehlt bei normalem Pfad (vor dem Messpunkt)", "punkt": "A1 <-> A3", "signatur": "kein A3-Block der Meldung; uebriger Verkehr normal",
          "indikator": "IDS0 / IDS1 (Abgleich)", "latenz": "4,6 s nach dem Kandidaten",
          "fehlausloesung_e0": (f"hergeleitet aus E0 (LR x Detektor, {len(lr)} konsistente Zielentscheidungen): IDS0 meldete {lr_erk0}, "
                                f"{int(lr['maskiert_ids0'].sum())} maskiert durch eine Folgemeldung im Fenster ({', '.join(sorted(set(';'.join(lr.loc[lr['maskiert_ids0'], 'maskierende_meldung']).split(';')) - {''}))}); "
                                f"IDS0_naiv {int((~lr['maskiert_naiv']).sum())}; IDS1 {lr_erk1} (zusaetzlich {int((lr['ids1_enthaltung'] & ~lr['maskiert_ids0']).sum())} Enthaltungen wegen Funkluecke)"),
-         "belegtyp": "C (aus E0 gezaehlt, nicht simuliert)", "quelle": "ff21_einzelunterdrueckung.csv; Protokoll v2 Abschnitt 15",
-         "grenze": "klassenagnostischer Abgleich: eine Folgemeldung kann die fehlende Meldung decken; Verlust hinter dem Messpunkt (am Client) ist unsichtbar, eth0 sieht den Block (Pilot)"},
+         "belegtyp": "B (Wegfall des A3-Nachweises in E0 gezaehlt, nicht simuliert; Zuordnung nicht neu ausgefuehrt, obere Schranke der Maskierung)", "quelle": "ff21_einzelunterdrueckung.csv; Protokoll v2 Abschnitt 15",
+         "grenze": "klassenagnostischer Abgleich: eine Folgemeldung kann die fehlende Meldung decken; Verlust hinter dem Messpunkt (am Client) ist unsichtbar, eth0 sieht den Block (E1: Sendungen in die geschlossene Verbindung)"},
     ]
     return pd.DataFrame(z)
 
@@ -322,13 +377,17 @@ def main() -> None:
     (OUT / "thesis").mkdir(parents=True, exist_ok=True)
     tex(mx.assign(stoerart=mx["stoerart"].str.replace("<->", "↔")), "tab_ff21_beobachtbarkeit.tex",
         "FF2.1: Beobachtbarkeit von Störungen am passiven Messpunkt (Pi = Router, Client und Messpunkt). Belegtyp A empirisch "
-        "(E0, E7, B-LONG, Pilot), B ablativ (Frame-Drop-Ablation), C analytisch. Kein Indikator wurde nach diesen Befunden "
+        "(E0, E7, E1, EU, B-LONG), B ablativ (Frame-Drop-Ablation; Wegfall des A3-Nachweises gezählt), C analytisch. Kein Indikator wurde nach diesen Befunden "
         "geändert oder ergänzt.", "tab:ff21_beobachtbarkeit",
         {"stoerart": "Störart", "punkt": "Messpunkt", "indikator": "Indikator", "latenz": "Latenz", "fehlausloesung_e0": "Normalbetrieb / Befund",
          "belegtyp": "Beleg"})
     eingaben = [OUT / f for f in ("e0_indikatoren.csv", "e0_counter_spruenge.csv", "g1/g1_episoden.csv", "e7/E-V-B/e7_indikator_latenz.csv",
-                                  "pilot_e1/pilot_a3_pfad_wechsel.csv", "pilot_e1/pilot_sendung_nach_fin.csv", "pilot_e1/manifest.json",
                                   "e0_entscheidungen.csv")] + [FRAMEDROP, konfig.KANDIDATEN_GT]
+    # E1/EU/FF2.2 nur, wenn vorhanden (dieselben Dateien wie in matrix())
+    eingaben += [q for q in (OUT / "e1" / "E-C-B" / "e1_stopp_signatur.csv", OUT / "e1" / "E-C-B" / "e1_indikator_latenz.csv",
+                             OUT / "g1" / "g1_e1_phasen.csv",
+                             OUT / "eu" / "E-U-B" / "eu_uplink_signatur.csv", OUT / "eu" / "E-U-B" / "eu_zustellung.csv",
+                             OUT / "ff22" / "ff22_e1_zaehlungen.csv", OUT / "ff22" / "ff22_e7_zaehlungen.csv") if q.exists()]
     man = {"eingaben_sha256": {str(p.relative_to(konfig.IDS_ROOT.parent)): sha(p) for p in eingaben},
            "ausgaben_sha256": {p.name: sha(p) for p in sorted(AUS.glob("ff21_*.csv"))},
            "hinweis": "Nur Zaehlung und Zusammenfuehrung; keine Regel, kein Indikator, keine Schwelle geaendert. GEN/COMBI ausgeschlossen."}

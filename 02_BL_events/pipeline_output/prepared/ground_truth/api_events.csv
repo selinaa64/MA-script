@@ -152,6 +152,26 @@ events,E-S-D,run02,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIB
 events,E-S-D,run02,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1788094986715167800,2026-08-30T13:03:06.715+00:00,True,294.543,307.885
 events,E-S-D,run02,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1788095063861397700,2026-08-30T13:04:23.861+00:00,True,371.689,230.739
 events,E-S-D,run02,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1788095093914379600,2026-08-30T13:04:53.914+00:00,True,401.742,200.686
+events,E-U-B,run01,ShutterContact,sensor_report,hdm:ZigBee:18fc2600000e1c50,OPEN,,1793633735992293100,2026-11-02T15:35:35.992+00:00,True,56.726,635.727
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1793633737977889800,2026-11-02T15:35:37.977+00:00,True,58.712,633.741
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1793633768024076500,2026-11-02T15:36:08.024+00:00,True,88.758,603.695
+events,E-U-B,run01,ShutterContact,sensor_report,hdm:ZigBee:18fc2600000e1c50,CLOSED,,1793633797614644000,2026-11-02T15:36:37.614+00:00,True,118.349,574.104
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1793633800030417400,2026-11-02T15:36:40.030+00:00,True,120.764,571.689
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1793633830074943000,2026-11-02T15:37:10.074+00:00,True,150.809,541.644
+events,E-U-B,run01,ShutterContact,sensor_report,hdm:ZigBee:18fc2600000e1c50,OPEN,,1793633904941971300,2026-11-02T15:38:24.941+00:00,True,225.676,466.777
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1793633906974722000,2026-11-02T15:38:26.974+00:00,True,227.709,464.744
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1793633937023492600,2026-11-02T15:38:57.023+00:00,True,257.757,434.695
+events,E-U-B,run01,ShutterContact,sensor_report,hdm:ZigBee:18fc2600000e1c50,CLOSED,,1793633966679324600,2026-11-02T15:39:26.679+00:00,True,287.413,405.04
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1793633969027129000,2026-11-02T15:39:29.027+00:00,True,289.761,402.692
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1793633999087151500,2026-11-02T15:39:59.087+00:00,True,319.821,372.632
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1793634028123738000,2026-11-02T15:40:28.123+00:00,True,348.858,343.595
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1793634060694700200,2026-11-02T15:41:00.694+00:00,True,381.429,311.024
+events,E-U-B,run01,ShutterContact,sensor_report,hdm:ZigBee:18fc2600000e1c50,OPEN,,1793634252647562000,2026-11-02T15:44:12.647+00:00,True,573.382,119.071
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1793634254682466500,2026-11-02T15:44:14.682+00:00,True,575.416,117.036
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1793634284717598700,2026-11-02T15:44:44.717+00:00,True,605.452,87.001
+events,E-U-B,run01,ShutterContact,sensor_report,hdm:ZigBee:18fc2600000e1c50,CLOSED,,1793634314403637200,2026-11-02T15:45:14.403+00:00,True,635.138,57.315
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,VIBRATION_DETECTED,,1793634316643597000,2026-11-02T15:45:16.643+00:00,True,637.378,55.075
+events,E-U-B,run01,VibrationSensor,sensor_report,hdm:ZigBee:18fc2600000e1c50,NO_VIBRATION,,1793634346695075000,2026-11-02T15:45:46.695+00:00,True,667.429,25.024
 events,E-V-B,run01,SoftwareUpdate,system_message,64-da-a0-41-89-d0,"{""automaticUpdatesEnabled"": false, ""swActivationDate"": {""@type"": ""softwareActivationDate"", ""activationDate"": ""2026-10-13T13:20:04.898983Z"", ""latestActivationDate"": ""2026-10-13T13:20:04.898983Z"", ""timeout"": 604800000, ""updateReceived"": ""2026-10-06T13:20:04.898983Z""}, ""swInstalledVersion"": ""10.35.5876-5372"", ""swUpdateAvailableVersion"": ""10.36.6098-5807-10.35.5876-5372"", ""swUpdateLastResult"": ""DOWNLOAD_FAILED"", ""swUpdateState"": ""UPDATE_AVAILABLE""}",,1792664016448843000,2026-10-22T10:13:36.448+00:00,False,-19548.925,20907.598
 events,E-V-B,run01,SoftwareUpdate,system_message,64-da-a0-41-89-d0,"{""automaticUpdatesEnabled"": false, ""swActivationDate"": {""@type"": ""softwareActivationDate"", ""timeout"": 604800000}, ""swInstalledVersion"": ""10.35.5876-5372"", ""swUpdateAvailableVersion"": """", ""swUpdateLastResult"": ""DOWNLOAD_FAILED"", ""swUpdateState"": ""NO_UPDATE_AVAILABLE""}",,1792664017883537800,2026-10-22T10:13:37.883+00:00,False,-19547.49,20906.163
 events,E-V-B,run01,SoftwareUpdate,system_message,64-da-a0-41-89-d0,"{""automaticUpdatesEnabled"": false, ""swActivationDate"": {""@type"": ""softwareActivationDate"", ""timeout"": 604800000}, ""swInstalledVersion"": ""10.35.5876-5372"", ""swUpdateAvailableVersion"": ""10.36.6123-5928"", ""swUpdateLastResult"": ""DOWNLOAD_FAILED"", ""swUpdateState"": ""NO_UPDATE_AVAILABLE""}",,1792667400854427300,2026-10-22T11:10:00.854+00:00,False,-16164.519,17523.192

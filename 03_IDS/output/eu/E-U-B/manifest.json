@@ -1,0 +1,56 @@
+{
+  "spezifikation": "v1 (2026-10-19)",
+  "experiment": "EU Uplink-Trennung, kontrollierte Bestaetigungslaeufe",
+  "bedingung": "E-U-B",
+  "runs": [
+    "run01"
+  ],
+  "regeln_je_run": {
+    "run01": "iptables -I FORWARD 1 -i eth0 -o wlan0 -j DROP; iptables -I FORWARD 1 -i wlan0 -o eth0 -j DROP"
+  },
+  "exposition_h": 0.192,
+  "konstanten_ns": {
+    "FENSTER_VOR_NS": 500000000,
+    "FENSTER_NACH_NS": 1500000000,
+    "ENTSCHEIDUNG_NACH_NS": 4600000000,
+    "A3_PFAD_INAKTIV_NS": 40000000000,
+    "FEHLERSCHLEIFE_FENSTER_NS": 10000000000,
+    "ETH0_STILL_NS": 30000000000,
+    "A2_LUECKE_NS": 30000000000,
+    "A1_FUNK_LUECKE_NS": 60000000000,
+    "CLIENTLOG_VERFUEGBAR_NS": 40000000000,
+    "ZUSTELL_NACHLAUF_NS": 60000000000
+  },
+  "fehlerschleife_min": 4,
+  "trenn_min_s": 240.0,
+  "zellen": [
+    "oraclexoracle",
+    "classifier_lrxoracle",
+    "oraclexdetektor",
+    "classifier_lrxdetektor"
+  ],
+  "varianten": [
+    "IDS0",
+    "IDS0_naiv",
+    "IDS1"
+  ],
+  "holdout_manifest_sha256": "68d5ab08dad7fe478affdf1961278bb21600206bfdf78b67c714cb85f918884d",
+  "hypothesen_sha256": "6063a40235d3deb5242c61a1b41c6c5f85f6e18815462ffa9b5074e273fbc446",
+  "eingaben_sha256": {
+    "pipeline_output\\holdout\\manifest.json": "68d5ab08dad7fe478affdf1961278bb21600206bfdf78b67c714cb85f918884d",
+    "pipeline_output\\holdout\\artefakte\\a1_pooled.joblib": "0f0b65534ef50aec08e344de30ef081b056d12bd6773e126ac948d1f462e613c",
+    "pipeline_output\\holdout\\artefakte\\a1a2_pooled.joblib": "7080ff525dde5f6afdd46b17813bbcd5fbe7075edd77e42a8c55662958a060cd",
+    "pipeline_output\\holdout\\artefakte\\regel_a2_pooled.joblib": "801462d05903605ec512a214667ce56946d879d5e93a02c9cbfb29419793fcc5",
+    "pipeline_output\\holdout\\artefakte\\a1_B.joblib": "0d01cf1102804390f3a5a1b58c7640ea28cffd6028c176d382c5eda110fa6399",
+    "pipeline_output\\holdout\\artefakte\\a1a2_B.joblib": "47b0b3964166250459c571628f072504384af60b3b7c18a8e6ee493c8baec58f",
+    "pipeline_output\\holdout\\artefakte\\regel_a2_B.joblib": "208b8dcb1157eff31ad3bce0b8e03b38dfadd0662c98467d795751691d20db23",
+    "pipeline_output\\holdout\\artefakte\\a3_tabelle_primary.csv": "095aa5e426a4f208e7deda4bdcd12c00906bcdb58e126fabd543ef697e18d85d",
+    "pipeline_output\\holdout\\artefakte\\a3_tabelle_secondary.csv": "245e89f92e7a32e992ab21c6143b93b46307e1169a54d4b5365e147e9e27b3c7",
+    "dataset\\events\\E-U-B\\run01\\labels.csv": "82a14d073bd701bd1c04ae7a74971afecddff15ee6b8eb70c22d3a1bf1f27648",
+    "dataset\\events\\E-U-B\\run01\\e7_timeline.csv": "645be9da264682f7b56e71ef069a65a461c801c5a9918941fbd9951ea55e08ec",
+    "dataset\\events\\E-U-B\\run01\\longpoll_prozess.log": "01af2791d4dba370f8743e01b5ccb4bc757a71b2f58d302b4253b0c94568f34a",
+    "dataset\\events\\E-U-B\\run01\\uplink_regeln.txt": "460279869132951dd3b835d2448291d4c3861c4cbb2f6f307225f704de2026c7",
+    "dataset\\events\\E-U-B\\run01\\longpoll_events.jsonl": "15eaa9c7f145e930f12d6e085f37d2af7f47c50a744cced96f51a720a5f3675f"
+  },
+  "hinweis": "Regeln, Fenster, Indikatoren und Tabelle wie E0 (v1); a2_luecke nur Kontext, nie Veto; keine Anpassung an EU. Hypothesen vorab eingefroren."
+}

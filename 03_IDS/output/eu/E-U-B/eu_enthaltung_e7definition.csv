@@ -1,0 +1,13 @@
+zelle,phase,variante,entscheidungen,sensormeldungen_mit_alert,nichtzustellung_mit_alert,nichtzustellung_mit_alert_unbelegt,enthaltung_bei_nichtzustellung,alarm_bei_nichtzustellung,konsistent_bei_nichtzustellung,nichtzustellung_ohne_alert,potenziell_nachgeliefert,anteil_enthaltung_bei_nichtzustellung,anteil_alarm_bei_nichtzustellung
+oraclexoracle,alle,IDS0,7,7,0,0,0,0,0,0,0,,
+oraclexoracle,alle,IDS0_naiv,7,7,0,0,0,0,0,0,0,,
+oraclexoracle,alle,IDS1,7,7,0,0,0,0,0,0,0,,
+classifier_lrxoracle,alle,IDS0,7,7,0,0,0,0,0,0,0,,
+classifier_lrxoracle,alle,IDS0_naiv,7,7,0,0,0,0,0,0,0,,
+classifier_lrxoracle,alle,IDS1,7,7,0,0,0,0,0,0,0,,
+oraclexdetektor,alle,IDS0,7,7,0,0,0,0,0,0,0,,
+oraclexdetektor,alle,IDS0_naiv,7,7,0,0,0,0,0,0,0,,
+oraclexdetektor,alle,IDS1,7,7,0,0,0,0,0,0,0,,
+classifier_lrxdetektor,alle,IDS0,7,7,0,0,0,0,0,0,0,,
+classifier_lrxdetektor,alle,IDS0_naiv,7,7,0,0,0,0,0,0,0,,
+classifier_lrxdetektor,alle,IDS1,7,7,0,0,0,0,0,0,0,,

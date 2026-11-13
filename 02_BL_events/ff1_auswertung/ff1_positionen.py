@@ -120,7 +120,7 @@ def erkennung() -> list[dict]:
         for gen in ("G1", "G2", "G3"):
             r = a2[(a2["sicht"] == ausw) & (a2["generator"] == gen)].iloc[0]
             aus.append(zeile(menge, r["zielereignisse"], "A2", f"{gen} + RegelA2", r["candidate_recall"], r["macro_f1"], r["alerts"], r["alerts_richtig"],
-                             r["fehlalarme"], r["baseline_h"], r["alerts_baseline_je_h"], r["latenz_median_s"], "Blockbeginn minus Zigbee-Anker",
+                             r["fehlalarme"], r["baseline_h"], r["alerts_baseline_je_h"], r["latenz_median_s"], "entscheidbar_ns minus Zigbee-Anker (Blockende + 1,78 s Pause tcp_443)",
                              "problem_b/a2/zusammenfassung.csv", f"Fehlkandidaten Baseline je h {r['fehlkandidaten_baseline_je_h']}; Baseline mit App nur {r['baseline_h']} h"))
         schema = "D" if menge == "D" else "C+D combined"
         g = f12[f12["schema"] == schema].set_index("ausgang")

@@ -1,0 +1,13 @@
+zelle,phase,pfadmonitor_bei_t_dec,a3_signatur,IDS0,IDS1,ref_zustellung,nichtzustellung_bestaetigt,entscheidungen
+classifier_lrxdetektor,getrennt,aktiv,a3_signatur_unknown_im_fenster,alarm,alarm,ja,False,3
+classifier_lrxdetektor,nach_wiederherstellung,aktiv,a3_signatur_unknown_im_fenster,alarm,alarm,ja,False,2
+classifier_lrxdetektor,vor_trennung,aktiv,a3_signatur_unknown_im_fenster,alarm,alarm,ja,False,2
+classifier_lrxoracle,getrennt,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,3
+classifier_lrxoracle,nach_wiederherstellung,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,2
+classifier_lrxoracle,vor_trennung,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,2
+oraclexdetektor,getrennt,aktiv,a3_signatur_unknown_im_fenster,alarm,alarm,ja,False,3
+oraclexdetektor,nach_wiederherstellung,aktiv,a3_signatur_unknown_im_fenster,alarm,alarm,ja,False,2
+oraclexdetektor,vor_trennung,aktiv,a3_signatur_unknown_im_fenster,alarm,alarm,ja,False,2
+oraclexoracle,getrennt,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,3
+oraclexoracle,nach_wiederherstellung,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,2
+oraclexoracle,vor_trennung,aktiv,klartext_zustellung_im_fenster,konsistent,konsistent,ja,False,2

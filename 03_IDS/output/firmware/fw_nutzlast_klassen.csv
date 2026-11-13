@@ -68,3 +68,10 @@ e1,ohne_referenz,760,3,e1\E-C-B\holdoutpfad\a3_kandidaten.csv,run03
 e1,ohne_referenz,1552,1,e1\E-C-B\holdoutpfad\a3_kandidaten.csv,run03
 e1,window_close,979,2,e1\E-C-B\holdoutpfad\a3_kandidaten.csv,run03
 e1,window_open,977,2,e1\E-C-B\holdoutpfad\a3_kandidaten.csv,run03
+eu,folge_induziert,1036,6,eu\E-U-B\holdoutpfad\a3_kandidaten.csv,run01
+eu,folge_restore,1030,6,eu\E-U-B\holdoutpfad\a3_kandidaten.csv,run01
+eu,folge_restore,1811,1,eu\E-U-B\holdoutpfad\a3_kandidaten.csv,run01
+eu,ohne_referenz,760,10,eu\E-U-B\holdoutpfad\a3_kandidaten.csv,run01
+eu,shock,1036,1,eu\E-U-B\holdoutpfad\a3_kandidaten.csv,run01
+eu,window_close,979,3,eu\E-U-B\holdoutpfad\a3_kandidaten.csv,run01
+eu,window_open,977,3,eu\E-U-B\holdoutpfad\a3_kandidaten.csv,run01
